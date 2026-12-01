@@ -1,0 +1,68 @@
+# Español. Vorlage: ../de/katalog.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Die Spalten der Katalog-CSV heißen in jeder Sprache Hersteller;Artikelnummer;Bezeichnung;Größe (Dateiformat).
+# Wo diese Namen in einem Text stehen, sind die Spalten der Datei gemeint: nicht übersetzen.
+
+# Meldungen beim Laden (katalog.py)
+[laden]
+nicht_lesbar = "No se puede leer el catálogo {datei}: {fehler}"
+# {spalten}: fehlende Spalten der Datei, mit Komma getrennt (bleiben deutsch)
+kopfzeile = "Encabezado de {datei}: falta la columna {spalten} (se espera: Hersteller;Artikelnummer;Bezeichnung;Größe)"
+# {zeile}: Zeilennummer der Datei, {felder}: fehlende Spalten wie oben
+feld_fehlt = "Línea {zeile}: falta {felder}"
+doppelt = "Línea {zeile}: {hersteller} {artikelnummer} repetido, vale la primera entrada"
+leer = "El catálogo {datei} está vacío, falta el encabezado"
+
+# Fenster Werkzeugkatalog (gui_katalog.py)
+[tabelle]
+hersteller_zugang = "Filtrar por fabricante"
+suche_platzhalter = "Buscar: referencia, descripción, tamaño"
+alle_hersteller = "Todos los fabricantes"
+
+# Spaltenköpfe der Tabelle im Fenster
+[tabelle.spalte]
+hersteller = "Fabricante"
+artikelnummer = "Referencia"
+bezeichnung = "Descripción"
+groesse = "Tamaño"
+katalog = "Catálogo"
+
+[dialog]
+titel = "Catálogo de herramientas"
+# Überschrift in Großbuchstaben (Stil der Seite)
+geladene = "CATÁLOGOS CARGADOS"
+laden = "Cargar catálogo…"
+laden_tipp = "Cargar un CSV con Hersteller;Artikelnummer;Bezeichnung;Größe"
+entfernen = "Quitar"
+entfernen_tipp = "Quita el catálogo de la lista; los vínculos existentes se mantienen"
+speichern = "Guardar como CSV…"
+speichern_tipp = "Guardar los datos de catálogo de tus herramientas; los catálogos cargados no se incluyen"
+verknuepfen = "Vincular con la herramienta elegida"
+verknuepfen_tipp = "Copiar fabricante, referencia, descripción y tamaño (doble clic)"
+loesen = "Desvincular"
+schliessen = "Cerrar"
+# Zeile der Katalogliste: „Würth   (120 Einträge)“
+katalog_zeile = { one = "{name}   ({n} entrada)", other = "{name}   ({n} entradas)" }
+# Meldung eines Katalogs: „Würth, Zeile 4: Bezeichnung fehlt“
+meldung = "{katalog}, {meldung}"
+weitere = { one = "… y {n} más", other = "… y {n} más" }
+kein_werkzeug = "No hay ninguna herramienta elegida: haz clic en una de la biblioteca."
+gewaehlt = "Elegida: {name} (sin vincular)"
+gewaehlt_verknuepft = "Elegida: {name}, vinculada con {hersteller} {artikelnummer}"
+
+# Dateidialoge
+[datei]
+laden_titel = "Cargar catálogo"
+speichern_titel = "Guardar catálogo"
+filter = "Catálogo (*.csv);;Todos los archivos (*)"
+filter_speichern = "Catálogo (*.csv)"
+# vorgeschlagener Dateiname beim Speichern (ohne Endung); wird nirgends über den Namen wieder gesucht
+eigene = "Mis herramientas"
+
+[meldung]
+keine_bibliothek = "La biblioteca no está cargada."
+nicht_gespeichert = "Catálogo no guardado: {fehler}"
+# {datei}: Dateiname, {zeilen}: Text aus `zeilen`, {fehlend}: leer oder Text aus `fehlend`
+gespeichert = "Catálogo guardado: {datei}, {zeilen}{fehlend}."
+zeilen = { one = "{n} línea", other = "{n} líneas" }
+fehlend = { one = "; falta {n} herramienta sin fabricante, referencia o descripción", other = "; faltan {n} herramientas sin fabricante, referencia o descripción" }

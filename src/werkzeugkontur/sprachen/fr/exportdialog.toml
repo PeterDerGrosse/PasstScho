@@ -1,0 +1,71 @@
+# Français. Vorlage: ../de/exportdialog.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Formatnamen wie DXF, SVG, STL, 3MF, STEP bleiben im Code (Produktnamen); Hinweise und Gruppen stehen hier.
+
+[gruppe]
+formate = "Formats"
+ziel = "Destination"
+es_entstehen = "Fichiers créés"
+# Überschriften über Formatgruppen (Einsatz, Grundplatten)
+modell = "Modèle 3D"
+zeichnung = "Dessin"
+einsatz_datei = "Fichier d'insert"
+kachel = "Format par tuile"
+
+[feld]
+ordner = "Dossier"
+ordner_zugang = "Dossier de destination"
+name = "Nom"
+name_zugang = "Nom de fichier sans extension"
+
+[knopf]
+ordner_waehlen = "Choisir…"
+exportieren = "Exporter"
+ueberschreiben = "Remplacer"
+abbrechen = "Annuler"
+
+[ordnerdialog]
+titel = "Choisir le dossier de destination"
+
+[grund]
+kein_format = "Choisissez au moins un format."
+kein_name = "Saisissez un nom de fichier."
+name_zeichen = 'Le nom ne doit contenir ni caractère de contrôle ni aucun des caractères < > : " / \ | ? *'
+keine_datei = "Aucun fichier ne sera créé (rien à exporter)."
+kein_ordner = "Choisissez un dossier de destination."
+ordner_relativ = "Indiquez le dossier de destination par son chemin complet (avec le lecteur)."
+ordner_zeichen = 'Le dossier ne doit contenir aucun des caractères < > : " | ? *'
+ordner_ist_datei = "Le dossier de destination est un fichier."
+ordner_ungueltig = "Le dossier de destination n'est pas valide."
+
+[dateien]
+weitere = { one = "… et {n} autre", other = "… et {n} autres" }
+keine = "Aucun fichier."
+kein_format = "Aucun fichier : aucun format choisi."
+vorhanden_eine = "« {name} » existe déjà et sera remplacé."
+vorhanden_mehrere = "{n} des fichiers existent déjà et seront remplacés."
+
+[format]
+pdf = "PDF 1:1"                # Häkchen, Druck im Maßstab 1:1
+einsatz_datei = "Fichier d'insert"
+
+# Hinweis neben bzw. unter dem Häkchen eines Formats, kurz
+[hinweis]
+erfassung_dxf = "Contour pour la CAO (Fusion 360)"
+erfassung_svg = "Contour en image vectorielle"
+# „Kontur“ und „Tasche“ sind die Namen der Ebenen in der Datei; sie bleiben deutsch
+kontur_ebenen = "Calques « Kontur » et « Tasche »"
+stl = "Pièce avec texte en creux"
+3mf = "Pièce bicolore à deux corps"
+step = "Modèle exact pour la CAO, calculé en arrière-plan"
+draufsicht = "Vue de dessus avec logements"
+pdf = "A4 avec règles de contrôle à poser"
+json = "Copie en JSON, hors du dossier Einsätze"
+grundplatte_stl = "pour tout slicer"
+grundplatte_3mf = "Fichier projet pour le slicer"
+grundplatte_step = "modèle exact pour la CAO"
+
+[option]
+slicer = "Ouvrir ensuite dans le slicer"
+slicer_hinweis = "Ouvrir le 3MF dans le slicer de l'imprimante par défaut"

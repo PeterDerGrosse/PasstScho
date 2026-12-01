@@ -1,0 +1,15 @@
+# Español. Vorlage: ../de/drucker.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Liste der Drucker in den Optionen, z. B. „Prusa MK3S · 250 × 210 mm · PrusaSlicer · einfarbig“
+listenzeile = "{name} · {breite} × {tiefe} mm · {slicer} · {farbe}"
+zweifarbig = "bicolor"
+einfarbig = "monocolor"
+
+# Namen der Vorgaben. Gespeichert wird intern immer der deutsche Name (Kennung), angezeigt dieser Text.
+# Nennt der Nutzer einen Drucker selbst, bleibt sein Name.
+[vorgabe]
+h2d_eine_duese = "Bambu Lab H2D, una boquilla"
+h2d_zwei_duesen = "Bambu Lab H2D, dos boquillas"
+eigener_drucker = "Impresora propia"
+eigenes_druckbett = "Cama de impresión propia"

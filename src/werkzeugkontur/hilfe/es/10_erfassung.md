@@ -1,0 +1,235 @@
+# Captura
+
+En Captura, una foto se convierte en el contorno a escala de una o varias herramientas. El contorno lo añades a la biblioteca, lo colocas directamente en un inserto nuevo o lo exportas como DXF o SVG, por ejemplo para Fusion 360.
+
+Estructura de la página: en el centro está la foto y a su izquierda la barra de herramientas con «Puntero», «Pincel», «Medir» y «Contorno». A la derecha, el inspector te guía en tres pasos por «Escala», «Detección» y «Contorno»; debajo está la lista «HERRAMIENTAS EN LA IMAGEN» y abajo del todo la barra inferior para añadir y exportar.
+
+Un flujo típico:
+
+1. «Abrir imagen» (<kbd>Ctrl</kbd>+<kbd>O</kbd>) o arrastrar una foto jpg o png a la superficie.
+2. En el paso «Escala», comprobar el patrón.
+3. En el paso «Detección», comprobar que todas las herramientas estén resaltadas en naranja por completo.
+4. En el paso «Contorno», ajustar el contorno.
+5. Poner nombre y «Añadir a la biblioteca».
+
+![Captura vacía](bild:erfassung_start)
+
+## Abrir una foto {#erfassung_oeffnen}
+
+Sin imagen, Captura muestra la superficie «Abrir la foto de una herramienta» con el botón «Abrir imagen». También puedes arrastrar una foto desde el Explorador. El patrón se puede elegir antes; «Detección» y «Contorno» quedan bloqueados hasta la primera imagen.
+
+Al abrir, PasstScho analiza la sensibilidad para esa imagen y la ajusta solo. Tarda algo más de un segundo y la barra de estado muestra el valor. Después, la detección calcula en vivo con cada cambio: primero de forma aproximada y, 300 ms después de que dejes de mover algo, con precisión. Mientras tanto aparece «· aproximado» detrás de los datos.
+
+## Escala y patrón {#erfassung_massstab}
+
+En el paso «Escala», «Patrón» define de dónde salen la escala y la corrección de perspectiva.
+
+![Paso «Escala»](bild:erfassung_bezug)
+
+### Patrón {#erfassung_bezug}
+
+{{karte:erfassung_bezug}}
+
+«Hoja DIN A4 (blanca)»: la escala y la perspectiva salen de las cuatro esquinas de la hoja. La hoja tiene que estar entera en la imagen. Una foto algo inclinada se endereza por cálculo.
+
+«Cuadrado de calibración, sin corrección»: solo la escala sale del cuadrado y la foto queda tal cual. Sirve cuando la hoja no cabe entera en la imagen, como en el ejemplo del pelacables. La foto tiene que estar hecha en vertical desde arriba.
+
+«Escala propia»: la escala sale de un tramo que trazas en la imagen sobre una regla. Consulta [Escala propia](#eigener_massstab).
+
+### Medida del cuadrado {#erfassung_sollmass}
+
+{{karte:erfassung_sollmass}}
+
+Por defecto son 50 mm. Con el cuadrado de calibración, la medida determina la escala; con A4 solo es el valor de referencia para la comprobación.
+
+El patrón y la medida del cuadrado pertenecen a la foto. «Restablecer todo» no los toca.
+
+### Cuadrado de calibración como control {#erfassung_kontrolle}
+
+{{karte:erfassung_kontrolle}}
+
+La casilla se llama «Comprobar con cuadrado de calibración». Tiene sentido con el patrón A4 o con la escala propia, si además hay un cuadrado en la imagen. Con el patrón «Cuadrado de calibración, sin corrección» está siempre activada y bloqueada, porque ahí el cuadrado ya da la escala.
+
+### Escala propia {#eigener_massstab}
+
+{{karte:eigener_massstab}}
+
+La escala propia sirve cuando no tienes a mano un cuadrado de calibración y las esquinas de la hoja no caben en la imagen, pero sí tienes una regla o una cinta métrica. Cómo debe ser la foto se explica en [Regla para la escala propia](03_fotografieren.md#foto_lineal).
+
+Así se hace:
+
+1. En «Patrón», elegir «Escala propia». La herramienta de medir arranca en el modo «Tramo patrón».
+2. En la imagen, trazar una línea sobre la regla, de una marca a otra, lo más separadas posible.
+3. En el paso «Escala», introducir en «Longitud del tramo» la longitud real en mm, por ejemplo 200 mm.
+
+![Tramo patrón en diagonal sobre el cuadrado de calibración, con lupa en el extremo](bild:massstab_eigener)
+
+El tramo se queda en la imagen con su propio color. Sus extremos se pueden mover; al arrastrar aparece junto al puntero una lupa con retícula. Las flechas mueven el extremo elegido un píxel. Cada cambio recalcula la escala y es un paso para <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
+
+Sobre la precisión: el programa indica la incertidumbre en porcentaje, calculada a partir de un píxel de error sobre la longitud del tramo. Si el tramo mide menos de un tercio del ancho de la imagen, un aviso recomienda uno más largo. Un ejemplo: con 2000 píxeles para 200 mm, un píxel es el 0,05 % de la longitud; con 200 píxeles ya es el 0,5 %, es decir, 1 mm en 200 mm.
+
+Límites: la escala propia vale igual en x y en y. No corrige la perspectiva ni gira nada, por eso la foto tiene que estar hecha en vertical desde arriba. La detección sigue necesitando un fondo claro. Si además hay un cuadrado de calibración en la imagen, muestra como comprobación su medida y la desviación.
+
+El tramo y su longitud pertenecen a la foto, igual que la medida del cuadrado. Quedan en el historial, vuelven a estar al [volver a capturar](#erfassung_neu_erfassen) y se mantienen con «Restablecer todo».
+
+Si ya has trazado un tramo sobre la regla con «Medir», también puedes hacerlo así: clic derecho en el tramo medido, «Usar como tramo patrón…». Esto cambia a «Escala propia» y pide la longitud.
+
+## Detección {#erfassung_erkennung}
+
+El paso «Detección» separa las herramientas del papel. En la cabecera aparece cuántos objetos se han encontrado. Las herramientas detectadas se resaltan en naranja en la imagen.
+
+![Pelacables detectado](bild:erfassung_erkannt)
+
+«Detectar (F5)»: calcula con precisión al momento. Rara vez hace falta, porque los ajustes recalculan solos.
+
+### Sensibilidad {#erfassung_empfindlichkeit}
+
+{{karte:erfassung_empfindlichkeit}}
+
+Con un valor alto cuentan como herramienta también los bordes débiles y las superficies gris oscuro o algo coloreadas; con uno bajo, solo los bordes claros y las superficies casi negras. PasstScho busca el valor inicial al abrir la imagen: recorre el control y toma el centro del rango en el que el número y la superficie de las herramientas apenas cambian. Después solo lo cambias tú.
+
+### Ajustes avanzados {#erfassung_erweitert}
+
+En «Ajustes avanzados» (plegado) están los ajustes menos frecuentes: «Cerrar espacios», «Rango de brillo como herramienta», «Incluir contornos interiores (agujeros)» y «Aplicar ajustes a todos los objetos».
+
+### Cerrar espacios {#erfassung_luecken}
+
+{{karte:erfassung_luecken}}
+
+La detección inunda el papel desde el borde; lo que la inundación no alcanza es herramienta. Si el borde de una herramienta tiene un hueco, por ejemplo porque un reflejo es tan claro como el papel, la inundación entra y falta ese trozo. El control cierra esos huecos hasta el ancho ajustado; con «no», ninguno.
+
+### Rango de brillo como herramienta {#erfassung_helligkeit}
+
+{{karte:erfassung_helligkeit}}
+
+La barra va del negro al 110 % del brillo del papel. **Por experiencia:** el cromo suele estar entre el 50 y el 80 %, los mangos negros por debajo del 30 %, las sombras y los reflejos por encima del 80 %. Arrastrar los marcadores fija los límites, arrastrar dentro de la banda desplaza el rango. Más cómodo es el botón «Cuentagotas» de la línea «Rango»: en la imagen, pasa con el botón del ratón pulsado por la zona que debe contar, y el rango se adapta. <kbd>Esc</kbd> cancela.
+
+### Incluir contornos interiores (agujeros) {#erfassung_innen}
+
+{{karte:erfassung_innen}}
+
+Para la detección, un agujero se parece al papel, pero una pantalla clara también. Por eso es una casilla y no algo automático.
+
+### Aplicar ajustes a todos los objetos {#erfassung_uebertragen}
+
+{{karte:erfassung_uebertragen}}
+
+El botón está disponible si hay una herramienta elegida y se han detectado al menos dos. Un clic es un paso en el historial.
+
+### Ajustes por herramienta {#erfassung_eigene_regler}
+
+Sin selección, los ajustes de «Detección» y «Contorno» valen para todas las herramientas. Si haces clic en una herramienta, solo valen para ella. El título del paso la nombra, por ejemplo «Detección (Alicates, ajustes propios)», y su tarjeta en la lista lleva «· ajustes propios». Así, un destornillador brillante recibe otro rango de brillo que el alicate de al lado.
+
+### Pincel {#erfassung_pinsel}
+
+{{karte:erfassung_pinsel}}
+
+Elige a la izquierda el «Pincel» (<kbd>B</kbd>). «Mostrar correcciones», en la barra bajo la imagen, muestra los trazos semitransparentes.
+
+Los trazos de pincel se guardan como `Name.korrektur.png` junto a la foto y se cargan de nuevo la próxima vez que la abras.
+
+#### Tamaño del pincel {#erfassung_pinselgroesse}
+
+{{karte:erfassung_pinselgroesse}}
+
+El control está arriba a la izquierda, sobre la imagen, mientras el pincel está elegido, y va de 0,2 a 4 mm.
+
+## Contorno {#erfassung_kontur}
+
+El paso «Contorno» convierte la superficie detectada en el contorno que luego será el hueco.
+
+![Contorno terminado](bild:erfassung_kontur)
+
+### Simplificar silueta {#erfassung_umriss}
+
+{{karte:erfassung_umriss}}
+
+Por defecto son 5 mm, como máximo 60 mm. Se rellena donde un disco de este ancho no puede entrar desde fuera; los salientes se mantienen. Las piezas más cercanas entre sí que este valor reciben un contorno común. Así, un juego de llaves Allen da un solo contorno sin las ranuras entre ellas.
+
+### Tolerancia {#erfassung_toleranz}
+
+{{karte:erfassung_toleranz}}
+
+Por defecto son 0,5 mm; el control llega hasta 2 mm. Los valores más pequeños generan muchísimos puntos.
+
+### Offset {#erfassung_offset}
+
+{{karte:erfassung_offset}}
+
+El offset llega hasta 2 mm y afecta a la exportación, por ejemplo para modelos CAD propios. Los contornos interiores se reducen en el mismo valor. Solo un contorno retocado en el ajuste fino pasa tal cual a la biblioteca, con el offset que tenía en ese momento; la biblioteca lo muestra como «Contorno a mano».
+
+### Representación {#erfassung_darstellung}
+
+{{karte:erfassung_darstellung}}
+
+«Geometría» es el valor por defecto: los mangos quedan como una línea y las empuñaduras y redondeces como arcos. En las esquinas, la geometría puede desviarse hasta el doble de la tolerancia. Mientras arrastras un control, la vista previa muestra provisionalmente el polígono.
+
+## Barra de herramientas y ratón {#erfassung_werkzeugleiste}
+
+A la izquierda de la imagen hay cuatro herramientas: «Puntero» (<kbd>V</kbd>), «Pincel» (<kbd>B</kbd>, consulta [Pincel](#erfassung_pinsel)), «Medir» (<kbd>M</kbd>) y «Contorno» (<kbd>F</kbd>, el ajuste fino).
+
+La rueda del ratón hace zoom sobre el punto bajo el puntero y arrastrar con el botón derecho desplaza la imagen. Un clic en el porcentaje de abajo encaja la imagen entera.
+
+### Puntero {#erfassung_zeiger}
+
+{{karte:erfassung_zeiger}}
+
+Arrastrar desplaza la imagen. Un clic en el papel quita la selección.
+
+### Medir {#erfassung_messen}
+
+{{karte:erfassung_messen}}
+
+Varios tramos se quedan en la imagen, también al recalcular. El menú de un tramo ofrece «Quitar medición» y «Usar como tramo patrón…», consulta [Escala propia](#eigener_massstab). Las mediciones no entran en el historial.
+
+### Ajuste fino {#erfassung_feinschliff}
+
+{{karte:erfassung_feinschliff}}
+
+Como último paso antes de añadirlo, el contorno se puede repasar a mano. Elige «Contorno» (<kbd>F</kbd>) y haz clic en la herramienta. Cada vértice lleva entonces un marcador:
+
+- Arrastrar un marcador mueve el punto.
+- Doble clic en la línea añade un punto.
+- Clic derecho en un marcador lo quita.
+
+El contorno retocado se mantiene aunque cambies después los ajustes. «Restablecer contorno», encima de la imagen, vuelve al calculado. «Listo» o <kbd>Esc</kbd> termina el ajuste fino.
+
+## Lista de herramientas {#erfassung_liste}
+
+«HERRAMIENTAS EN LA IMAGEN» muestra cada herramienta detectada como una tarjeta con casilla, medidas y tamaño Gridfinity. La casilla decide si se exporta y se añade; las tarjetas desmarcadas aparecen pálidas y llevan «no se exporta». La tarjeta elegida tiene un campo de nombre (<kbd>F2</kbd>). El nombre pasa a la biblioteca.
+
+Un clic derecho en una tarjeta ofrece «Renombrar…», «Exportar» (como la casilla), «Contorno», «Aplicar ajustes a todos los objetos» y añadir a la biblioteca.
+
+## Añadir a la biblioteca {#erfassung_uebernehmen}
+
+La acción principal de la barra inferior se llama «Añadir N herramientas a la biblioteca», con el número de herramientas. Toma la herramienta elegida o, sin selección, todas las marcadas.
+
+![Diálogo «Añadir a la biblioteca»](bild:uebernahme_dialog)
+
+En el diálogo «Añadir a la biblioteca» hay una fila por herramienta con «Nombre», «Categoría», «Altura», «Tags» y los campos de catálogo. «A todas» copia un valor a todas las herramientas de la lista.
+
+- Cada herramienta necesita un nombre.
+- La categoría, el fabricante y los tags salen de listas. Si escribes un valor nuevo, PasstScho pregunta si debe crearlo.
+- «Altura» es el grosor en el punto más grueso, medido con un calibre. De ella sale la profundidad del hueco. Vacío significa: se pregunta en el primer inserto.
+
+Si el nombre ya existe, PasstScho pregunta: «Sobrescribir» sustituye el contorno, la imagen y el origen; «Como herramienta nueva» crea una segunda entrada. Al sobrescribir ganan los campos rellenos y los vacíos dejan los valores antiguos. Los insertos con esta herramienta reciben el contorno nuevo.
+
+«Nuevo inserto desde Captura» va un paso más allá: primero aparece el mismo diálogo y después las herramientas quedan en la biblioteca y, a la vez, una debajo de otra en un inserto nuevo aún sin guardar.
+
+## Exportar {#erfassung_export}
+
+En «Como archivo», «Exportar…» abre el diálogo de exportación para las herramientas marcadas. Puedes elegir DXF (preseleccionado) y SVG. El destino es la carpeta de la foto, con su nombre.
+
+El DXF tiene el origen en la esquina de la hoja que en la foto queda abajo a la izquierda, con unidad milímetros. En Fusion 360: Insertar, Insertar DXF, unidad milímetros y luego extruir el contorno.
+
+## Deshacer y restablecer {#erfassung_zuruecksetzen}
+
+<kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace cualquier acción, también los movimientos de los ajustes, y <kbd>Ctrl</kbd>+<kbd>Y</kbd> la rehace. Un movimiento de un control deslizante cuenta como un paso.
+
+«Restablecer todo», en la barra de acciones, deja todo en un solo paso como recién abierto: ajustes e interruptores por defecto, sensibilidad automática, y sin trazos de pincel, ajustes propios, ajuste fino ni tramos medidos; todas las herramientas vuelven a la exportación. El patrón, la medida del cuadrado y un tramo patrón se mantienen. <kbd>Ctrl</kbd>+<kbd>Z</kbd> lo recupera todo.
+
+## Seguir editando y volver a capturar {#erfassung_neu_erfassen}
+
+Un doble clic en una herramienta en Bibliotecas › Herramientas carga su foto de origen en Captura. El contorno guardado aparece entonces como contorno a mano en el ajuste fino; los marcadores y el pincel lo siguen modificando. La acción principal se llama ahora «Sustituye a…» con el nombre de la herramienta y guarda en la misma entrada. Si falta la foto o la detección no vuelve a encontrar la herramienta en ella, un mensaje lo indica y la biblioteca no cambia.
+
+Una foto nueva para una herramienta existente se añade sin más con el mismo nombre, eligiendo «Sobrescribir». El contorno nuevo se desplaza sobre el antiguo según su centro de gravedad, para que las muescas para dedos, las formas y las zonas de los insertos sigan en su sitio. No se gira nada: si la herramienta está al revés en la foto nueva, PasstScho indica el ángulo y conviene revisar los insertos.

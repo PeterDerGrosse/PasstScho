@@ -1,0 +1,47 @@
+# English. Vorlage: ../de/ueber.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Dialog „Über PasstScho“, Lizenzen der Bibliotheken und schwebende Hinweise (gui_ueber.py, Block 138).
+
+[dialog]
+titel = "About PasstScho"
+version = "Version {version}"
+copyright = "© 2026 Peter Roth (PeterDerGrosse)"
+lizenz = "Free software under the GNU General Public License, version 3 or later (GPL-3.0-or-later)."
+lizenz_link = "GPLv3 license text"
+github_link = "Source code and downloads on GitHub"
+kofi = "PasstScho is free. If it helps you, you can support its development on Ko-fi."
+kofi_zugang = "Support on Ko-fi"
+kofi_tipp = "Opens ko-fi.com/U4Y02BCIKA in the browser"
+suchen = "Check for new version now"
+suchen_tipp = "Asks GitHub for the latest release, without any data about you"
+sucht = "Checking …"
+neu = "PasstScho {version} is available."
+aktuell = "PasstScho is up to date."
+nicht_erreichbar = "GitHub could not be reached. Try again later."
+download = "Go to download page"
+lizenzen = "Library licenses …"
+lizenzen_tipp = "Name, version and license of all libraries and fonts in PasstScho"
+schliessen = "Close"
+
+[lizenzen]
+titel = "Library licenses"
+einleitung = "PasstScho uses these free libraries and fonts. The license texts are in the program folder under “lizenzen”."
+name = "Name"
+version = "Version"
+lizenz = "License"
+link = "Link"
+unbekannt = "see license text"
+baustein = "{name} (in {paket})"
+schrift = "{name} (font)"
+link_tipp = "Double-click opens the page in the browser"
+
+# Schwebende Hinweise unten rechts im Hauptfenster (nicht modal)
+[hinweis]
+netz = "PasstScho checks GitHub once a day for a new version. Only this request is sent, no data about you. You can turn it off under Options › General."
+netz_ok = "Got it"
+netz_optionen = "Options …"
+neu = "PasstScho {version} is available."
+download = "Go to download page"
+schliessen = "Close"
+spende = "Enjoying PasstScho? Buy a coffee on Ko-fi to support its development."
+spende_aus = "Don't show again"

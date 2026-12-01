@@ -1,0 +1,24 @@
+# Español. Vorlage: ../de/vorschau3d.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Kopfzeile: Platz ist knapp (sie bestimmt die Mindestbreite des Fensters mit), lieber kürzer als das Deutsche
+titel = "VISTA 3D"
+zuruecksetzen = "Restablecer vista"
+zuruecksetzen_tipp = "Vista inicial oblicua desde arriba, con el bin entero en pantalla (también con doble clic)"
+zugang = "Vista previa 3D del inserto"
+# Bedienhinweis unten in der Ansicht
+bedienung = "Izq.: girar · Clic en una arista: elige la abertura · Rueda: zoom · Der.: desplazar"
+rechnet = "calculando…"
+rechnet_erster_start = "calculando… (el primer inicio carga el núcleo geométrico)"
+fehlgeschlagen = "Error en la vista previa: {fehler}"
+nicht_verfuegbar = "Vista 3D no disponible: {fehler}"
+shader_fehler = "No se pudieron compilar los shaders: {fehler}"
+rueckfall = "Falló el núcleo de malla ({fehler}); vista previa a partir del modelo exacto."
+prozess_abgestuerzt = "El proceso de cálculo de la vista 3D se ha bloqueado; el próximo cambio lo reinicia."
+
+# Einblendung oben in der Ansicht (netz3d.py): Einheiten Breite × Tiefe × Höhe, Außenmaß in mm, Gesamthöhe
+[beschriftung]
+mass = "{breite} × {tiefe} × {hoehe} · {aussen_breite} × {aussen_tiefe} mm · {gesamthoehe} mm de alto"
+# mit Überstand: {text} wie mass, {seiten} z. B. „vorne 3,0 mm, links 2,0 mm“
+mit_ueberstand = "{text} · Voladizo {seiten}"
+seite = "{seite} {mm} mm"

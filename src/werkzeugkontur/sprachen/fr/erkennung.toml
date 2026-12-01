@@ -1,0 +1,27 @@
+# Français. Vorlage: ../de/erkennung.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+[warnung]
+quadrat_nicht_wiedergefunden = "Carré de calibrage introuvable dans l'image mise à l'échelle."
+kein_blatt = "Aucune feuille A4 trouvée. Redressé à l'aide du carré de calibrage : rotation et échelle seulement, sans perspective."
+blattrand = "L'outil {nr} touche le bord de la feuille ; le contour y est coupé."
+quadrat_beruehrt = "L'outil {nr} touche le carré de calibrage ; le contour y est incertain."
+kein_werkzeug = "Aucun outil détecté. Augmentez la sensibilité ou peignez l'outil au pinceau."
+# {abweichung} mit Vorzeichen, z. B. „+2,3“
+quadrat_misst = "Le carré de calibrage mesure {ist} mm au lieu de {soll} mm ({abweichung} %). Vérifiez les coins de la feuille ou le carré."
+
+# Zeile „Entzerrung“ in der Erfassung
+[info]
+quadrat = "Carré de calibrage {soll} mm, échelle seule, sans correction de perspective"
+blatt = "Feuille A4 {breite} × {hoehe} mm"
+rueckfall = "Solution de repli : rotation et échelle d'après le carré de calibrage"
+strecke = "Échelle personnalisée : segment {laenge} mm, {px_pro_mm} px/mm sur la photo, sans correction de perspective"
+ohne_massstab = "Échelle personnalisée : pas encore d'échelle, photo inchangée"
+
+# Fehler beim Laden eines Bilds (Meldung „Bild nicht verwendbar“)
+[fehler]
+weder_blatt_noch_quadrat = "Ni feuille ni carré de calibrage trouvés : {fehler}"
+kein_quadrat = "Aucun carré de calibrage trouvé dans l'image."
+kein_viereck = "Impossible d'approcher le carré de calibrage par un quadrilatère."
+transformation = "Échec de la transformation via le carré de calibrage."
+massstab_unplausibel = "Échelle peu plausible : l'image serait trop grande ou trop petite. Vérifiez la longueur du segment."

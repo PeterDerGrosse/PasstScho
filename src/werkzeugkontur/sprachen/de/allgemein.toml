@@ -1,0 +1,65 @@
+# Allgemeine Texte (sprache.py). Quelle Deutsch.
+
+[sprache]
+automatisch = "Wie Windows"
+neustart_titel = "Sprache"
+neustart = "Die neue Sprache gilt nach einem Neustart von PasstScho."
+
+# Satzbau für Meldungen aus mehreren Sätzen (anzeigetexte.saetze, anzeigetexte.satz)
+[text]
+saetze = "{erster} {zweiter}"      # zwei ganze Sätze hintereinander
+satz = "{satz}."                   # Satzzeichen am Ende, wenn es fehlt
+# Grund eines Treffers der Suche (suche.py): „enthält: Ringschlüssel 10 mm (Wera)“,
+# „Einsatz „Ratschen“ enthält: …“. Mehrere Gründe stehen mit „; “ hintereinander.
+[suche]
+enthaelt = "enthält"
+grund = "{vorsatz}: {namen}"
+gruende = "{erster}; {zweiter}"
+# nach drei Namen bzw. Gründen; gezählt werden Werkzeuge, Einsätze oder Gründe, deshalb ohne Nomen
+namen_und_weitere = { one = "{namen} und {n} weitere", other = "{namen} und {n} weitere" }
+und_weitere = { one = "und {n} weitere", other = "und {n} weitere" }
+einsatz = "Einsatz „{name}“"
+einsatz_fehlt = "Einsatz {kennung} (fehlt)"
+werkzeug_fehlt = "{kennung} (fehlt in der Bibliothek)"
+
+# Filterknopf neben dem Suchfeld der Bibliothekslisten und sein Klappfeld (gui_filter.py, S98, Block 130). Der
+# Knopf steht in den schmalen Listen links (232 px) neben dem Suchfeld: knopf und knopf_n möglichst kurz. Das
+# Klappfeld ist 320 px breit, Beschriftungen links, Felder rechts.
+[filter]
+knopf = "Filter"
+knopf_n = "Filter ({n})"            # {n}: Zahl der aktiven Filter
+tipp_werkzeug = "Werkzeuge zusätzlich zur Suche eingrenzen: Kategorie, Hersteller, Tags, Maße"
+tipp_einsatz = "Einsätze zusätzlich zur Suche eingrenzen: Größe, Höhe, Tags, unbenutzte, Fächer"
+tipp_schublade = "Schubladen zusätzlich zur Suche eingrenzen: Tags, Schrank"
+zugang = "Filter der Liste"
+titel = "Filter"
+zuruecksetzen = "Zurücksetzen"
+zuruecksetzen_tipp = "Alle Filter dieser Liste aufheben"
+alle = "Alle"                       # erster Eintrag der Auswahlfelder Kategorie, Hersteller, Schrank
+kategorie = "Kategorie"
+hersteller = "Hersteller"
+schrank = "Schrank"
+tags = "Tags"
+tags_tipp = "Mehrere Tags angehakt: Ein Treffer genügt"
+keine_tags = "Noch keine Tags"
+laenge = "Länge"
+laenge_tipp = "Längere Seite des Werkzeugs in mm, von–bis einschließlich"
+breite = "Breite"
+breite_tipp = "Kürzere Seite des Werkzeugs in mm, von–bis einschließlich"
+groesse = "Größe (Einheiten)"
+groesse_tipp = "Breite und Tiefe des Bins in Einheiten, beide im Bereich"
+hoehe_einsatz = "Höhe (Einheiten)"
+hoehe_tipp = "Höhe des Bins in Einheiten, auch die automatische aus den Taschen"
+von_tipp = "Untere Grenze, einschließlich; „–“ heißt offen"
+bis_tipp = "Obere Grenze, einschließlich; „–“ heißt offen"
+von_zugang = "{name} von"           # {name}: Länge, Breite, Größe (Einheiten) oder Höhe (Einheiten)
+bis_zugang = "{name} bis"
+nur_unbenutzt_werkzeug = "Nur unbenutzte (in keinem Einsatz)"
+nur_unbenutzt_einsatz = "Nur unbenutzte (in keiner Schublade)"
+hoehe_fehlt = "Höhe fehlt"
+ohne_nicht_verwenden = "Ohne „nicht mehr verwenden“"
+faecher = "Fächer"
+faecher_tipp = "Bins mit Fächern, mit Taschen oder beide"
+faecher_egal = "Egal"
+faecher_ja = "Mit Fächern"
+faecher_nein = "Ohne Fächer"

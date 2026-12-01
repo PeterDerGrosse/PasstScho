@@ -1,0 +1,227 @@
+# Optionen-Dialog (gui_optionen.py, Zahnrad oben rechts). Quelle Deutsch.
+# Aufbau (Block 126): links eine Navigation mit den Bereichen (etwa 180 px), rechts die Seite des Bereichs mit Karten,
+# etwa 560 px breit. Beschriftungen vor Feldern („Ziel 1“, „Farbmodus“) stehen in einer Spalte bis 150 px und
+# brechen darüber um. Erklärtexte stehen gedämpft unter den Feldern: ein, höchstens zwei kurze Sätze.
+# Tooltips: eine Zeile, höchstens 90 Zeichen.
+
+titel = "Optionen"
+navigation_zugang = "Bereiche der Optionen"   # Name der Navigationsliste für Screenreader
+version = "{name} {version}"
+# Datum und Uhrzeit, z. B. 27.11.2026 14:05; {tag}, {monat}, {stunde}, {minute} zweistellig, {jahr} vierstellig
+datum_zeit = "{tag}.{monat}.{jahr} {stunde}:{minute}"
+
+[knopf]
+uebernehmen = "Übernehmen"
+abbrechen = "Abbrechen"
+ordner_waehlen = "Ordner wählen …"
+
+[groesse]
+kb = "{n} KB"
+mb = "{wert} MB"
+
+[ablage]
+titel = "Ablage"   # Eintrag der Navigation und Titel der Seite
+hauptordner = "Hauptordner"   # Titel der Karte und Name des Pfads für Screenreader
+erklaerung = "Enthält die Ordner {bibliothek}, {einsaetze} und {schubladen}. Ein Wechsel lädt den neuen Ordner und verschiebt nichts."
+ordner_dialog = "Hauptordner wählen"
+
+[fotos]
+knopf = "Unbenutzte Fotos aufräumen …"
+knopf_tipp = "Unbenutzte Fotos unter {ordner} nach Rückfrage in den Papierkorb verschieben"
+titel = "Fotos aufräumen"   # Titel der Karte und der Rückfrage
+# gedämpft in der Karte über dem Knopf
+erklaerung = "Fotos, die kein Werkzeug, kein Einsatz und kein Schritt im Verlauf mehr braucht. Vorher kommt eine Rückfrage."
+unlesbar = "Nicht aufgeräumt: Diese Dateien ließen sich nicht lesen, ihre Fotos könnten noch gebraucht werden."
+# „weitere“ meint Dateien: im Deutschen Einzahl und Mehrzahl gleich
+weitere = { one = "… und {n} weitere", other = "… und {n} weitere" }
+keine = "Keine unbenutzten Fotos gefunden."
+anzahl_fotos = { one = "{n} Foto", other = "{n} Fotos" }
+anzahl_korrekturen = { one = "{n} Korrektur", other = "{n} Korrekturen" }
+# {fotos} ist „3 Fotos“, {korrekturen} „2 Korrekturen“ (siehe oben)
+fotos_und_korrekturen = "{fotos} und {korrekturen}"
+# {was}: „3 Fotos“ oder „3 Fotos und 2 Korrekturen“, {groesse}: „12,4 MB“
+frage = "{was} ({groesse}) unter {ordner} verwendet kein Werkzeug mehr. In den Papierkorb verschieben?\n\nAus dem Papierkorb lassen sie sich wiederherstellen. Rechner, die dieselbe Bibliothek nutzen, sollten dabei nichts offen haben."
+unlesbar_zweiter = "Nicht aufgeräumt: Beim erneuten Suchen ließen sich Dateien nicht lesen."
+verschoben = { one = "{n} Datei in den Papierkorb verschoben.", other = "{n} Dateien in den Papierkorb verschoben." }
+nicht_verschoben = "Nicht verschoben:"
+
+[sicherung]
+titel = "Sicherung"
+# Titel der zwei Karten der Seite Sicherung
+karte_ziele = "Ziele"
+karte_automatik = "Automatik"
+automatisch = "Automatisch beim Schließen sichern"
+entfernen = "Entfernen"
+ziel = "Ziel {nummer}"
+ziel_optional = "Ziel {nummer} (optional)"
+anzahl_zugang = "Anzahl der aufbewahrten Sicherungen"
+je_ziel = " je Ziel"   # Endung im Zahlenfeld, mit Leerzeichen vorne: „5 je Ziel“
+aufbewahren = "Aufbewahren"
+jetzt = "Jetzt sichern"
+jetzt_tipp = "Den ganzen Hauptordner als ZIP auf alle gesetzten Ziele sichern"
+wiederherstellen = "Wiederherstellen …"
+# gedämpft unter „Aufbewahren“, Karte Automatik; höchstens zwei Zeilen in etwa 550 px
+automatik_hinweis = "Höchstens einmal am Tag und nur nach Änderungen. Ältere Sicherungen über der Anzahl werden gelöscht, andere Dateien nie."
+# gedämpft unter „Jetzt sichern“ und „Wiederherstellen …“, Karte Ziele; eine Zeile in etwa 550 px
+wiederherstellen_hinweis = "Wiederherstellen entpackt in einen neuen, leeren Ordner und überschreibt nichts."
+nicht_gesetzt = "nicht gesetzt"
+noch_nicht = "Noch nicht gesichert"
+letzte = "Letzte Sicherung: {datum}"
+mit_fehler = "{text}. {fehler}"
+ziel_dialog = "Ziel {nummer} wählen"
+kein_ziel = "Es ist kein Ziel gesetzt."
+geschrieben = "Ziel {nummer}: {datei} geschrieben"
+fehlgeschlagen = "Ziel {nummer}: fehlgeschlagen, {fehler}"
+
+[wiederherstellen]
+titel = "Wiederherstellen"
+entpackt = "Entpackt nach\n{ziel}\n\nMit „Übernehmen“ wird dieser Ordner der Hauptordner."
+zip_dialog = "Sicherung wählen"
+zip_filter = "Sicherungen (*.zip);;Alle Dateien (*)"
+ordner_dialog = "Neuen, leeren Ordner zum Entpacken wählen oder anlegen"
+
+[bibliotheken]
+titel = "Bibliotheken"
+exportieren = "Exportieren …"
+importieren = "Importieren …"
+# gedämpft unter den drei Zeilen
+erklaerung = "Je Bereich ein ZIP, auch für einen anderen Rechner. Der Import ergänzt, fragt bei gleicher Kennung einmal und löscht nichts."
+einzeln = "Einzelne Werkzeuge und Einsätze exportiert das Rechtsklickmenü der Bibliotheken."
+export_titel = "Exportieren"
+import_titel = "Importieren"
+zip_filter = "ZIP-Dateien (*.zip);;Alle Dateien (*)"
+konflikt = { one = "{n} Eintrag gibt es schon. Was soll mit ihnen geschehen?", other = "{n} Einträge gibt es schon. Was soll mit ihnen geschehen?" }
+ersetzen = "Ersetzen"
+ueberspringen = "Überspringen"
+
+# Je Bereich ein ganzer Satz: Name des Knopfs für Screenreader und Titel der Dateiauswahl
+[bibliotheken.exportieren_zugang]
+werkzeuge = "Werkzeuge exportieren"
+einsaetze = "Einsätze exportieren"
+schubladen = "Schubladen exportieren"
+
+[bibliotheken.importieren_zugang]
+werkzeuge = "Werkzeuge importieren"
+einsaetze = "Einsätze importieren"
+schubladen = "Schubladen importieren"
+
+[bibliotheken.exportiert]   # Meldung nach dem Export
+werkzeuge = "Werkzeuge exportiert nach\n{pfad}"
+einsaetze = "Einsätze exportiert nach\n{pfad}"
+schubladen = "Schubladen exportiert nach\n{pfad}"
+
+[drucker]
+titel = "Drucker"
+liste_zugang = "Drucker"
+hinzufuegen = "Hinzufügen …"
+bearbeiten = "Bearbeiten …"
+loeschen = "Löschen"
+als_standard = "Als Standard"
+als_standard_tipp = "Mit diesem Drucker rechnen Einsatz, Schublade und Beschriftung"
+erklaerung = "Der Standarddrucker gibt Druckbett und Mindestmodul des Data-Matrix-Codes vor und ist beim Drucken vorbelegt. Einfarbig: keine Farbschicht im Taschenboden."
+# Text des Listeneintrags für Screenreader und Tooltip; angezeigt werden Name, Zweitzeile und Marke
+standard = "{text}  (Standard)"
+# Zweite, gedämpfte Zeile eines Druckers in der Liste; {farbe}: „zweifarbig“ oder „einfarbig“
+zweitzeile = "{breite} × {tiefe} mm · {slicer} · {farbe}"
+standard_marke = "Standard"   # kleines Abzeichen rechts in der Zeile des Standarddruckers
+slicer_pfad = "{slicer}: {pfad}"
+slicer_fehlt = "{slicer}: {pfad} gibt es nicht. Unter „Bearbeiten …“ einen anderen wählen."
+slicer_nicht_gefunden = "{slicer} nicht gefunden. Unter „Bearbeiten …“ die Programmdatei wählen."
+slicer_gefunden = "{slicer}: {pfad} (automatisch gefunden)"
+
+[einsatz]
+titel = "Einsatz"
+boden_farbig = "Farbiger Boden"   # Block 131: Beschriftung der Auswahl aus, mitgedruckt, als Einlage
+boden_farbig_tipp = "Oberste Schicht der Taschenböden in der zweiten Farbe, mitgedruckt oder als Einlage"
+# gedämpft unter der Auswahl
+boden_farbig_hinweis = "Gilt für alle Einsätze, unter Werkzeugtaschen samt Zonen und unter Formen mit „Farbiger Boden“. „mitgedruckt“ braucht einen zweifarbigen Standarddrucker, „als Einlage“ geht mit jedem: Die Schicht wird ein eigenes Teil, der Bin bekommt dafür eine Vertiefung."
+farbschicht = "Farbschicht"   # Beschriftung vor dem Zahlenfeld
+farbschicht_zugang = "Dicke der Farbschicht"
+farbschicht_tipp = "Dicke der zweiten Farbe im Taschenboden"
+spiel = "Spiel"   # Block 131: Beschriftung vor dem Zahlenfeld, nur bei „als Einlage“
+spiel_zugang = "Spiel der Einlage je Seite"
+spiel_tipp = "So viel kleiner sind Einlage und Label rundum als ihre Vertiefung"
+mm = " mm"   # Endung im Zahlenfeld
+# Einsatz-Vorgaben (S93, Block 127): eigene Karte auf der Seite Einsatz
+vorgaben = "Standard für neue Einsätze"   # Titel der Karte
+vorgaben_erklaerung = "„Als Standard setzen …“ im Einsatz legt fest, womit neue Einsätze beginnen. Gespeicherte Einsätze ändern sich nicht. Den farbigen Boden stellt die Auswahl oben ein."
+vorgaben_eigene = "Eigener Standard gesetzt."   # Stand, gedämpft
+vorgaben_eingebaut = "Eingebauter Standard."
+zuruecksetzen = "Standard zurücksetzen …"
+zuruecksetzen_tipp = "Eingebauten Standard für neue Einsätze wiederherstellen"
+zuruecksetzen_titel = "Standard zurücksetzen"   # Titel der Rückfrage
+zuruecksetzen_frage = "Eingebauten Standard für neue Einsätze wiederherstellen? Gilt nach „Übernehmen“."
+
+[allgemein]
+titel = "Allgemein"   # Eintrag der Navigation und Titel der Seite mit Sprache und Farbmodus
+
+# Seite Allgemein: Beschriftungen vor den Auswahlfeldern, Hinweise gedämpft darunter
+[darstellung]
+farbmodus = "Farbmodus"
+farbmodus_tipp = "Dunkel, hell oder wie in Windows eingestellt"
+farbmodus_hinweis = "Wechselt mit „Übernehmen“, ohne Neustart. „Wie Windows“ folgt auch einem späteren Wechsel in Windows."
+sprache = "Sprache"
+sprache_tipp = "Sprache der Oberfläche; „Wie Windows“ folgt der Anzeigesprache von Windows"
+sprache_hinweis = "Gilt nach einem Neustart. Ohne passende Übersetzung nimmt „Wie Windows“ Englisch."
+
+[darstellung.modus]   # Einträge der Auswahl Farbmodus
+dunkel = "Dunkel"
+hell = "Hell"
+system = "Wie Windows"
+
+
+# Karte auf der Seite Allgemein (Block 138): Versionssuche und Spendenhinweis
+[internet]
+titel = "Internet und Hinweise"
+versionssuche = "Einmal am Tag nach neuer Version suchen"
+versionssuche_tipp = "Fragt beim Start bei GitHub nach dem neuesten Release von PasstScho"
+versionssuche_hinweis = "Gesendet wird nur die Anfrage, keine Daten über dich. Es ist die einzige Internetverbindung von PasstScho. Ein Update lädt PasstScho nie selbst."
+spende_aus = "Spendenhinweis nicht mehr anzeigen"
+spende_aus_tipp = "Der Hinweis auf Ko-fi nach dem zehnten Export kommt dann nie wieder"
+
+[unterstuetzen]
+titel = "PasstScho unterstützen"
+text = "PasstScho ist mit viel Hingabe und noch mehr Token entstanden. Wer möchte, kann diese Arbeit über Ko-fi unterstützen."
+
+[druckerdialog]
+titel = "Drucker"
+name = "Name"
+name_zugang = "Name des Druckers"
+druckbett = "Druckbett"
+breite_zugang = "Breite des Druckbetts"
+tiefe_zugang = "Tiefe des Druckbetts"
+slicer = "Slicer"
+zweifarbig = "zweifarbig (zwei Düsen, AMS oder MMU)"
+zweifarbig_tipp = "Ohne Haken: keine Farbschicht im Boden, erhabene Schrift mit Farbwechsel M600"
+# gedämpft unter dem Haken „zweifarbig“
+zweifarbig_hinweis = "Einfarbig: gefüllte Schrift wird vertieft gedruckt."
+programmdatei = "Programmdatei"
+programmdatei_zugang = "Programmdatei des Slicers"
+waehlen = "Wählen …"
+automatisch = "Automatisch"
+automatisch_tipp = "Pfad leeren: der Slicer wird unter Programme und in der Registry gesucht"
+mindestmodul = "Mindestmodul"
+mindestmodul_zugang = "Mindestmodul des Data-Matrix-Codes"
+mindestmodul_tipp = "Kleinstes Kästchen eines Data-Matrix-Codes, das der Drucker sauber druckt"
+# gedämpft unter dem Feld Mindestmodul
+mindestmodul_hinweis = "Ist ein Code kleiner, wird er im Einsatz-Designer rot."
+# Zeile Reinigungsturm (S94): Beschriftung links, rechts der Haken; darunter eine eigene Zeile mit vier Zahlenfeldern
+# x, y, Breite × Tiefe (Zugangsnamen turm_*_zugang, zugleich Tooltip)
+turm = "Reinigungsturm"
+turm_frei = "frei halten"
+turm_tipp = "Objekte in der 3MF nicht auf die Standardlage des Turms in Bambu Studio legen"
+turm_x_zugang = "Turm: x der vorderen linken Ecke ab Plattenmitte"
+turm_y_zugang = "Turm: y der vorderen linken Ecke ab Plattenmitte"
+turm_b_zugang = "Breite des Turmrechtecks"
+turm_t_zugang = "Tiefe des Turmrechtecks"
+# gedämpft unter der Zeile Reinigungsturm
+turm_hinweis = "Nur Bambu Studio. x, y: vordere linke Ecke ab Plattenmitte, dann Breite × Tiefe."
+datei_fehlt = "Die Datei {pfad} gibt es nicht."
+platzhalter_gefunden = "automatisch: {pfad}"
+platzhalter_suchen = "automatisch suchen"
+gefunden = "Automatisch gefunden: {pfad}"
+nicht_gefunden = "{slicer} wurde unter Programme und in der Registry nicht gefunden."
+name_fehlt = "Der Drucker braucht einen Namen."
+name_doppelt = "Diesen Namen hat schon ein anderer Drucker."
+datei_dialog = "Programmdatei des Slicers wählen"
+datei_filter = "Programme (*.exe);;Alle Dateien (*)"

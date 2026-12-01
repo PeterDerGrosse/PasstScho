@@ -1,0 +1,270 @@
+# Hilfe-Karten im Einsatz (Block 117, gui_hilfekarte.py). Quelle Deutsch, von Peter freigegeben.
+#
+# Je Karte: titel (14 px, fett), satz (13 px, bricht auf 272 px Breite um) und die Bildtexte der Grafik.
+# Bildtexte (bild…) stehen in der Grafik 280 × 150 px, 11 px Inter, mittig. Sie dürfen höchstens 272 px breit sein,
+# der Test test_sprache.py misst das je Sprache. Lieber kürzen als quetschen.
+# bild_name ist ein Beispiel-Werkzeugname in 18 px halbfett.
+
+[magnete]
+titel = "Magnetlöcher"
+satz = "Im Fuß des Bins entstehen runde Taschen für Magnete. Durchmesser und Tiefe stellst du daneben ein."
+bild = "Boden von unten, zwei Einheiten"
+
+[schrauben]
+titel = "Schraublöcher"
+satz = "Schmale Bohrungen im Fuß, damit du den Bin festschrauben kannst. Sie sitzen mittig in den Magnetlöchern, beides geht zusammen. Durchmesser und Tiefe stellst du daneben ein."
+bild = "Boden von unten: Schraube mittig im Magnetloch"
+
+[lochmuster]
+titel = "Lochmuster"
+satz = "Jede Einheit bekommt vier Löcher, oder nur die vier Ecken des ganzen Bins."
+bild_alle = "vier je Einheit"
+bild_ecken = "nur Ecken des Bins"
+
+[ueberstand]
+titel = "Überstand"
+satz = "Der Bin wächst über das Raster hinaus, hier nach rechts. Die Tasche bleibt an ihrem Platz. Das geht für jede der vier Seiten, 0 heißt kein Überstand; die Unterseite darunter wählst du je Seite."
+bild = "gestrichelt: Raster · Tasche bleibt"
+
+[zweifarbig]   # Block 131: Zeile „Farbiger Boden“ mit drei Stufen
+titel = "Farbiger Boden"
+satz = "Der Boden der Tasche bekommt eine dünne Schicht in einer zweiten Farbe. „mitgedruckt“ druckt sie mit der zweiten Düse im Bin, „als Einlage“ als eigenes Teil zum Einlegen, das geht mit jedem Drucker. Schrift im Boden kommt in die Einlage. Mit „zweifarbig gefüllt“ braucht die Einlage einen mehrfarbigen Drucker, mit „vertieft“ nicht. Die Dicke stellst du daneben ein. Das gilt für alle Einsätze."
+bild = "Schnitt durch die Tasche"
+bild_schicht = "Farbschicht"
+
+[lippe]
+titel = "Stapellippe"
+satz = "Eine Lippe am oberen Rand. Der nächste Bin rastet dort ein und rutscht nicht weg."
+bild = "Seitenansicht, zwei Bins gestapelt"
+
+[boden]
+titel = "Boden"
+satz = "Mindestdicke unter der tiefsten Tasche, über dem Fuß. Mit automatischer Höhe wird der Bin so hoch, dass sie reicht; bei fester Höhe meldet die Prüfung zu tiefe Taschen. „sparen“ macht den Boden unter Flächen ohne Tasche innen hohl und spart Material."
+bild = "Schnitt durch die Tasche"
+
+[offset]
+titel = "Offset"
+satz = "Die Tasche wird rundum etwas größer als das Werkzeug. So hat es Spiel und klemmt nicht. Der Wert gilt für alle, je Werkzeug überschreibbar."
+
+[fase]
+titel = "Fase"
+satz = "Die Kante der Tasche wird abgeschrägt. Das Werkzeug lässt sich leichter einlegen und herausnehmen. Je Öffnung änderbar: Kante anklicken."
+bild = "Schnitt durch den Taschenrand"
+
+[steg]
+titel = "Mindeststeg"
+satz = "Kleinster Abstand zwischen zwei Taschen und zur Außenwand. Liegen Taschen näher, färbt die Draufsicht die Stelle rot; verschoben wird nichts."
+
+[griffmulde]
+titel = "Griffmulde (G)"
+satz = "Eine Mulde am Rand der Tasche, damit du das Werkzeug mit den Fingern greifen kannst. In der Draufsicht über den Rand ziehen; ein Klick setzt eine runde Mulde. Alt+Klick auf eine Mulde greift das Werkzeug darunter."
+
+[schnitt]
+titel = "Schnittlinie (L)"
+satz = "Die Linie teilt die Tasche; Rechtsklick oder Enter schließt sie ab. Ein Klick auf einen Teil macht ihn zur Zone, die du in der Höhe versetzt, zum Beispiel höher als Auflage für einen Griff."
+bild = "Seitenansicht: Zone liegt höher"
+
+[kreis]
+titel = "Kreis (K)"
+satz = "Eine runde Tasche, zum Beispiel für Bits oder Rundmaterial. Von der Mitte aus aufziehen; ein Klick setzt den Standarddurchmesser."
+
+[rechteck]
+titel = "Rechteck (E)"
+satz = "Eine eckige Tasche. Größe, Eckenradius und Drehung stellst du danach ein. „Seiten gleich“ macht daraus ein Quadrat."
+
+[langloch]
+titel = "Langloch (O)"
+satz = "Eine Tasche mit runden Enden, passend für schmale, lange Teile wie Schlüssel oder Stifte."
+
+[sechskant]
+titel = "Sechskant (H)"
+satz = "Eine sechseckige Tasche, zum Beispiel für Muttern oder Bits."
+
+[anordnen]
+titel = "Anordnen"
+satz = "Legt die Werkzeuge platzsparend, dreht in 90°-Schritten und spiegelt nie. Mit „automatisch“ wird der Bin so klein wie möglich. Strg+Z nimmt den Vorschlag zurück."
+bild = "drehen in 90°-Schritten, nie spiegeln"
+
+[text]
+titel = "Text (T)"
+satz = "Ein Klick setzt einen Text. In oder neben einer Tasche trägt er den Namen des Werkzeugs und wandert mit ihm."
+bild = "trägt den Namen des Werkzeugs daneben"
+bild_name = "Zange"
+
+[code]
+titel = "Code (D)"
+satz = "Ein Klick in oder neben eine Tasche setzt einen Data-Matrix-Code mit den Katalogdaten dieses Werkzeugs."
+bild = "Katalogdaten des Werkzeugs als Data-Matrix"
+
+[faecher]
+titel = "Fächer gleich teilen"
+satz = "Teilt den Innenraum neu in gleiche Fächer, zum Beispiel 3 × 2. Das ersetzt alle Wände."
+bild = "3 × 2 gleiche Fächer, ersetzt alle Wände"
+
+[scoop]   # Seite „Fach“ im Reiter Auswahl und Rechtsklick ins Fach (Block 136)
+titel = "Scoop"
+satz = "Gerundete Rampe an einer Fachwand: Kleinteile rutschen beim Greifen über sie heraus. Radius bis Fachhöhe und halbe Fachweite."
+bild = "Rampe an der Wand, Teile rutschen heraus"
+
+[lage]
+titel = "Lage"
+satz = "Wo die Mitte des Werkzeugs liegt, in mm ab der Mitte des Bins. Ziehen in der Draufsicht oder die Pfeiltasten tun dasselbe."
+bild = "x nach rechts, y nach oben, in mm"
+
+[drehung]
+titel = "Drehung"
+satz = "Dreht das Werkzeug um seine Mitte. R dreht um 90° gegen den Uhrzeigersinn, Umschalt+R im Uhrzeigersinn."
+bild = "gegen den Uhrzeigersinn, um die Mitte"
+
+[spiegeln]
+titel = "Spiegeln"
+satz = "Spiegelt das Werkzeug, wenn es umgedreht in der Tasche liegen soll (S)."
+bild = "für Werkzeuge, die umgedreht liegen"
+
+[einsatz_standard]   # Knopf „Als Standard setzen …“ im Reiter Einsatz (Block 127, S93)
+titel = "Als Standard setzen"
+satz = "Neue Einsätze beginnen mit diesen Einstellungen: Lippe, Löcher, Boden, Taschen und Schrift. Größe, Höhe, Überstand und Name gehören zum einzelnen Einsatz."
+bild = "neue Einsätze übernehmen die Einstellungen"
+
+# Raster und Ausrichten (Block 128, S96): Schalter der Leiste unter der Draufsicht, Symbolknöpfe ohne Text; der
+# Titel nennt die Funktion, weil über dem Knopf kein Tooltip erscheint
+[rast_raster]   # Knopf „Raster“ samt Auswahl der Rastergröße
+titel = "Raster"
+satz = "Die Mitte eines gezogenen Elements springt auf den nächsten Rasterpunkt, Nullpunkt ist die Mitte des Bins. Die Auswahl daneben stellt die Größe ein, 42/4 teilt die Einheit von 42 mm in vier. Bei „Größe automatisch“ gesperrt. Alt hält frei."
+bild = "Mitte rastet auf die Rasterpunkte"
+
+[rast_fluchten]   # Knopf „Fluchten“
+titel = "Fluchten"
+satz = "Kanten und Mitten rasten an Kanten und Mitten der anderen Elemente, zwei Taschen halten dabei den Mindeststeg. Eine gestrichelte Linie zeigt, woran es gerade einrastet. Alt hält frei."
+bild = "Kanten und Mitten fluchten"
+
+[rast_mitte]   # Knopf „Mittellinien“
+titel = "Mittellinien"
+satz = "Die Mitte eines gezogenen Elements rastet auf die Mittellinien des Bins. Bei „Größe automatisch“ gesperrt. Alt hält frei."
+bild = "Mitte auf der Mittellinie des Bins"
+
+[rast_abstaende]   # Knopf „Gleiche Abstände“
+titel = "Gleiche Abstände"
+satz = "Ein Element rastet, wenn sein Abstand zum Nachbarn dem eines anderen Paares gleicht oder es mittig zwischen zwei Nachbarn steht. Maßpfeile zeigen den Wert. Alt hält frei."
+bild = "gleicher Abstand wie das Nachbarpaar"
+
+# Block 131 (S99 bis S101)
+[spiel]
+titel = "Spiel"
+satz = "So viel kleiner ist die Einlage rundum als ihre Vertiefung im Bin, damit sie sich ohne Kraft einlegen lässt. Dasselbe Spiel gilt für Labels und die Bohrungen der Zapfen."
+bild = "Schnitt: Einlage in der Vertiefung"
+bild_spalt = "Spiel"
+
+[zapfen]   # Werkzeug in der Zeichenleiste und Knopf „Zapfen automatisch“
+titel = "Zapfen (Z)"
+satz = "Kleine Stifte unter der Einlage, die in Bohrungen im Bin greifen, damit sie nicht verrutscht. Ein Klick in einen farbigen Bereich setzt einen, auch im Bin mit Fächern. Wo er nicht halten kann, setzt der Klick nichts und die Statuszeile sagt warum. „Zapfen automatisch“ setzt je Einlage zwei."
+bild = "Schnitt: Zapfen greifen in die Bohrungen"
+
+[label_separat]
+titel = "Label separat"
+satz = "Texte und Codes kommen als eigenes Label in eine flache Tasche im Bin. Das Label druckst du liegend, die Schrift steht erhaben darauf. Gilt für alle Texte und Codes des Einsatzes."
+bild = "Schnitt: Label in seiner Tasche"
+
+[form_hoehe]   # Block 136: Feld „Höhe“ der Form, vertieft oder erhöhend
+titel = "Höhe der Form"
+satz = "Negativ vertieft, positiv erhöht die Form als Sockel, etwa ein Zylinder zum Einhängen eines Gabelschlüssels. Am Werkzeug zählt sie ab dem Taschenboden, im Bin mit Fächern ab dem Fachboden. Dort reicht ein Sockel bis zur Oberkante der Trennwände, unter einer Vertiefung bleiben 0,8 mm Boden. Frei im vollen Bin geht eine Form nur nach unten."
+bild = "Schnitt durch ein Fach"
+bild_sockel = "Sockel"
+bild_tiefe = "vertieft"
+
+[eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
+titel = "Eigener Maßstab"
+satz = "Zieh eine Linie über ein bekanntes Maß, z. B. ein Lineal, und gib die Länge ein. Je länger die Strecke, desto genauer."
+bild = "Linie über das Lineal · Länge eingeben"
+bild_laenge = "100 mm"
+
+# Block 135 (UI9): Erfassung, Werkzeugleiste (Karte rechts vom Knopf), Pinselgröße über dem Bild und die Zeilen der
+# Schritte Maßstab, Erkennung und Kontur im Seitenfeld. Bei Reglern sagt der Satz, in welche Richtung man dreht.
+[erfassung_zeiger]   # Knopf „Zeiger“ der Werkzeugleiste
+titel = "Zeiger (V)"
+satz = "Ein Klick wählt ein Werkzeug, die Regler gelten dann nur für dieses. Ein Doppelklick nimmt es aus dem Export oder wieder hinein."
+bild = "Klick wählt · Doppelklick schließt aus"
+
+[erfassung_pinsel]   # Knopf „Pinsel“ der Werkzeugleiste
+titel = "Pinsel (B)"
+satz = "Fehlt ein Stück, etwa wegen einer Spiegelung, malst du es mit der linken Maustaste grün als Werkzeug dazu. Die rechte Maustaste radiert Pinselstriche wieder weg."
+bild = "fehlendes Stück dazumalen"
+
+[erfassung_messen]   # Knopf „Messen“ der Werkzeugleiste
+titel = "Messen (M)"
+satz = "Zieh eine Strecke im Bild, daneben steht ihre Länge in mm mit Δx und Δy. Rechtsklick auf die Strecke öffnet ein Menü, Esc entfernt alle."
+bild = "Strecke ziehen · Länge in mm"
+bild_wert = "158,0 mm"
+
+[erfassung_feinschliff]   # Knopf „Kontur“ der Werkzeugleiste (Feinschliff)
+titel = "Kontur (F)"
+satz = "Feinschliff von Hand: Werkzeug anklicken und die Punkte der fertigen Kontur ziehen. Die Kontur bleibt so, auch wenn du danach Regler verstellst."
+bild = "Punkt ziehen · Kontur folgt"
+
+[erfassung_pinselgroesse]   # Regler „Pinselgröße“ über dem Bild (nur beim Pinsel)
+titel = "Pinselgröße"
+satz = "Radius von Pinsel und Radierer. Nach links für feine Ränder, nach rechts für größere Flächen."
+bild = "nach rechts: breiterer Strich"
+
+[erfassung_bezug]   # Auswahl „Bezug“ im Schritt Maßstab
+titel = "Bezug"
+satz = "Woher der Maßstab kommt. Das A4-Blatt rechnet auch ein schräges Foto gerade, beim Kalibrierquadrat und beim eigenen Maßstab muss das Foto senkrecht von oben sein."
+bild = "A4: schräges Foto wird gerade gerechnet"
+
+[erfassung_sollmass]   # Zeile „Quadrat Sollmaß“ mit „Neu wählen“
+titel = "Quadrat Sollmaß"
+satz = "Die echte Kantenlänge des Kalibrierquadrats, meist 50 mm. Hat die Erkennung die falsche dunkle Fläche genommen, klick auf „Neu wählen“ und dann auf das richtige Quadrat."
+bild = "Kantenlänge des Quadrats"
+bild_mass = "50 mm"
+
+[erfassung_kontrolle]   # Schalter „Kalibrierquadrat als Kontrolle messen“ und Zeile „Kontrollmessung“
+titel = "Kalibrierquadrat als Kontrolle"
+satz = "Misst das Kalibrierquadrat nach und zeigt unter „Kontrollmessung“ die Abweichung vom Sollmaß. Weicht es deutlich ab, warnt PasstScho."
+bild = "Kontrollmessung mit Abweichung"
+bild_wert = "50,2 mm · +0,4 %"
+
+[erfassung_empfindlichkeit]   # Regler „Empfindlichkeit“ im Schritt Erkennung
+titel = "Empfindlichkeit"
+satz = "Fehlt ein Teil des Werkzeugs, dreh nach rechts, dann zählen auch schwache Kanten; gehören Schatten oder Papier dazu, nach links. Den Startwert stellt PasstScho je Bild selbst ein."
+bild = "nach rechts: auch schwache Kanten"
+
+[erfassung_luecken]   # Regler „Lücken schließen“ in „Erweiterte Einstellungen“
+titel = "Lücken schließen"
+satz = "Unterbricht eine Spiegelung die Kante, fehlt dort ein Stück. Nach rechts überbrückt der Regler breitere Lücken, schließt aber auch schmale Einschnitte am Werkzeug."
+bild = "nach rechts: Lücke in der Kante zu"
+
+[erfassung_helligkeit]   # Schalter „Helligkeitsbereich als Werkzeug“, Zeile „Bereich“ mit Pipette und die Leiste
+titel = "Helligkeitsbereich als Werkzeug"
+satz = "Was so hell ist wie der Bereich zwischen den Fahnen, zählt als Werkzeug, etwa Chrom. Fahnen ziehen oder mit der „Pipette“ über die Stelle im Bild streichen."
+bild = "Chrom im Bereich zählt als Werkzeug"
+
+[erfassung_innen]   # Schalter „Innenkonturen (Löcher) ausgeben“
+titel = "Innenkonturen (Löcher)"
+satz = "Gibt auch Löcher im Werkzeug als eigene Kontur aus, etwa das Auge eines Ringschlüssels. Für Taschen im Einsatz meist nicht nötig."
+bild = "Loch als eigene Kontur"
+
+[erfassung_uebertragen]   # Knopf „Einstellungen auf alle Objekte übertragen“
+titel = "Auf alle Objekte übertragen"
+satz = "Die Regler des gewählten Werkzeugs gelten danach für alle Werkzeuge. Eigene Regler der anderen fallen dabei weg."
+bild = "Regler eines Werkzeugs für alle"
+
+[erfassung_umriss]   # Regler „Umriss vereinfachen“ im Schritt Kontur
+titel = "Umriss vereinfachen"
+satz = "Nach rechts füllt der Umriss Spalte und Einbuchtungen bis zu dieser Breite, er wird dabei nur größer. Am Anschlag liegt er wie ein Gummiband um das Werkzeug, bei „Aus“ bleibt er wie erkannt."
+bild = "nach rechts: Spalt zu, bis zum Gummiband"
+
+[erfassung_toleranz]   # Regler „Toleranz“ im Schritt Kontur
+titel = "Toleranz"
+satz = "So weit darf der Umriss von der gemessenen Kante abweichen. Nach links folgt er der Kante genauer und braucht mehr Punkte, nach rechts wird er gröber und kommt mit weniger aus."
+bild = "nach rechts: weniger Punkte"
+
+[erfassung_offset]   # Regler „Offset“ im Schritt Kontur
+titel = "Offset"
+satz = "Nach rechts mehr Spiel rundum nach außen, für den Export als DXF oder SVG. In die Bibliothek geht die Kontur ohne Offset, im Einsatz hat jede Tasche ihren eigenen."
+bild = "nach rechts: mehr Spiel rundum"
+
+[erfassung_darstellung]   # Umschalter „Darstellung“ mit „Polygon“ und „Geometrie“
+titel = "Darstellung"
+satz = "„Geometrie“ legt Geraden und Kreisbögen an die Kontur, Rundungen bleiben rund. „Polygon“ legt einen Linienzug mit Ecken darauf."
+bild_polygon = "Polygon"
+bild_geometrie = "Geometrie"

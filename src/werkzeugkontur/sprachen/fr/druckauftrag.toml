@@ -1,0 +1,134 @@
+# Français. Vorlage: ../de/druckauftrag.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Hinweise zum Drucker (drucken.py)
+[hinweis]
+einfarbig_boden = "{drucker} imprime en une couleur : pas de couche de couleur dans le fond des logements."
+einfarbig_schrift = "{drucker} imprime en une couleur : le texte rempli est imprimé en creux."
+# Wo der Farbwechsel liegt, eingesetzt als {wo} in farbwechsel_m600 und farbwechsel_bambu
+wo_oberkante = "à hauteur du bord supérieur"
+wo_hoehe = "à {hoehe} mm (première couche au-dessus du bord supérieur)"
+farbwechsel_m600 = "Changement de couleur M600 {wo}."
+farbwechsel_bambu = "Dans Bambu Studio, placez manuellement le changement de filament {wo}."
+keine_schrift_oben = "Pas de texte en relief sur la surface : sans changement de couleur."
+lippe_zweite_farbe = "À partir du changement de couleur, la lèvre d'empilage est aussi imprimée dans la deuxième couleur."
+schrift_grundfarbe = "Le texte en relief dans les logements ou sur les formes reste dans la couleur de base."
+# {hoehen}: „21,2, 25,4“ (mm)
+hoehen_verschieden = "Les inserts demandent le changement de couleur à des hauteurs différentes ({hoehen} mm) ; écrit sans changement de couleur. Imprimez-les séparément pour que chacun ait son changement."
+# {objekte}: Namen der Objekte mit „, “
+ab_hoehe = "À partir de {hoehe} mm, tout est imprimé dans la deuxième couleur, y compris {objekte}."
+# Farbwechsel im Dialog: „„Name“: <Hinweis>“
+farbwechsel_teil = "« {name} » : {hinweis}"
+turm_verschieben = "Dans Bambu Studio, le bac se trouve à l'emplacement de la tour de nettoyage. Déplacez-y le bac ou la tour, ou disposez à nouveau (touche A)."
+turm_verschieben_teile = "Dans Bambu Studio, les pièces se trouvent à l'emplacement de la tour de nettoyage. Déplacez-y les pièces ou la tour, ou disposez à nouveau (touche A)."
+turm_kein_platz = "Il n'y a pas de place pour la tour de nettoyage à côté du bac. Dans Bambu Studio, rendez la tour plus étroite ou divisez le bac."
+turm_kein_platz_teile = "Il n'y a pas de place pour la tour de nettoyage à côté des pièces. Dans Bambu Studio, rendez la tour plus étroite ou répartissez les pièces sur plusieurs plateaux."
+
+# Druckbett (drucken.py)
+[bett]
+# {drucker}: Name mit Druckbett, aus bett.drucker
+drucker = "{name} ({breite} × {tiefe} mm)"
+teilen_links = "couper sur la ligne de grille après {k} des {n} unités depuis la gauche ({k} + {rest})"
+teilen_vorne = "couper sur la ligne de grille après {k} des {n} unités depuis l'avant ({k} + {rest})"
+passt_nicht = "« {name} » ({breite} × {tiefe} mm) ne tient pas sur le plateau {drucker}."
+# {vorschlag}: teilen_links oder teilen_vorne
+vorschlag = " Proposition : dans le slicer, {vorschlag} ; aucun logement à cet endroit."
+kein_vorschlag = " Aucune ligne de grille sans logement ne permet de faire tenir les deux parties sur le plateau ; coupez manuellement dans le slicer."
+trotzdem = " Le fichier est écrit malgré tout."
+# K1, K2 …: Nummern der Kacheln
+kachel_passt_nicht = "La tuile {kachel} ne tient pas sur le plateau {drucker}."
+kacheln_passen_nicht = "Les tuiles {kacheln} ne tiennent pas sur le plateau {drucker}."
+
+# Schnelldruck (drucken.py)
+[schnelldruck]
+keine_kachel_hier = "Aucune tuile de la plaque de base à cet endroit."
+keine_grundplatte = "Le tiroir n'a pas de plaque de base."
+gedruckt_wird = "impression de K{nummer}"
+alle = "toutes sont imprimées"
+# {welche}: gedruckt_wird oder alle
+geschnitten = { one = "Plaque de base découpée pour {drucker} : {n} tuile, {welche}.", other = "Plaque de base découpée pour {drucker} : {n} tuiles, {welche}." }
+# Name eines Objekts in der 3MF (im Slicer sichtbar); {einheiten}: „2 × 3“ (wird im ganzen Namen zu „2x3“)
+objekt_kachel = "{name} Tuile K{nummer} {einheiten}"
+# Name aus mehreren Teilen: „Ratsche und 2 weitere“ (auch im Dateinamen)
+und_weitere = { one = "{name} et {n} autre", other = "{name} et {n} autres" }
+nichts = "Rien à imprimer."
+
+# Slicer (drucken.py)
+[slicer]
+fehlt = "{slicer} introuvable pour « {drucker} »{wo}. Indiquez le chemin sous Options › Imprimantes (roue dentée en haut à droite)."
+startet_nicht = "Impossible de lancer {slicer} : {fehler}"
+ordner_fehler = "Impossible d'ouvrir le dossier : {fehler}"
+geoeffnet = "Ouvert dans {slicer}."
+
+# Einlagen und Labels in eigener Datei <name>_einlagen.<format> (drucken.py, S102, Block 131)
+[einlagen]
+# {teile}: teile; {dateien}: Dateinamen mit „, “
+geschrieben = "Incrustations et étiquettes ({teile}) dans un fichier à part : {dateien}"
+teile = { one = "{n} pièce", other = "{n} pièces" }
+# einfarbiger Drucker; {hinweis}: druckauftrag.hinweis.farbwechsel_m600 bzw. farbwechsel_bambu
+labels_farbwechsel = "Étiquettes : {hinweis}"
+# einfarbiger Drucker, Einlagen und Labels in einer Datei: ein Farbwechsel gilt für die ganze Platte
+einfarbig_gemischt = "Les incrustations s'impriment avant le changement de couleur, donc dans la couleur des plaques d'étiquette. Pour des incrustations dans la couleur du texte, imprimer incrustations et étiquettes séparément."
+# zweifarbiger Drucker mit PrusaSlicer: das Filament je Teil steht nur für Bambu Studio in der Datei
+prusa_extruder = "Dans PrusaSlicer, attribuer les incrustations et le texte des étiquettes au deuxième extrudeur."
+# Block 135: zweifarbige Einlage (Schrift in der Grundfarbe, Einlage in der zweiten)
+prusa_extruder_schrift = "Dans PrusaSlicer, attribuer les incrustations et le texte des étiquettes au deuxième extrudeur, le texte des incrustations au premier."
+prusa_extruder_schrift_ohne_label = "Dans PrusaSlicer, attribuer les incrustations au deuxième extrudeur, le texte des incrustations au premier."
+prusa_extruder_ohne_label = "Dans PrusaSlicer, attribuer les incrustations au deuxième extrudeur."
+zweifarbig_einfarbig = "L'incrustation est bicolore et demande une imprimante multicolore, {drucker} imprime en une couleur. Imprimer le fichier des incrustations sur une imprimante multicolore ou choisir « en creux »."
+# {breite}, {tiefe}: Rahmen aller Teile in mm; {drucker}: druckauftrag.bett.drucker
+zu_gross = "Incrustations et étiquettes occupent {breite} × {tiefe} mm et ne tiennent pas sur {drucker}. Les répartir sur plusieurs plateaux dans le slicer."
+# {name}: Einsatz oder Datei; der Bin ist trotzdem geschrieben
+fehler = "{name} : incrustations et étiquettes non écrites : {fehler}"
+
+# Dialog „Drucken“ (gui_drucken.py)
+[dialog]
+titel = "Imprimer"
+eins = "Écrire « {name} » en 3MF et l'ouvrir dans le slicer"
+mehrere = { one = "Écrire {n} pièce dans un 3MF avec objets séparés et l'ouvrir dans le slicer", other = "Écrire {n} pièces dans un 3MF avec objets séparés et l'ouvrir dans le slicer" }
+drucker_zugang = "Imprimante"
+hinweise_zugang = "Remarques sur l'impression"
+ablage = "Stockage : {pfad}"
+# Knöpfe
+drucken = "Imprimer"
+abbrechen = "Annuler"
+
+# Meldungen in der Statuszeile (gui_drucken.py)
+[meldung]
+nichts_gewaehlt = "Rien n'est sélectionné pour l'impression."
+nicht_gedruckt = "Non imprimé : {fehler}"
+objekte = { one = "{n} objet", other = "{n} objets" }
+geschrieben = "{datei} écrit ({objekte}, {drucker})."
+
+# Stückliste und Druckauftrag (gui_druckauftrag.py)
+[stueckliste]
+titel = "Nomenclature {titel}"
+zugang = "Nomenclature"
+# Knopf
+auftrag = "Créer un travail d'impression…"
+auftrag_tipp = "Écrire tuiles, inserts et nomenclature dans un dossier (S54)"
+schliessen = "Fermer"
+
+[auftrag]
+titel = "Créer un travail d'impression"
+drucker_frage = "Imprimante (plateau pour les tuiles, couleurs des inserts) :"
+format_frage = "Format des tuiles et des inserts (3MF : inserts bicolores à deux corps) :"
+ordner_titel = "Dossier du travail d'impression"
+gerechnet = "Calcul du travail d'impression…"
+abbrechen = "Annuler"
+# {was}: Teil aus der Stückliste („Werkstatt-S1-2: Kachel 1 von 4“)
+schritt = "{was} ({i} sur {n})…"
+stueckliste = "Écriture de la nomenclature…"
+fehlgeschlagen = "Échec du travail d'impression : {fehler}"
+
+[ergebnis]
+titel = "Travail d'impression écrit"
+dateien_zugang = "Fichiers du travail d'impression"
+# Knopf je Datei
+slicer = "Ouvrir dans le slicer"
+slicer_tipp = "Ouvrir {datei} dans {slicer} ({drucker})"
+ordner = "Ouvrir le dossier"
+ordner_tipp = "Ouvrir {ordner} dans l'Explorateur"
+schliessen = "Fermer"
+kein_drucker = "Aucune imprimante sélectionnée."
+ordner_geoeffnet = "{ordner} ouvert."

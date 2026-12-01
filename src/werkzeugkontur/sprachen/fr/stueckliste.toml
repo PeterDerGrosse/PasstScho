@@ -1,0 +1,99 @@
+# Français. Vorlage: ../de/stueckliste.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Zahlen mit Komma bzw. Punkt setzt das Programm. Trenner und Dezimalzeichen der CSV folgen der Sprache.
+
+# Datum hinter „Stand“; {tag} und {monat} zweistellig, {jahr} vierstellig
+datum = "{tag}/{monat}/{jahr}"
+
+# Kurztext für Eigenschaften und Statuszeile: „4 Kacheln, 5 Einsätze, 48 Magnete, 0 Schrauben“
+[kurz]
+kacheln = { one = "{n} tuile", other = "{n} tuiles" }
+einsaetze = { one = "{n} insert", other = "{n} inserts" }
+magnete = { one = "{n} aimant", other = "{n} aimants" }
+schrauben = { one = "{n} vis", other = "{n} vis" }
+# Trenner zwischen den vier Teilen
+trenner = ", "
+
+# Bemerkung zu einem Einsatz (Teile werden mit „, “ verbunden)
+[bemerkung]
+platziert = "{platziert} sur {anzahl} placés"
+ueberstand = "Débord {ueberstand}"
+zweifarbig = "bicolore"
+schrift_hoch = "avec texte en relief de {hoehe} mm"
+einsatz_fehlt = "insert absent"
+werkzeuge_fehlen = { one = "{n} outil absent de la bibliothèque", other = "{n} outils absents de la bibliothèque" }
+
+# Arten von Magneten und Schrauben; {d}, {t}: Durchmesser und Tiefe in mm
+[befestigung]
+magnete = "Aimants pour trous {d} × {t} mm"
+senkkopf = "Vis à tête fraisée pour perçage {d} mm (fraisure {senkung} mm)"
+schrauben = "Vis pour trous {d} × {t} mm"
+
+[problem]
+ohne_innenmass = "{schublade} : sans largeur ni profondeur intérieures, pas de plaque de base."
+kein_feld = "{schublade} : aucune zone Gridfinity d'au moins une unité, pas de plaque de base."
+einsatz_fehlt = "L'insert {kennung} n'existe pas (ou plus) ou est illisible ; il manque dans le travail d'impression."
+werkzeuge_fehlen = "Dans l'insert « {name} », des outils manquent dans la bibliothèque, leurs logements aussi : {werkzeuge}"
+
+[titel]
+# Anzeige einer Schublade, wenn kein Bestand da ist
+schublade = "{ort} › Armoire {schrank} › Tiroir {nummer}"
+schubladen = { one = "{n} tiroir", other = "{n} tiroirs" }
+
+# Stückliste als Text (Dialog und .txt); Überschriften in Großbuchstaben
+[text]
+kopf = "Nomenclature {titel}"
+stand = "Version du {datum}"
+zusammen = "Total : {kurz}"
+grundplatten = "PLAQUES DE BASE"
+keine_grundplatte = "{titel} : pas de plaque de base"
+grundplatte = "{titel} : {kacheln}, {variante}, {hoehe} mm de haut"
+loecher_magnete = { one = "{n} aimant", other = "{n} aimants" }
+loecher_schrauben = { one = "{n} vis", other = "{n} vis" }
+# {einheiten}: „4,6 × 3“, „E“ steht für Einheiten (fr: U für unités); {mass}: „180 × 120 mm“; {loecher}: „, 16 Magnete“ oder leer
+kachel = "Tuile {nummer} (zone {feld}) : {einheiten} U, {mass}{loecher}"
+einsaetze = "INSERTS"
+keine = "aucun"
+# hinter der Zeile eines Einsatzes bei mehreren Schubladen; {schubladen}: „S1 (2), S2 (1)“
+in_schubladen = " dans {schubladen}"
+je_stueck = ", par pièce {was}"
+befestigung = "AIMANTS ET VIS"
+befestigung_zeile = "{art} : {n} (plaques de base {platte}, inserts {einsatz})"
+filament = "FILAMENT approx. : {gramm} PLA ({dichte} g/cm³, volume des corps, donc un maximum à remplissage complet ; le slicer calcule plus précisément)"
+probleme = "PROBLÈMES"
+
+# CSV-Datei: Kopfzeile und Werte der Spalte „Art“
+loecher_anhang = ", {loecher}"
+einsatz_zeile = "{anzahl} × {name}, {groesse}"
+bemerkung = " ({bemerkung})"
+[csv]
+art = "Type"
+schublade = "Tiroir"
+teil = "Pièce"
+groesse = "Taille"
+mass = "Dimensions"
+anzahl = "Quantité"
+magnete = "Aimants"
+schrauben = "Vis"
+datei = "Fichier"
+bemerkung = "Remarque"
+grundplatte = "Plaque de base"
+einsatz = "Insert"
+filament = "Filament"
+kachel = "Tuile {nummer} zone {feld}"
+einheiten = "{einheiten} U"
+summen = "Plaques de base {platte}, inserts {einsatz}"
+filament_teil = "PLA approx., maximum à remplissage complet"
+dichte = "Densité {dichte} g/cm³"
+
+# Druckauftrag: Fortschritt und Ergebnis
+[auftrag]
+kachel_fortschritt = "{praefix} : tuile {i} sur {n}"
+einsatz_fortschritt = "Insert {name}"
+stueckliste_fortschritt = "Nomenclature"
+grundplatte_fehler = "Plaque de base {praefix} : {fehler}"
+abgebrochen = { one = "Travail d'impression interrompu, {n} fichier dans {ordner}.", other = "Travail d'impression interrompu, {n} fichiers dans {ordner}." }
+ergebnis = { one = "Travail d'impression : {n} fichier dans {ordner}", other = "Travail d'impression : {n} fichiers dans {ordner}" }
+filament = ", filament approx. {gramm}"
+probleme = { one = "{n} problème : {fehler}", other = "{n} problèmes : {fehler}" }

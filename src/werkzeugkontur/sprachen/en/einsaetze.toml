@@ -1,0 +1,137 @@
+# English. Vorlage: ../de/einsaetze.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Libraries: tab Inserts (gui_einsaetze.py) and converting old standard bins into inserts
+# (standardbins_umwandeln.py, without Qt).
+# An “insert” is a printed Gridfinity bin with pockets for tools; “bin” and “standard bin” stay as
+# technical terms (see glossary).
+
+[aktion]
+# buttons of the toolbar and entries in the context menu
+oeffnen = "Open"
+oeffnen_tipp = "Edit the insert in Insert (also double-click)"
+drucken = "Print …"
+drucken_tipp = "Write the marked inserts as 3MF and open them in the slicer (quick print)"
+loeschen = "Delete …"
+loeschen_tipp = "Delete the file together with its preview image. Undo with Ctrl+Z."
+duplizieren = "Duplicate"
+duplizieren_tipp = "Create a copy with a new ID in the Einsätze folder. Undo with Ctrl+Z."
+kopie_exportieren = "Export copy …"
+kopie_exportieren_tipp = "Write the insert as a JSON copy to another location"
+# right-click on a row under “Tools” or “Located in”
+werkzeug_zeigen = "Show tool"
+schublade_zeigen = "Show drawer"
+
+[suche]
+platzhalter = "Search: name, note and contained tools"
+tipp = "Several words, all must match: the insert or a tool in it"
+zugang = "Search inserts"
+
+[liste]
+zugang = "Inserts"
+leer = "No inserts yet.\n\nIn Insert, place tools in a bin and save, or start here with “New”.\n“Import …” brings inserts from elsewhere into the folder."
+kein_treffer = "No insert matches the search."
+# number of tools in an insert
+werkzeuge = { one = "{n} tool", other = "{n} tools" }
+# line under the name: “Tags: red, blue”
+tags = "Tags: {tags}"
+# status bar on the right
+anzahl = { one = "{n} insert", other = "{n} inserts" }
+# “2 of 5 inserts”: {gesamt} is the text from `anzahl`
+gefiltert = "{gezeigt} of {gesamt}"
+mit_ordner = "{anzahl} · folder {ordner}"
+
+[ueberstand]
+# badge of an insert that extends beyond its footprint (short)
+abzeichen = "Overhang"
+# with dimension, e.g. “Overhang: right 17.5 mm”
+mit_mass = "Overhang: {mass}"
+tipp = "The insert extends beyond its footprint; change it in Insert"
+
+[detail]
+titel = "Insert"
+name = "Name"
+name_tipp = "Name of the insert. The file name stays as it is. Undo with Ctrl+Z."
+bemerkung = "Note"
+bemerkung_platzhalter = "Free text, for example what the insert is meant for"
+tags = "Tags"
+tags_tipp = "Free keywords for filtering and searching. Undo with Ctrl+Z."
+tag_feld_tipp = "Choose a tag or type a new one, Enter adds it."
+werkzeuge = "Tools"
+werkzeuge_zugang = "Contained tools"
+werkzeuge_tipp = "Click shows the tool in the Tools tab"
+liegt_in = "Located in"
+liegt_in_tipp = "Click shows the drawer in the Drawers tab"
+anklicken = "Click an insert."
+kein_bild = "No preview image"
+# “2 × 1 × 3 units  ·  4 tools”; {masse}: bin size in units, {werkzeuge}: text from liste.werkzeuge
+masse = "{masse} units  ·  {werkzeuge}"
+werkzeug_weg_tipp = "The tool {kennung} no longer exists in the library"
+keine_werkzeuge = "No tools"
+keine_schublade = "Not in any drawer."
+# line under “Tools”; {menge} is empty or “2 × ”
+werkzeug = "{menge}{name}"
+werkzeug_menge = "{anzahl} × "
+werkzeug_fehlt = "{menge}{name} – missing from the library"
+werkzeug_fehlt_alt = "{menge}{name} – missing from the library (old version)"
+
+[meldung]
+name_leer = "The name cannot be empty."
+werkzeug_fehlt = "The tool {kennung} is missing from the library."
+# {name}: name of the step from [schritt]
+ging_nicht = "{name} failed: {fehler}"
+rueckgaengig = "Undo: {name}."
+wiederholt = "Redo: {name}."
+nichts_rueckgaengig = "Nothing to undo."
+nichts_wiederholen = "Nothing to redo."
+gibt_es_nicht_mehr = "the insert {kennung} no longer exists"
+umbenannt = "Renamed to “{name}”. Undo with Ctrl+Z."
+bemerkung = "Note saved. Undo with Ctrl+Z."
+tags = "Tags of “{name}”: {tags}. Undo with Ctrl+Z."
+tags_keine = "Tags of “{name}”: none. Undo with Ctrl+Z."
+nicht_geloescht = "Not deleted."
+geloescht = "“{name}” deleted. Undo with Ctrl+Z."
+angelegt = "“{name}” created ({datei}). Undo with Ctrl+Z."
+gleiche_kennung = "A copy in the Einsätze folder would have the same ID. Choose a location outside it."
+export_fehler = "Export failed: {fehler}"
+kopie_geschrieben = "Copy written: {ziel}"
+drucken_nur_hauptfenster = "Printing only works in the main window."
+
+# confirmation when deleting; the parts are joined with blank lines
+[loeschen]
+titel = "Delete insert"
+frage = "Delete insert “{name}”?"
+# below, one line per drawer “• Workshop › Cabinet 2 › Drawer 3”
+liegt_in = "It is located in:"
+dateien = "The file {datei} and its preview image will be removed. Undo with Ctrl+Z while the program is running."
+
+# names of the steps in the history (appear in “Undo: …” and “… failed”)
+[schritt]
+umbenennen = "Rename"
+bemerkung = "Note"
+tags = "Tags"
+loeschen = "Delete"
+duplizieren = "Duplicate"
+
+# “Export copy …” via the export dialog
+[kopie]
+titel = "Export copy"
+format = "Insert file"
+format_hinweis = "Copy with preview image, not in the Einsätze folder"
+
+# converting old standard bins (standardbins_umwandeln.py)
+[standardbins]
+# name of the new insert: “Bin 2×1×3 2×1” (width×depth×height in units, then compartments), then deviations
+name = "Bin {breite}×{tiefe}×{hoehe} {faecher_x}×{faecher_y}"
+name_merkmale = "{name}, {merkmale}"
+ohne_lippe = "no lip"
+umgewandelt = { one = "{n} standard bin converted into an insert.", other = "{n} standard bins converted into inserts." }
+unlesbar = "Standard bin {kennung} cannot be read and stays unchanged in the drawer."
+fehler = "Standard bin {kennung} could not be converted: {fehler}"
+schreiben = "The drawers could not be written: {fehler}"
+
+# holes in the base, as a deviation in the name (magnet holes are standard and do not appear there)
+[standardbins.loecher]
+magnete = "magnet holes"
+schrauben = "screw holes"
+beides = "magnet and screw holes"
+ohne = "no holes"

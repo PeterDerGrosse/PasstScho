@@ -1,0 +1,25 @@
+# English. Vorlage: ../de/vorschau3d.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# 3D preview of the insert (gui_vorschau3d.py).
+
+# Header: space is tight (it helps set the minimum window width), rather shorter than the German
+titel = "3D PREVIEW"
+zuruecksetzen = "Reset view"
+zuruecksetzen_tipp = "Start view at an angle from above, whole bin in view (also double-click)"
+zugang = "3D preview of the insert"
+# Controls hint at the bottom of the view
+bedienung = "Left: rotate · Click an edge to select the opening · Wheel: zoom · Right: pan"
+rechnet = "computing …"
+rechnet_erster_start = "computing … (first start loads the geometry kernel)"
+fehlgeschlagen = "Preview failed: {fehler}"
+nicht_verfuegbar = "3D view not available: {fehler}"
+shader_fehler = "Shaders could not be compiled: {fehler}"
+rueckfall = "Mesh kernel failed ({fehler}); preview from the exact model."
+prozess_abgestuerzt = "The 3D preview process crashed; the next change restarts it."
+
+# Overlay at the top of the view (netz3d.py): units width × depth × height, outer size in mm, total height
+[beschriftung]
+mass = "{breite} × {tiefe} × {hoehe} · {aussen_breite} × {aussen_tiefe} mm · {gesamthoehe} mm high"
+# with overhang: {text} as mass, {seiten} e.g. "front 3.0 mm, left 2.0 mm"
+mit_ueberstand = "{text} · Overhang {seiten}"
+seite = "{seite} {mm} mm"

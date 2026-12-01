@@ -1,0 +1,12 @@
+# Español. Vorlage: ../de/sicherung.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Datum und Uhrzeit, z. B. 27/11/2026 14:05; {tag}, {monat}, {stunde}, {minute} zweistellig, {jahr} vierstellig
+datum_zeit = "{tag}/{monat}/{jahr} {stunde}:{minute}"
+hauptordner_fehlt = "La carpeta principal {ordner} no existe."
+# Wird in den Einstellungen gemerkt und beim nächsten Start gezeigt (in der Sprache von damals)
+fehlgeschlagen = "La copia de seguridad en el destino {nummer} falló el {datum}: {fehler}"
+unzulaessiger_pfad = "El ZIP contiene una ruta no permitida: {pfad}"
+kein_ordner = "{ordner} no es una carpeta."
+nicht_leer = "La carpeta {ordner} no está vacía. Elige una carpeta nueva y vacía."
+nicht_lesbar = "No se puede abrir {datei}: {fehler}"
+entpacken_fehlgeschlagen = "No se pudo descomprimir en {ordner}: {fehler}"

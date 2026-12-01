@@ -1,0 +1,270 @@
+# Français. Vorlage: ../de/hilfekarten.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+#
+# Je Karte: titel (14 px, fett), satz (13 px, bricht auf 272 px Breite um) und die Bildtexte der Grafik.
+# Bildtexte (bild…) stehen in der Grafik 280 × 150 px, 11 px Inter, mittig. Sie dürfen höchstens 272 px breit sein,
+# der Test test_sprache.py misst das je Sprache. Lieber kürzen als quetschen.
+# bild_name ist ein Beispiel-Werkzeugname in 18 px halbfett.
+
+[magnete]
+titel = "Trous d'aimant"
+satz = "Des logements ronds pour aimants sont créés dans la base du bac. Le diamètre et la profondeur se règlent à côté."
+bild = "Fond vu de dessous, deux unités"
+
+[schrauben]
+titel = "Trous de vis"
+satz = "Des perçages étroits dans la base pour visser le bac. Ils sont centrés dans les trous d'aimant, les deux se combinent. Le diamètre et la profondeur se règlent à côté."
+bild = "Fond vu de dessous : vis au centre de l'aimant"
+
+[lochmuster]
+titel = "Motif de trous"
+satz = "Chaque unité reçoit quatre trous, ou seulement les quatre coins du bac entier."
+bild_alle = "quatre par unité"
+bild_ecken = "coins du bac seulement"
+
+[ueberstand]
+titel = "Débord"
+satz = "Le bac dépasse de la grille, ici vers la droite. Le logement reste en place. C'est possible pour chacun des quatre côtés, 0 signifie pas de débord ; vous choisissez le dessous pour chaque côté."
+bild = "pointillés : grille · le logement reste"
+
+[zweifarbig]
+titel = "Fond coloré"
+satz = "Le fond du logement reçoit une fine couche d'une deuxième couleur. « intégré » l'imprime avec la deuxième buse dans le bac, « en incrustation » comme pièce à part à poser, ce qui marche avec toute imprimante. Le texte dans le fond passe dans l'incrustation. Avec « rempli bicolore », l'incrustation demande une imprimante multicolore, avec « en creux », non. L'épaisseur se règle à côté. Cela s'applique à tous les inserts."
+bild = "Coupe du logement"
+bild_schicht = "Couche de couleur"
+
+[lippe]
+titel = "Lèvre d'empilage"
+satz = "Une lèvre sur le bord supérieur. Le bac suivant s'y emboîte et ne glisse pas."
+bild = "Vue de côté, deux bacs empilés"
+
+[boden]
+titel = "Fond"
+satz = "Épaisseur minimale sous le logement le plus profond, au-dessus de la base. En hauteur automatique, le bac est assez haut ; en hauteur fixe, la vérification signale les logements trop profonds. « alléger » évide le fond sous les surfaces sans logement et économise de la matière."
+bild = "Coupe du logement"
+
+[offset]
+titel = "Offset"
+satz = "Le logement est un peu plus grand que l'outil sur tout le pourtour. L'outil a du jeu et ne coince pas. La valeur vaut pour tous, modifiable par outil."
+
+[fase]
+titel = "Chanfrein"
+satz = "L'arête du logement est biseautée. L'outil se pose et se retire plus facilement. Modifiable par ouverture : cliquez sur l'arête."
+bild = "Coupe du bord du logement"
+
+[steg]
+titel = "Paroi minimale"
+satz = "Plus petite distance entre deux logements et jusqu'à la paroi extérieure. Si des logements sont plus proches, la vue de dessus colore l'endroit en rouge ; rien n'est déplacé."
+
+[griffmulde]
+titel = "Encoche de préhension (G)"
+satz = "Un creux au bord du logement pour saisir l'outil avec les doigts. Dans la vue de dessus, tirez par-dessus le bord ; un clic place une encoche ronde. Alt+clic sur une encoche saisit l'outil en dessous."
+
+[schnitt]
+titel = "Ligne de coupe (L)"
+satz = "La ligne divise le logement ; clic droit ou Entrée la termine. Un clic sur une partie en fait une zone dont vous décalez la hauteur, par exemple plus haute pour servir d'appui à un manche."
+bild = "Vue de côté : la zone est plus haute"
+
+[kreis]
+titel = "Cercle (K)"
+satz = "Un logement rond, par exemple pour des embouts ou des ronds. Tirez depuis le centre ; un clic place le diamètre standard."
+
+[rechteck]
+titel = "Rectangle (E)"
+satz = "Un logement rectangulaire. La taille, le rayon des coins et la rotation se règlent ensuite. « Côtés égaux » en fait un carré."
+
+[langloch]
+titel = "Oblong (O)"
+satz = "Un logement à bouts arrondis, adapté aux pièces longues et étroites comme des clés ou des crayons."
+
+[sechskant]
+titel = "Hexagone (H)"
+satz = "Un logement hexagonal, par exemple pour des écrous ou des embouts."
+
+[anordnen]
+titel = "Disposer"
+satz = "Place les outils de façon compacte, tourne par pas de 90° et ne fait jamais de miroir. Avec « auto », le bac devient aussi petit que possible. Ctrl+Z annule la proposition."
+bild = "rotation par pas de 90°, jamais de miroir"
+
+[text]
+titel = "Texte (T)"
+satz = "Un clic place un texte. Dans ou à côté d'un logement, il porte le nom de l'outil et se déplace avec lui."
+bild = "porte le nom de l'outil voisin"
+bild_name = "Pince"
+
+[code]
+titel = "Code (D)"
+satz = "Un clic dans ou à côté d'un logement place un code Data Matrix avec les données catalogue de cet outil."
+bild = "Données catalogue de l'outil en Data Matrix"
+
+[faecher]
+titel = "Compartiments égaux"
+satz = "Redivise l'intérieur en compartiments égaux, par exemple 3 × 2. Cela remplace toutes les cloisons."
+bild = "3 × 2 compartiments, remplace les cloisons"
+
+[scoop]   # Seite „Fach“ im Reiter Auswahl und Rechtsklick ins Fach (Block 136)
+titel = "Scoop"
+satz = "Rampe arrondie sur une paroi du compartiment : les petites pièces glissent dessus quand on les saisit. Rayon jusqu'à la hauteur et la demi-largeur du compartiment."
+bild = "Rampe sur la paroi, les pièces glissent"
+
+[lage]
+titel = "Position"
+satz = "Position du centre de l'outil, en mm depuis le centre du bac. Faire glisser dans la vue de dessus ou utiliser les flèches donne le même résultat."
+bild = "x vers la droite, y vers le haut, en mm"
+
+[drehung]
+titel = "Rotation"
+satz = "Fait tourner l'outil autour de son centre. R tourne de 90° dans le sens antihoraire, Maj+R dans le sens horaire."
+bild = "sens antihoraire, autour du centre"
+
+[spiegeln]
+titel = "Miroir"
+satz = "Retourne l'outil en miroir s'il doit être posé à l'envers dans le logement (S)."
+bild = "pour les outils posés à l'envers"
+
+[einsatz_standard]
+titel = "Définir par défaut"
+satz = "Les nouveaux inserts commencent avec ces réglages : lèvre, trous, fond, logements et texte. Taille, hauteur, débord et nom restent propres à chaque insert."
+bild = "les nouveaux inserts reprennent ces réglages"
+
+[rast_raster]
+titel = "Grille"
+satz = "Le centre d'un élément déplacé saute au point de grille le plus proche ; l'origine est le centre du bac. La liste à côté règle la taille, 42/4 divise l'unité de 42 mm en quatre. Verrouillé avec « Taille automatique ». Alt sans aimant."
+bild = "Le centre s'aimante aux points de grille"
+
+[rast_fluchten]
+titel = "Repères d'alignement"
+satz = "Bords et centres s'aimantent aux bords et centres des autres éléments ; deux logements gardent la paroi minimale. Une ligne pointillée montre à quoi il s'aimante. Alt sans aimant."
+bild = "Bords et centres alignés"
+
+[rast_mitte]
+titel = "Axes médians"
+satz = "Le centre d'un élément déplacé s'aimante aux axes médians du bac. Verrouillé avec « Taille automatique ». Alt sans aimant."
+bild = "Centre sur l'axe médian du bac"
+
+[rast_abstaende]
+titel = "Espacement égal"
+satz = "Un élément s'aimante quand son écart au voisin égale celui d'une autre paire ou quand il est centré entre deux voisins. Des flèches de cote montrent la valeur. Alt sans aimant."
+bild = "même écart que la paire voisine"
+
+# Block 131 (S99 bis S101)
+[spiel]
+titel = "Jeu"
+satz = "L'incrustation est plus petite que son évidement dans le bac de cette valeur sur tout le pourtour, pour se poser sans forcer. Le même jeu vaut pour les étiquettes et les trous des ergots."
+bild = "Coupe : incrustation dans son évidement"
+bild_spalt = "Jeu"
+
+[zapfen]   # Werkzeug in der Zeichenleiste und Knopf „Zapfen automatisch“
+titel = "Ergot (Z)"
+satz = "Petits picots sous l'incrustation qui entrent dans des trous du bac pour qu'elle ne glisse pas. Un clic dans une surface colorée en place un, aussi dans un bac à compartiments. Là où il ne peut pas tenir, le clic ne place rien et la barre d'état dit pourquoi. « Ergots automatiques » en place deux par incrustation."
+bild = "Coupe : les ergots entrent dans les trous"
+
+[label_separat]
+titel = "Étiquette séparée"
+satz = "Les textes et codes vont sur une étiquette à part, dans un logement plat du bac. L'étiquette s'imprime à plat, le texte en relief dessus. Cela s'applique à tous les textes et codes de l'insert."
+bild = "Coupe : étiquette dans son logement"
+
+[form_hoehe]   # Block 136: Feld „Höhe“ der Form, vertieft oder erhöhend
+titel = "Hauteur de la forme"
+satz = "Négative, la forme est en creux ; positive, elle forme un socle, par exemple un cylindre pour accrocher une clé plate. Sur un outil, elle se mesure depuis le fond du logement, dans un bac à compartiments depuis le fond du compartiment. Là, un socle monte jusqu'au bord supérieur des cloisons et il reste 0,8 mm de fond sous un creux. Libre dans un bac plein, une forme ne va que vers le bas."
+bild = "Coupe d'un compartiment"
+bild_sockel = "Socle"
+bild_tiefe = "en creux"
+
+[eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
+titel = "Échelle personnalisée"
+satz = "Tracez un segment sur une cote connue, p. ex. une règle, et saisissez sa longueur. Plus le segment est long, plus la mesure est précise."
+bild = "Segment sur la règle · saisir la longueur"
+bild_laenge = "100 mm"
+
+# Block 135 (UI9): Erfassung, Werkzeugleiste (Karte rechts vom Knopf), Pinselgröße über dem Bild und die Zeilen der
+# Schritte Maßstab, Erkennung und Kontur im Seitenfeld. Bei Reglern sagt der Satz, in welche Richtung man dreht.
+[erfassung_zeiger]   # Knopf „Zeiger“ der Werkzeugleiste
+titel = "Pointeur (V)"
+satz = "Un clic sélectionne un outil, les réglages ne valent alors que pour lui. Un double-clic l'exclut de l'export ou l'y inclut de nouveau."
+bild = "Clic : sélection · double-clic : exclusion"
+
+[erfassung_pinsel]   # Knopf „Pinsel“ der Werkzeugleiste
+titel = "Pinceau (B)"
+satz = "S'il manque un morceau, par exemple à cause d'un reflet, peignez-le en vert comme outil avec le bouton gauche. Le bouton droit efface les traits de pinceau."
+bild = "Peindre le morceau manquant"
+
+[erfassung_messen]   # Knopf „Messen“ der Werkzeugleiste
+titel = "Mesurer (M)"
+satz = "Tracez un segment dans l'image, sa longueur en mm s'affiche à côté avec Δx et Δy. Un clic droit sur le segment ouvre un menu, Échap les supprime tous."
+bild = "Tracer un segment · longueur en mm"
+bild_wert = "158,0 mm"
+
+[erfassung_feinschliff]   # Knopf „Kontur“ der Werkzeugleiste (Feinschliff)
+titel = "Contour (F)"
+satz = "Finition à la main : cliquez sur l'outil et faites glisser les points du contour terminé. Le contour reste ainsi, même si vous changez ensuite les réglages."
+bild = "Glisser un point · le contour suit"
+
+[erfassung_pinselgroesse]   # Regler „Pinselgröße“ über dem Bild (nur beim Pinsel)
+titel = "Taille du pinceau"
+satz = "Rayon du pinceau et de la gomme. Vers la gauche pour les bords fins, vers la droite pour les grandes surfaces."
+bild = "À droite : trait plus large"
+
+[erfassung_bezug]   # Auswahl „Bezug“ im Schritt Maßstab
+titel = "Référence"
+satz = "D'où vient l'échelle. La feuille A4 redresse aussi une photo oblique ; avec le carré de calibrage et l'échelle personnalisée, la photo doit être prise à la verticale."
+bild = "A4 : la photo oblique est redressée"
+
+[erfassung_sollmass]   # Zeile „Quadrat Sollmaß“ mit „Neu wählen“
+titel = "Cote du carré"
+satz = "La longueur réelle du côté du carré de calibrage, le plus souvent 50 mm. Si la détection a pris la mauvaise surface sombre, cliquez sur « Choisir », puis sur le bon carré."
+bild = "Longueur du côté du carré"
+bild_mass = "50 mm"
+
+[erfassung_kontrolle]   # Schalter „Kalibrierquadrat als Kontrolle messen“ und Zeile „Kontrollmessung“
+titel = "Carré de calibrage comme contrôle"
+satz = "Mesure aussi le carré de calibrage et affiche sous « Mesure de contrôle » l'écart à la cote nominale. Si l'écart est net, PasstScho avertit."
+bild = "Mesure de contrôle avec écart"
+bild_wert = "50,2 mm · +0,4 %"
+
+[erfassung_empfindlichkeit]   # Regler „Empfindlichkeit“ im Schritt Erkennung
+titel = "Sensibilité"
+satz = "S'il manque une partie de l'outil, poussez le réglage vers la droite, les arêtes faibles comptent alors aussi ; si des ombres ou le papier en font partie, vers la gauche. PasstScho règle lui-même la valeur de départ pour chaque image."
+bild = "À droite : aussi les arêtes faibles"
+
+[erfassung_luecken]   # Regler „Lücken schließen“ in „Erweiterte Einstellungen“
+titel = "Combler les lacunes"
+satz = "Si un reflet interrompt l'arête, il manque un morceau à cet endroit. Vers la droite, le réglage comble des lacunes plus larges, mais ferme aussi les entailles étroites de l'outil."
+bild = "À droite : lacune de l'arête comblée"
+
+[erfassung_helligkeit]   # Schalter „Helligkeitsbereich als Werkzeug“, Zeile „Bereich“ mit Pipette und die Leiste
+titel = "Plage de luminosité de l'outil"
+satz = "Ce qui est aussi clair que la plage entre les curseurs compte comme outil, par exemple le chrome. Glissez les curseurs ou passez la « Pipette » sur l'endroit voulu dans l'image."
+bild = "Le chrome dans la plage compte comme outil"
+
+[erfassung_innen]   # Schalter „Innenkonturen (Löcher) ausgeben“
+titel = "Contours intérieurs (trous)"
+satz = "Sort aussi les trous de l'outil comme contour à part, par exemple l'œil d'une clé polygonale. Le plus souvent inutile pour les logements de l'insert."
+bild = "Trou comme contour à part"
+
+[erfassung_uebertragen]   # Knopf „Einstellungen auf alle Objekte übertragen“
+titel = "Appliquer à tous les objets"
+satz = "Les réglages de l'outil sélectionné valent ensuite pour tous les outils. Les réglages propres des autres disparaissent."
+bild = "Les réglages d'un outil pour tous"
+
+[erfassung_umriss]   # Regler „Umriss vereinfachen“ im Schritt Kontur
+titel = "Simplifier le contour"
+satz = "Vers la droite, le contour remplit fentes et creux jusqu'à cette largeur ; il ne fait que grandir. En butée, il entoure l'outil comme un élastique ; sur « non », il reste tel que détecté."
+bild = "À droite : fente fermée, jusqu'à l'élastique"
+
+[erfassung_toleranz]   # Regler „Toleranz“ im Schritt Kontur
+titel = "Tolérance"
+satz = "Écart maximal du contour par rapport à l'arête mesurée. Vers la gauche, il suit l'arête de plus près avec plus de points ; vers la droite, il devient plus grossier et en demande moins."
+bild = "À droite : moins de points"
+
+[erfassung_offset]   # Regler „Offset“ im Schritt Kontur
+titel = "Offset"
+satz = "Vers la droite, plus de jeu tout autour vers l'extérieur, pour l'export en DXF ou SVG. Le contour entre dans la bibliothèque sans offset ; dans l'insert, chaque logement a le sien."
+bild = "À droite : plus de jeu tout autour"
+
+[erfassung_darstellung]   # Umschalter „Darstellung“ mit „Polygon“ und „Geometrie“
+titel = "Représentation"
+satz = "« Géométrie » ajuste des droites et des arcs de cercle au contour, les arrondis restent ronds. « Polygone » y pose une polyligne avec des angles."
+bild_polygon = "Polygone"
+bild_geometrie = "Géométrie"

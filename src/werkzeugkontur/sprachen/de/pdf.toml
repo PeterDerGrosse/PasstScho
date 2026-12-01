@@ -1,0 +1,19 @@
+# PDF im Maßstab 1:1 (einsatz_pdf.py). Quelle Deutsch.
+# Die Texte stehen klein auf jeder Seite neben den Prüflinealen; je Zeile höchstens etwa so lang wie das Deutsche.
+
+# Hinweis neben dem Lineal, drei Zeilen; {laenge}: Länge der Lineale in mm
+pruef_zeile1 = "Maßstab 1:1, mit 100 % drucken,"
+pruef_zeile2 = "nicht an die Seite anpassen."
+pruef_zeile3 = "Beide Lineale messen genau {laenge} mm."
+# Vorgabe für den Titel, wenn der Einsatz keinen Namen hat
+titel = "Einsatz"
+# Kopfzeile jeder Seite; {seite}: „A1“
+kopf = "{titel} · Seite {seite} ({nummer} von {anzahl})"
+nicht_anlegbar = "PDF {datei} ließ sich nicht anlegen"
+
+# Nachbarseiten in der Kopfzeile: „rechts A2“, „unten B1“; {seite}: Name der Nachbarseite
+[nachbar]
+links = "links {seite}"
+rechts = "rechts {seite}"
+oben = "oben {seite}"
+unten = "unten {seite}"

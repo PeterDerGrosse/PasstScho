@@ -1,0 +1,47 @@
+# 中文. Vorlage: ../de/ueber.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Dialog „Über PasstScho“, Lizenzen der Bibliotheken und schwebende Hinweise (gui_ueber.py, Block 138).
+
+[dialog]
+titel = "关于 PasstScho"
+version = "版本 {version}"
+copyright = "© 2026 Peter Roth (PeterDerGrosse)"
+lizenz = "自由软件，采用 GNU 通用公共许可证第 3 版或更高版本（GPL-3.0-or-later）。"
+lizenz_link = "GPLv3 许可证文本"
+github_link = "GitHub 上的源代码和下载"
+kofi = "PasstScho 免费使用。如果觉得有用，可以通过 Ko-fi 支持后续开发。"
+kofi_zugang = "在 Ko-fi 上支持"
+kofi_tipp = "在浏览器中打开 ko-fi.com/U4Y02BCIKA"
+suchen = "立即检查新版本"
+suchen_tipp = "向 GitHub 查询最新发布版本，不发送任何个人数据"
+sucht = "正在检查…"
+neu = "PasstScho {version} 已发布。"
+aktuell = "PasstScho 已是最新版本。"
+nicht_erreichbar = "无法连接 GitHub。请稍后再试。"
+download = "前往下载页面"
+lizenzen = "开源库许可证…"
+lizenzen_tipp = "PasstScho 中所有库和字体的名称、版本和许可证"
+schliessen = "关闭"
+
+[lizenzen]
+titel = "开源库许可证"
+einleitung = "PasstScho 使用以下自由库和字体。许可证文本位于程序文件夹的“lizenzen”目录中。"
+name = "名称"
+version = "版本"
+lizenz = "许可证"
+link = "链接"
+unbekannt = "见许可证文本"
+baustein = "{name}（属于 {paket}）"
+schrift = "{name}（字体）"
+link_tipp = "双击在浏览器中打开该页面"
+
+# Schwebende Hinweise unten rechts im Hauptfenster (nicht modal)
+[hinweis]
+netz = "PasstScho 每天在 GitHub 上检查一次是否有新版本。只发送这一请求，不发送任何个人数据。可在“选项 › 常规”中关闭。"
+netz_ok = "知道了"
+netz_optionen = "选项…"
+neu = "PasstScho {version} 已发布。"
+download = "前往下载页面"
+schliessen = "关闭"
+spende = "喜欢 PasstScho 吗？可以在 Ko-fi 上请杯咖啡，支持后续开发。"
+spende_aus = "不再显示"

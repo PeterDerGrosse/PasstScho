@@ -1,0 +1,28 @@
+# Español. Vorlage: ../de/erkennung.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+[warnung]
+quadrat_nicht_wiedergefunden = "No se encontró el cuadrado de calibración en la imagen escalada."
+kein_blatt = "No se encontró ninguna hoja A4. Corregida con el cuadrado de calibración: solo rotación y escala, sin perspectiva."
+blattrand = "La herramienta {nr} toca el borde de la hoja; ahí el contorno queda cortado."
+quadrat_beruehrt = "La herramienta {nr} toca el cuadrado de calibración; ahí el contorno es poco fiable."
+kein_werkzeug = "No se detectó ninguna herramienta. Sube la sensibilidad o pinta la herramienta con el pincel."
+# {abweichung} mit Vorzeichen, z. B. „+2,3“
+quadrat_misst = "El cuadrado de calibración mide {ist} mm en lugar de {soll} mm ({abweichung} %). Revisa las esquinas de la hoja o el cuadrado."
+
+# Zeile „Entzerrung“ in der Erfassung
+[info]
+quadrat = "Cuadrado de calibración {soll} mm, solo escala, sin corrección de perspectiva"
+blatt = "Hoja DIN A4 {breite} × {hoehe} mm"
+rueckfall = "Alternativa: rotación y escala a partir del cuadrado de calibración"
+# Eigener Maßstab (F60); {laenge} in mm, {px_pro_mm} Pixel des Fotos je mm, z. B. „13,52“
+strecke = "Escala propia: tramo {laenge} mm, {px_pro_mm} px/mm en la foto, sin corrección de perspectiva"
+ohne_massstab = "Escala propia: aún sin escala, foto sin cambios"
+
+# Fehler beim Laden eines Bilds (Meldung „Bild nicht verwendbar“)
+[fehler]
+weder_blatt_noch_quadrat = "No se encontró ni la hoja ni el cuadrado de calibración: {fehler}"
+kein_quadrat = "No se encontró ningún cuadrado de calibración en la imagen."
+kein_viereck = "El cuadrado de calibración no se puede aproximar como cuadrilátero."
+transformation = "Falló la transformación a partir del cuadrado de calibración."
+massstab_unplausibel = "Escala no plausible: la imagen saldría demasiado grande o demasiado pequeña. Revisa la longitud del tramo."

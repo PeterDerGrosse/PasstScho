@@ -1,0 +1,443 @@
+# Français. Vorlage: ../de/schublade.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Bedient gui_schublade.py (Bereich Schublade) und die Modelle dazu: schubladenplan.py (Tabellen seite, plan),
+# kacheln.py (variante, kacheln), gridfinity.py (gridfinity) und gridmass.py (gridmass).
+# „E“ ist die Abkürzung für Einheit (Rastermaß 42 mm), „K“ für Kachel. „Senkrecht“ heißt: die Wand läuft von vorne
+# nach hinten, „waagrecht“: von links nach rechts (Draufsicht, vorne ist unten). Inspektor rechts 380 px breit.
+# fr: „U“ für unité; „K“ bleibt, weil drucken.py die Kachelnummern fest als „K1“ schreibt. Wand = cloison.
+
+# Maße eines Rechtecks: „296,5 × 272 mm“
+mass = "{breite} × {tiefe} mm"
+# Name einer Schublade, deren Platz (Ort, Schrank, Nummer) nicht bekannt ist
+name_ohne_platz = "Tiroir"
+
+# Überschriften im Inspektor (Großbuchstaben wie im Entwurf); {feld} und {wand} sind Kennungen wie F1, W2
+[titel]
+schublade = "TIROIR"
+wand_werkzeug = "CLOISON"
+feld = "ZONE {feld}"
+wand = "CLOISON {wand}"
+
+# Mitte, solange nichts zu planen ist
+[leer]
+keine_schublade = "Aucun tiroir ouvert.\n\nDans l'onglet Bibliothèques › Tiroirs, double-cliquez sur un tiroir ou choisissez-en un en haut."
+ohne_mass = "Ce tiroir n'a pas encore de dimensions intérieures.\n\nSaisissez la largeur et la profondeur à droite pour pouvoir le planifier."
+
+# Aktionsleiste oben
+[leiste]
+wahl_zugang = "Tiroir"
+wahl_tipp = "Choisir le tiroir à planifier"
+keine_schubladen = "Aucun tiroir"
+schublade_waehlen = "Choisir un tiroir…"
+speichern = "Enregistrer"
+speichern_tipp = "Enregistrer dimensions intérieures et plan du tiroir (Ctrl+S)"
+exportieren = "Exporter…"
+exportieren_tipp = "Exporter les plaques de base par tuile en STL, 3MF ou STEP avec liste d'impression (S44)"
+druckauftrag = "Travail d'impression…"
+druckauftrag_tipp = "Écrire tuiles, inserts et nomenclature dans un dossier (S53, S54)"
+# Name der Schublade neben den Knöpfen, mit ungespeicherten Änderungen
+geaendert = "{schublade} · modifié"
+
+# Schwebende Modusleiste über der Draufsicht (Knöpfe, kurz halten)
+[modus]
+auswahl = "Sélection"
+auswahl_tipp = "Sélectionner et déplacer (V)"
+wand = "Cloison"
+wand_tipp = "Tracer une cloison (W)"
+umschalten = "Basculer la zone"
+umschalten_tipp = "Basculer la zone entre Gridfinity et libre (F)"
+
+[modus_status]
+auswahl = "Sélection : cliquer une zone ou cloison, tirer la cloison par la poignée (Alt : sans aimant), double-clic : cote exacte, clic près du bord : grille alignée."
+wand = "Cloison : choisir Verticale ou Horizontale à droite, cliquer dans la zone ; s'aimante sur des unités entières, puis retour à Sélection. Échap annule."
+umschalten = "Basculer la zone : un clic fait passer une zone de Gridfinity à libre et inversement. Échap : retour à Sélection."
+
+# Liste der Einsätze links (232 px breit)
+[liste]
+titel = "INSERTS"
+suchen = "Rechercher"
+suchen_zugang = "Recherche dans les inserts"
+zugang = "Inserts"
+platzieren_hinweis = "Glisser dans la vue de dessus, s'aimante sur des cellules entières ; R ou clic droit tourne, Suppr libère"
+# Eintrag mit Zählung: „Ratschen  ·  1 von 2 platziert“
+eintrag = "{name}  ·  {zaehlung}"
+
+# Beschriftung in der Draufsicht (kurz, steht mitten im Feld)
+[zeichnung]
+frei = "libre · {breite} × {tiefe} mm"
+einheiten = "{nx} × {ny} U"
+einheiten_frei = "{nx} × {ny} U · {frei} U libres"
+# Nummer einer Kachel der Grundplatte
+kachel = "K{nummer}"
+
+[zugang]
+draufsicht = "Vue de dessus du tiroir"
+
+# Arten eines Felds
+[art]
+gridfinity = "Gridfinity"
+frei = "libre"
+
+# Lage des Rasters im Feld (Auswahl im Inspektor)
+[ausrichtung.x]
+anfang = "aligné à gauche"
+mittig = "centré"
+ende = "aligné à droite"
+
+[ausrichtung.y]
+anfang = "aligné à l'avant"
+mittig = "centré"
+ende = "aligné à l'arrière"
+
+# Inspektor: Schublade
+[schublade]
+ort = "Lieu"
+schrank = "Armoire"
+nummer = "Numéro"
+platz_tipp = "Le lieu, l'armoire et le numéro se modifient dans l'onglet Bibliothèques › Tiroirs."
+innenmass = "Dimensions intérieures en mm (0 = vide)"
+# drei Felder nebeneinander, Beschriftung darüber (je ~100 px)
+breite = "Largeur"
+breite_zugang = "Largeur intérieure"
+breite_tipp = "Largeur intérieure en mm, 0 signifie vide"
+tiefe = "Profondeur"
+tiefe_zugang = "Profondeur intérieure"
+tiefe_tipp = "Profondeur intérieure en mm, 0 signifie vide"
+hoehe = "Hauteur"
+hoehe_zugang = "Hauteur intérieure utile"
+hoehe_tipp = "Hauteur intérieure utile en mm, 0 signifie vide"
+# steht im Eingabefeld, wenn der Wert 0 ist
+leer = "vide"
+info_ohne_mass = "Saisissez la largeur et la profondeur : une zone Gridfinity couvrant tout le tiroir est alors créée."
+# {felder} und {waende} sind die Einträge anzahl_felder und anzahl_waende, {zaehlung} etwa „1 von 2 platziert“
+info = "{felder}, {waende}, inserts {zaehlung}. Un clic sur une zone, une cloison ou un insert affiche ses propriétés."
+anzahl_felder = { one = "{n} zone", other = "{n} zones" }
+anzahl_waende = { one = "{n} cloison", other = "{n} cloisons" }
+
+# Inspektor: Gruppe Grundplatte (Beschriftung links 110 px)
+[grundplatte]
+titel = "Plaque de base"
+variante = "Variante"
+variante_zugang = "Variante de la plaque de base"
+variante_tipp = "Fine, avec trous d'aimant ou avec fraisures pour vis (S43)"
+spiel = "Jeu aux parois"
+spiel_tipp = "Jeu entre la plaque de base et la paroi, par côté (S40)"
+magnet_d = "Diamètre aimant"
+magnet_d_tipp = "Diamètre des trous d'aimant"
+magnet_t = "Profondeur aimant"
+magnet_t_tipp = "Profondeur des trous d'aimant"
+schraube_d = "Diamètre vis"
+schraube_d_tipp = "Diamètre du perçage"
+senkung_d = "Diamètre fraisure"
+senkung_d_tipp = "Diamètre de la fraisure en haut (90°)"
+magnet = "Aimant Ø, prof."
+schraube = "Vis Ø, fraisure"
+# {kacheln} etwa „4 Kacheln“, {bett} etwa „325 × 320 mm“
+zusammenfassung = "{kacheln}, {hoehe} mm de haut, plateau {bett}"
+kachel_zeile = "K{nummer} : {einheiten} U, {mass}"
+bett_tipp = "{drucker}. Réglable dans les Options (roue dentée en haut à droite)."
+
+# Inspektor: Gruppe Stückliste
+[stueckliste]
+titel = "Nomenclature"
+anzeigen = "Afficher la nomenclature…"
+anzeigen_tipp = "Nomenclature du tiroir : tuiles, inserts, aimants, vis (S53)"
+
+# Inspektor: Feld
+[feld]
+art = "Type"
+art_zugang = "Type de zone"
+raster_x = "Grille gauche–droite"
+raster_y = "Grille avant–arrière"
+groesse = "Taille"
+einheiten = "Unités"
+teilzellen = "Cellules partielles"
+frei = "Surface libre"
+frei_ohne_raster = "zone libre, sans grille"
+keine_einsaetze = "n'accepte pas d'inserts"
+ganze_einheiten = "{nx} × {ny} unités entières"
+tipp = "Diviser : choisissez « Cloison » en haut, « Verticale » ou « Horizontale » à droite et cliquez dans la zone, ou clic droit dans la zone ; la cloison se déplace ensuite par sa poignée. Un clic près d'un bord de la zone y aligne la grille, un second la recentre. Cellules partielles en bleu, chacune avec un logement coupé au bord."
+
+# Wände: Werkzeug, Inspektor, Gründe
+[wand]
+hinweis = "Choisissez Verticale ou Horizontale, puis cliquez dans la zone qui doit recevoir la cloison."
+unterteilen_tipp = "Diviser : choisissez « Cloison » (W) en haut, « Verticale » ou « Horizontale » à droite et cliquez dans la zone (ou clic droit dans la zone : « Cloison verticale ici » ou « Cloison horizontale ici »)."
+verlauf = "Sens"
+verlauf_x = "de l'avant vers l'arrière"
+verlauf_y = "de gauche à droite"
+abstand = "Distance"
+abstand_x = "Distance depuis la gauche"
+abstand_y = "Distance depuis l'avant"
+lage_zugang = "Position de la cloison"
+felder = "Zones"
+entfernen = "Supprimer la cloison"
+entfernen_tipp = "Supprimer la cloison (Suppr) ; possible seulement avec une seule zone de chaque côté"
+# Dialog zum genauen Maß (Doppelklick auf eine Wand)
+lage_titel = "Position de la cloison"
+abfrage_x = "Distance de la cloison depuis la gauche en mm ({von} à {bis}) :"
+abfrage_y = "Distance de la cloison depuis l'avant en mm ({von} à {bis}) :"
+
+# Symbolknöpfe des Werkzeugs Wand (Text unter dem Symbol, ~80 px)
+[wand.kurz]
+x = "Verticale"
+y = "Horizontale"
+
+[wand.tipp]
+x = "Cloison verticale (de l'avant vers l'arrière) : cliquez ensuite dans la zone, là où elle doit aller. Elle s'aimante là où une partie fait un nombre entier d'unités (Alt : mm entiers). Ensuite l'outil est désélectionné"
+y = "Cloison horizontale (de gauche à droite) : cliquez ensuite dans la zone, là où elle doit aller. Elle s'aimante là où une partie fait un nombre entier d'unités (Alt : mm entiers). Ensuite l'outil est désélectionné"
+
+[wand.knopf_tipp]
+x = "Placer une cloison verticale dans la zone (de l'avant vers l'arrière)"
+y = "Placer une cloison horizontale dans la zone (de gauche à droite)"
+
+# Warum eine Wand im Feld nicht geht
+[wand.grund]
+kein_feld = "Aucune zone à cet endroit."
+nur_lesen = "Le plan provient d'un programme plus récent et ne peut pas être modifié."
+zu_schmal_x = "La zone est trop étroite. Une cloison demande au moins {mm} mm de chaque côté, la zone doit donc faire au moins {feld_mm} mm de large."
+zu_schmal_y = "La zone est trop étroite. Une cloison demande au moins {mm} mm de chaque côté, la zone doit donc faire au moins {feld_mm} mm de profondeur."
+
+# Inspektor: Einsatz
+[einsatz]
+groesse = "Taille"
+hoehe = "Hauteur"
+drehung = "Rotation"
+lage = "Position"
+anzahl = "Dans le tiroir"
+ueberstand = "Débord"
+groesse_wert = "{breite} × {tiefe} U ({aussen})"
+unbekannt = "inconnue"
+hoehe_nutzbar = "{hoehe}, utile {mm} mm"
+drehung_getauscht = "{drehung}° (largeur et profondeur inversées)"
+lage_wert = "Zone {feld}, cellule {i} depuis la gauche, {j} depuis l'avant, {nb} × {nt} U"
+ueberstand_wert = "{ueberstand} (sur les côtés de l'insert)"
+ueberstand_keiner = "aucun"
+befund_rot = "En rouge : {befunde}."
+befund_hinweis = "Remarque : {befunde}."
+drehen = "Tourner de 90°"
+drehen_tipp = "Tourner dans le sens antihoraire (R ou clic droit)"
+designer = "Ouvrir dans l'éditeur d'insert"
+designer_tipp = "Modifier l'insert dans la section Insert"
+ueberstand_vorschlagen = "Proposer un débord…"
+ueberstand_tipp = "Reprendre la place jusqu'à la cloison, au bord ou au voisin comme débord de l'insert"
+raeumen = "Libérer l'emplacement"
+raeumen_tipp = "Libérer l'emplacement (Suppr) : l'exemplaire reste dans le tiroir, mais n'est plus placé"
+heraus = "Retirer du tiroir"
+heraus_tipp = "Libérer l'emplacement et réduire de un le nombre dans le tiroir"
+
+# Rechtsklickmenü der Draufsicht und Tastenaktionen
+[menue]
+drehen = "Tourner de 90°"
+entfernen = "Retirer"
+abbrechen = "Annuler"
+drucken = "Imprimer…"
+wand_lage = "Position de la cloison…"
+# {art} ist ein Eintrag der Tabelle art
+feld_art = "Zone {art}"
+buendig_hier = "Aligner sur ce bord"
+grundplatten = "Exporter les plaques de base…"
+
+[menue.raster.x]
+anfang = "Grille alignée à gauche"
+mittig = "Grille centrée (gauche–droite)"
+ende = "Grille alignée à droite"
+
+[menue.raster.y]
+anfang = "Grille alignée à l'avant"
+mittig = "Grille centrée (avant–arrière)"
+ende = "Grille alignée à l'arrière"
+
+[menue.wand_hier]
+x = "Cloison verticale ici"
+y = "Cloison horizontale ici"
+
+[menue.wand_hier_tipp]
+x = "Insérer une cloison verticale à l'endroit du clic"
+y = "Insérer une cloison horizontale à l'endroit du clic"
+
+[menue.wand_hier_geht_nicht]
+x = "Cloison verticale impossible : {grund}"
+y = "Cloison horizontale impossible : {grund}"
+
+# Statuszeile unter der Draufsicht; das Programm hängt die Teile mit „ · “ aneinander
+[status]
+felder = { one = "{n} zone", other = "{n} zones" }
+gridfinity_frei = "{gridfinity} Gridfinity, {frei} libres"
+grundplatte = "Plaque de base {kacheln}"
+einheiten = { one = "{n} unité entière", other = "{n} unités entières" }
+einheiten_frei = { one = "{n} unité entière, {frei} libres", other = "{n} unités entières, {frei} libres" }
+platziert = { one = "{n} insert placé", other = "{n} inserts placés" }
+rot = { one = "{n} insert en rouge", other = "{n} inserts en rouge" }
+spiel = "Jeu aux parois {mm} mm par côté"
+# Einsatz beim Ziehen; danach folgt die Drehung („90°“)
+geist = "{name} : zone {feld}, cellule {i}, {j}"
+
+# Namen der Schritte für Rückgängig und Wiederholen („Rückgängig: Wand einziehen.“)
+[schritt]
+innenmass = "Dimensions intérieures"
+grundplatte = "Plaque de base"
+wand_einziehen = "Insérer une cloison"
+wand_verschieben = "Déplacer la cloison"
+wand_genau = "Positionner la cloison"
+wand_entfernen = "Supprimer la cloison"
+feld_umschalten = "Basculer la zone"
+ausrichtung = "Alignement"
+einsatz_platzieren = "Placer l'insert"
+einsatz_verschieben = "Déplacer l'insert"
+einsatz_verschieben_drehen = "Déplacer et tourner l'insert"
+einsatz_drehen = "Tourner l'insert"
+platz_raeumen = "Libérer l'emplacement"
+herausnehmen = "Retirer du tiroir"
+
+# Meldungen in der Statuszeile des Hauptfensters
+[meldung]
+schublade_fehlt = "Ce tiroir n'existe plus."
+geoeffnet = "{schublade} ouvert."
+rueckgaengig = "Annulé : {schritt}."
+nichts_rueckgaengig = "Rien à annuler."
+wiederholt = "Rétabli : {schritt}."
+nichts_wiederholen = "Rien à rétablir."
+nicht_gespeichert_neuer = "Non enregistré : le plan provient d'un programme plus récent."
+nicht_gespeichert_fehlt = "Non enregistré : ce tiroir n'existe plus."
+speichern_fehler = "Échec de l'enregistrement : {fehler}"
+gespeichert = "Enregistré : {schublade}"
+variante_unbekannt = "variante inconnue {variante}"
+ohne_mass_keine_grundplatte = "Sans largeur ni profondeur intérieures, pas de plaque de base."
+ohne_mass_nicht_planbar = "Sans largeur ni profondeur intérieures, le tiroir ne peut pas être planifié."
+keine_offen = "Aucun tiroir ouvert."
+# {probleme}: weitere Hinweise der Stückliste, kann leer sein
+nichts_zu_drucken = "Rien à imprimer : pas de plaque de base ni d'inserts. {probleme}"
+wand_eingezogen = "Cloison insérée : {etikett}. Annuler avec Ctrl+Z."
+in_feld_klicken = "Cliquez dans la zone qui doit recevoir la cloison."
+keine_wand_x = "Pas de cloison verticale : {grund}"
+keine_wand_y = "Pas de cloison horizontale : {grund}"
+richtung_waehlen = "Choisissez à droite « Verticale » ou « Horizontale », puis cliquez dans la zone."
+# {art} ist ein Eintrag der Tabelle art
+feld_jetzt = "La zone est maintenant {art}. Annuler avec Ctrl+Z."
+# {ausrichtung} ist ein Eintrag der Tabelle ausrichtung („bündig links“)
+raster = "Grille {ausrichtung}. Annuler avec Ctrl+Z."
+einsatz_fehlt = "Cet insert n'existe plus."
+nicht_platziert = "Non placé : {grund}"
+# {zaehlung} etwa „1 von 2 platziert“
+platziert = "« {name} » placé, {zaehlung}. R le tourne, annuler avec Ctrl+Z."
+gedreht = "« {name} » est maintenant à {drehung}°. Annuler avec Ctrl+Z."
+geraeumt = "Emplacement libéré, « {name} » {zaehlung}. Pour le retirer complètement : « Retirer du tiroir »."
+herausgenommen = "« {name} » est maintenant {anzahl}× dans le tiroir. Annuler avec Ctrl+Z."
+nicht_verschoben = "Non déplacé : {grund}"
+kann_nicht_liegen = "l'insert ne peut pas se trouver ici."
+nichts_druckbar = "Rien d'imprimable ici."
+drucken_nur_hauptfenster = "L'impression n'est possible que dans la fenêtre principale."
+platz = "« {name} » en zone {feld}, cellule {i}, {j}, {drehung}°. Annuler avec Ctrl+Z."
+platz_befund = "« {name} » en zone {feld}, cellule {i}, {j}, {drehung}° : {befund}. Annuler avec Ctrl+Z."
+
+# Rückfrage bei ungespeicherten Änderungen
+[rueckfrage]
+ungespeichert_titel = "Tiroir non enregistré"
+ungespeichert = "{schublade} a des modifications de plan non enregistrées. Enregistrer ?"
+speichern = "Enregistrer"
+verwerfen = "Ignorer"
+abbrechen = "Annuler"
+
+# Grundplatten exportieren (Dialog, Fortschritt, Meldungen)
+[export]
+titel = "Exporter les plaques de base"
+rechnet = "Calcul des plaques de base…"
+abbrechen = "Annuler"
+kachel_rechnet = "Calcul de la tuile {nummer} sur {n}…"
+abgebrochen = { one = "Export interrompu après {fertig} tuile sur {n}.", other = "Export interrompu après {fertig} tuiles sur {n}." }
+fehlgeschlagen = "Échec de l'export : {fehler}"
+# {variante} aus der Tabelle variante, {kacheln} etwa „4 Kacheln“, {format} STL, 3MF oder STEP
+fertig = "Plaque de base {variante} : {kacheln} en {format} et liste d'impression dans {ordner}"
+
+# Überstand vorschlagen (Rückfrage)
+[ueberstand]
+titel = "Proposer un débord"
+erst_waehlen = "Choisissez d'abord un insert placé."
+nicht_moeglich = "Aucun débord possible pour « {name} » : aucun côté n'a de place au bout des cellules entières jusqu'à 0,5 mm de la cloison, du bord ou du voisin."
+frage = "Proposition pour « {name} » (jusqu'à 0,5 mm de la cloison, du bord ou du voisin) : {vorschlag}.\nActuel : {bisher}.\n\nReprendre dans l'éditeur d'insert ? La valeur peut y être ajustée ; l'enregistrement se fait seulement là-bas."
+# steht für {bisher}, wenn der Einsatz noch keinen Überstand hat
+kein = "aucun débord"
+
+# Varianten der Grundplatte (Auswahl im Inspektor, Druckliste, Stückliste)
+[variante]
+schlank = "fine"
+magnete = "avec trous d'aimant"
+schrauben = "avec fraisures pour vis"
+
+# Seiten einer Wand oder Enden einer Achse; werden ins Etikett und in die Teilzellen eingesetzt („links 4 E + 0 mm“)
+[seite]
+links = "gauche"
+rechts = "droite"
+vorne = "avant"
+hinten = "arrière"
+
+# Meldungen des Plans (schubladenplan.py); erscheinen in der Statuszeile und als Hinweis über der Draufsicht
+[plan]
+knoten_kein_objekt = "Le nœud du plan n'est pas un objet"
+wand_ohne_achse = "Cloison {wand} sans axe valide"
+wand_ohne_lage = "Cloison {wand} sans position valide"
+knoten_unbekannt = "Le nœud du plan n'est ni une zone ni une cloison"
+knoten_ohne_kennung = "Nœud du plan sans identifiant"
+kennung_doppelt = "L'identifiant {kennung} apparaît deux fois dans le plan"
+kein_objekt = "Le plan n'est pas un objet"
+format_neuer = "Le plan au format {format} est plus récent que ce programme (format {eigenes})"
+wand_faellt_weg = "La cloison à {lage} mm ne tient pas dans les dimensions intérieures et est supprimée."
+fehlt = "{kennung} n'existe pas dans le plan."
+feld_fehlt = "La zone {feld} n'existe pas dans le plan."
+wand_fehlt = "La cloison {wand} n'existe pas dans le plan."
+achse_unbekannt = "axe inconnu {achse}"
+art_unbekannt = "type inconnu {art}"
+ausrichtung_unbekannt = "alignement inconnu {achse} : {ausrichtung}"
+wand_mindestens = "La cloison demande au moins {mm} mm de chaque côté."
+wand_traegt = "Cette cloison porte d'autres cloisons. Supprimez d'abord les cloisons d'un côté."
+spiel_bereich = "Le jeu aux parois est compris entre 0 et {mm} mm."
+# Breite eines Felds neben einer Wand: „frei 120 mm“ bzw. „4 E + 17,5 mm“ (E = Einheit)
+breite_frei = "libre {mm} mm"
+breite_einheiten = { one = "{n} U + {rest} mm", other = "{n} U + {rest} mm" }
+# Etikett einer Wand, je Seite: „links 4 E + 0 mm“; das Programm hängt beide Seiten mit „ | “ aneinander
+etikett_seite = "{seite} {breite}"
+zelle_ausserhalb = "La cellule ({i}, {j}) est hors de la grille {nx} × {ny}"
+# Teilzellen je Achse: „links 8,8 mm, rechts 8,8 mm“; das Programm hängt beide Achsen mit „ · “ aneinander
+teilzellen = "{seite_a} {rest_a} mm, {seite_b} {rest_b} mm"
+nicht_lesbar = "Plan illisible : {fehler}. Il sera remplacé à l'enregistrement."
+nicht_lesbar_neuer = "Plan illisible : {fehler}. Il reste inchangé."
+neuer_unveraendert = "Le plan provient d'un programme plus récent et reste inchangé."
+
+# Grundplatte und Kacheln (kacheln.py)
+[kacheln]
+# Maße einer Kachel: „296,5 × 272 mm“
+mass = "{breite} × {tiefe} mm"
+feld_zu_schmal = "La zone {feld} est plus étroite qu'une unité et ne reçoit pas de plaque de base."
+passt_nicht = { one = "Zone {feld} : {n} tuile ne tient pas sur le plateau {breite} × {tiefe} mm.", other = "Zone {feld} : {n} tuiles ne tiennent pas sur le plateau {breite} × {tiefe} mm." }
+# Kurztext für Inspektor und Statuszeile: „4 Kacheln“ bzw. „4 Kacheln in 2 Feldern“ ({kacheln} ist der Eintrag anzahl)
+keine = "pas de plaque de base"
+anzahl = { one = "{n} tuile", other = "{n} tuiles" }
+in_feldern = { one = "{kacheln} dans {n} zone", other = "{kacheln} dans {n} zones" }
+keine_grundplatte = "Pas de plaque de base : le tiroir n'a aucune zone Gridfinity d'au moins une unité."
+format_unbekannt = "format inconnu {format}"
+
+# Spaltenköpfe der Druckliste (CSV)
+[kacheln.spalte]
+kachel = "Tuile"
+feld = "Zone"
+einheiten = "Unités"
+breite = "Largeur mm"
+tiefe = "Profondeur mm"
+lage_links = "Position depuis gauche mm"
+lage_vorne = "Position depuis avant mm"
+spalte = "Colonne"
+zeile = "Ligne"
+variante = "Variante"
+hoehe = "Hauteur mm"
+datei = "Fichier"
+
+# Fehler beim Schreiben der 3D-Dateien (gridfinity.py)
+[gridfinity]
+stl_nicht_geschrieben = "Impossible d'écrire le STL pour {datei}"
+teil_leer = "La partie « {teil} » est vide"
+
+# Maße eines Bins (gridmass.py)
+[gridmass]
+mindestens_eine_einheit = "La largeur, la profondeur et la hauteur doivent valoir au moins 1 unité"
+hoeher_als_fuss = "Le bac doit être plus haut que la base"

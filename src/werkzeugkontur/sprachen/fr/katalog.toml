@@ -1,0 +1,70 @@
+# Français. Vorlage: ../de/katalog.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# katalogliste.py hat keine Anzeige-Texte.
+# Die Spalten der Katalog-CSV heißen in jeder Sprache Hersteller;Artikelnummer;Bezeichnung;Größe (Dateiformat).
+# Wo diese Namen in einem Text stehen, sind die Spalten der Datei gemeint: nicht übersetzen.
+
+# Meldungen beim Laden (katalog.py)
+[laden]
+nicht_lesbar = "Impossible de lire le catalogue {datei} : {fehler}"
+# {spalten}: fehlende Spalten der Datei, mit Komma getrennt (bleiben deutsch)
+kopfzeile = "En-tête de {datei} : colonne {spalten} manquante (attendu : Hersteller;Artikelnummer;Bezeichnung;Größe)"
+# {zeile}: Zeilennummer der Datei, {felder}: fehlende Spalten wie oben
+feld_fehlt = "Ligne {zeile} : {felder} manquant"
+doppelt = "Ligne {zeile} : {hersteller} {artikelnummer} en double, la première entrée s'applique"
+leer = "Le catalogue {datei} est vide, l'en-tête manque"
+
+# Fenster Werkzeugkatalog (gui_katalog.py)
+[tabelle]
+hersteller_zugang = "Filtrer par fabricant"
+suche_platzhalter = "Rechercher : référence, désignation, taille"
+alle_hersteller = "Tous les fabricants"
+
+# Spaltenköpfe der Tabelle im Fenster
+[tabelle.spalte]
+hersteller = "Fabricant"
+artikelnummer = "Référence"
+bezeichnung = "Désignation"
+groesse = "Taille"
+katalog = "Catalogue"
+
+[dialog]
+titel = "Catalogue d'outils"
+# Überschrift in Großbuchstaben (Stil der Seite)
+geladene = "CATALOGUES CHARGÉS"
+laden = "Charger un catalogue…"
+laden_tipp = "Charger un CSV avec Hersteller;Artikelnummer;Bezeichnung;Größe"
+entfernen = "Retirer"
+entfernen_tipp = "Retirer le catalogue de la liste ; les liaisons existantes sont conservées"
+speichern = "Enregistrer en CSV…"
+speichern_tipp = "Enregistrer les données catalogue de vos outils ; les catalogues chargés n'y sont pas"
+verknuepfen = "Lier à l'outil sélectionné"
+verknuepfen_tipp = "Reprendre fabricant, référence, désignation et taille (double-clic)"
+loesen = "Supprimer la liaison"
+schliessen = "Fermer"
+# Zeile der Katalogliste: „Würth   (120 Einträge)“
+katalog_zeile = { one = "{name}   ({n} entrée)", other = "{name}   ({n} entrées)" }
+# Meldung eines Katalogs: „Würth, Zeile 4: Bezeichnung fehlt“
+meldung = "{katalog}, {meldung}"
+weitere = { one = "… et {n} autre", other = "… et {n} autres" }
+kein_werkzeug = "Aucun outil sélectionné : cliquez sur un outil dans la bibliothèque."
+gewaehlt = "Sélectionné : {name} (non lié)"
+gewaehlt_verknuepft = "Sélectionné : {name}, lié à {hersteller} {artikelnummer}"
+
+# Dateidialoge
+[datei]
+laden_titel = "Charger un catalogue"
+speichern_titel = "Enregistrer le catalogue"
+filter = "Catalogue (*.csv);;Tous les fichiers (*)"
+filter_speichern = "Catalogue (*.csv)"
+# vorgeschlagener Dateiname beim Speichern (ohne Endung); wird nirgends über den Namen wieder gesucht
+eigene = "Mes outils"
+
+[meldung]
+keine_bibliothek = "La bibliothèque n'est pas chargée."
+nicht_gespeichert = "Catalogue non enregistré : {fehler}"
+# {datei}: Dateiname, {zeilen}: Text aus `zeilen`, {fehlend}: leer oder Text aus `fehlend`
+gespeichert = "Catalogue enregistré : {datei}, {zeilen}{fehlend}."
+zeilen = { one = "{n} ligne", other = "{n} lignes" }
+fehlend = { one = "; {n} outil sans fabricant, référence ou désignation est omis", other = "; {n} outils sans fabricant, référence ou désignation sont omis" }

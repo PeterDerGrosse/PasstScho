@@ -1,0 +1,13 @@
+# English. Vorlage: ../de/sicherung.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Backup messages (sicherung.py), shown in Options › Backup and at startup.
+# Date and time, e.g. 2026-11-27 14:05; {tag}, {monat}, {stunde}, {minute} two digits, {jahr} four digits (ISO order)
+datum_zeit = "{jahr}-{monat}-{tag} {stunde}:{minute}"
+hauptordner_fehlt = "The main folder {ordner} does not exist."
+# Stored in the settings and shown at the next start (in the language used back then)
+fehlgeschlagen = "Backup to target {nummer} failed on {datum}: {fehler}"
+unzulaessiger_pfad = "The ZIP contains an invalid path: {pfad}"
+kein_ordner = "{ordner} is not a folder."
+nicht_leer = "The folder {ordner} is not empty. Choose a new, empty folder."
+nicht_lesbar = "{datei} cannot be opened: {fehler}"
+entpacken_fehlgeschlagen = "Unpacking to {ordner} failed: {fehler}"

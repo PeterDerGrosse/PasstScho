@@ -1,0 +1,13 @@
+# 中文. Vorlage: ../de/sicherung.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Datum und Uhrzeit, z. B. 27.11.2026 14:05; {tag}, {monat}, {stunde}, {minute} zweistellig, {jahr} vierstellig
+datum_zeit = "{jahr}-{monat}-{tag} {stunde}:{minute}"
+hauptordner_fehlt = "主文件夹 {ordner} 不存在。"
+# Wird in den Einstellungen gemerkt und beim nächsten Start gezeigt (in der Sprache von damals)
+fehlgeschlagen = "备份到目标 {nummer} 失败（{datum}）：{fehler}"
+unzulaessiger_pfad = "ZIP 包含不允许的路径：{pfad}"
+kein_ordner = "{ordner} 不是文件夹。"
+nicht_leer = "文件夹 {ordner} 不为空。请选择一个新的空文件夹。"
+nicht_lesbar = "无法打开 {datei}：{fehler}"
+entpacken_fehlgeschlagen = "解压到 {ordner} 失败：{fehler}"

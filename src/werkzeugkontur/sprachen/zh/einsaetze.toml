@@ -1,0 +1,137 @@
+# 中文. Vorlage: ../de/einsaetze.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Bereich Bibliotheken: Reiter Einsätze (gui_einsaetze.py) und das Umwandeln alter Standard-Bins in Einsätze
+# (standardbins_umwandeln.py, ohne Qt).
+# „Einsatz“ ist ein gedruckter Gridfinity-Bin mit Taschen für Werkzeuge; „Bin“ und „Standard-Bin“ bleiben als
+# Fachbegriff stehen (siehe Glossar).
+
+[aktion]
+# Knöpfe der Leiste und Einträge im Rechtsklickmenü
+oeffnen = "打开"
+oeffnen_tipp = "在内衬页面编辑内衬（也可双击）"
+drucken = "打印…"
+drucken_tipp = "将选中的内衬写入 3MF 并在切片软件中打开（快速打印）"
+loeschen = "删除…"
+loeschen_tipp = "删除文件及其预览图。可用 Ctrl+Z 撤销。"
+duplizieren = "复制"
+duplizieren_tipp = "在 Einsätze 文件夹中创建一个带新标识的副本。可用 Ctrl+Z 撤销。"
+kopie_exportieren = "导出副本…"
+kopie_exportieren_tipp = "将内衬作为 JSON 副本写到其他位置"
+# Rechtsklick auf eine Zeile unter „Werkzeuge“ bzw. „Liegt in“
+werkzeug_zeigen = "显示工具"
+schublade_zeigen = "显示抽屉"
+
+[suche]
+platzhalter = "搜索：名称、备注和包含的工具"
+tipp = "多个词须全部匹配：内衬或其中的工具"
+zugang = "在内衬中搜索"
+
+[liste]
+zugang = "内衬"
+leer = "还没有内衬。\n\n在内衬页面把工具放进收纳盒并保存，或在这里点击“新建”开始。\n其他位置的内衬可用“导入…”放进文件夹。"
+kein_treffer = "没有符合搜索的内衬。"
+# Zahl der Werkzeuge in einem Einsatz
+werkzeuge = { other = "{n} 个工具" }
+# Zeile unter dem Namen: „Tags: rot, blau“
+tags = "标签：{tags}"
+# Statuszeile rechts
+anzahl = { other = "{n} 个内衬" }
+# „2 von 5 Einsätzen“: {gesamt} ist der Text aus `anzahl`
+gefiltert = "{gezeigt} / {gesamt}"
+mit_ordner = "{anzahl} · 文件夹 {ordner}"
+
+[ueberstand]
+# Abzeichen eines Einsatzes, der über seine Grundfläche hinausragt (kurz)
+abzeichen = "外伸"
+# mit Maß, z. B. „Überstand: rechts 17,5 mm“
+mit_mass = "外伸：{mass}"
+tipp = "内衬超出其底面范围；可在内衬页面修改"
+
+[detail]
+titel = "内衬"
+name = "名称"
+name_tipp = "内衬名称。文件名保持不变。可用 Ctrl+Z 撤销。"
+bemerkung = "备注"
+bemerkung_platzhalter = "自由文本，例如内衬的用途"
+tags = "标签"
+tags_tipp = "用于筛选和搜索的自由关键词。可用 Ctrl+Z 撤销。"
+tag_feld_tipp = "选择标签或输入新标签，按 Enter 添加。"
+werkzeuge = "工具"
+werkzeuge_zugang = "包含的工具"
+werkzeuge_tipp = "点击后在“工具”标签页中显示该工具"
+liegt_in = "所在位置"
+liegt_in_tipp = "点击后在“抽屉”标签页中显示该抽屉"
+anklicken = "点击一个内衬。"
+kein_bild = "无预览图"
+# „2 × 1 × 3 Einheiten  ·  4 Werkzeuge“; {masse}: Bin-Größe in Einheiten, {werkzeuge}: Text aus liste.werkzeuge
+masse = "{masse} 单元  ·  {werkzeuge}"
+werkzeug_weg_tipp = "库中已没有工具 {kennung}"
+keine_werkzeuge = "无工具"
+keine_schublade = "不在任何抽屉中。"
+# Zeile unter „Werkzeuge“; {menge} ist leer oder „2 × “
+werkzeug = "{menge}{name}"
+werkzeug_menge = "{anzahl} × "
+werkzeug_fehlt = "{menge}{name} – 库中缺失"
+werkzeug_fehlt_alt = "{menge}{name} – 库中缺失（旧版本）"
+
+[meldung]
+name_leer = "名称不能为空。"
+werkzeug_fehlt = "库中缺少工具 {kennung}。"
+# {name}: Name des Schritts aus [schritt]
+ging_nicht = "{name}失败：{fehler}"
+rueckgaengig = "已撤销：{name}。"
+wiederholt = "已重做：{name}。"
+nichts_rueckgaengig = "没有可撤销的操作。"
+nichts_wiederholen = "没有可重做的操作。"
+gibt_es_nicht_mehr = "内衬 {kennung} 已不存在"
+umbenannt = "已重命名为“{name}”。可用 Ctrl+Z 撤销。"
+bemerkung = "备注已保存。可用 Ctrl+Z 撤销。"
+tags = "“{name}”的标签：{tags}。可用 Ctrl+Z 撤销。"
+tags_keine = "“{name}”的标签：无。可用 Ctrl+Z 撤销。"
+nicht_geloescht = "未删除。"
+geloescht = "已删除“{name}”。可用 Ctrl+Z 撤销。"
+angelegt = "已创建“{name}”（{datei}）。可用 Ctrl+Z 撤销。"
+gleiche_kennung = "Einsätze 文件夹中的副本会有相同的标识。请选择该文件夹以外的位置。"
+export_fehler = "导出失败：{fehler}"
+kopie_geschrieben = "副本已写入：{ziel}"
+drucken_nur_hauptfenster = "只能在主窗口中打印。"
+
+# Rückfrage beim Löschen; die Teile werden mit Leerzeilen verbunden
+[loeschen]
+titel = "删除内衬"
+frage = "删除内衬“{name}”？"
+# darunter je Schublade eine Zeile „• Werkstatt › Schrank 2 › Schublade 3“
+liegt_in = "它位于："
+dateien = "文件 {datei} 及其预览图将被移除。程序运行期间可用 Ctrl+Z 撤销。"
+
+# Namen der Schritte im Verlauf (erscheinen in „Rückgängig: …“ und „… ging nicht“)
+[schritt]
+umbenennen = "重命名"
+bemerkung = "备注"
+tags = "标签"
+loeschen = "删除"
+duplizieren = "复制"
+
+# „Kopie exportieren …“ über den Export-Dialog
+[kopie]
+titel = "导出副本"
+format = "内衬文件"
+format_hinweis = "带预览图的副本，不在 Einsätze 文件夹中"
+
+# Umwandeln alter Standard-Bins (standardbins_umwandeln.py)
+[standardbins]
+# Name des neuen Einsatzes: „Bin 2×1×3 2×1“ (Breite×Tiefe×Höhe in Einheiten, dann Fächer), danach Abweichungen
+name = "收纳盒 {breite}×{tiefe}×{hoehe} {faecher_x}×{faecher_y}"
+name_merkmale = "{name}，{merkmale}"
+ohne_lippe = "无唇边"
+umgewandelt = { other = "已将 {n} 个标准收纳盒转换为内衬。" }
+unlesbar = "标准收纳盒 {kennung} 无法读取，在抽屉中保持不变。"
+fehler = "无法转换标准收纳盒 {kennung}：{fehler}"
+schreiben = "无法写入抽屉：{fehler}"
+
+# Löcher im Fuß, als Abweichung im Namen (Magnetlöcher sind Standard und erscheinen dort nicht)
+[standardbins.loecher]
+magnete = "磁铁孔"
+schrauben = "螺丝孔"
+beides = "磁铁孔和螺丝孔"
+ohne = "无孔"

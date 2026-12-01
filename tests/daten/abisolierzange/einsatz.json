@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "kennung": "7be6e8a7",
+  "name": "Abisolierzange",
+  "breite": 3,
+  "tiefe": 5,
+  "hoehe": null,
+  "lippe": true,
+  "loecher": {
+    "magnete": true,
+    "schrauben": false,
+    "magnet_durchmesser_mm": 6.5,
+    "magnet_tiefe_mm": 2.4,
+    "schraube_durchmesser_mm": 3.0,
+    "schraube_tiefe_mm": 6.0,
+    "muster": "alle"
+  },
+  "boden_mm": 2.0,
+  "tiefe_mm": null,
+  "offset_mm": 1.0,
+  "fase_mm": 0.5,
+  "steg_mm": 2.0,
+  "groesse_automatisch": true,
+  "werkzeuge": [
+    {
+      "id": "2c57b665",
+      "kennung": "c8bb2fde",
+      "x_mm": 5.932,
+      "y_mm": -1.658,
+      "drehung_grad": 0.0,
+      "gespiegelt": false,
+      "tiefe_mm": 20.0,
+      "offset_mm": null,
+      "mulden": [
+        {
+          "id": "642356cf",
+          "x1_mm": 15.1778,
+          "y1_mm": 79.6935,
+          "x2_mm": 109.1778,
+          "y2_mm": 79.6935,
+          "breite_mm": 20.0,
+          "tiefe_mm": null,
+          "rundung_mm": 3.0
+        }
+      ],
+      "formen": [],
+      "schnittlinien": [],
+      "zonen": []
+    }
+  ],
+  "mulden": [],
+  "formen": [],
+  "bemerkung": ""
+}

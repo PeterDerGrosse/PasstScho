@@ -1,0 +1,71 @@
+# 中文. Vorlage: ../de/exportdialog.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Formatnamen wie DXF, SVG, STL, 3MF, STEP bleiben im Code (Produktnamen); Hinweise und Gruppen stehen hier.
+
+[gruppe]
+formate = "格式"
+ziel = "目标"
+es_entstehen = "将生成"
+# Überschriften über Formatgruppen (Einsatz, Grundplatten)
+modell = "3D 模型"
+zeichnung = "图纸"
+einsatz_datei = "内衬文件"
+kachel = "每个分块的格式"
+
+[feld]
+ordner = "文件夹"
+ordner_zugang = "目标文件夹"
+name = "名称"
+name_zugang = "不含扩展名的文件名"
+
+[knopf]
+ordner_waehlen = "选择文件夹…"
+exportieren = "导出"
+ueberschreiben = "覆盖"
+abbrechen = "取消"
+
+[ordnerdialog]
+titel = "选择目标文件夹"
+
+[grund]
+kein_format = "请至少选择一种格式。"
+kein_name = "请输入文件名。"
+name_zeichen = '名称不能包含控制字符，也不能包含以下字符：< > : " / \ | ? *'
+keine_datei = "不会生成文件（没有可导出的内容）。"
+kein_ordner = "请选择目标文件夹。"
+ordner_relativ = "请以完整路径（含盘符）指定目标文件夹。"
+ordner_zeichen = '文件夹不能包含以下字符：< > : " | ? *'
+ordner_ist_datei = "目标文件夹是一个文件。"
+ordner_ungueltig = "目标文件夹无效。"
+
+[dateien]
+weitere = { other = "… 另有 {n} 个" }
+keine = "无文件。"
+kein_format = "无文件：未选择格式。"
+vorhanden_eine = "“{name}”已存在，将被覆盖。"
+vorhanden_mehrere = "其中 {n} 个文件已存在，将被覆盖。"
+
+[format]
+pdf = "PDF 1:1"                # Häkchen, Druck im Maßstab 1:1
+einsatz_datei = "内衬文件"
+
+# Hinweis neben bzw. unter dem Häkchen eines Formats, kurz
+[hinweis]
+erfassung_dxf = "用于 CAD 的轮廓（Fusion 360）"
+erfassung_svg = "矢量图形轮廓"
+# „Kontur“ und „Tasche“ sind die Namen der Ebenen in der Datei; sie bleiben deutsch
+kontur_ebenen = "图层“Kontur”和“Tasche”"
+stl = "打印件，文字凹刻"
+3mf = "打印件，双色，含两个实体"
+step = "用于 CAD 的精确模型，后台计算"
+draufsicht = "带凹槽的俯视图"
+pdf = "A4，带可贴放比对的校验尺"
+json = "JSON 副本，不在 Einsätze 文件夹中"
+grundplatte_stl = "适用于任何切片软件"
+grundplatte_3mf = "切片软件项目文件"
+grundplatte_step = "用于 CAD 的精确模型"
+
+[option]
+slicer = "导出后在切片软件中打开"
+slicer_hinweis = "在默认打印机的切片软件中打开 3MF"

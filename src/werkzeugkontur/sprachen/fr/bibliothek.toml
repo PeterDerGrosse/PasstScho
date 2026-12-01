@@ -1,0 +1,382 @@
+# Français. Vorlage: ../de/bibliothek.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Tag-Eingabe (gui_tags.py, auch in Einsätzen und Schubladen) sowie Export und Import ganzer Bibliotheken als ZIP
+# (bibliothek_export.py).
+# {liste} ist der Name einer Liste aus [liste] (Kategorie, Hersteller, Artikelnummer, Bezeichnung, Tag); im Deutschen
+# steht er unverändert im Satz. Sprachen mit Genus oder Kasus brauchen eventuell eine neutrale Satzstellung.
+# fr: {liste} steht deshalb meist in Klammern oder nach „Entrée … :“, damit nichts angeglichen werden muss.
+# Die Tags „neu“ und „nicht mehr verwenden“ sind Kennungen und werden (noch) nicht übersetzt; Texte, die sie nennen,
+# zeigen sie deshalb in Anführungszeichen.
+
+# Anzeige für Werkzeuge ohne Kategorie (gespeichert wird ein fester Schlüssel bzw. leer)
+ohne_kategorie = "Sans catégorie"
+# Zugangsname der Werkzeugliste
+liste_zugang = "Outils de la bibliothèque"
+
+# Namen der fünf Listen (Listen-Dialog links, in Meldungen als {liste})
+[liste]
+kategorie = "Catégorie"
+hersteller = "Fabricant"
+artikelnummer = "Référence"
+bezeichnung = "Désignation"
+tag = "Tag"
+
+# Beschriftungen der Detailfelder (Inspektor, rechts neben dem Feld, schmal) und Feldnamen in Meldungen
+[feld]
+name = "Nom"
+kategorie = "Catégorie"
+hoehe = "Hauteur"
+hersteller = "Fabricant"
+artikelnummer = "Référence"
+bezeichnung = "Désignation"
+groesse = "Taille"
+tags = "Tags"
+kategorie_tipp = "Choisir une catégorie ; une nouvelle est créée après confirmation"
+# im Höhenfeld bei 0
+hoehe_leer = "vide"
+hoehe_tipp = "Hauteur pour la profondeur du logement ; 0 : demandée au premier insert"
+hersteller_tipp = "Choisir un fabricant, nouveau après confirmation ; quatre champs catalogue vides : non lié"
+artikelnummer_tipp = "Références du fabricant ; une référence connue remplit désignation et taille"
+
+# Überschriften der Gruppen in der Werkzeugliste (werden in Großbuchstaben gezeichnet)
+[kopf]
+sitzung = "Cette session"
+weitere = "Autres outils"
+
+[leer]
+bibliothek = "La bibliothèque est encore vide.\n\nPour y ajouter des outils : dans la Capture, ouvrez une photo, choisissez un outil\n(sans sélection, tous ceux choisis pour l'export comptent) et cliquez sous la liste d'outils\nsur « Ajouter à la bibliothèque »."
+nicht_erreichbar = "La bibliothèque est inaccessible. Vérifiez le dossier ; la vue le relit dès qu'il est de nouveau disponible."
+kein_treffer = "Aucun outil ne correspond à la recherche et au filtre."
+
+# Statuszeile rechts oben
+[anzahl]
+alle = { one = "{n} outil", other = "{n} outils" }
+gefiltert = { one = "{sichtbar} sur {n} outil", other = "{sichtbar} sur {n} outils" }
+mit_ordner = "{anzahl} · Dossier {ordner}"
+
+# Standard eines Werkzeugs (Gruppe Herkunft und Standard); {liste} sind die Anzahlen darunter, mit Komma getrennt
+[standard]
+keiner = "Pas de valeurs par défaut. Dans l'insert : « Enregistrer comme défaut de l'outil »."
+text = "{liste}. Repris lors du placement."
+formen = { one = "{n} forme", other = "{n} formes" }
+schnittlinien = { one = "{n} ligne de coupe", other = "{n} lignes de coupe" }
+zonen = { one = "{n} zone", other = "{n} zones" }
+beschriftungen = { one = "{n} étiquette", other = "{n} étiquettes" }
+
+[vorschau]
+keine_kontur = "Pas de contour"
+
+[listen]
+titel = "Listes"
+hinweis = "Renommer met à jour les outils, supprimer vide le champ chez les outils (catégorie : « Sans catégorie »)."
+hersteller_zugang = "Fabricant des références"
+# in Klammern hinter einem Wert statt der Zahl der Werkzeuge
+reserviert = "réservé"
+nur_katalog = "catalogue seul"
+
+[listen.knopf]
+neu = "Nouveau…"
+umbenennen = "Renommer…"
+loeschen = "Supprimer…"
+schliessen = "Fermer"
+
+[listen.anlegen]
+titel = "Nouvelle entrée ({liste})"
+text = "Nouvelle valeur ({liste}) :"
+
+[listen.umbenennen]
+titel = "Renommer ({liste})"
+text = "Nouveau nom pour « {wert} » :"
+
+# Knöpfe der Leiste und Rechtsklickmenü (text: Knopf, max. ~22 Zeichen; tipp: Tooltip)
+[aktion.listen]
+text = "Listes…"
+tipp = "Gérer catégories, fabricants, références, désignations et tags"
+
+[aktion.katalog]
+text = "Catalogue…"
+tipp = "Charger des catalogues d'outils (CSV) et lier des entrées à l'outil sélectionné"
+
+[aktion.kontur_exportieren]
+text = "Exporter le contour…"
+tipp = "Contour en DXF et SVG avec les calques « Kontur » et « Tasche »"
+
+[aktion.loeschen]
+text = "Supprimer…"
+tipp = "Supprimer l'entrée et son dossier. Annuler avec Ctrl+Z."
+
+[aktion.foto]
+text = "Ouvrir la photo"
+tipp = "Ouvrir la photo d'origine dans la Capture (ou double-clic)"
+
+[aktion.standard_entfernen]
+text = "Supprimer les défauts"
+tipp = "Supprimer les valeurs par défaut de l'outil ; les inserts existants restent"
+
+[knopf]
+speichern = "Enregistrer"
+verwerfen = "Ignorer"
+abbrechen = "Annuler"
+
+[suche]
+platzhalter = "Rechercher : nom, catégorie, fabricant, référence, désignation, taille, tags"
+tipp = "Plusieurs mots : tous doivent correspondre. Majuscules et minuscules indifférentes."
+zugang = "Recherche dans la bibliothèque"
+
+# Umschalter, zwei schmale Segmente
+[ansicht]
+kacheln = "Vignettes"
+liste = "Liste"
+
+# Hinweisrahmen über der Liste; danach folgen die Dateien bzw. Kataloge, je eine Zeile
+[ladefehler]
+uebersprungen = { one = "{n} fichier ignoré au chargement :", other = "{n} fichiers ignorés au chargement :" }
+weitere = { one = "… et {n} autre", other = "… et {n} autres" }
+kataloge = "Catalogues non chargés :"
+
+# Inspektor rechts (380 px)
+[inspektor]
+titel = "Outil"
+anklicken = "Cliquez sur un outil\npour le modifier."
+kein_bild = "Pas d'image"
+bild_tipp = "Photo détourée de l'outil"
+kontur_tipp = "Contour enregistré, à l'échelle"
+# hinter den Maßen, mit „ · “ angehängt
+hand_kontur = "Contour manuel (avec {offset} mm d'offset)"
+innenkonturen = { one = "{n} contour intérieur", other = "{n} contours intérieurs" }
+# Platzhalter der Katalogfelder und Kurzfassung der Gruppe Katalog
+nicht_verknuepft = "non lié"
+# Kurzfassung der Gruppe Verwendet in
+stellen = { one = "{n} emplacement", other = "{n} emplacements" }
+katalog = "Catalogue"
+herkunft_standard = "Origine et défauts"
+herkunft = "Origine"
+standard = "Défauts"
+verwendet = "Utilisé dans"
+
+[herkunft]
+foto_unbekannt = "Photo inconnue"
+uebernommen = "ajouté le {datum}"
+bezug = "Référence : {bezug}"
+foto_fehlt = "Photo introuvable : {pfad}"
+kein_foto = "Aucune photo d'origine enregistrée"
+
+[verwendet]
+tipp = "Un clic affiche le tiroir ou l'insert dans son onglet"
+schublade_zeigen = "Afficher le tiroir"
+einsatz_zeigen = "Afficher l'insert"
+leer = "Dans aucun insert ni aucun tiroir."
+
+# Ungespeicherte Detailfelder (Block 108); {felder} sind Feldnamen aus [feld], mit Komma getrennt
+[entwurf]
+verwerfen_tipp = "Remettre les champs modifiés à l'état enregistré"
+speichern_tipp = "Écrire les champs modifiés dans la bibliothèque (Ctrl+S) ; une seule étape, annuler avec Ctrl+Z"
+feld_tipp = "Modifié, pas encore enregistré"
+nicht_gespeichert = "Non enregistré"
+verfallen = "L'outil n'existe plus ; les modifications non enregistrées ({felder}) sont perdues."
+
+[frage.nicht_gespeichert]
+titel = "Outil non enregistré"
+text = "« {name} » a des modifications non enregistrées ({felder}). Enregistrer ?"
+
+# Namen der Schritte im Verlauf (erscheinen als „Rückgängig: …“)
+[schritt]
+details_speichern = "Enregistrer les détails"
+umbenennen = "Renommer"
+kategorie_anlegen = "Créer une catégorie"
+kategorie = "Catégorie"
+hoehe = "Hauteur"
+tags = "Tags"
+neu_ausblenden = "Masquer « neu »"
+neu_einblenden = "Afficher « neu »"
+loeschen = "Supprimer"
+neu_erfassen = "Nouvelle capture"
+standard_entfernen = "Supprimer les défauts"
+katalog_verknuepfen = "Lier au catalogue"
+katalogdaten = "Données catalogue"
+verknuepfung_loesen = "Supprimer la liaison"
+liste_anlegen = "Nouvelle entrée ({liste})"
+liste_umbenennen = "Renommer ({liste})"
+liste_loeschen = "Supprimer ({liste})"
+
+[verlauf]
+rueckgaengig = "Annulé : {schritt}."
+wiederholt = "Rétabli : {schritt}."
+nichts_rueckgaengig = "Rien à annuler."
+nichts_wiederholen = "Rien à rétablir."
+
+# Statusmeldungen
+[meldung]
+nichts_zu_speichern = "Rien à enregistrer."
+gespeichert = "« {name} » enregistré : {felder}."
+gespeichert_kategorie = "« {name} » enregistré : {felder}. Catégorie « {kategorie} » créée."
+verworfen = "Modifications non enregistrées ignorées."
+name_leer = "Le nom ne peut pas être vide."
+erst_hersteller = "Pour une nouvelle référence, choisissez d'abord un fabricant."
+nicht_geladen = "La bibliothèque n'est pas chargée."
+# {schritt} ist ein Name aus [schritt]
+schritt_fehler = "{schritt} impossible : {fehler}"
+umbenannt = "Renommé en « {name} »."
+kategorie_angelegt = "Catégorie « {kategorie} » créée, « {name} » s'y trouve maintenant."
+kategorie_gesetzt = "« {name} » se trouve maintenant dans « {kategorie} »."
+# {hoehe} ist eine Zahl
+hoehe = "Hauteur de « {name} » : {hoehe} mm."
+hoehe_leer = "Hauteur de « {name} » : vide."
+tags = "Tags de « {name} » : {tags}."
+tags_keine = "Tags de « {name} » : aucun."
+neu_ausgeblendet = "« neu » masqué sur « {name} »."
+neu_eingeblendet = "« neu » de nouveau affiché sur « {name} »."
+nicht_geloescht = "Non supprimé."
+geloescht = "« {name} » supprimé. Annuler avec Ctrl+Z."
+nicht_mehr_da = "L'entrée n'est plus dans la bibliothèque."
+standard_entfernt = "Valeurs par défaut de « {name} » supprimées. Les inserts existants restent inchangés."
+verknuepft = "« {name} » lié à {hersteller} {artikelnummer}."
+katalog_geloescht = "Données catalogue de « {name} » supprimées."
+katalog_geaendert = "Données catalogue de « {name} » modifiées."
+verknuepfung_geloest = "Liaison de « {name} » supprimée."
+wert_angelegt = "Entrée créée : {liste} « {wert} »."
+nicht_umbenannt = "Entrée non renommée ({liste})."
+wert_umbenannt = "{liste} « {alt} » s'appelle maintenant « {neu} »."
+wert_umbenannt_werkzeuge = { one = "{liste} « {alt} » s'appelle maintenant « {neu} ». {n} outil mis à jour.", other = "{liste} « {alt} » s'appelle maintenant « {neu} ». {n} outils mis à jour." }
+nicht_geloescht_liste = "Entrée non supprimée ({liste})."
+wert_geloescht = "Entrée supprimée : {liste} « {wert} »."
+
+[rueckfrage.umbenennen]
+titel = "Renommer ({liste})"
+text = { one = "Renommer « {alt} » ({liste}) en « {neu} » ?\n\n{n} outil sera mis à jour.", other = "Renommer « {alt} » ({liste}) en « {neu} » ?\n\n{n} outils seront mis à jour." }
+
+[rueckfrage.loeschen]
+titel = "Supprimer ({liste})"
+# {ohne} ist die Anzeige von „Ohne Kategorie“
+text_kategorie = { one = "Supprimer « {wert} » ({liste}) ?\n\n{n} outil passe dans « {ohne} ».", other = "Supprimer « {wert} » ({liste}) ?\n\n{n} outils passent dans « {ohne} »." }
+text_tag = { one = "Supprimer « {wert} » ({liste}) ?\n\nLe tag sera retiré de {n} outil.", other = "Supprimer « {wert} » ({liste}) ?\n\nLe tag sera retiré de {n} outils." }
+text_feld = { one = "Supprimer « {wert} » ({liste}) ?\n\nLe champ {liste} sera vidé pour {n} outil.", other = "Supprimer « {wert} » ({liste}) ?\n\nLe champ {liste} sera vidé pour {n} outils." }
+
+# Rückfrage vor dem Löschen eines Werkzeugs; {verwendet} sind Zeilen „• Einsatz …“, {ordner} der Ordnername
+[loeschen]
+titel = "Supprimer l'outil"
+text = "Supprimer « {name} » de la bibliothèque ?\n\nLe dossier {ordner} sera supprimé. Annulable avec Ctrl+Z tant que le programme est ouvert."
+text_verwendet = "Supprimer « {name} » de la bibliothèque ?\n\nIl est utilisé dans :\n{verwendet}\n\nIl y apparaîtra ensuite comme « absent de la bibliothèque » ; les inserts avec une version reprise continuent de calculer avec leur copie.\n\nLe dossier {ordner} sera supprimé. Annulable avec Ctrl+Z tant que le programme est ouvert."
+
+# Nur die Kontur als DXF und SVG
+[kontur]
+titel = "Exporter le contour"
+fehlgeschlagen = "Échec de l'export : {fehler}"
+exportiert = "Contour « {name} » exporté : {dateien} (calques Kontur et Tasche)."
+exportiert_zwei = "Contour « {name} » exporté : {datei1} et {datei2} (calques Kontur et Tasche)."
+
+# Neu erfassen (S13); {hinweis} ist leer oder ein Satz aus dieser Tabelle mit Leerzeichen davor, {grad} eine ganze Zahl
+[neu_erfasst]
+meldung = "« {name} » recapturé : contour et image remplacés."
+gedreht = "L'outil est tourné d'environ {grad}° : vérifiez les logements dans les inserts et les éléments ancrés."
+gedreht_standard = "L'outil est tourné d'environ {grad}° : vérifiez les logements dans les inserts, les valeurs par défaut et les éléments ancrés."
+standard_pruefen = "Vérifiez les valeurs par défaut : formes, lignes de coupe et zones sont alignées sur le centre de gravité."
+
+# Werkzeugkataloge (CSV)
+rueckgaengig = "Annuler dans la bibliothèque avec Ctrl+Z."
+[katalog]
+aus_liste = "{fehler} (retiré de la liste)"
+geladen = "Catalogue {name} : {eintraege} entrées."
+geladen_zeilen = "Catalogue {name} : {eintraege} entrées, {zeilen} lignes ignorées."
+entfernt = "Catalogue {name} retiré. Les liaisons existantes sont conservées."
+
+# Fehler aus dem Modell (bibliothek.py) und der Ansicht; erscheinen als Meldung oder im Hinweisrahmen
+[fehler]
+nicht_erreichbar = "Bibliothèque inaccessible : {ordner} : {fehler}"
+nicht_geladen = "La bibliothèque n'est pas chargée"
+kontur_punkte = "Contour avec trop peu de points"
+format_neuer = "Le format {version} est plus récent que ce programme (qui gère {format})"
+name_fehlt = "Nom manquant"
+kennung_fehlt = "Identifiant manquant"
+bild_kodieren = "Impossible d'encoder l'image pour {pfad}"
+fotopfad_relativ = "Chemin de photo relatif avec « .. » refusé : {pfad}"
+foto_fehlt = "Photo introuvable : {pfad}"
+nicht_in_fotos = "{datei} : ne se trouve pas dans le stockage des photos"
+nicht_im_papierkorb = "{datei} : non déplacé dans la Corbeille"
+kennung_doppelt = "{datei} : identifiant {kennung} en double, ignoré"
+# listen.json enthält kein JSON-Objekt
+kein_objekt = "pas un objet"
+startliste = "{datei} : {fehler} ; liste initiale utilisée"
+kategorie_unbekannt = "Catégorie inconnue « {kategorie} »"
+kein_eintrag = "Aucune entrée avec l'identifiant {kennung}"
+name_leer = "Le nom ne peut pas être vide"
+nicht_in_bibliothek = "{ordner} ne se trouve pas dans la bibliothèque"
+kategorie_name_leer = "Le nom de la catégorie ne peut pas être vide"
+kategorie_gibt_es = "La catégorie « {kategorie} » existe déjà"
+kategorie_gibt_es_nicht = "La catégorie « {kategorie} » n'existe pas"
+kategorie_nicht_moeglich = "La catégorie « {kategorie} » n'est pas possible"
+liste_unbekannt = "Liste inconnue « {liste} »"
+wert_leer = "Valeur vide non autorisée ({liste})"
+keine_eigene_kategorie = "« {kategorie} » n'est pas une catégorie propre"
+tag_reserviert = "Le tag « {tag} » est réservé"
+hersteller_fehlt = "Le fabricant manque pour une référence"
+wert_gibt_es = "{liste} « {wert} » existe déjà"
+wert_gibt_es_nicht = "{liste} « {wert} » n'existe pas"
+
+[hinweis]
+bild_beschnitten = "Image rognée au bord de la photo, elle est imprécise. « Nouvelle capture » corrige cela."
+
+# Chips und Tag-Eingabe (gui_tags.py)
+[tags]
+
+[tags.chip]
+entfernen = "Retirer « {tag} »"
+entfernen_zugang = "Retirer {tag}"
+neu_ausblenden = "Masquer « neu »"
+
+[tags.feld]
+zugang = "Ajouter un tag"
+platzhalter = "Ajouter un tag"
+tipp_anlegen = "Choisir un tag ; un nouveau est créé après confirmation"
+tipp_nur_liste = "Choisir un tag dans la liste ; nouveaux tags dans le dialogue Listes"
+tipp_frei = "Choisir un tag ou en saisir un nouveau, Entrée l'ajoute"
+
+# Export und Import ganzer Bibliotheken als ZIP (bibliothek_export.py, Dialog in den Optionen)
+[export.bereich]
+# auch im Dateinamen-Vorschlag „PasstScho_Werkzeuge_2026-11-23.zip“
+werkzeuge = "Outils"
+einsaetze = "Inserts"
+schubladen = "Tiroirs"
+
+[export.bericht]
+# {bereich} ist ein Name aus [export.bereich]
+ergebnis = "{bereich} : {importiert} importés, {ersetzt} remplacés, {uebersprungen} ignorés."
+ergebnis_fehlerhaft = "{bereich} : {importiert} importés, {ersetzt} remplacés, {uebersprungen} ignorés, {fehlerhaft} erronés."
+umbenannt = { one = "{n} entrée sous un nouveau nom de fichier, car le nom était déjà pris.", other = "{n} entrées sous un nouveau nom de fichier, car les noms étaient déjà pris." }
+fotos = { one = "{n} fichier copié en plus sous Fotos.", other = "{n} fichiers copiés en plus sous Fotos." }
+# danach folgen Zeilen „Name: Zahl“
+verweise_werkzeuge = "Outils référencés qui n'existent pas ici :"
+verweise_einsaetze = "Inserts ou outils référencés qui n'existent pas ici :"
+verweise_eintraege = "Entrées référencées qui n'existent pas ici :"
+weitere = { one = "… et {n} autre", other = "… et {n} autres" }
+
+[export.fehler]
+bereich_unbekannt = "Section inconnue {bereich}"
+exportieren = "Échec de l'export vers {ziel} : {fehler}"
+oeffnen = "Impossible d'ouvrir {datei} : {fehler}"
+keine_bibliothekszip = "{datei} n'est pas un ZIP de bibliothèque PasstScho (le fichier d'identification manque ou est illisible). Une sauvegarde du dossier principal entier se restaure sous « Sauvegarde › Restaurer… »."
+kein_bereich = "{datei} n'indique aucune section connue."
+falscher_bereich = "{datei} contient {gefunden}, pas {bereich}. Importez-le sous {gefunden}."
+neuere_version = "{datei} provient d'une version plus récente du programme (format {format})."
+enthaelt_kein_objekt = "ne contient pas d'objet"
+keine_json = "pas un fichier JSON"
+ohne_datei = "sans {datei}"
+ohne_kennung = "sans identifiant"
+kennung_doppelt = "L'identifiant {kennung} apparaît aussi dans le ZIP pour {stamm}"
+entscheidung_unbekannt = "Décision inconnue {entscheidung}"
+kein_objekt = "pas un objet"
+
+[export.hinweis]
+ignoriert = { one = "{n} fichier du ZIP n'appartient pas à la section {bereich} et a été ignoré.", other = "{n} fichiers du ZIP n'appartiennent pas à la section {bereich} et ont été ignorés." }
+fehlerhaft = "Erroné, non importé : {fehler}"
+nicht_geschrieben = "Non écrit : {stamm} : {fehler}"
+datei_nicht_geschrieben = "{datei} non écrit : {fehler}"
+foto_pfad = "Photo avec chemin non autorisé ignorée : {pfad}"
+foto_nicht_geschrieben = "Photo non écrite : {pfad} : {fehler}"
+nicht_vereinigt = "{datei} non fusionné : {fehler}"
+gleicher_platz = "Même emplacement (lieu, armoire, numéro) : {dateien}. Renumérotez-en un."
+
+# Name einer Schublade in der Vorschau des Imports
+[export]
+schublade = "{ort} › Armoire {schrank} › Tiroir {nummer}"

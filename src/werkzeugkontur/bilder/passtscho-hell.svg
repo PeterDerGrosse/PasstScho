@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="PasstScho">
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="#0b7fb8"/>
+  <g transform="translate(64 64) rotate(45) scale(.95)" fill="#f4f2ec" stroke="#f4f2ec" stroke-width="3" stroke-linejoin="round">
+    <rect x="-11" y="-58" width="22" height="46" rx="9"/>
+    <rect x="-3.5" y="-14" width="7" height="48" rx="2"/>
+    <polygon points="-3.5,32 3.5,32 2,44 -2,44"/>
+  </g>
+</svg>

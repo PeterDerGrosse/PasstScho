@@ -1,0 +1,46 @@
+# Dialog „Über PasstScho“, Lizenzen der Bibliotheken und schwebende Hinweise zu Version und Spende
+# (gui_ueber.py, Block 138). Quelle Deutsch.
+
+[dialog]
+titel = "Über PasstScho"
+version = "Version {version}"
+copyright = "© 2026 Peter Roth (PeterDerGrosse)"
+lizenz = "Freie Software unter der GNU General Public License, Version 3 oder neuer (GPL-3.0-or-later)."
+lizenz_link = "Lizenztext GPLv3"
+github_link = "Quellcode und Downloads auf GitHub"
+kofi = "PasstScho ist kostenlos. Wenn es dir hilft, kannst du die Entwicklung über Ko-fi unterstützen."
+kofi_zugang = "Auf Ko-fi unterstützen"
+kofi_tipp = "Öffnet ko-fi.com/U4Y02BCIKA im Browser"
+suchen = "Jetzt nach neuer Version suchen"
+suchen_tipp = "Fragt bei GitHub nach dem neuesten Release, ohne Daten über dich"
+sucht = "Suche läuft …"
+neu = "PasstScho {version} ist da."
+aktuell = "PasstScho ist aktuell."
+nicht_erreichbar = "GitHub war nicht erreichbar. Später noch einmal versuchen."
+download = "Zur Download-Seite"
+lizenzen = "Lizenzen der Bibliotheken …"
+lizenzen_tipp = "Name, Version und Lizenz aller Bibliotheken und Schriften in PasstScho"
+schliessen = "Schließen"
+
+[lizenzen]
+titel = "Lizenzen der Bibliotheken"
+einleitung = "PasstScho nutzt diese freien Bibliotheken und Schriften. Die Lizenztexte liegen im Programmordner unter „lizenzen“."
+name = "Name"
+version = "Version"
+lizenz = "Lizenz"
+link = "Link"
+unbekannt = "siehe Lizenztext"
+baustein = "{name} (in {paket})"      # Baustein in einem fremden Paket: „Qt (in PySide6)“
+schrift = "{name} (Schrift)"          # mitgelieferte Schrift: „Inter (Schrift)“
+link_tipp = "Doppelklick öffnet die Seite im Browser"
+
+# Schwebende Hinweise unten rechts im Hauptfenster (nicht modal)
+[hinweis]
+netz = "PasstScho fragt einmal am Tag bei GitHub, ob es eine neue Version gibt. Gesendet wird nur diese Anfrage, keine Daten über dich. Abschalten kannst du das unter Optionen › Allgemein."
+netz_ok = "Verstanden"
+netz_optionen = "Optionen …"
+neu = "PasstScho {version} ist da."
+download = "Zur Download-Seite"
+schliessen = "Schließen"
+spende = "Gefällt dir PasstScho? Mit einem Kaffee über Ko-fi unterstützt du die Entwicklung."
+spende_aus = "Nicht mehr anzeigen"

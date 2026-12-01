@@ -1,0 +1,61 @@
+# Français. Vorlage: ../de/allgemein.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+[sprache]
+automatisch = "Comme Windows"
+neustart_titel = "Langue"
+neustart = "La nouvelle langue s'applique après un redémarrage de PasstScho."
+
+# Phrases d'un message composé (anzeigetexte.saetze, anzeigetexte.satz)
+[text]
+saetze = "{erster} {zweiter}"
+satz = "{satz}."
+# Raison d'un résultat de recherche (suche.py)
+[suche]
+enthaelt = "contient"
+grund = "{vorsatz} : {namen}"
+gruende = "{erster} ; {zweiter}"
+namen_und_weitere = { one = "{namen} et {n} autre", other = "{namen} et {n} autres" }
+und_weitere = { one = "et {n} autre", other = "et {n} autres" }
+einsatz = "Insert « {name} »"
+einsatz_fehlt = "Insert {kennung} (absent)"
+werkzeug_fehlt = "{kennung} (absent de la bibliothèque)"
+
+[filter]
+knopf = "Filtre"
+knopf_n = "Filtres ({n})"  # {n}: Zahl der aktiven Filter
+tipp_werkzeug = "Affiner la recherche d'outils : catégorie, fabricant, tags, dimensions"
+tipp_einsatz = "Affiner la recherche d'inserts : taille, hauteur, tags, inutilisés, compartiments"
+tipp_schublade = "Affiner la recherche de tiroirs : tags, armoire"
+zugang = "Filtre de la liste"
+titel = "Filtre"
+zuruecksetzen = "Réinitialiser"
+zuruecksetzen_tipp = "Supprimer tous les filtres de cette liste"
+alle = "Tous"  # erster Eintrag der Auswahlfelder Kategorie, Hersteller, Schrank
+kategorie = "Catégorie"
+hersteller = "Fabricant"
+schrank = "Armoire"
+tags = "Tags"
+tags_tipp = "Plusieurs tags cochés : un seul suffit"
+keine_tags = "Pas encore de tags"
+laenge = "Longueur"
+laenge_tipp = "Plus grand côté de l'outil en mm, de–à inclus"
+breite = "Largeur"
+breite_tipp = "Plus petit côté de l'outil en mm, de–à inclus"
+groesse = "Taille (unités)"
+groesse_tipp = "Largeur et profondeur du bac en unités, toutes deux dans la plage"
+hoehe_einsatz = "Hauteur (unités)"
+hoehe_tipp = "Hauteur du bac en unités, y compris celle calculée d'après les logements"
+von_tipp = "Limite inférieure, incluse ; « – » : pas de limite"
+bis_tipp = "Limite supérieure, incluse ; « – » : pas de limite"
+von_zugang = "{name} min"  # {name}: Länge, Breite, Größe (Einheiten) oder Höhe (Einheiten)
+bis_zugang = "{name} max"
+nur_unbenutzt_werkzeug = "Inutilisés seulement (dans aucun insert)"
+nur_unbenutzt_einsatz = "Inutilisés seulement (dans aucun tiroir)"
+hoehe_fehlt = "Hauteur manquante"
+ohne_nicht_verwenden = "Sans « nicht mehr verwenden »"
+faecher = "Compartiments"
+faecher_tipp = "Bacs avec compartiments, avec logements ou les deux"
+faecher_egal = "Indifférent"
+faecher_ja = "Avec compartiments"
+faecher_nein = "Sans compartiments"

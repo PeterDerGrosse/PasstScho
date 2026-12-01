@@ -1,0 +1,69 @@
+# Werkzeugkatalog: Fenster (gui_katalog.py) und Meldungen beim Laden der Katalog-CSV (katalog.py, ohne Qt).
+# Quelle Deutsch. katalogliste.py hat keine Anzeige-Texte.
+# Die Spalten der Katalog-CSV heißen in jeder Sprache Hersteller;Artikelnummer;Bezeichnung;Größe (Dateiformat).
+# Wo diese Namen in einem Text stehen, sind die Spalten der Datei gemeint: nicht übersetzen.
+
+# Meldungen beim Laden (katalog.py)
+[laden]
+nicht_lesbar = "Katalog {datei} lässt sich nicht lesen: {fehler}"
+# {spalten}: fehlende Spalten der Datei, mit Komma getrennt (bleiben deutsch)
+kopfzeile = "Kopfzeile von {datei}: Spalte {spalten} fehlt (erwartet: Hersteller;Artikelnummer;Bezeichnung;Größe)"
+# {zeile}: Zeilennummer der Datei, {felder}: fehlende Spalten wie oben
+feld_fehlt = "Zeile {zeile}: {felder} fehlt"
+doppelt = "Zeile {zeile}: {hersteller} {artikelnummer} doppelt, der erste Eintrag gilt"
+leer = "Katalog {datei} ist leer, die Kopfzeile fehlt"
+
+# Fenster Werkzeugkatalog (gui_katalog.py)
+[tabelle]
+hersteller_zugang = "Filter nach Hersteller"
+suche_platzhalter = "Suchen: Artikelnummer, Bezeichnung, Größe"
+alle_hersteller = "Alle Hersteller"
+
+# Spaltenköpfe der Tabelle im Fenster
+[tabelle.spalte]
+hersteller = "Hersteller"
+artikelnummer = "Artikelnummer"
+bezeichnung = "Bezeichnung"
+groesse = "Größe"
+katalog = "Katalog"
+
+[dialog]
+titel = "Werkzeugkatalog"
+# Überschrift in Großbuchstaben (Stil der Seite)
+geladene = "GELADENE KATALOGE"
+laden = "Katalog laden …"
+laden_tipp = "CSV mit Hersteller;Artikelnummer;Bezeichnung;Größe laden"
+entfernen = "Entfernen"
+entfernen_tipp = "Katalog aus der Liste nehmen; bestehende Verknüpfungen bleiben"
+speichern = "Als CSV speichern …"
+speichern_tipp = "Katalogdaten der eigenen Werkzeuge speichern; geladene Kataloge kommen nicht mit"
+verknuepfen = "Mit gewähltem Werkzeug verknüpfen"
+verknuepfen_tipp = "Hersteller, Artikelnummer, Bezeichnung und Größe übernehmen (Doppelklick)"
+loesen = "Verknüpfung lösen"
+schliessen = "Schließen"
+# Zeile der Katalogliste: „Würth   (120 Einträge)“
+katalog_zeile = { one = "{name}   ({n} Eintrag)", other = "{name}   ({n} Einträge)" }
+# Meldung eines Katalogs: „Würth, Zeile 4: Bezeichnung fehlt“
+meldung = "{katalog}, {meldung}"
+# „weitere“ meint Meldungen: im Deutschen Einzahl und Mehrzahl gleich
+weitere = { one = "… und {n} weitere", other = "… und {n} weitere" }
+kein_werkzeug = "Kein Werkzeug gewählt: in der Bibliothek eines anklicken."
+gewaehlt = "Gewählt: {name} (nicht verknüpft)"
+gewaehlt_verknuepft = "Gewählt: {name}, verknüpft mit {hersteller} {artikelnummer}"
+
+# Dateidialoge
+[datei]
+laden_titel = "Katalog laden"
+speichern_titel = "Katalog speichern"
+filter = "Katalog (*.csv);;Alle Dateien (*)"
+filter_speichern = "Katalog (*.csv)"
+# vorgeschlagener Dateiname beim Speichern (ohne Endung); wird nirgends über den Namen wieder gesucht
+eigene = "Eigene Werkzeuge"
+
+[meldung]
+keine_bibliothek = "Die Bibliothek ist nicht geladen."
+nicht_gespeichert = "Katalog nicht gespeichert: {fehler}"
+# {datei}: Dateiname, {zeilen}: Text aus `zeilen`, {fehlend}: leer oder Text aus `fehlend`
+gespeichert = "Katalog gespeichert: {datei}, {zeilen}{fehlend}."
+zeilen = { one = "{n} Zeile", other = "{n} Zeilen" }
+fehlend = { one = "; {n} Werkzeug ohne Hersteller, Artikelnummer oder Bezeichnung fehlt", other = "; {n} Werkzeuge ohne Hersteller, Artikelnummer oder Bezeichnung fehlen" }

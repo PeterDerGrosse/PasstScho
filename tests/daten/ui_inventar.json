@@ -1,0 +1,6158 @@
+{
+ "eintraege": {
+  "bibliotheken.einsaetze.aktion_drucken": {
+   "alias": [
+    "bibliotheken.einsaetze.knopf_drucken.aktion"
+   ],
+   "attr": "aktion_drucken",
+   "bereich": "bibliotheken.einsaetze",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Drucken …"
+  },
+  "bibliotheken.einsaetze.aktion_duplizieren": {
+   "attr": "aktion_duplizieren",
+   "bereich": "bibliotheken.einsaetze",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Duplizieren"
+  },
+  "bibliotheken.einsaetze.aktion_haupt": {
+   "alias": [
+    "bibliotheken.einsaetze.aktion_oeffnen",
+    "bibliotheken.einsaetze.knopf_oeffnen.aktion"
+   ],
+   "attr": "aktion_haupt",
+   "bereich": "bibliotheken.einsaetze",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Enter",
+    "Return"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": false,
+    "kontext": "Widget",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Öffnen"
+  },
+  "bibliotheken.einsaetze.aktion_kopie_exportieren": {
+   "attr": "aktion_kopie_exportieren",
+   "bereich": "bibliotheken.einsaetze",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Kopie exportieren …"
+  },
+  "bibliotheken.einsaetze.aktion_loeschen": {
+   "alias": [
+    "bibliotheken.einsaetze.knopf_loeschen.aktion"
+   ],
+   "attr": "aktion_loeschen",
+   "bereich": "bibliotheken.einsaetze",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Del"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": false,
+    "kontext": "Widget",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Löschen …"
+  },
+  "bibliotheken.einsaetze.aktion_oeffnen": {
+   "alias": [
+    "bibliotheken.einsaetze.aktion_haupt",
+    "bibliotheken.einsaetze.knopf_oeffnen.aktion"
+   ],
+   "attr": "aktion_oeffnen",
+   "bereich": "bibliotheken.einsaetze",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Enter",
+    "Return"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": false,
+    "kontext": "Widget",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Öffnen"
+  },
+  "bibliotheken.einsaetze.auswahl_tag": {
+   "angebunden": true,
+   "attr": "auswahl_tag",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.bildfeld": {
+   "angebunden": true,
+   "attr": "bildfeld",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.feld_bemerkung": {
+   "angebunden": true,
+   "attr": "feld_bemerkung",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "Bemerkungsfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QPlainTextEdit",
+   "schluessel": null,
+   "text": "Freitext, zum Beispiel wofür der Einsatz gedacht ist",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.feld_name": {
+   "angebunden": true,
+   "attr": "feld_name",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QLineEdit",
+   "layoutfrei": false,
+   "qt_klasse": "QLineEdit",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.feld_suche": {
+   "angebunden": true,
+   "attr": "feld_suche",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QLineEdit",
+   "layoutfrei": false,
+   "qt_klasse": "QLineEdit",
+   "schluessel": null,
+   "text": "Suchen: Name, Bemerkung und enthaltene Werkzeuge",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.knopf_drucken": {
+   "alias": [
+    "bibliotheken.einsaetze.leiste.drucken"
+   ],
+   "angebunden": true,
+   "attr": "knopf_drucken",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Drucken …",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.knopf_drucken.aktion": {
+   "alias": [
+    "bibliotheken.einsaetze.aktion_drucken"
+   ],
+   "attr": "knopf_drucken.aktion",
+   "bereich": "bibliotheken.einsaetze",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Drucken …"
+  },
+  "bibliotheken.einsaetze.knopf_loeschen": {
+   "alias": [
+    "bibliotheken.einsaetze.leiste.loeschen"
+   ],
+   "angebunden": true,
+   "attr": "knopf_loeschen",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Löschen …",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.knopf_loeschen.aktion": {
+   "alias": [
+    "bibliotheken.einsaetze.aktion_loeschen"
+   ],
+   "attr": "knopf_loeschen.aktion",
+   "bereich": "bibliotheken.einsaetze",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Del"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": false,
+    "kontext": "Widget",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Löschen …"
+  },
+  "bibliotheken.einsaetze.knopf_oeffnen": {
+   "alias": [
+    "bibliotheken.einsaetze.leiste.haupt"
+   ],
+   "angebunden": true,
+   "attr": "knopf_oeffnen",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Öffnen",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.knopf_oeffnen.aktion": {
+   "alias": [
+    "bibliotheken.einsaetze.aktion_haupt",
+    "bibliotheken.einsaetze.aktion_oeffnen"
+   ],
+   "attr": "knopf_oeffnen.aktion",
+   "bereich": "bibliotheken.einsaetze",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Enter",
+    "Return"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": false,
+    "kontext": "Widget",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Öffnen"
+  },
+  "bibliotheken.einsaetze.label_anzahl": {
+   "angebunden": true,
+   "attr": "label_anzahl",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "0 Einsätze · <pfad>",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.label_fehler": {
+   "angebunden": true,
+   "attr": "label_fehler",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.label_leer": {
+   "angebunden": true,
+   "attr": "label_leer",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Noch keine Einsätze. Im Bereich Einsatz Werkzeuge in einen Bin legen und speiche",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.label_masse": {
+   "angebunden": true,
+   "attr": "label_masse",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.label_titel": {
+   "angebunden": true,
+   "attr": "label_titel",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "EINSATZ",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.label_ueberstand": {
+   "angebunden": true,
+   "attr": "label_ueberstand",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "bibliotheken.einsaetze.leiste": {
+   "angebunden": true,
+   "attr": "leiste",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "Reiterleiste",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.leiste.drucken": {
+   "alias": [
+    "bibliotheken.einsaetze.knopf_drucken"
+   ],
+   "angebunden": true,
+   "attr": "leiste.drucken",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Drucken …",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.leiste.haupt": {
+   "alias": [
+    "bibliotheken.einsaetze.knopf_oeffnen"
+   ],
+   "angebunden": true,
+   "attr": "leiste.haupt",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Öffnen",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.leiste.loeschen": {
+   "alias": [
+    "bibliotheken.einsaetze.knopf_loeschen"
+   ],
+   "angebunden": true,
+   "attr": "leiste.loeschen",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Löschen …",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.liste": {
+   "angebunden": true,
+   "attr": "liste",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QListWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QListWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.liste_fundorte": {
+   "angebunden": true,
+   "attr": "liste_fundorte",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QListWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QListWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.menue_fundorte.aktion": {
+   "attr": "menue_fundorte.aktion",
+   "bereich": "bibliotheken.einsaetze",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": ""
+  },
+  "bibliotheken.einsaetze.menue_werkzeuge.aktion": {
+   "attr": "menue_werkzeuge.aktion",
+   "bereich": "bibliotheken.einsaetze",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": ""
+  },
+  "bibliotheken.einsaetze.mitte": {
+   "angebunden": true,
+   "attr": "mitte",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QStackedWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QStackedWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.rahmen_fehler": {
+   "angebunden": true,
+   "attr": "rahmen_fehler",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QFrame",
+   "layoutfrei": false,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "bibliotheken.einsaetze.tag_editor": {
+   "angebunden": true,
+   "attr": "tag_editor",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "TagEditor",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.einsaetze.werkzeugliste": {
+   "angebunden": true,
+   "attr": "werkzeugliste",
+   "bereich": "bibliotheken.einsaetze",
+   "klasse": "QListWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QListWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.reiter[0]": {
+   "angebunden": true,
+   "attr": "reiter",
+   "bereich": "bibliotheken",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": "0",
+   "text": "Werkzeuge",
+   "versteckt": false
+  },
+  "bibliotheken.reiter[1]": {
+   "angebunden": true,
+   "attr": "reiter",
+   "bereich": "bibliotheken",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": "1",
+   "text": "Einsätze",
+   "versteckt": false
+  },
+  "bibliotheken.reiter[2]": {
+   "angebunden": true,
+   "attr": "reiter",
+   "bereich": "bibliotheken",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": "2",
+   "text": "Schubladen",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.aktion_drucken": {
+   "alias": [
+    "bibliotheken.schubladen.knopf_drucken.aktion"
+   ],
+   "attr": "aktion_drucken",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Drucken …"
+  },
+  "bibliotheken.schubladen.aktion_duplizieren": {
+   "alias": [
+    "bibliotheken.schubladen.knopf_duplizieren.aktion"
+   ],
+   "attr": "aktion_duplizieren",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Duplizieren"
+  },
+  "bibliotheken.schubladen.aktion_haupt": {
+   "alias": [
+    "bibliotheken.schubladen.aktion_planen",
+    "bibliotheken.schubladen.knopf_planen.aktion"
+   ],
+   "attr": "aktion_haupt",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Planen"
+  },
+  "bibliotheken.schubladen.aktion_loeschen": {
+   "alias": [
+    "bibliotheken.schubladen.knopf_loeschen.aktion"
+   ],
+   "attr": "aktion_loeschen",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Del"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": false,
+    "kontext": "Widget",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Löschen …"
+  },
+  "bibliotheken.schubladen.aktion_neu": {
+   "alias": [
+    "bibliotheken.schubladen.knopf_neu.aktion"
+   ],
+   "attr": "aktion_neu",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Neue Schublade"
+  },
+  "bibliotheken.schubladen.aktion_planen": {
+   "alias": [
+    "bibliotheken.schubladen.aktion_haupt",
+    "bibliotheken.schubladen.knopf_planen.aktion"
+   ],
+   "attr": "aktion_planen",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Planen"
+  },
+  "bibliotheken.schubladen.aktion_stueckliste": {
+   "alias": [
+    "bibliotheken.schubladen.knopf_stueckliste.aktion"
+   ],
+   "attr": "aktion_stueckliste",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Stückliste …"
+  },
+  "bibliotheken.schubladen.auswahl_tag": {
+   "angebunden": true,
+   "attr": "auswahl_tag",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.baum": {
+   "angebunden": true,
+   "attr": "baum",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QTreeWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QTreeWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.feld_bemerkung": {
+   "angebunden": true,
+   "attr": "feld_bemerkung",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "Bemerkungsfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QPlainTextEdit",
+   "schluessel": null,
+   "text": "Freitext zur Schublade",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.feld_nummer": {
+   "angebunden": true,
+   "attr": "feld_nummer",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QSpinBox",
+   "schluessel": null,
+   "text": "1",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.feld_ort": {
+   "angebunden": true,
+   "attr": "feld_ort",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "Auswahlfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.feld_ortsname": {
+   "angebunden": true,
+   "attr": "feld_ortsname",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QLineEdit",
+   "layoutfrei": false,
+   "qt_klasse": "QLineEdit",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.feld_schrank": {
+   "angebunden": true,
+   "attr": "feld_schrank",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QSpinBox",
+   "schluessel": null,
+   "text": "1",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.feld_suche": {
+   "angebunden": true,
+   "attr": "feld_suche",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QLineEdit",
+   "layoutfrei": false,
+   "qt_klasse": "QLineEdit",
+   "schluessel": null,
+   "text": "Suchen: Ort, Schrank, Bemerkung, Einsätze und ihre Werkzeuge",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.felder_mass[breite]": {
+   "angebunden": true,
+   "attr": "felder_mass",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": "breite",
+   "text": "B leer",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.felder_mass[hoehe]": {
+   "angebunden": true,
+   "attr": "felder_mass",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": "hoehe",
+   "text": "H leer",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.felder_mass[tiefe]": {
+   "angebunden": true,
+   "attr": "felder_mass",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": "tiefe",
+   "text": "T leer",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.knopf_drucken": {
+   "alias": [
+    "bibliotheken.schubladen.leiste.drucken"
+   ],
+   "angebunden": true,
+   "attr": "knopf_drucken",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Drucken …",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.knopf_drucken.aktion": {
+   "alias": [
+    "bibliotheken.schubladen.aktion_drucken"
+   ],
+   "attr": "knopf_drucken.aktion",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Drucken …"
+  },
+  "bibliotheken.schubladen.knopf_duplizieren": {
+   "angebunden": true,
+   "attr": "knopf_duplizieren",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Duplizieren",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.knopf_duplizieren.aktion": {
+   "alias": [
+    "bibliotheken.schubladen.aktion_duplizieren"
+   ],
+   "attr": "knopf_duplizieren.aktion",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Duplizieren"
+  },
+  "bibliotheken.schubladen.knopf_loeschen": {
+   "alias": [
+    "bibliotheken.schubladen.leiste.loeschen"
+   ],
+   "angebunden": true,
+   "attr": "knopf_loeschen",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Löschen …",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.knopf_loeschen.aktion": {
+   "alias": [
+    "bibliotheken.schubladen.aktion_loeschen"
+   ],
+   "attr": "knopf_loeschen.aktion",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Del"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": false,
+    "kontext": "Widget",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Löschen …"
+  },
+  "bibliotheken.schubladen.knopf_neu": {
+   "angebunden": true,
+   "attr": "knopf_neu",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Neue Schublade",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.knopf_neu.aktion": {
+   "alias": [
+    "bibliotheken.schubladen.aktion_neu"
+   ],
+   "attr": "knopf_neu.aktion",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Neue Schublade"
+  },
+  "bibliotheken.schubladen.knopf_planen": {
+   "alias": [
+    "bibliotheken.schubladen.leiste.haupt"
+   ],
+   "angebunden": true,
+   "attr": "knopf_planen",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Planen",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.knopf_planen.aktion": {
+   "alias": [
+    "bibliotheken.schubladen.aktion_haupt",
+    "bibliotheken.schubladen.aktion_planen"
+   ],
+   "attr": "knopf_planen.aktion",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Planen"
+  },
+  "bibliotheken.schubladen.knopf_stueckliste": {
+   "angebunden": true,
+   "attr": "knopf_stueckliste",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Stückliste …",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.knopf_stueckliste.aktion": {
+   "alias": [
+    "bibliotheken.schubladen.aktion_stueckliste"
+   ],
+   "attr": "knopf_stueckliste.aktion",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Stückliste …"
+  },
+  "bibliotheken.schubladen.label_anzahl": {
+   "angebunden": true,
+   "attr": "label_anzahl",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "0 Schubladen · <pfad>",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.label_fehler": {
+   "angebunden": true,
+   "attr": "label_fehler",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.label_hoehe": {
+   "angebunden": true,
+   "attr": "label_hoehe",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "bibliotheken.schubladen.label_leer": {
+   "angebunden": true,
+   "attr": "label_leer",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Noch keine Schubladen. „Neue Schublade“ legt die erste an. Ort, Schrank und Numm",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.label_nummer_hinweis": {
+   "angebunden": true,
+   "attr": "label_nummer_hinweis",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "von oben nach unten zählen",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.label_ortsinfo": {
+   "angebunden": true,
+   "attr": "label_ortsinfo",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.label_plan": {
+   "angebunden": true,
+   "attr": "label_plan",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.label_schrankinfo": {
+   "angebunden": true,
+   "attr": "label_schrankinfo",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.label_titel": {
+   "angebunden": true,
+   "attr": "label_titel",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "SCHUBLADEN",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.leiste": {
+   "angebunden": true,
+   "attr": "leiste",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "Reiterleiste",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.leiste.drucken": {
+   "alias": [
+    "bibliotheken.schubladen.knopf_drucken"
+   ],
+   "angebunden": true,
+   "attr": "leiste.drucken",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Drucken …",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.leiste.haupt": {
+   "alias": [
+    "bibliotheken.schubladen.knopf_planen"
+   ],
+   "angebunden": true,
+   "attr": "leiste.haupt",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Planen",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.leiste.loeschen": {
+   "alias": [
+    "bibliotheken.schubladen.knopf_loeschen"
+   ],
+   "angebunden": true,
+   "attr": "leiste.loeschen",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Löschen …",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.liste_inhalt": {
+   "angebunden": true,
+   "attr": "liste_inhalt",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QListWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QListWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.menue_inhalt.aktion": {
+   "attr": "menue_inhalt.aktion",
+   "bereich": "bibliotheken.schubladen",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": ""
+  },
+  "bibliotheken.schubladen.mitte": {
+   "angebunden": true,
+   "attr": "mitte",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QStackedWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QStackedWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.rahmen_fehler": {
+   "angebunden": true,
+   "attr": "rahmen_fehler",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QFrame",
+   "layoutfrei": false,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "bibliotheken.schubladen.schrank_bemerkung": {
+   "angebunden": true,
+   "attr": "schrank_bemerkung",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QLineEdit",
+   "layoutfrei": false,
+   "qt_klasse": "QLineEdit",
+   "schluessel": null,
+   "text": "zum Beispiel Rollwagen",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.schrank_nummer": {
+   "angebunden": true,
+   "attr": "schrank_nummer",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QSpinBox",
+   "schluessel": null,
+   "text": "1",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.schrank_ort": {
+   "angebunden": true,
+   "attr": "schrank_ort",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "Auswahlfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.seite_leer": {
+   "angebunden": true,
+   "attr": "seite_leer",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.seiten": {
+   "angebunden": true,
+   "attr": "seiten",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "QStackedWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QStackedWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.schubladen.tag_editor": {
+   "angebunden": true,
+   "attr": "tag_editor",
+   "bereich": "bibliotheken.schubladen",
+   "klasse": "TagEditor",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.stapel": {
+   "angebunden": true,
+   "attr": "stapel",
+   "bereich": "bibliotheken",
+   "klasse": "QStackedWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QStackedWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge._feldlabels[artikelnummer]": {
+   "angebunden": true,
+   "attr": "_feldlabels",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": "artikelnummer",
+   "text": "Artikelnummer",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge._feldlabels[bezeichnung]": {
+   "angebunden": true,
+   "attr": "_feldlabels",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": "bezeichnung",
+   "text": "Bezeichnung",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge._feldlabels[groesse]": {
+   "angebunden": true,
+   "attr": "_feldlabels",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": "groesse",
+   "text": "Größe",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge._feldlabels[hersteller]": {
+   "angebunden": true,
+   "attr": "_feldlabels",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": "hersteller",
+   "text": "Hersteller",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge._feldlabels[hoehe_mm]": {
+   "angebunden": true,
+   "attr": "_feldlabels",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": "hoehe_mm",
+   "text": "Höhe",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge._feldlabels[kategorie]": {
+   "angebunden": true,
+   "attr": "_feldlabels",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": "kategorie",
+   "text": "Kategorie",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge._feldlabels[name]": {
+   "angebunden": true,
+   "attr": "_feldlabels",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": "name",
+   "text": "Name",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge._feldlabels[tags]": {
+   "angebunden": true,
+   "attr": "_feldlabels",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": "tags",
+   "text": "Tags",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.aktion_foto": {
+   "attr": "aktion_foto",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Foto in der Erfassung öffnen"
+  },
+  "bibliotheken.werkzeuge.aktion_haupt": {
+   "alias": [
+    "bibliotheken.werkzeuge.aktion_kontur_exportieren",
+    "bibliotheken.werkzeuge.knopf_kontur.aktion"
+   ],
+   "attr": "aktion_haupt",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Kontur exportieren …"
+  },
+  "bibliotheken.werkzeuge.aktion_katalog": {
+   "alias": [
+    "bibliotheken.werkzeuge.knopf_katalog.aktion"
+   ],
+   "attr": "aktion_katalog",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Katalog …"
+  },
+  "bibliotheken.werkzeuge.aktion_kontur_exportieren": {
+   "alias": [
+    "bibliotheken.werkzeuge.aktion_haupt",
+    "bibliotheken.werkzeuge.knopf_kontur.aktion"
+   ],
+   "attr": "aktion_kontur_exportieren",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Kontur exportieren …"
+  },
+  "bibliotheken.werkzeuge.aktion_listen": {
+   "alias": [
+    "bibliotheken.werkzeuge.knopf_listen.aktion"
+   ],
+   "attr": "aktion_listen",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Listen …"
+  },
+  "bibliotheken.werkzeuge.aktion_loeschen": {
+   "alias": [
+    "bibliotheken.werkzeuge.knopf_loeschen.aktion"
+   ],
+   "attr": "aktion_loeschen",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Del"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": false,
+    "kontext": "Widget",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Löschen …"
+  },
+  "bibliotheken.werkzeuge.aktion_speichern": {
+   "attr": "aktion_speichern",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Ctrl+S"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Speichern"
+  },
+  "bibliotheken.werkzeuge.aktion_standard_entfernen": {
+   "attr": "aktion_standard_entfernen",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Standard entfernen"
+  },
+  "bibliotheken.werkzeuge.auswahl_filter": {
+   "angebunden": true,
+   "attr": "auswahl_filter",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.auswahl_kategorie": {
+   "angebunden": true,
+   "attr": "auswahl_kategorie",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "Auswahlfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.auswahl_tag": {
+   "angebunden": true,
+   "attr": "auswahl_tag",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.bildfeld": {
+   "angebunden": true,
+   "attr": "bildfeld",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.feld_artikelnummer": {
+   "alias": [
+    "bibliotheken.werkzeuge.katalogfelder[artikelnummer]"
+   ],
+   "angebunden": true,
+   "attr": "feld_artikelnummer",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "Auswahlfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.feld_bezeichnung": {
+   "alias": [
+    "bibliotheken.werkzeuge.katalogfelder[bezeichnung]"
+   ],
+   "angebunden": true,
+   "attr": "feld_bezeichnung",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "Auswahlfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.feld_groesse": {
+   "alias": [
+    "bibliotheken.werkzeuge.katalogfelder[groesse]"
+   ],
+   "angebunden": true,
+   "attr": "feld_groesse",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "Auswahlfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.feld_hersteller": {
+   "alias": [
+    "bibliotheken.werkzeuge.katalogfelder[hersteller]"
+   ],
+   "angebunden": true,
+   "attr": "feld_hersteller",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "Auswahlfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.feld_hoehe": {
+   "angebunden": true,
+   "attr": "feld_hoehe",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "leer",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.feld_name": {
+   "angebunden": true,
+   "attr": "feld_name",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLineEdit",
+   "layoutfrei": false,
+   "qt_klasse": "QLineEdit",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.feld_suche": {
+   "angebunden": true,
+   "attr": "feld_suche",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLineEdit",
+   "layoutfrei": false,
+   "qt_klasse": "QLineEdit",
+   "schluessel": null,
+   "text": "Suchen: Name, Kategorie, Hersteller, Artikelnummer, Bezeichnung, Größe, Tags",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.katalogfelder[artikelnummer]": {
+   "alias": [
+    "bibliotheken.werkzeuge.feld_artikelnummer"
+   ],
+   "angebunden": true,
+   "attr": "katalogfelder",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "Auswahlfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": "artikelnummer",
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.katalogfelder[bezeichnung]": {
+   "alias": [
+    "bibliotheken.werkzeuge.feld_bezeichnung"
+   ],
+   "angebunden": true,
+   "attr": "katalogfelder",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "Auswahlfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": "bezeichnung",
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.katalogfelder[groesse]": {
+   "alias": [
+    "bibliotheken.werkzeuge.feld_groesse"
+   ],
+   "angebunden": true,
+   "attr": "katalogfelder",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "Auswahlfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": "groesse",
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.katalogfelder[hersteller]": {
+   "alias": [
+    "bibliotheken.werkzeuge.feld_hersteller"
+   ],
+   "angebunden": true,
+   "attr": "katalogfelder",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "Auswahlfeld",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": "hersteller",
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.knopf_kacheln": {
+   "angebunden": true,
+   "attr": "knopf_kacheln",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Kacheln",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.knopf_katalog": {
+   "angebunden": true,
+   "attr": "knopf_katalog",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Katalog …",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.knopf_katalog.aktion": {
+   "alias": [
+    "bibliotheken.werkzeuge.aktion_katalog"
+   ],
+   "attr": "knopf_katalog.aktion",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Katalog …"
+  },
+  "bibliotheken.werkzeuge.knopf_kontur": {
+   "alias": [
+    "bibliotheken.werkzeuge.leiste.haupt"
+   ],
+   "angebunden": true,
+   "attr": "knopf_kontur",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Kontur exportieren …",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.knopf_kontur.aktion": {
+   "alias": [
+    "bibliotheken.werkzeuge.aktion_haupt",
+    "bibliotheken.werkzeuge.aktion_kontur_exportieren"
+   ],
+   "attr": "knopf_kontur.aktion",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Kontur exportieren …"
+  },
+  "bibliotheken.werkzeuge.knopf_liste": {
+   "angebunden": true,
+   "attr": "knopf_liste",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Liste",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.knopf_listen": {
+   "angebunden": true,
+   "attr": "knopf_listen",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Listen …",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.knopf_listen.aktion": {
+   "alias": [
+    "bibliotheken.werkzeuge.aktion_listen"
+   ],
+   "attr": "knopf_listen.aktion",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Listen …"
+  },
+  "bibliotheken.werkzeuge.knopf_loeschen": {
+   "alias": [
+    "bibliotheken.werkzeuge.leiste.loeschen"
+   ],
+   "angebunden": true,
+   "attr": "knopf_loeschen",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Löschen …",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.knopf_loeschen.aktion": {
+   "alias": [
+    "bibliotheken.werkzeuge.aktion_loeschen"
+   ],
+   "attr": "knopf_loeschen.aktion",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Del"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": false,
+    "kontext": "Widget",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Löschen …"
+  },
+  "bibliotheken.werkzeuge.knopf_speichern": {
+   "angebunden": true,
+   "attr": "knopf_speichern",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Speichern",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.knopf_verwerfen": {
+   "angebunden": true,
+   "attr": "knopf_verwerfen",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Verwerfen",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.konturvorschau": {
+   "angebunden": true,
+   "attr": "konturvorschau",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "KonturVorschau",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.label_anzahl": {
+   "angebunden": true,
+   "attr": "label_anzahl",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "0 Werkzeuge · <pfad>",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.label_entwurf": {
+   "angebunden": true,
+   "attr": "label_entwurf",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.label_fehler": {
+   "angebunden": true,
+   "attr": "label_fehler",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.label_herkunft": {
+   "angebunden": true,
+   "attr": "label_herkunft",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.label_leer": {
+   "angebunden": true,
+   "attr": "label_leer",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Die Bibliothek ist noch leer. So kommen Werkzeuge hinein: in der Erfassung ein F",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.label_masse": {
+   "angebunden": true,
+   "attr": "label_masse",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.label_standard": {
+   "angebunden": true,
+   "attr": "label_standard",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.label_titel": {
+   "angebunden": true,
+   "attr": "label_titel",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "WERKZEUG",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.leiste": {
+   "angebunden": true,
+   "attr": "leiste",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "Reiterleiste",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.leiste.haupt": {
+   "alias": [
+    "bibliotheken.werkzeuge.knopf_kontur"
+   ],
+   "angebunden": true,
+   "attr": "leiste.haupt",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Kontur exportieren …",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.leiste.loeschen": {
+   "alias": [
+    "bibliotheken.werkzeuge.knopf_loeschen"
+   ],
+   "angebunden": true,
+   "attr": "leiste.loeschen",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "AktionsKnopf",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Löschen …",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.liste": {
+   "angebunden": true,
+   "attr": "liste",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QListWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QListWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.liste_verwendet": {
+   "angebunden": true,
+   "attr": "liste_verwendet",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QListWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QListWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.menue_verwendet.aktion": {
+   "attr": "menue_verwendet.aktion",
+   "bereich": "bibliotheken.werkzeuge",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": ""
+  },
+  "bibliotheken.werkzeuge.mitte": {
+   "angebunden": true,
+   "attr": "mitte",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QStackedWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QStackedWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "bibliotheken.werkzeuge.rahmen_fehler": {
+   "angebunden": true,
+   "attr": "rahmen_fehler",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "QFrame",
+   "layoutfrei": false,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "bibliotheken.werkzeuge.tag_editor": {
+   "angebunden": true,
+   "attr": "tag_editor",
+   "bereich": "bibliotheken.werkzeuge",
+   "klasse": "TagEditor",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.aktion_als_standard": {
+   "attr": "aktion_als_standard",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Als Standard des Werkzeugs speichern"
+  },
+  "einsatz.aktion_anordnen": {
+   "attr": "aktion_anordnen",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Anordnen"
+  },
+  "einsatz.aktion_auf_standard": {
+   "attr": "aktion_auf_standard",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Auf Standard"
+  },
+  "einsatz.aktion_bilder": {
+   "attr": "aktion_bilder",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "B"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Fotos zeigen"
+  },
+  "einsatz.aktion_code": {
+   "attr": "aktion_code",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "D"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Data-Matrix-Code setzen"
+  },
+  "einsatz.aktion_drucken": {
+   "attr": "aktion_drucken",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Ctrl+P"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Drucken …"
+  },
+  "einsatz.aktion_duplizieren": {
+   "attr": "aktion_duplizieren",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Ctrl+D"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Duplizieren"
+  },
+  "einsatz.aktion_entfernen": {
+   "attr": "aktion_entfernen",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Del"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Entfernen"
+  },
+  "einsatz.aktion_exportieren": {
+   "attr": "aktion_exportieren",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Exportieren …"
+  },
+  "einsatz.aktion_faecher_gleich": {
+   "attr": "aktion_faecher_gleich",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Fächer gleich teilen …"
+  },
+  "einsatz.aktion_fase": {
+   "attr": "aktion_fase",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Fase …"
+  },
+  "einsatz.aktion_fase_standard": {
+   "attr": "aktion_fase_standard",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Fase auf Standard"
+  },
+  "einsatz.aktion_hinzufuegen": {
+   "attr": "aktion_hinzufuegen",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Hinzufügen"
+  },
+  "einsatz.aktion_kopie": {
+   "attr": "aktion_kopie",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Kopie exportieren …"
+  },
+  "einsatz.aktion_kreis": {
+   "attr": "aktion_kreis",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "K"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Kreis aufziehen"
+  },
+  "einsatz.aktion_langloch": {
+   "attr": "aktion_langloch",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "O"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Langloch aufziehen"
+  },
+  "einsatz.aktion_linie": {
+   "attr": "aktion_linie",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "L"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Schnittlinie zeichnen"
+  },
+  "einsatz.aktion_links": {
+   "attr": "aktion_links",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "R"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Drehen 90° links"
+  },
+  "einsatz.aktion_mulde": {
+   "attr": "aktion_mulde",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "G"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Griffmulde setzen"
+  },
+  "einsatz.aktion_mulde_tiefe": {
+   "attr": "aktion_mulde_tiefe",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Tiefe zurücksetzen"
+  },
+  "einsatz.aktion_pdf": {
+   "attr": "aktion_pdf",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "PDF 1:1 …"
+  },
+  "einsatz.aktion_rechteck": {
+   "attr": "aktion_rechteck",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "E"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Rechteck aufziehen"
+  },
+  "einsatz.aktion_rechts": {
+   "attr": "aktion_rechts",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Shift+R"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Drehen 90° rechts"
+  },
+  "einsatz.aktion_sechskant": {
+   "attr": "aktion_sechskant",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "H"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Sechskant aufziehen"
+  },
+  "einsatz.aktion_speichern": {
+   "attr": "aktion_speichern",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Ctrl+S"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Speichern"
+  },
+  "einsatz.aktion_spiegeln": {
+   "attr": "aktion_spiegeln",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "S"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Spiegeln"
+  },
+  "einsatz.aktion_stand_uebernehmen": {
+   "attr": "aktion_stand_uebernehmen",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Stand der Bibliothek übernehmen"
+  },
+  "einsatz.aktion_standardbin": {
+   "attr": "aktion_standardbin",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Standard-Bin …"
+  },
+  "einsatz.aktion_text": {
+   "attr": "aktion_text",
+   "bereich": "einsatz",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "T"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Text setzen"
+  },
+  "einsatz.aktion_wand_flucht": {
+   "attr": "aktion_wand_flucht",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Ganze Flucht wählen"
+  },
+  "einsatz.aktion_wand_hier[x]": {
+   "attr": "aktion_wand_hier",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": "x",
+   "text": "Wand senkrecht hier"
+  },
+  "einsatz.aktion_wand_hier[y]": {
+   "attr": "aktion_wand_hier",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": "y",
+   "text": "Wand waagrecht hier"
+  },
+  "einsatz.aktion_wand_lage": {
+   "attr": "aktion_wand_lage",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Lage der Wand …"
+  },
+  "einsatz.aktion_wand_stueck": {
+   "attr": "aktion_wand_stueck",
+   "bereich": "einsatz",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Nur dieses Stück wählen"
+  },
+  "einsatz.auswahl_muster": {
+   "angebunden": true,
+   "attr": "auswahl_muster",
+   "bereich": "einsatz",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.auswahl_schrift": {
+   "angebunden": true,
+   "attr": "auswahl_schrift",
+   "bereich": "einsatz",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.auswahl_text_schrift": {
+   "angebunden": true,
+   "attr": "auswahl_text_schrift",
+   "bereich": "einsatz",
+   "klasse": "SchriftAuswahl",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.auswahl_unterseite[hinten]": {
+   "angebunden": true,
+   "attr": "auswahl_unterseite",
+   "bereich": "einsatz",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": "hinten",
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.auswahl_unterseite[links]": {
+   "angebunden": true,
+   "attr": "auswahl_unterseite",
+   "bereich": "einsatz",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": "links",
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.auswahl_unterseite[rechts]": {
+   "angebunden": true,
+   "attr": "auswahl_unterseite",
+   "bereich": "einsatz",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": "rechts",
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.auswahl_unterseite[vorne]": {
+   "angebunden": true,
+   "attr": "auswahl_unterseite",
+   "bereich": "einsatz",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": "vorne",
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.code_kaestchen[artikelnummer]": {
+   "angebunden": true,
+   "attr": "code_kaestchen",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": "artikelnummer",
+   "text": "Artikelnummer",
+   "versteckt": false
+  },
+  "einsatz.code_kaestchen[bezeichnung]": {
+   "angebunden": true,
+   "attr": "code_kaestchen",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": "bezeichnung",
+   "text": "Bezeichnung",
+   "versteckt": false
+  },
+  "einsatz.code_kaestchen[groesse]": {
+   "angebunden": true,
+   "attr": "code_kaestchen",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": "groesse",
+   "text": "Größe",
+   "versteckt": false
+  },
+  "einsatz.code_kaestchen[hersteller]": {
+   "angebunden": true,
+   "attr": "code_kaestchen",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": "hersteller",
+   "text": "Hersteller",
+   "versteckt": false
+  },
+  "einsatz.code_kaestchen[name]": {
+   "angebunden": true,
+   "attr": "code_kaestchen",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": "name",
+   "text": "Name",
+   "versteckt": false
+  },
+  "einsatz.code_panel": {
+   "angebunden": true,
+   "attr": "code_panel",
+   "bereich": "einsatz",
+   "klasse": "QWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "einsatz.draufsicht": {
+   "angebunden": true,
+   "attr": "draufsicht",
+   "bereich": "einsatz",
+   "klasse": "Draufsicht",
+   "layoutfrei": false,
+   "qt_klasse": "QGraphicsView",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.faecher_panel": {
+   "angebunden": true,
+   "attr": "faecher_panel",
+   "bereich": "einsatz",
+   "klasse": "QWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "einsatz.feld_boden": {
+   "angebunden": true,
+   "attr": "feld_boden",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "2,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_breite": {
+   "angebunden": true,
+   "attr": "feld_breite",
+   "bereich": "einsatz",
+   "klasse": "QSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QSpinBox",
+   "schluessel": null,
+   "text": "1",
+   "versteckt": false
+  },
+  "einsatz.feld_code_drehung": {
+   "angebunden": true,
+   "attr": "feld_code_drehung",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0°",
+   "versteckt": false
+  },
+  "einsatz.feld_code_kante": {
+   "angebunden": true,
+   "attr": "feld_code_kante",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "5,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_drehung": {
+   "angebunden": true,
+   "attr": "feld_drehung",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,0°",
+   "versteckt": false
+  },
+  "einsatz.feld_farbschicht": {
+   "angebunden": true,
+   "attr": "feld_farbschicht",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,6 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_fase": {
+   "angebunden": true,
+   "attr": "feld_fase",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,5 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_form_breite": {
+   "angebunden": true,
+   "attr": "feld_form_breite",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "1,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_form_drehung": {
+   "angebunden": true,
+   "attr": "feld_form_drehung",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,0°",
+   "versteckt": false
+  },
+  "einsatz.feld_form_hoehe": {
+   "angebunden": true,
+   "attr": "feld_form_hoehe",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_form_laenge": {
+   "angebunden": true,
+   "attr": "feld_form_laenge",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "1,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_form_radius": {
+   "angebunden": true,
+   "attr": "feld_form_radius",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_hoehe": {
+   "angebunden": true,
+   "attr": "feld_hoehe",
+   "bereich": "einsatz",
+   "klasse": "QSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QSpinBox",
+   "schluessel": null,
+   "text": "automatisch",
+   "versteckt": false
+  },
+  "einsatz.feld_magnet_d": {
+   "angebunden": true,
+   "attr": "feld_magnet_d",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "6,5 Ø",
+   "versteckt": false
+  },
+  "einsatz.feld_magnet_t": {
+   "angebunden": true,
+   "attr": "feld_magnet_t",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "2,4 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_mulde_breite": {
+   "angebunden": true,
+   "attr": "feld_mulde_breite",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "5,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_mulde_laenge": {
+   "angebunden": true,
+   "attr": "feld_mulde_laenge",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_mulde_rundung": {
+   "angebunden": true,
+   "attr": "feld_mulde_rundung",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_mulde_tiefe": {
+   "angebunden": true,
+   "attr": "feld_mulde_tiefe",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "wie Tasche",
+   "versteckt": false
+  },
+  "einsatz.feld_mulde_winkel": {
+   "angebunden": true,
+   "attr": "feld_mulde_winkel",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0°",
+   "versteckt": false
+  },
+  "einsatz.feld_name": {
+   "angebunden": true,
+   "attr": "feld_name",
+   "bereich": "einsatz",
+   "klasse": "QLineEdit",
+   "layoutfrei": false,
+   "qt_klasse": "QLineEdit",
+   "schluessel": null,
+   "text": "Einsatz",
+   "versteckt": false
+  },
+  "einsatz.feld_oeffnung_fase": {
+   "angebunden": true,
+   "attr": "feld_oeffnung_fase",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,5 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_offset": {
+   "angebunden": true,
+   "attr": "feld_offset",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "1,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_schraube_d": {
+   "angebunden": true,
+   "attr": "feld_schraube_d",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "3,0 Ø",
+   "versteckt": false
+  },
+  "einsatz.feld_schraube_t": {
+   "angebunden": true,
+   "attr": "feld_schraube_t",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "6,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_schrift_hoehe": {
+   "angebunden": true,
+   "attr": "feld_schrift_hoehe",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,6 mm",
+   "versteckt": true
+  },
+  "einsatz.feld_schrift_tiefe": {
+   "angebunden": true,
+   "attr": "feld_schrift_tiefe",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,2 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_steg": {
+   "angebunden": true,
+   "attr": "feld_steg",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "2,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_suche": {
+   "angebunden": true,
+   "attr": "feld_suche",
+   "bereich": "einsatz",
+   "klasse": "QLineEdit",
+   "layoutfrei": false,
+   "qt_klasse": "QLineEdit",
+   "schluessel": null,
+   "text": "Suchen",
+   "versteckt": false
+  },
+  "einsatz.feld_taschentiefe": {
+   "angebunden": true,
+   "attr": "feld_taschentiefe",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "Höhe + 1 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_text": {
+   "angebunden": true,
+   "attr": "feld_text",
+   "bereich": "einsatz",
+   "klasse": "TextFeld",
+   "layoutfrei": false,
+   "qt_klasse": "QPlainTextEdit",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.feld_text_drehung": {
+   "angebunden": true,
+   "attr": "feld_text_drehung",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0°",
+   "versteckt": false
+  },
+  "einsatz.feld_text_hoehe": {
+   "angebunden": true,
+   "attr": "feld_text_hoehe",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "4,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_tiefe": {
+   "angebunden": true,
+   "attr": "feld_tiefe",
+   "bereich": "einsatz",
+   "klasse": "QSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QSpinBox",
+   "schluessel": null,
+   "text": "1",
+   "versteckt": false
+  },
+  "einsatz.feld_wz_offset": {
+   "angebunden": true,
+   "attr": "feld_wz_offset",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_wz_tiefe": {
+   "angebunden": true,
+   "attr": "feld_wz_tiefe",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,5 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_x": {
+   "angebunden": true,
+   "attr": "feld_x",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_y": {
+   "angebunden": true,
+   "attr": "feld_y",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,0 mm",
+   "versteckt": false
+  },
+  "einsatz.feld_zone_hoehe": {
+   "angebunden": true,
+   "attr": "feld_zone_hoehe",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,0 mm",
+   "versteckt": false
+  },
+  "einsatz.felder_ueberstand[hinten]": {
+   "angebunden": true,
+   "attr": "felder_ueberstand",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": "hinten",
+   "text": "hinten 0,0 mm",
+   "versteckt": false
+  },
+  "einsatz.felder_ueberstand[links]": {
+   "angebunden": true,
+   "attr": "felder_ueberstand",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": "links",
+   "text": "links 0,0 mm",
+   "versteckt": false
+  },
+  "einsatz.felder_ueberstand[rechts]": {
+   "angebunden": true,
+   "attr": "felder_ueberstand",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": "rechts",
+   "text": "rechts 0,0 mm",
+   "versteckt": false
+  },
+  "einsatz.felder_ueberstand[vorne]": {
+   "angebunden": true,
+   "attr": "felder_ueberstand",
+   "bereich": "einsatz",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": "vorne",
+   "text": "vorne 0,0 mm",
+   "versteckt": false
+  },
+  "einsatz.kaestchen_code_auto": {
+   "angebunden": true,
+   "attr": "kaestchen_code_auto",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "automatisch",
+   "versteckt": false
+  },
+  "einsatz.knoepfe_form[kreis]": {
+   "angebunden": true,
+   "attr": "knoepfe_form",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": "kreis",
+   "text": "Kreis",
+   "versteckt": false
+  },
+  "einsatz.knoepfe_form[langloch]": {
+   "angebunden": true,
+   "attr": "knoepfe_form",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": "langloch",
+   "text": "Langloch",
+   "versteckt": false
+  },
+  "einsatz.knoepfe_form[rechteck]": {
+   "angebunden": true,
+   "attr": "knoepfe_form",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": "rechteck",
+   "text": "Rechteck",
+   "versteckt": false
+  },
+  "einsatz.knoepfe_form[sechskant]": {
+   "angebunden": true,
+   "attr": "knoepfe_form",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": "sechskant",
+   "text": "Sechskant",
+   "versteckt": false
+  },
+  "einsatz.knoepfe_wand[x]": {
+   "angebunden": true,
+   "attr": "knoepfe_wand",
+   "bereich": "einsatz",
+   "klasse": "QToolButton",
+   "layoutfrei": false,
+   "qt_klasse": "QToolButton",
+   "schluessel": "x",
+   "text": "Wand senkrecht",
+   "versteckt": false
+  },
+  "einsatz.knoepfe_wand[y]": {
+   "angebunden": true,
+   "attr": "knoepfe_wand",
+   "bereich": "einsatz",
+   "klasse": "QToolButton",
+   "layoutfrei": false,
+   "qt_klasse": "QToolButton",
+   "schluessel": "y",
+   "text": "Wand waagrecht",
+   "versteckt": false
+  },
+  "einsatz.knopf_als_standard": {
+   "angebunden": true,
+   "attr": "knopf_als_standard",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Als Standard des Werkzeugs speichern",
+   "versteckt": false
+  },
+  "einsatz.knopf_anordnen": {
+   "angebunden": true,
+   "attr": "knopf_anordnen",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Anordnen",
+   "versteckt": false
+  },
+  "einsatz.knopf_ansicht_2d": {
+   "angebunden": true,
+   "attr": "knopf_ansicht_2d",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Ansicht zurücksetzen",
+   "versteckt": false
+  },
+  "einsatz.knopf_code": {
+   "angebunden": true,
+   "attr": "knopf_code",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Code",
+   "versteckt": false
+  },
+  "einsatz.knopf_code_entfernen": {
+   "angebunden": true,
+   "attr": "knopf_code_entfernen",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Code entfernen",
+   "versteckt": false
+  },
+  "einsatz.knopf_drucken": {
+   "angebunden": true,
+   "attr": "knopf_drucken",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Drucken …",
+   "versteckt": false
+  },
+  "einsatz.knopf_duplizieren": {
+   "angebunden": true,
+   "attr": "knopf_duplizieren",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Duplizieren",
+   "versteckt": false
+  },
+  "einsatz.knopf_entfernen": {
+   "angebunden": true,
+   "attr": "knopf_entfernen",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Entfernen",
+   "versteckt": false
+  },
+  "einsatz.knopf_export": {
+   "angebunden": true,
+   "attr": "knopf_export",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Exportieren …",
+   "versteckt": false
+  },
+  "einsatz.knopf_faecher_gleich": {
+   "angebunden": true,
+   "attr": "knopf_faecher_gleich",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Fächer gleich teilen …",
+   "versteckt": false
+  },
+  "einsatz.knopf_form_entfernen": {
+   "angebunden": true,
+   "attr": "knopf_form_entfernen",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Form entfernen",
+   "versteckt": false
+  },
+  "einsatz.knopf_hinzufuegen": {
+   "angebunden": true,
+   "attr": "knopf_hinzufuegen",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Hinzufügen",
+   "versteckt": false
+  },
+  "einsatz.knopf_importieren": {
+   "angebunden": true,
+   "attr": "knopf_importieren",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Importieren …",
+   "versteckt": false
+  },
+  "einsatz.knopf_kopie": {
+   "angebunden": true,
+   "attr": "knopf_kopie",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Kopie exportieren …",
+   "versteckt": false
+  },
+  "einsatz.knopf_linie": {
+   "angebunden": true,
+   "attr": "knopf_linie",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Schnittlinie",
+   "versteckt": false
+  },
+  "einsatz.knopf_linie_entfernen": {
+   "angebunden": true,
+   "attr": "knopf_linie_entfernen",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Linie entfernen",
+   "versteckt": false
+  },
+  "einsatz.knopf_links": {
+   "angebunden": true,
+   "attr": "knopf_links",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "↺ 90°",
+   "versteckt": false
+  },
+  "einsatz.knopf_mulde": {
+   "angebunden": true,
+   "attr": "knopf_mulde",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Griffmulde setzen",
+   "versteckt": false
+  },
+  "einsatz.knopf_mulde_entfernen": {
+   "angebunden": true,
+   "attr": "knopf_mulde_entfernen",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Griffmulde entfernen",
+   "versteckt": false
+  },
+  "einsatz.knopf_mulde_tiefe": {
+   "angebunden": true,
+   "attr": "knopf_mulde_tiefe",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Zurücksetzen",
+   "versteckt": false
+  },
+  "einsatz.knopf_neu": {
+   "angebunden": true,
+   "attr": "knopf_neu",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Neu",
+   "versteckt": false
+  },
+  "einsatz.knopf_oeffnen": {
+   "angebunden": true,
+   "attr": "knopf_oeffnen",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Öffnen …",
+   "versteckt": false
+  },
+  "einsatz.knopf_oeffnung_standard": {
+   "angebunden": true,
+   "attr": "knopf_oeffnung_standard",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Auf Standard",
+   "versteckt": false
+  },
+  "einsatz.knopf_pdf": {
+   "angebunden": true,
+   "attr": "knopf_pdf",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "PDF 1:1 …",
+   "versteckt": false
+  },
+  "einsatz.knopf_raster": {
+   "angebunden": true,
+   "attr": "knopf_raster",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Raster …",
+   "versteckt": false
+  },
+  "einsatz.knopf_rechts": {
+   "angebunden": true,
+   "attr": "knopf_rechts",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "↻ 90°",
+   "versteckt": false
+  },
+  "einsatz.knopf_speichern": {
+   "angebunden": true,
+   "attr": "knopf_speichern",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Speichern",
+   "versteckt": false
+  },
+  "einsatz.knopf_spiegeln": {
+   "angebunden": true,
+   "attr": "knopf_spiegeln",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Spiegeln",
+   "versteckt": false
+  },
+  "einsatz.knopf_standard": {
+   "angebunden": true,
+   "attr": "knopf_standard",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Auf Standard",
+   "versteckt": false
+  },
+  "einsatz.knopf_standardbin": {
+   "angebunden": true,
+   "attr": "knopf_standardbin",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Standard-Bin …",
+   "versteckt": false
+  },
+  "einsatz.knopf_text": {
+   "angebunden": true,
+   "attr": "knopf_text",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Text",
+   "versteckt": false
+  },
+  "einsatz.knopf_text_entfernen": {
+   "angebunden": true,
+   "attr": "knopf_text_entfernen",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Text entfernen",
+   "versteckt": false
+  },
+  "einsatz.knopf_wand_entfernen": {
+   "angebunden": true,
+   "attr": "knopf_wand_entfernen",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Wand entfernen",
+   "versteckt": false
+  },
+  "einsatz.knopf_wand_lage": {
+   "angebunden": true,
+   "attr": "knopf_wand_lage",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Lage der Wand …",
+   "versteckt": false
+  },
+  "einsatz.knopf_zone_entfernen": {
+   "angebunden": true,
+   "attr": "knopf_zone_entfernen",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Zone entfernen",
+   "versteckt": false
+  },
+  "einsatz.label_befunde": {
+   "angebunden": true,
+   "attr": "label_befunde",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.label_code": {
+   "angebunden": true,
+   "attr": "label_code",
+   "bereich": "einsatz",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Code",
+   "versteckt": false
+  },
+  "einsatz.label_code_info": {
+   "angebunden": true,
+   "attr": "label_code_info",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.label_code_status": {
+   "angebunden": true,
+   "attr": "label_code_status",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.label_datei": {
+   "angebunden": true,
+   "attr": "label_datei",
+   "bereich": "einsatz",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Einsatz · nicht gespeichert",
+   "versteckt": false
+  },
+  "einsatz.label_deckkraft": {
+   "angebunden": true,
+   "attr": "label_deckkraft",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "50 %",
+   "versteckt": false
+  },
+  "einsatz.label_druckbett": {
+   "angebunden": true,
+   "attr": "label_druckbett",
+   "bereich": "einsatz",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "325 × 320 mm",
+   "versteckt": false
+  },
+  "einsatz.label_faecher": {
+   "angebunden": true,
+   "attr": "label_faecher",
+   "bereich": "einsatz",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.label_form": {
+   "angebunden": true,
+   "attr": "label_form",
+   "bereich": "einsatz",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Keine Form gewählt",
+   "versteckt": false
+  },
+  "einsatz.label_form_hoehe": {
+   "angebunden": true,
+   "attr": "label_form_hoehe",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Höhe relativ",
+   "versteckt": false
+  },
+  "einsatz.label_form_info": {
+   "angebunden": true,
+   "attr": "label_form_info",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.label_form_masse": {
+   "angebunden": true,
+   "attr": "label_form_masse",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Größe",
+   "versteckt": false
+  },
+  "einsatz.label_gewaehlt": {
+   "angebunden": true,
+   "attr": "label_gewaehlt",
+   "bereich": "einsatz",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Kein Werkzeug gewählt",
+   "versteckt": false
+  },
+  "einsatz.label_hinweis": {
+   "angebunden": true,
+   "attr": "label_hinweis",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "einsatz.label_masse": {
+   "angebunden": true,
+   "attr": "label_masse",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Bin 1 × 1, 41,5 × 41,5 mm, Höhe 1 (automatisch), 11,4 mm hoch · 0 Werkzeuge",
+   "versteckt": false
+  },
+  "einsatz.label_mulde": {
+   "angebunden": true,
+   "attr": "label_mulde",
+   "bereich": "einsatz",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Keine Griffmulde gewählt",
+   "versteckt": false
+  },
+  "einsatz.label_mulde_info": {
+   "angebunden": true,
+   "attr": "label_mulde_info",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.label_oeffnung": {
+   "angebunden": true,
+   "attr": "label_oeffnung",
+   "bereich": "einsatz",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Keine Öffnung gewählt",
+   "versteckt": false
+  },
+  "einsatz.label_schrift_hinweis": {
+   "angebunden": true,
+   "attr": "label_schrift_hinweis",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "einsatz.label_schrift_mass": {
+   "angebunden": true,
+   "attr": "label_schrift_mass",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Tiefe",
+   "versteckt": false
+  },
+  "einsatz.label_text": {
+   "angebunden": true,
+   "attr": "label_text",
+   "bereich": "einsatz",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Kein Text gewählt",
+   "versteckt": false
+  },
+  "einsatz.label_text_ebene": {
+   "angebunden": true,
+   "attr": "label_text_ebene",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.label_wand": {
+   "angebunden": true,
+   "attr": "label_wand",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.label_zone": {
+   "angebunden": true,
+   "attr": "label_zone",
+   "bereich": "einsatz",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Keine Zone gewählt",
+   "versteckt": false
+  },
+  "einsatz.label_zone_info": {
+   "angebunden": true,
+   "attr": "label_zone_info",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.rahmen_befunde": {
+   "angebunden": true,
+   "attr": "rahmen_befunde",
+   "bereich": "einsatz",
+   "klasse": "QFrame",
+   "layoutfrei": false,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "einsatz.regler_deckkraft": {
+   "angebunden": true,
+   "attr": "regler_deckkraft",
+   "bereich": "einsatz",
+   "klasse": "QSlider",
+   "layoutfrei": false,
+   "qt_klasse": "QSlider",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.schalter_bilder": {
+   "angebunden": true,
+   "attr": "schalter_bilder",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.schalter_boden_farbig": {
+   "angebunden": true,
+   "attr": "schalter_boden_farbig",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "zweifarbig",
+   "versteckt": false
+  },
+  "einsatz.schalter_boden_sparen": {
+   "angebunden": true,
+   "attr": "schalter_boden_sparen",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "sparen",
+   "versteckt": false
+  },
+  "einsatz.schalter_form_gleich": {
+   "angebunden": true,
+   "attr": "schalter_form_gleich",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "Seiten gleich",
+   "versteckt": false
+  },
+  "einsatz.schalter_groesse": {
+   "angebunden": true,
+   "attr": "schalter_groesse",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "Größe automatisch",
+   "versteckt": false
+  },
+  "einsatz.schalter_lippe": {
+   "angebunden": true,
+   "attr": "schalter_lippe",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "Stapellippe",
+   "versteckt": false
+  },
+  "einsatz.schalter_magnete": {
+   "angebunden": true,
+   "attr": "schalter_magnete",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.schalter_schrauben": {
+   "angebunden": true,
+   "attr": "schalter_schrauben",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.schalter_schrift_farbig": {
+   "angebunden": true,
+   "attr": "schalter_schrift_farbig",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "in zweiter Farbe",
+   "versteckt": true
+  },
+  "einsatz.schalter_slicer": {
+   "angebunden": true,
+   "attr": "schalter_slicer",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "danach im Slicer öffnen",
+   "versteckt": false
+  },
+  "einsatz.schalter_vorschau": {
+   "angebunden": true,
+   "attr": "schalter_vorschau",
+   "bereich": "einsatz",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "3D-Vorschau",
+   "versteckt": false
+  },
+  "einsatz.schrift_panel": {
+   "angebunden": true,
+   "attr": "schrift_panel",
+   "bereich": "einsatz",
+   "klasse": "QWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.tabelle": {
+   "angebunden": true,
+   "attr": "tabelle",
+   "bereich": "einsatz",
+   "klasse": "QTableWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QTableWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.teiler": {
+   "angebunden": true,
+   "attr": "teiler",
+   "bereich": "einsatz",
+   "klasse": "QSplitter",
+   "layoutfrei": false,
+   "qt_klasse": "QSplitter",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.text_panel": {
+   "angebunden": true,
+   "attr": "text_panel",
+   "bereich": "einsatz",
+   "klasse": "QWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.vorrat": {
+   "angebunden": true,
+   "attr": "vorrat",
+   "bereich": "einsatz",
+   "klasse": "Werkzeugvorrat",
+   "layoutfrei": false,
+   "qt_klasse": "QListWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.vorschau": {
+   "angebunden": true,
+   "attr": "vorschau",
+   "bereich": "einsatz",
+   "klasse": "VorschauFeld",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "einsatz.vorschau.knopf_zuruecksetzen": {
+   "angebunden": true,
+   "attr": "vorschau.knopf_zuruecksetzen",
+   "bereich": "einsatz",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Ansicht zurücksetzen",
+   "versteckt": false
+  },
+  "erfassung._kopf_trenner": {
+   "angebunden": true,
+   "attr": "_kopf_trenner",
+   "bereich": "erfassung",
+   "klasse": "QWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung._kopf_zuruecksetzen": {
+   "angebunden": true,
+   "attr": "_kopf_zuruecksetzen",
+   "bereich": "erfassung",
+   "klasse": "QToolButton",
+   "layoutfrei": false,
+   "qt_klasse": "QToolButton",
+   "schluessel": null,
+   "text": "Zurücksetzen",
+   "versteckt": false
+  },
+  "erfassung.aktion_als_bezug": {
+   "attr": "aktion_als_bezug",
+   "bereich": "erfassung",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Als Bezugsstrecke verwenden …"
+  },
+  "erfassung.aktion_bereich_bibliothek": {
+   "attr": "aktion_bereich_bibliothek",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Ctrl+2"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "Fenster",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Bibliotheken"
+  },
+  "erfassung.aktion_bereich_einsatz": {
+   "attr": "aktion_bereich_einsatz",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Ctrl+3"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "Fenster",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Einsatz"
+  },
+  "erfassung.aktion_bereich_erfassung": {
+   "attr": "aktion_bereich_erfassung",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Ctrl+1"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "Fenster",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Erfassung"
+  },
+  "erfassung.aktion_bereich_schublade": {
+   "attr": "aktion_bereich_schublade",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Ctrl+4"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "Fenster",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Schublade"
+  },
+  "erfassung.aktion_erkennung": {
+   "attr": "aktion_erkennung",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "F5"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "Fenster",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Erkennung starten"
+  },
+  "erfassung.aktion_im_export": {
+   "attr": "aktion_im_export",
+   "bereich": "erfassung",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Exportieren"
+  },
+  "erfassung.aktion_kontur_zuruecksetzen": {
+   "attr": "aktion_kontur_zuruecksetzen",
+   "bereich": "erfassung",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Kontur zurücksetzen"
+  },
+  "erfassung.aktion_korrekturen_zeigen": {
+   "attr": "aktion_korrekturen_zeigen",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Korrekturen anzeigen"
+  },
+  "erfassung.aktion_messung_entfernen": {
+   "attr": "aktion_messung_entfernen",
+   "bereich": "erfassung",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Messung entfernen"
+  },
+  "erfassung.aktion_oeffnen": {
+   "attr": "aktion_oeffnen",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Ctrl+O"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "Fenster",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Bild öffnen"
+  },
+  "erfassung.aktion_rueckgaengig": {
+   "attr": "aktion_rueckgaengig",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Ctrl+Z"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": false,
+    "kontext": "Fenster",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Rückgängig"
+  },
+  "erfassung.aktion_uebernehmen": {
+   "attr": "aktion_uebernehmen",
+   "bereich": "erfassung",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "In Bibliothek übernehmen"
+  },
+  "erfassung.aktion_uebertragen": {
+   "attr": "aktion_uebertragen",
+   "bereich": "erfassung",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Einstellungen auf alle Objekte übertragen"
+  },
+  "erfassung.aktion_umbenennen": {
+   "attr": "aktion_umbenennen",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "F2"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "Widget",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Umbenennen …"
+  },
+  "erfassung.aktion_wiederholen": {
+   "attr": "aktion_wiederholen",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Ctrl+Y"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": false,
+    "kontext": "Fenster",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Wiederholen"
+  },
+  "erfassung.aktion_zuruecksetzen": {
+   "attr": "aktion_zuruecksetzen",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Zurücksetzen"
+  },
+  "erfassung.auswahl_referenz": {
+   "angebunden": true,
+   "attr": "auswahl_referenz",
+   "bereich": "erfassung",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.bereiche": {
+   "angebunden": true,
+   "attr": "bereiche",
+   "bereich": "erfassung",
+   "klasse": "QStackedWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QStackedWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.bereichsleiste": {
+   "angebunden": true,
+   "attr": "bereichsleiste",
+   "bereich": "erfassung",
+   "klasse": "Helligkeitsbereich",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.bildflaeche": {
+   "angebunden": true,
+   "attr": "bildflaeche",
+   "bereich": "erfassung",
+   "klasse": "Bildflaeche",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.feld_luecken": {
+   "angebunden": true,
+   "attr": "feld_luecken",
+   "bereich": "erfassung",
+   "klasse": "Regler",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.feld_offset": {
+   "angebunden": true,
+   "attr": "feld_offset",
+   "bereich": "erfassung",
+   "klasse": "Regler",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.feld_pinsel": {
+   "angebunden": true,
+   "attr": "feld_pinsel",
+   "bereich": "erfassung",
+   "klasse": "Regler",
+   "layoutfrei": true,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.feld_quadrat": {
+   "angebunden": true,
+   "attr": "feld_quadrat",
+   "bereich": "erfassung",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "50,00 mm",
+   "versteckt": false
+  },
+  "erfassung.feld_strecke_mm": {
+   "angebunden": true,
+   "attr": "feld_strecke_mm",
+   "bereich": "erfassung",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "–",
+   "versteckt": false
+  },
+  "erfassung.feld_toleranz": {
+   "angebunden": true,
+   "attr": "feld_toleranz",
+   "bereich": "erfassung",
+   "klasse": "Regler",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.feld_umriss": {
+   "angebunden": true,
+   "attr": "feld_umriss",
+   "bereich": "erfassung",
+   "klasse": "Regler",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.feld_werkzeugname": {
+   "angebunden": true,
+   "attr": "feld_werkzeugname",
+   "bereich": "erfassung",
+   "klasse": "QLineEdit",
+   "layoutfrei": false,
+   "qt_klasse": "QLineEdit",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.gruppe_erkennung": {
+   "angebunden": true,
+   "attr": "gruppe_erkennung",
+   "bereich": "erfassung",
+   "klasse": "Abschnitt",
+   "layoutfrei": false,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "Erkennung",
+   "versteckt": false
+  },
+  "erfassung.gruppe_erkennung.kopf": {
+   "angebunden": true,
+   "attr": "gruppe_erkennung.kopf",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.gruppe_kontur": {
+   "angebunden": true,
+   "attr": "gruppe_kontur",
+   "bereich": "erfassung",
+   "klasse": "Abschnitt",
+   "layoutfrei": false,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "Kontur",
+   "versteckt": false
+  },
+  "erfassung.gruppe_kontur.kopf": {
+   "angebunden": true,
+   "attr": "gruppe_kontur.kopf",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.gruppe_massstab": {
+   "angebunden": true,
+   "attr": "gruppe_massstab",
+   "bereich": "erfassung",
+   "klasse": "Abschnitt",
+   "layoutfrei": false,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "Maßstab",
+   "versteckt": false
+  },
+  "erfassung.gruppe_massstab.kopf": {
+   "angebunden": true,
+   "attr": "gruppe_massstab.kopf",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.hinweis_aufnahme": {
+   "angebunden": true,
+   "attr": "hinweis_aufnahme",
+   "bereich": "erfassung",
+   "klasse": "QFrame",
+   "layoutfrei": true,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "erfassung.hinweis_bezug": {
+   "angebunden": true,
+   "attr": "hinweis_bezug",
+   "bereich": "erfassung",
+   "klasse": "QFrame",
+   "layoutfrei": true,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "erfassung.hinweis_ersetzen": {
+   "angebunden": true,
+   "attr": "hinweis_ersetzen",
+   "bereich": "erfassung",
+   "klasse": "QFrame",
+   "layoutfrei": true,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "erfassung.hinweis_feinschliff": {
+   "angebunden": true,
+   "attr": "hinweis_feinschliff",
+   "bereich": "erfassung",
+   "klasse": "QFrame",
+   "layoutfrei": true,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "erfassung.hinweis_messen": {
+   "angebunden": true,
+   "attr": "hinweis_messen",
+   "bereich": "erfassung",
+   "klasse": "QFrame",
+   "layoutfrei": true,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "erfassung.hinweis_pinsel": {
+   "angebunden": true,
+   "attr": "hinweis_pinsel",
+   "bereich": "erfassung",
+   "klasse": "QFrame",
+   "layoutfrei": true,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "erfassung.hinweis_pipette": {
+   "angebunden": true,
+   "attr": "hinweis_pipette",
+   "bereich": "erfassung",
+   "klasse": "QFrame",
+   "layoutfrei": true,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "erfassung.knopf_aufnahme_aus": {
+   "angebunden": true,
+   "attr": "knopf_aufnahme_aus",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": true,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Nicht mehr zeigen",
+   "versteckt": false
+  },
+  "erfassung.knopf_aufnahme_zu": {
+   "angebunden": true,
+   "attr": "knopf_aufnahme_zu",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": true,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Schließen",
+   "versteckt": false
+  },
+  "erfassung.knopf_bereich_bibliothek": {
+   "angebunden": true,
+   "attr": "knopf_bereich_bibliothek",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Bibliotheken",
+   "versteckt": false
+  },
+  "erfassung.knopf_bereich_einsatz": {
+   "angebunden": true,
+   "attr": "knopf_bereich_einsatz",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Einsatz",
+   "versteckt": false
+  },
+  "erfassung.knopf_bereich_erfassung": {
+   "angebunden": true,
+   "attr": "knopf_bereich_erfassung",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Erfassung",
+   "versteckt": false
+  },
+  "erfassung.knopf_bereich_schublade": {
+   "angebunden": true,
+   "attr": "knopf_bereich_schublade",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Schublade",
+   "versteckt": false
+  },
+  "erfassung.knopf_bezug_fertig": {
+   "angebunden": true,
+   "attr": "knopf_bezug_fertig",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": true,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Fertig",
+   "versteckt": false
+  },
+  "erfassung.knopf_bibliothek": {
+   "angebunden": true,
+   "attr": "knopf_bibliothek",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "In Bibliothek übernehmen",
+   "versteckt": false
+  },
+  "erfassung.knopf_erkennung": {
+   "angebunden": true,
+   "attr": "knopf_erkennung",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Erkennung starten (F5)",
+   "versteckt": false
+  },
+  "erfassung.knopf_ersetzen_abbrechen": {
+   "angebunden": true,
+   "attr": "knopf_ersetzen_abbrechen",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": true,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Abbrechen",
+   "versteckt": false
+  },
+  "erfassung.knopf_erweitert": {
+   "angebunden": true,
+   "attr": "knopf_erweitert",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Erweiterte Einstellungen",
+   "versteckt": false
+  },
+  "erfassung.knopf_export": {
+   "angebunden": true,
+   "attr": "knopf_export",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Exportieren",
+   "versteckt": false
+  },
+  "erfassung.knopf_export_kopf": {
+   "angebunden": true,
+   "attr": "knopf_export_kopf",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Exportieren",
+   "versteckt": false
+  },
+  "erfassung.knopf_feinschliff_fertig": {
+   "angebunden": true,
+   "attr": "knopf_feinschliff_fertig",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": true,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Fertig",
+   "versteckt": false
+  },
+  "erfassung.knopf_kontur_zuruecksetzen": {
+   "angebunden": true,
+   "attr": "knopf_kontur_zuruecksetzen",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": true,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Kontur zurücksetzen",
+   "versteckt": false
+  },
+  "erfassung.knopf_korrekturen": {
+   "angebunden": true,
+   "attr": "knopf_korrekturen",
+   "bereich": "erfassung",
+   "klasse": "QToolButton",
+   "layoutfrei": true,
+   "qt_klasse": "QToolButton",
+   "schluessel": null,
+   "text": "Korrekturen anzeigen",
+   "versteckt": false
+  },
+  "erfassung.knopf_neuer_einsatz": {
+   "angebunden": true,
+   "attr": "knopf_neuer_einsatz",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Neuer Einsatz aus Erfassung",
+   "versteckt": false
+  },
+  "erfassung.knopf_oeffnen": {
+   "angebunden": true,
+   "attr": "knopf_oeffnen",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Bild öffnen",
+   "versteckt": false
+  },
+  "erfassung.knopf_optionen": {
+   "angebunden": true,
+   "attr": "knopf_optionen",
+   "bereich": "erfassung",
+   "klasse": "QToolButton",
+   "layoutfrei": false,
+   "qt_klasse": "QToolButton",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.knopf_pipette": {
+   "angebunden": true,
+   "attr": "knopf_pipette",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Pipette",
+   "versteckt": false
+  },
+  "erfassung.knopf_quadrat": {
+   "angebunden": true,
+   "attr": "knopf_quadrat",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Neu wählen",
+   "versteckt": false
+  },
+  "erfassung.knopf_strecke": {
+   "angebunden": true,
+   "attr": "knopf_strecke",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Strecke ziehen",
+   "versteckt": false
+  },
+  "erfassung.knopf_uebertragen": {
+   "angebunden": true,
+   "attr": "knopf_uebertragen",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Einstellungen auf alle Objekte übertragen",
+   "versteckt": false
+  },
+  "erfassung.knopf_vergroessern": {
+   "angebunden": true,
+   "attr": "knopf_vergroessern",
+   "bereich": "erfassung",
+   "klasse": "QToolButton",
+   "layoutfrei": true,
+   "qt_klasse": "QToolButton",
+   "schluessel": null,
+   "text": "+",
+   "versteckt": false
+  },
+  "erfassung.knopf_verkleinern": {
+   "angebunden": true,
+   "attr": "knopf_verkleinern",
+   "bereich": "erfassung",
+   "klasse": "QToolButton",
+   "layoutfrei": true,
+   "qt_klasse": "QToolButton",
+   "schluessel": null,
+   "text": "−",
+   "versteckt": false
+  },
+  "erfassung.knopf_zoom": {
+   "angebunden": true,
+   "attr": "knopf_zoom",
+   "bereich": "erfassung",
+   "klasse": "QToolButton",
+   "layoutfrei": true,
+   "qt_klasse": "QToolButton",
+   "schluessel": null,
+   "text": "100 %",
+   "versteckt": false
+  },
+  "erfassung.label_anzahl": {
+   "angebunden": true,
+   "attr": "label_anzahl",
+   "bereich": "erfassung",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.label_datei": {
+   "angebunden": true,
+   "attr": "label_datei",
+   "bereich": "erfassung",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Kein Bild geöffnet",
+   "versteckt": false
+  },
+  "erfassung.label_entzerrung": {
+   "angebunden": true,
+   "attr": "label_entzerrung",
+   "bereich": "erfassung",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "–",
+   "versteckt": false
+  },
+  "erfassung.label_ersetzen": {
+   "angebunden": true,
+   "attr": "label_ersetzen",
+   "bereich": "erfassung",
+   "klasse": "QLabel",
+   "layoutfrei": true,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.label_feinschliff": {
+   "angebunden": true,
+   "attr": "label_feinschliff",
+   "bereich": "erfassung",
+   "klasse": "QLabel",
+   "layoutfrei": true,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Feinschliff: Werkzeug anklicken",
+   "versteckt": false
+  },
+  "erfassung.label_helligkeit": {
+   "angebunden": true,
+   "attr": "label_helligkeit",
+   "bereich": "erfassung",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "aus",
+   "versteckt": false
+  },
+  "erfassung.label_quadrat": {
+   "angebunden": true,
+   "attr": "label_quadrat",
+   "bereich": "erfassung",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "–",
+   "versteckt": false
+  },
+  "erfassung.label_strecke": {
+   "angebunden": true,
+   "attr": "label_strecke",
+   "bereich": "erfassung",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "–",
+   "versteckt": true
+  },
+  "erfassung.label_strecke_hinweis": {
+   "angebunden": true,
+   "attr": "label_strecke_hinweis",
+   "bereich": "erfassung",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Foto senkrecht von oben aufnehmen, sonst stimmt der Maßstab nicht überall.",
+   "versteckt": false
+  },
+  "erfassung.label_strecke_titel": {
+   "angebunden": true,
+   "attr": "label_strecke_titel",
+   "bereich": "erfassung",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Länge der Strecke",
+   "versteckt": false
+  },
+  "erfassung.label_warnungen": {
+   "angebunden": true,
+   "attr": "label_warnungen",
+   "bereich": "erfassung",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.liste_werkzeuge": {
+   "angebunden": true,
+   "attr": "liste_werkzeuge",
+   "bereich": "erfassung",
+   "klasse": "Werkzeugliste",
+   "layoutfrei": false,
+   "qt_klasse": "QListWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.modus_aktionen[feinschliff]": {
+   "attr": "modus_aktionen",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "F"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "Fenster",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": "feinschliff",
+   "text": "Kontur"
+  },
+  "erfassung.modus_aktionen[messen]": {
+   "attr": "modus_aktionen",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "M"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "Fenster",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": "messen",
+   "text": "Messen"
+  },
+  "erfassung.modus_aktionen[pinsel]": {
+   "attr": "modus_aktionen",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "B"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "Fenster",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": "pinsel",
+   "text": "Pinsel"
+  },
+  "erfassung.modus_aktionen[zeiger]": {
+   "attr": "modus_aktionen",
+   "bereich": "erfassung",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "V"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "Fenster",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": "zeiger",
+   "text": "Zeiger"
+  },
+  "erfassung.radio_geometrie": {
+   "angebunden": true,
+   "attr": "radio_geometrie",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Geometrie",
+   "versteckt": false
+  },
+  "erfassung.radio_polygon": {
+   "angebunden": true,
+   "attr": "radio_polygon",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Polygon",
+   "versteckt": false
+  },
+  "erfassung.rahmen_erweitert": {
+   "angebunden": true,
+   "attr": "rahmen_erweitert",
+   "bereich": "erfassung",
+   "klasse": "QFrame",
+   "layoutfrei": false,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "erfassung.rahmen_strecke": {
+   "angebunden": true,
+   "attr": "rahmen_strecke",
+   "bereich": "erfassung",
+   "klasse": "QWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "erfassung.rahmen_warnungen": {
+   "angebunden": true,
+   "attr": "rahmen_warnungen",
+   "bereich": "erfassung",
+   "klasse": "QFrame",
+   "layoutfrei": false,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "erfassung.regler_empfindlichkeit": {
+   "angebunden": true,
+   "attr": "regler_empfindlichkeit",
+   "bereich": "erfassung",
+   "klasse": "Regler",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.schalter_dxf": {
+   "angebunden": true,
+   "attr": "schalter_dxf",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "DXF",
+   "versteckt": false
+  },
+  "erfassung.schalter_helligkeit": {
+   "angebunden": true,
+   "attr": "schalter_helligkeit",
+   "bereich": "erfassung",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "Helligkeitsbereich als Werkzeug",
+   "versteckt": false
+  },
+  "erfassung.schalter_innen": {
+   "angebunden": true,
+   "attr": "schalter_innen",
+   "bereich": "erfassung",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "Innenkonturen (Löcher) ausgeben",
+   "versteckt": false
+  },
+  "erfassung.schalter_ki": {
+   "angebunden": true,
+   "attr": "schalter_ki",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "KI-Maske für dieses Bild",
+   "versteckt": false
+  },
+  "erfassung.schalter_quadrat": {
+   "angebunden": true,
+   "attr": "schalter_quadrat",
+   "bereich": "erfassung",
+   "klasse": "QCheckBox",
+   "layoutfrei": false,
+   "qt_klasse": "QCheckBox",
+   "schluessel": null,
+   "text": "Kalibrierquadrat als Kontrolle messen",
+   "versteckt": false
+  },
+  "erfassung.schalter_svg": {
+   "angebunden": true,
+   "attr": "schalter_svg",
+   "bereich": "erfassung",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "SVG",
+   "versteckt": false
+  },
+  "erfassung.teiler": {
+   "angebunden": true,
+   "attr": "teiler",
+   "bereich": "erfassung",
+   "klasse": "QSplitter",
+   "layoutfrei": false,
+   "qt_klasse": "QSplitter",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.vorschau": {
+   "angebunden": true,
+   "attr": "vorschau",
+   "bereich": "erfassung",
+   "klasse": "Vorschau",
+   "layoutfrei": false,
+   "qt_klasse": "QGraphicsView",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "erfassung.werkzeug_knoepfe[feinschliff]": {
+   "angebunden": true,
+   "attr": "werkzeug_knoepfe",
+   "bereich": "erfassung",
+   "klasse": "QToolButton",
+   "layoutfrei": false,
+   "qt_klasse": "QToolButton",
+   "schluessel": "feinschliff",
+   "text": "Kontur",
+   "versteckt": false
+  },
+  "erfassung.werkzeug_knoepfe[messen]": {
+   "angebunden": true,
+   "attr": "werkzeug_knoepfe",
+   "bereich": "erfassung",
+   "klasse": "QToolButton",
+   "layoutfrei": false,
+   "qt_klasse": "QToolButton",
+   "schluessel": "messen",
+   "text": "Messen",
+   "versteckt": false
+  },
+  "erfassung.werkzeug_knoepfe[pinsel]": {
+   "angebunden": true,
+   "attr": "werkzeug_knoepfe",
+   "bereich": "erfassung",
+   "klasse": "QToolButton",
+   "layoutfrei": false,
+   "qt_klasse": "QToolButton",
+   "schluessel": "pinsel",
+   "text": "Pinsel",
+   "versteckt": false
+  },
+  "erfassung.werkzeug_knoepfe[zeiger]": {
+   "angebunden": true,
+   "attr": "werkzeug_knoepfe",
+   "bereich": "erfassung",
+   "klasse": "QToolButton",
+   "layoutfrei": false,
+   "qt_klasse": "QToolButton",
+   "schluessel": "zeiger",
+   "text": "Zeiger",
+   "versteckt": false
+  },
+  "schublade.aktion_ausrichtung[x,anfang]": {
+   "attr": "aktion_ausrichtung",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": "x,anfang",
+   "text": "Raster bündig links"
+  },
+  "schublade.aktion_ausrichtung[x,ende]": {
+   "attr": "aktion_ausrichtung",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": "x,ende",
+   "text": "Raster bündig rechts"
+  },
+  "schublade.aktion_ausrichtung[x,mittig]": {
+   "attr": "aktion_ausrichtung",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": "x,mittig",
+   "text": "Raster mittig (links–rechts)"
+  },
+  "schublade.aktion_ausrichtung[y,anfang]": {
+   "attr": "aktion_ausrichtung",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": "y,anfang",
+   "text": "Raster bündig vorne"
+  },
+  "schublade.aktion_ausrichtung[y,ende]": {
+   "attr": "aktion_ausrichtung",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": "y,ende",
+   "text": "Raster bündig hinten"
+  },
+  "schublade.aktion_ausrichtung[y,mittig]": {
+   "attr": "aktion_ausrichtung",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": "y,mittig",
+   "text": "Raster mittig (vorne–hinten)"
+  },
+  "schublade.aktion_buendig_hier": {
+   "attr": "aktion_buendig_hier",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Bündig an dieser Kante"
+  },
+  "schublade.aktion_designer": {
+   "attr": "aktion_designer",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Im Einsatz-Designer öffnen"
+  },
+  "schublade.aktion_drehen": {
+   "attr": "aktion_drehen",
+   "bereich": "schublade",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "R"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Drehen 90°"
+  },
+  "schublade.aktion_druckauftrag": {
+   "attr": "aktion_druckauftrag",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Druckauftrag erstellen …"
+  },
+  "schublade.aktion_drucken_hier": {
+   "attr": "aktion_drucken_hier",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Drucken …"
+  },
+  "schublade.aktion_entfernen": {
+   "attr": "aktion_entfernen",
+   "bereich": "schublade",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Del"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Entfernen"
+  },
+  "schublade.aktion_feld_art[frei]": {
+   "attr": "aktion_feld_art",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": "frei",
+   "text": "Feld frei"
+  },
+  "schublade.aktion_feld_art[gridfinity]": {
+   "attr": "aktion_feld_art",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": "gridfinity",
+   "text": "Feld Gridfinity"
+  },
+  "schublade.aktion_grundplatten": {
+   "attr": "aktion_grundplatten",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Grundplatten exportieren …"
+  },
+  "schublade.aktion_heraus": {
+   "attr": "aktion_heraus",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Aus der Schublade nehmen"
+  },
+  "schublade.aktion_raeumen": {
+   "attr": "aktion_raeumen",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Del"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Platz räumen"
+  },
+  "schublade.aktion_speichern": {
+   "attr": "aktion_speichern",
+   "bereich": "schublade",
+   "eingebunden": true,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Ctrl+S"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": false,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Speichern"
+  },
+  "schublade.aktion_stueckliste": {
+   "attr": "aktion_stueckliste",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Stückliste anzeigen …"
+  },
+  "schublade.aktion_ueberstand": {
+   "attr": "aktion_ueberstand",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Überstand vorschlagen …"
+  },
+  "schublade.aktion_wand_entfernen": {
+   "attr": "aktion_wand_entfernen",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [
+    "Del"
+   ],
+   "kuerzel_zustand": {
+    "aktiv": true,
+    "kontext": "WidgetMitKindern",
+    "sichtbar": true
+   },
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Wand entfernen"
+  },
+  "schublade.aktion_wand_hier[x]": {
+   "attr": "aktion_wand_hier",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": "x",
+   "text": "Wand senkrecht hier"
+  },
+  "schublade.aktion_wand_hier[y]": {
+   "attr": "aktion_wand_hier",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": "y",
+   "text": "Wand waagrecht hier"
+  },
+  "schublade.aktion_wand_lage": {
+   "attr": "aktion_wand_lage",
+   "bereich": "schublade",
+   "eingebunden": false,
+   "klasse": "QAction",
+   "kuerzel": [],
+   "qt_klasse": "QAction",
+   "schluessel": null,
+   "text": "Lage der Wand …"
+  },
+  "schublade.einsatzliste": {
+   "angebunden": true,
+   "attr": "einsatzliste",
+   "bereich": "schublade",
+   "klasse": "Einsatzliste",
+   "layoutfrei": false,
+   "qt_klasse": "QListWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.feld_magnet_d": {
+   "angebunden": true,
+   "attr": "feld_magnet_d",
+   "bereich": "schublade",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "6,5 mm",
+   "versteckt": false
+  },
+  "schublade.feld_magnet_t": {
+   "angebunden": true,
+   "attr": "feld_magnet_t",
+   "bereich": "schublade",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "2,4 mm",
+   "versteckt": false
+  },
+  "schublade.feld_schraube_d": {
+   "angebunden": true,
+   "attr": "feld_schraube_d",
+   "bereich": "schublade",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "3,0 mm",
+   "versteckt": false
+  },
+  "schublade.feld_senkung_d": {
+   "angebunden": true,
+   "attr": "feld_senkung_d",
+   "bereich": "schublade",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "6,0 mm",
+   "versteckt": false
+  },
+  "schublade.feld_spiel": {
+   "angebunden": true,
+   "attr": "feld_spiel",
+   "bereich": "schublade",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,5 mm",
+   "versteckt": false
+  },
+  "schublade.feld_suche": {
+   "angebunden": true,
+   "attr": "feld_suche",
+   "bereich": "schublade",
+   "klasse": "QLineEdit",
+   "layoutfrei": false,
+   "qt_klasse": "QLineEdit",
+   "schluessel": null,
+   "text": "Suchen",
+   "versteckt": false
+  },
+  "schublade.feld_wand": {
+   "angebunden": true,
+   "attr": "feld_wand",
+   "bereich": "schublade",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": null,
+   "text": "0,0 mm",
+   "versteckt": false
+  },
+  "schublade.felder_mass[breite]": {
+   "angebunden": true,
+   "attr": "felder_mass",
+   "bereich": "schublade",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": "breite",
+   "text": "B leer",
+   "versteckt": false
+  },
+  "schublade.felder_mass[hoehe]": {
+   "angebunden": true,
+   "attr": "felder_mass",
+   "bereich": "schublade",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": "hoehe",
+   "text": "H leer",
+   "versteckt": false
+  },
+  "schublade.felder_mass[tiefe]": {
+   "angebunden": true,
+   "attr": "felder_mass",
+   "bereich": "schublade",
+   "klasse": "QDoubleSpinBox",
+   "layoutfrei": false,
+   "qt_klasse": "QDoubleSpinBox",
+   "schluessel": "tiefe",
+   "text": "T leer",
+   "versteckt": false
+  },
+  "schublade.knoepfe_wand[x]": {
+   "angebunden": true,
+   "attr": "knoepfe_wand",
+   "bereich": "schublade",
+   "klasse": "QToolButton",
+   "layoutfrei": false,
+   "qt_klasse": "QToolButton",
+   "schluessel": "x",
+   "text": "Senkrecht",
+   "versteckt": false
+  },
+  "schublade.knoepfe_wand[y]": {
+   "angebunden": true,
+   "attr": "knoepfe_wand",
+   "bereich": "schublade",
+   "klasse": "QToolButton",
+   "layoutfrei": false,
+   "qt_klasse": "QToolButton",
+   "schluessel": "y",
+   "text": "Waagrecht",
+   "versteckt": false
+  },
+  "schublade.knopf_designer": {
+   "angebunden": true,
+   "attr": "knopf_designer",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Im Einsatz-Designer öffnen",
+   "versteckt": false
+  },
+  "schublade.knopf_drehen": {
+   "angebunden": true,
+   "attr": "knopf_drehen",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Drehen um 90°",
+   "versteckt": false
+  },
+  "schublade.knopf_druckauftrag": {
+   "angebunden": true,
+   "attr": "knopf_druckauftrag",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Druckauftrag erstellen …",
+   "versteckt": false
+  },
+  "schublade.knopf_grundplatten": {
+   "angebunden": true,
+   "attr": "knopf_grundplatten",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Grundplatten exportieren …",
+   "versteckt": false
+  },
+  "schublade.knopf_heraus": {
+   "angebunden": true,
+   "attr": "knopf_heraus",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Aus der Schublade nehmen",
+   "versteckt": false
+  },
+  "schublade.knopf_raeumen": {
+   "angebunden": true,
+   "attr": "knopf_raeumen",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Platz räumen",
+   "versteckt": false
+  },
+  "schublade.knopf_speichern": {
+   "angebunden": true,
+   "attr": "knopf_speichern",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Speichern",
+   "versteckt": false
+  },
+  "schublade.knopf_stueckliste": {
+   "angebunden": true,
+   "attr": "knopf_stueckliste",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Stückliste anzeigen …",
+   "versteckt": false
+  },
+  "schublade.knopf_ueberstand": {
+   "angebunden": true,
+   "attr": "knopf_ueberstand",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Überstand vorschlagen …",
+   "versteckt": false
+  },
+  "schublade.knopf_wand_entfernen": {
+   "angebunden": true,
+   "attr": "knopf_wand_entfernen",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": null,
+   "text": "Wand entfernen",
+   "versteckt": false
+  },
+  "schublade.label_datei": {
+   "angebunden": true,
+   "attr": "label_datei",
+   "bereich": "schublade",
+   "klasse": "KurzLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_e_befunde": {
+   "angebunden": true,
+   "attr": "label_e_befunde",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_e_drehung": {
+   "angebunden": true,
+   "attr": "label_e_drehung",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_e_groesse": {
+   "angebunden": true,
+   "attr": "label_e_groesse",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_e_hoehe": {
+   "angebunden": true,
+   "attr": "label_e_hoehe",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_e_lage": {
+   "angebunden": true,
+   "attr": "label_e_lage",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_e_ueberstand": {
+   "angebunden": true,
+   "attr": "label_e_ueberstand",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_e_zahl": {
+   "angebunden": true,
+   "attr": "label_e_zahl",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_feld_einheiten": {
+   "angebunden": true,
+   "attr": "label_feld_einheiten",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_feld_frei": {
+   "angebunden": true,
+   "attr": "label_feld_frei",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_feld_groesse": {
+   "angebunden": true,
+   "attr": "label_feld_groesse",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_feld_tipp": {
+   "angebunden": true,
+   "attr": "label_feld_tipp",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_hinweise": {
+   "angebunden": true,
+   "attr": "label_hinweise",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_kacheln": {
+   "angebunden": true,
+   "attr": "label_kacheln",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "–",
+   "versteckt": false
+  },
+  "schublade.label_leer": {
+   "angebunden": true,
+   "attr": "label_leer",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Keine Schublade offen. Im Reiter Bibliotheken › Schubladen eine Schublade doppel",
+   "versteckt": false
+  },
+  "schublade.label_magnet": {
+   "angebunden": true,
+   "attr": "label_magnet",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Magnet Ø, Tiefe",
+   "versteckt": true
+  },
+  "schublade.label_nummer": {
+   "angebunden": true,
+   "attr": "label_nummer",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "–",
+   "versteckt": false
+  },
+  "schublade.label_ort": {
+   "angebunden": true,
+   "attr": "label_ort",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "–",
+   "versteckt": false
+  },
+  "schublade.label_schrank": {
+   "angebunden": true,
+   "attr": "label_schrank",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "–",
+   "versteckt": false
+  },
+  "schublade.label_schraube": {
+   "angebunden": true,
+   "attr": "label_schraube",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Schraube Ø, Senkung",
+   "versteckt": true
+  },
+  "schublade.label_schublade_info": {
+   "angebunden": true,
+   "attr": "label_schublade_info",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_status": {
+   "angebunden": true,
+   "attr": "label_status",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_stueckliste": {
+   "angebunden": true,
+   "attr": "label_stueckliste",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "–",
+   "versteckt": false
+  },
+  "schublade.label_teilzellen": {
+   "angebunden": true,
+   "attr": "label_teilzellen",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_titel": {
+   "angebunden": true,
+   "attr": "label_titel",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "SCHUBLADE",
+   "versteckt": false
+  },
+  "schublade.label_wand_hinweis": {
+   "angebunden": true,
+   "attr": "label_wand_hinweis",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_wand_lage": {
+   "angebunden": true,
+   "attr": "label_wand_lage",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "Abstand",
+   "versteckt": false
+  },
+  "schublade.label_wand_richtung": {
+   "angebunden": true,
+   "attr": "label_wand_richtung",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.label_wand_seiten": {
+   "angebunden": true,
+   "attr": "label_wand_seiten",
+   "bereich": "schublade",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.mitte": {
+   "angebunden": true,
+   "attr": "mitte",
+   "bereich": "schublade",
+   "klasse": "QStackedWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QStackedWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.rahmen_hinweise": {
+   "angebunden": true,
+   "attr": "rahmen_hinweise",
+   "bereich": "schublade",
+   "klasse": "QFrame",
+   "layoutfrei": false,
+   "qt_klasse": "QFrame",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "schublade.seiten": {
+   "angebunden": true,
+   "attr": "seiten",
+   "bereich": "schublade",
+   "klasse": "QStackedWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QStackedWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.sicht": {
+   "angebunden": true,
+   "attr": "sicht",
+   "bereich": "schublade",
+   "klasse": "PlanSicht",
+   "layoutfrei": false,
+   "qt_klasse": "QGraphicsView",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.wahl_art": {
+   "angebunden": true,
+   "attr": "wahl_art",
+   "bereich": "schublade",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.wahl_ausrichtung[x]": {
+   "angebunden": true,
+   "attr": "wahl_ausrichtung",
+   "bereich": "schublade",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": "x",
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.wahl_ausrichtung[y]": {
+   "angebunden": true,
+   "attr": "wahl_ausrichtung",
+   "bereich": "schublade",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": "y",
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.wahl_schublade": {
+   "angebunden": true,
+   "attr": "wahl_schublade",
+   "bereich": "schublade",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.wahl_variante": {
+   "angebunden": true,
+   "attr": "wahl_variante",
+   "bereich": "schublade",
+   "klasse": "QComboBox",
+   "layoutfrei": false,
+   "qt_klasse": "QComboBox",
+   "schluessel": null,
+   "text": "",
+   "versteckt": false
+  },
+  "schublade.werkzeug_knoepfe[auswahl]": {
+   "angebunden": true,
+   "attr": "werkzeug_knoepfe",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": "auswahl",
+   "text": "Auswählen",
+   "versteckt": false
+  },
+  "schublade.werkzeug_knoepfe[umschalten]": {
+   "angebunden": true,
+   "attr": "werkzeug_knoepfe",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": "umschalten",
+   "text": "Feld umschalten",
+   "versteckt": false
+  },
+  "schublade.werkzeug_knoepfe[wand]": {
+   "angebunden": true,
+   "attr": "werkzeug_knoepfe",
+   "bereich": "schublade",
+   "klasse": "QPushButton",
+   "layoutfrei": false,
+   "qt_klasse": "QPushButton",
+   "schluessel": "wand",
+   "text": "Wand",
+   "versteckt": false
+  },
+  "schublade.zeile_magnet": {
+   "angebunden": true,
+   "attr": "zeile_magnet",
+   "bereich": "schublade",
+   "klasse": "QWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
+  "schublade.zeile_schraube": {
+   "angebunden": true,
+   "attr": "zeile_schraube",
+   "bereich": "schublade",
+   "klasse": "QWidget",
+   "layoutfrei": false,
+   "qt_klasse": "QWidget",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  }
+ },
+ "kuerzel_ohne_attribut": {
+  "Esc": 1,
+  "F": 1,
+  "V": 1,
+  "W": 1
+ }
+}

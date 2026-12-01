@@ -1,0 +1,21 @@
+# English. Vorlage: ../de/pdf.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# PDF at 1:1 scale (einsatz_pdf.py). Small text on every page next to the test rulers; each line at most about as
+# long as the German.
+
+# Note next to the ruler, three lines; {laenge}: length of the rulers in mm
+pruef_zeile1 = "Scale 1:1, print at 100%,"
+pruef_zeile2 = "do not fit to page."
+pruef_zeile3 = "Both rulers measure exactly {laenge} mm."
+# Default title if the insert has no name
+titel = "Insert"
+# Header of every page; {seite}: "A1"
+kopf = "{titel} · Page {seite} ({nummer} of {anzahl})"
+nicht_anlegbar = "Could not create PDF {datei}"
+
+# Neighbor pages in the header: "right A2", "below B1"; {seite}: name of the neighbor page
+[nachbar]
+links = "left {seite}"
+rechts = "right {seite}"
+oben = "above {seite}"
+unten = "below {seite}"

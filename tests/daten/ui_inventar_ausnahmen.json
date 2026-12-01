@@ -1,0 +1,16 @@
+{
+  "erfassung.knopf_export_kopf": "UI2 (Block 113): kein zweites Exportieren im Kopf; der Export bleibt über knopf_export (Exportieren …) in der Fußleiste der Erfassung",
+  "erfassung.schalter_ki": "KI-Maske entfällt (Peter, 27.11.2026)",
+  "erfassung.schalter_dxf": "Block 114: Format-Chips entfallen, DXF wählt der Export-Dialog hinter knopf_export („Exportieren …“), Anfangswahl aus einst.dxf_exportieren",
+  "erfassung.schalter_svg": "Block 114: Format-Chips entfallen, SVG wählt der Export-Dialog hinter knopf_export („Exportieren …“), Anfangswahl aus einst.svg_exportieren",
+  "erfassung.teiler": "Block 114: Inspektor fest 380 px (UI1, UI5, bausteine.Inspektor), kein ziehbarer Teiler mehr; Bildfläche und Inspektor stehen direkt im Layout der Erfassung",
+  "versteckt:erfassung.feld_werkzeugname": "Block 114: Namensfeld liegt in der gewählten Werkzeugkarte (Entwurf) und ist ohne Auswahl ausgeblendet; mit Auswahl sichtbar, F2 springt hinein",
+  "einsatz.knopf_pdf": "Block 116 (UI8, Festlegung Export Einsatz): kein eigener Knopf; PDF 1:1 ist ein Format im Export-Dialog hinter „Exportieren …“, dazu Rechtsklick „PDF 1:1 …“ (aktion_pdf öffnet den Dialog mit PDF als Anfangswahl)",
+  "einsatz.knopf_kopie": "Block 116 (UI8, Festlegung Export Einsatz): kein eigener Knopf; die Einsatz-Datei (JSON) ist ein Format im Export-Dialog hinter „Exportieren …“, dazu Rechtsklick „Kopie exportieren …“ (aktion_kopie öffnet den Dialog mit der Einsatz-Datei als Anfangswahl)",
+  "einsatz.schalter_slicer": "Block 116 (UI8, Festlegung Export Einsatz): „Danach im Slicer öffnen“ ist die Option slicer im Export-Dialog (braucht 3MF); Anfangswert aus optionen.slicer_oeffnen, nach dem Dialog über slicer_oeffnen_geaendert zurückgeschrieben",
+  "einsatz.schalter_boden_farbig": "Block 131 (S99): Auswahl auswahl_farbboden (aus, mitgedruckt, als Einlage) statt des Kästchens „zweifarbig“, daneben Dicke und Spiel",
+  "bibliotheken.werkzeuge.auswahl_filter": "Block 130 (S98): geht im Filterknopf knopf_filter neben der Suche auf (Kategorie im Klappfeld)",
+  "bibliotheken.werkzeuge.auswahl_tag": "Block 130 (S98): geht im Filterknopf knopf_filter neben der Suche auf (Tags, mehrere wählbar im Klappfeld)",
+  "bibliotheken.einsaetze.auswahl_tag": "Block 130 (S98): geht im Filterknopf knopf_filter neben der Suche auf (Tags, mehrere wählbar im Klappfeld)",
+  "bibliotheken.schubladen.auswahl_tag": "Block 130 (S98): geht im Filterknopf knopf_filter neben der Suche auf (Tags, mehrere wählbar im Klappfeld)"
+}

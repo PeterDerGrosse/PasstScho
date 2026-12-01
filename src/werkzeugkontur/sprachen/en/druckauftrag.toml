@@ -1,0 +1,136 @@
+# English. Vorlage: ../de/druckauftrag.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Printing and print job: dialog “Print …” (gui_drucken.py), bill of materials and print job (gui_druckauftrag.py),
+# notes and messages while printing (drucken.py, without Qt).
+
+# Printer notes (drucken.py)
+[hinweis]
+einfarbig_boden = "{drucker} prints in one color: no color layer in the pocket floor."
+einfarbig_schrift = "{drucker} prints in one color: filled text is printed recessed."
+# Where the color change happens, inserted as {wo} in farbwechsel_m600 and farbwechsel_bambu
+wo_oberkante = "at the height of the top edge"
+wo_hoehe = "at {hoehe} mm (first layer above the top edge)"
+farbwechsel_m600 = "Color change M600 {wo}."
+farbwechsel_bambu = "In Bambu Studio, add the filament change {wo} manually."
+keine_schrift_oben = "No raised text on the top surface: no color change."
+lippe_zweite_farbe = "From the color change on, the stacking lip also prints in the second color."
+schrift_grundfarbe = "Raised text in pockets or on shapes stays in the base color."
+# {hoehen}: "21.2, 25.4" (mm)
+hoehen_verschieden = "The inserts need the color change at different heights ({hoehen} mm); written without a color change. Print them one at a time so each gets its own change."
+# {objekte}: object names joined with ", "
+ab_hoehe = "From {hoehe} mm, everything prints in the second color, including {objekte}."
+# Color change in the dialog: "“Name”: <note>"
+farbwechsel_teil = "“{name}”: {hinweis}"
+turm_verschieben = "In Bambu Studio, the bin sits on the spot of the prime tower. Move the bin or the tower there, or arrange again (key A)."
+turm_verschieben_teile = "In Bambu Studio, the parts sit on the spot of the prime tower. Move the parts or the tower there, or arrange again (key A)."
+turm_kein_platz = "There is no room for the prime tower next to the bin. In Bambu Studio, make the tower narrower or split the bin."
+turm_kein_platz_teile = "There is no room for the prime tower next to the parts. In Bambu Studio, make the tower narrower or spread the parts over several plates."
+
+# Print bed (drucken.py)
+[bett]
+# {drucker}: name with print bed, from bett.drucker
+drucker = "{name} ({breite} × {tiefe} mm)"
+teilen_links = "split at the grid line after {k} of {n} units from the left ({k} + {rest})"
+teilen_vorne = "split at the grid line after {k} of {n} units from the front ({k} + {rest})"
+passt_nicht = "“{name}” ({breite} × {tiefe} mm) does not fit on the print bed of {drucker}."
+# {vorschlag}: teilen_links or teilen_vorne
+vorschlag = " Suggestion: in the slicer, {vorschlag}; there is no pocket there."
+kein_vorschlag = " No grid line without a pocket lets both parts fit on the bed; split manually in the slicer."
+trotzdem = " The file is written anyway."
+# T1, T2 …: tile numbers
+kachel_passt_nicht = "Tile {kachel} does not fit on the print bed of {drucker}."
+kacheln_passen_nicht = "Tiles {kacheln} do not fit on the print bed of {drucker}."
+
+# Quick print (drucken.py)
+[schnelldruck]
+keine_kachel_hier = "There is no baseplate tile at this spot."
+keine_grundplatte = "The drawer has no baseplate."
+gedruckt_wird = "printing T{nummer}"
+alle = "printing all"
+# {welche}: gedruckt_wird or alle
+geschnitten = { one = "Baseplate split for {drucker}: {n} tile, {welche}.", other = "Baseplate split for {drucker}: {n} tiles, {welche}." }
+# Object name in the 3MF (visible in the slicer); {einheiten}: "2 × 3" (becomes "2x3" in the full name)
+objekt_kachel = "{name} tile T{nummer} {einheiten}"
+# Name from several parts: "Ratchet and 2 more" (also in the file name)
+und_weitere = { one = "{name} and {n} more", other = "{name} and {n} more" }
+nichts = "Nothing to print."
+
+# Slicer (drucken.py)
+[slicer]
+fehlt = "{slicer} for “{drucker}” not found{wo}. Enter the path under Options › Printers (gear icon, top right)."
+startet_nicht = "{slicer} could not be started: {fehler}"
+ordner_fehler = "Could not open the folder: {fehler}"
+geoeffnet = "Opened in {slicer}."
+
+# Einlagen und Labels in eigener Datei <name>_einlagen.<format> (drucken.py, S102, Block 131)
+[einlagen]
+# {teile}: teile; {dateien}: Dateinamen mit „, “
+geschrieben = "Inlays and labels ({teile}) in a separate file: {dateien}"
+teile = { one = "{n} part", other = "{n} parts" }
+# einfarbiger Drucker; {hinweis}: druckauftrag.hinweis.farbwechsel_m600 bzw. farbwechsel_bambu
+labels_farbwechsel = "Labels: {hinweis}"
+# einfarbiger Drucker, Einlagen und Labels in einer Datei: ein Farbwechsel gilt für die ganze Platte
+einfarbig_gemischt = "The inlays print before the color change, so in the color of the label plates. For inlays in the text color, print inlays and labels separately."
+# zweifarbiger Drucker mit PrusaSlicer: das Filament je Teil steht nur für Bambu Studio in der Datei
+prusa_extruder = "In PrusaSlicer, assign the inlays and the text of the labels to the second extruder."
+# Block 135: zweifarbige Einlage (Schrift in der Grundfarbe, Einlage in der zweiten)
+prusa_extruder_schrift = "In PrusaSlicer, assign the inlays and the text of the labels to the second extruder, the text in the inlays to the first."
+prusa_extruder_schrift_ohne_label = "In PrusaSlicer, assign the inlays to the second extruder, the text in the inlays to the first."
+prusa_extruder_ohne_label = "In PrusaSlicer, assign the inlays to the second extruder."
+zweifarbig_einfarbig = "The inlay has two colors and needs a multicolor printer, {drucker} prints in one color. Print the inlay file on a multicolor printer or choose “recessed”."
+# {breite}, {tiefe}: Rahmen aller Teile in mm; {drucker}: druckauftrag.bett.drucker
+zu_gross = "Inlays and labels occupy {breite} × {tiefe} mm and do not fit on {drucker}. Spread them over several plates in the slicer."
+# {name}: Einsatz oder Datei; der Bin ist trotzdem geschrieben
+fehler = "{name}: inlays and labels not written: {fehler}"
+
+# Dialog “Print” (gui_drucken.py)
+[dialog]
+titel = "Print"
+eins = "Write “{name}” as 3MF and open it in the slicer"
+mehrere = { one = "Write {n} part to a 3MF with separate objects and open it in the slicer", other = "Write {n} parts to a 3MF with separate objects and open it in the slicer" }
+drucker_zugang = "Printer"
+hinweise_zugang = "Print notes"
+ablage = "Storage: {pfad}"
+# Buttons
+drucken = "Print"
+abbrechen = "Cancel"
+
+# Status bar messages (gui_drucken.py)
+[meldung]
+nichts_gewaehlt = "Nothing selected to print."
+nicht_gedruckt = "Not printed: {fehler}"
+objekte = { one = "{n} object", other = "{n} objects" }
+geschrieben = "{datei} written ({objekte}, {drucker})."
+
+# Bill of materials and print job (gui_druckauftrag.py)
+[stueckliste]
+titel = "Bill of materials {titel}"
+zugang = "Bill of materials"
+# Button
+auftrag = "Create print job …"
+auftrag_tipp = "Write tiles, inserts and bill of materials to a folder (S54)"
+schliessen = "Close"
+
+[auftrag]
+titel = "Create print job"
+drucker_frage = "Printer (print bed for the tiles, colors for the inserts):"
+format_frage = "Format of tiles and inserts (3MF: two-color inserts with two bodies):"
+ordner_titel = "Folder for the print job"
+gerechnet = "Computing print job …"
+abbrechen = "Cancel"
+# {was}: part from the bill of materials ("Workshop-S1-2: tile 1 of 4")
+schritt = "{was} ({i} of {n}) …"
+stueckliste = "Writing bill of materials …"
+fehlgeschlagen = "Print job failed: {fehler}"
+
+[ergebnis]
+titel = "Print job written"
+dateien_zugang = "Files of the print job"
+# Button per file
+slicer = "Open in slicer"
+slicer_tipp = "Open {datei} in {slicer} ({drucker})"
+ordner = "Open folder"
+ordner_tipp = "Open {ordner} in Explorer"
+schliessen = "Close"
+kein_drucker = "No printer selected."
+ordner_geoeffnet = "{ordner} opened."

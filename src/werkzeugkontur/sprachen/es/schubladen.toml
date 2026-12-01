@@ -1,0 +1,202 @@
+# Español. Vorlage: ../de/schubladen.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Bibliotheken › Schubladen, schubladen.py.
+# 
+# Ort › Schrank › Schublade = Ubicación › Armario › Cajón; „Innenmaß“ = medida interior en mm.
+
+# Schubladen-Modell (schubladen.py): Sätze für den Nutzer, auch Hinweise beim Einlesen der Dateien
+[fehler]
+# {feld}: Name des Felds aus [feld], {wert}: der falsche Wert so, wie er in der Datei steht
+ganzzahl = "{feld} debe ser un número entero a partir de 1, no {wert}"
+innenmass_zahl = "La medida interior ({feld}) debe ser un número a partir de 0, no {wert}"
+eintrag_kein_objekt = "La entrada de la lista no es un objeto"
+eintrag_ohne_kennung = "Entrada de la lista sin identificador"
+innenmass_kein_objekt = "La medida interior no es un objeto"
+schublade_kein_objekt = "El cajón no es un objeto"
+format_neuer = "El cajón tiene el formato {format}, más nuevo que este programa (formato {programm})"
+ohne_ort = "Cajón sin ubicación"
+# {name}: Schlüssel in der Datei (einsaetze, werkzeuge)
+keine_liste = "{name} no es una lista"
+ort_leer = "La ubicación no puede estar vacía."
+# {schublade}: „Werkstatt › Schrank 2 › Schublade 3“
+gibt_es_schon = "{schublade} ya existe."
+gibt_es_nicht_mehr = "Este cajón ya no existe."
+ort_fehlt = "La ubicación «{ort}» no existe."
+schrank_fehlt = "El armario {schrank} no existe en «{ort}»."
+
+# Feldnamen in den Fehlermeldungen oben
+[feld]
+anzahl = "Cantidad"
+schrank = "Armario"
+nummer = "Número"
+breite = "Ancho"
+tiefe = "Fondo"
+hoehe = "Alto"
+
+[hinweis]
+# {datei}, {andere}: Dateinamen
+gleicher_platz = "{datei} y {andere} ocupan el mismo sitio ({ort}, armario {schrank}, cajón {nummer}). Cambia el número de uno de ellos."
+# {hoehe}, {grenze}: Zahlen in mm
+zu_hoch = "El inserto «{name}» mide {hoehe} mm de alto; el espacio útil es de {grenze} mm."
+
+# Teile von „Werkstatt › Schrank 2 (Rollwagen) › Schublade 3“
+[anzeige]
+schrank = "Armario {nr}"
+schrank_bemerkung = "Armario {nr} ({bemerkung})"
+schublade = "Cajón {nr}"
+schublade_bemerkung = "Cajón {nr} ({bemerkung})"
+# Fundort mit Anzahl, z. B. „Werkstatt › Schrank 2 › Schublade 3 (2×)“; nur bei mehr als einem
+fundort_anzahl = "{fundort} ({anzahl}×)"
+
+# Innenmaß kurz, z. B. „An 400 × Fo 300 × Al 50 mm“ (An = ancho, Fo = fondo, Al = alto)
+[innenmass]
+breite = "An {wert}"
+tiefe = "Fo {wert}"
+hoehe = "Al {wert}"
+masse = "{masse} mm"
+
+# Reiter Schubladen (gui_schubladen.py)
+[vorgabe]
+# Ort einer neuen Schublade, wenn es noch keinen gibt (danach Inhalt des Nutzers)
+ort = "Taller"
+
+[aktion]
+# Knöpfe der Leiste und Einträge im Rechtsklickmenü
+neu = "Nuevo cajón"
+neu_tipp = "Crear un cajón nuevo con el siguiente número libre"
+# Knopf oben rechts in der Zeile der Unterreiter
+neu_knopf = "+ Nuevo cajón"
+duplizieren = "Duplicar"
+duplizieren_tipp = "Crear un cajón con el mismo contenido con el siguiente número libre"
+# kurz: steht mit Duplicar und Eliminar in der Fußzeile des Inspektors (380 px)
+stueckliste = "Materiales…"
+stueckliste_tipp = "Lista de materiales del cajón, armario o ubicación (S53)"
+planen = "Planificar"
+planen_tipp = "Planificar el cajón en el área Cajón (también doble clic)"
+drucken = "Imprimir…"
+drucken_tipp = "Abrir la baseplate como 3MF en el slicer, un objeto por pieza (impresión rápida)"
+drucken_gesperrt = "El cajón no tiene medida interior, así que no tiene baseplate: introduce ancho y fondo"
+loeschen = "Eliminar…"
+loeschen_tipp = "Eliminar el cajón; insertos y herramientas no cambian. Se deshace con Ctrl+Z."
+# Rechtsklick auf eine Zeile der Inhaltsliste
+einsatz_zeigen = "Mostrar inserto"
+
+[suche]
+platzhalter = "Buscar: ubicación, armario, nota, insertos y sus herramientas"
+tipp = "Varias palabras, todas deben coincidir: cajón, armario, inserto o herramienta"
+zugang = "Búsqueda en los cajones"
+
+[liste]
+zugang = "Cajones"
+leer = "Aún no hay cajones.\n\n«Nuevo cajón» crea el primero. La ubicación, el armario y el número se pueden cambiar después a la derecha."
+kein_treffer = "Ningún cajón coincide con la búsqueda."
+# Hinweis über dem Baum zu Dateien im Ordner Einsätze
+einsaetze_hinweis = "Insertos: {hinweis}"
+# Statuszeile rechts
+anzahl = { one = "{n} cajón", other = "{n} cajones" }
+# {gezeigt} von {gesamt}: „2 von 5 Schubladen“, {gesamt} ist der Text aus `anzahl`
+gefiltert = "{gezeigt} de {gesamt}"
+# {anzahl}: Text oben, {ordner}: Name des Ordners
+mit_ordner = "{anzahl} · Carpeta {ordner}"
+
+# Zeile einer Schublade im Baum: „Schublade 3 (Bemerkung)  ·  2 Einsätze  ·  Tags: rot, blau“
+[baum]
+einsaetze = { one = "{n} inserto", other = "{n} insertos" }
+tags = "Tags: {tags}"
+
+[detail]
+titel = "Cajones"
+leer = "Haz clic a la izquierda en una ubicación, un armario o un cajón."
+ort = "Ubicación"
+ort_zugang = "Nombre de la ubicación"
+ort_tipp = "Renombrar vale para todos los cajones de la ubicación; si ya existe, se añaden los armarios"
+# {schraenke}, {schubladen}: Texte aus [detail.zahl]
+ortsinfo = "{schraenke}, {schubladen}. Un nombre nuevo se aplica a todos los cajones de esta ubicación."
+schrank_ort_zugang = "Ubicación del armario"
+schrank_ort_tipp = "Mover el armario con sus cajones a otra ubicación"
+schrank_nummer_zugang = "Número del armario"
+schrank_nummer_tipp = "Cambiar el número cambia todos los cajones del armario en un solo paso"
+schrank_bemerkung_zugang = "Nota del armario"
+schrank_bemerkung_platzhalter = "por ejemplo, carro de taller"
+nummer = "Número"
+bemerkung = "Nota"
+schrankinfo = { one = "{n} cajón. La ubicación y el número cambian todos los cajones del armario en un solo paso.", other = "{n} cajones. La ubicación y el número cambian todos los cajones del armario en un solo paso." }
+# Titel eines Schranks: „Werkstatt › Schrank 2“
+schrank_titel = "{ort} › {schrank}"
+feld_ort_tipp = "Elige una ubicación o escribe una nueva, por ejemplo Taller o Sótano"
+schrank = "Armario"
+nummer_tipp = "Cuenta los cajones de arriba abajo; el superior es el 1"
+# kurze Zeile unter Schrank und Nummer
+nummer_hinweis = "contar de arriba abajo"
+nummer_hinweis_tipp = "Número: cuenta los cajones de arriba abajo; el superior es el 1"
+innenmass = "Medida interior en mm (0 = vacío)"
+breite = "Ancho"
+tiefe = "Fondo"
+# lang im Tooltip, kurz („Höhe“) als Beschriftung über dem Feld
+hoehe_lang = "altura útil"
+hoehe = "Alto"
+# Text im Zahlenfeld bei 0
+mass_leer = "vacío"
+mass_zugang = "Medida interior: {mass}"
+mass_tipp = "Medida interior ({mass}) en mm; 0 significa vacío"
+hoehe_tipp = "Medida interior ({mass}) en mm, 0 significa vacío; avisa de insertos más altos"
+plan_zugang = "Vista previa del plan"
+plan_tipp = "Plan del cajón; se abre con «Planificar» o con doble clic en el cajón"
+plan_ohne_mass = "Sin medida interior no hay vista previa. Introduce el ancho y el fondo y luego pulsa «Planificar»."
+bemerkung_platzhalter = "Texto libre sobre el cajón"
+tags = "Tags"
+tags_tipp = "Palabras clave libres para filtrar y buscar. Se deshace con Ctrl+Z."
+tag_feld_tipp = "Elige un tag o escribe uno nuevo; Enter lo añade."
+inhalt = "Contenido (del planificador)"
+inhalt_zugang = "Contenido del cajón"
+inhalt_tipp = "Solo lectura. Un clic en un inserto lo muestra en la pestaña Insertos."
+inhalt_leer = "Define el contenido en el planificador («Planificar», arriba a la derecha)."
+# Zeile der Inhaltsliste: „2 × Bin 2×1“
+inhalt_zeile = "{anzahl} × {text}"
+# Einsatz, den es im Ordner nicht mehr gibt: „<Kennung> – fehlt“
+inhalt_fehlt = "{kennung} – falta"
+inhalt_nicht_platziert = "{text} · sin colocar"
+einsatz_fehlt = "Falta el inserto {kennung}"
+
+[detail.zahl]
+schraenke = { one = "{n} armario", other = "{n} armarios" }
+schubladen = { one = "{n} cajón", other = "{n} cajones" }
+
+[meldung]
+einsatz_weg = "El inserto {kennung} ya no existe."
+auswahl_fehlt = "Elige a la izquierda un cajón, un armario o una ubicación."
+# {probleme}: weitere Gründe aus der Stückliste (darf leer sein)
+nichts_zu_drucken = "Nada que imprimir: no hay baseplate ni insertos. {probleme}"
+schublade_waehlen = "Elige un cajón a la izquierda."
+kein_innenmass = "El cajón no tiene medida interior y, por tanto, no tiene baseplate."
+drucken_nur_hauptfenster = "Solo se puede imprimir desde la ventana principal."
+# {name}: Name des Schritts aus [schritt]
+ging_nicht = "{name} no se pudo hacer: {fehler}"
+rueckgaengig = "Deshecho: {name}."
+wiederholt = "Rehecho: {name}."
+nichts_rueckgaengig = "Nada que deshacer."
+nichts_wiederholen = "Nada que rehacer."
+angelegt = "{schublade} creado. Se deshace con Ctrl+Z."
+geloescht = "{schublade} eliminado. Se deshace con Ctrl+Z."
+platz = "Ahora: {schublade}. Se deshace con Ctrl+Z."
+tags = "Tags: {tags}. Se deshace con Ctrl+Z."
+tags_keine = "Tags: ninguno. Se deshace con Ctrl+Z."
+ort_umbenannt = { one = "La ubicación se llama ahora «{ort}» ({n} cajón). Se deshace con Ctrl+Z.", other = "La ubicación se llama ahora «{ort}» ({n} cajones). Se deshace con Ctrl+Z." }
+schrank_verschoben = "Ahora: {ort} › Armario {nr}. Se deshace con Ctrl+Z."
+
+# Namen der Schritte im Verlauf (erscheinen in „Rückgängig: …“)
+[schritt]
+neu = "Nuevo cajón"
+duplizieren = "Duplicar"
+loeschen = "Eliminar"
+platz = "Sitio"
+bemerkung = "Nota"
+tags = "Tags"
+innenmass = "Medida interior"
+ort_umbenennen = "Renombrar ubicación"
+schrank_umnummerieren = "Renumerar armario"
+schrankbemerkung = "Nota del armario"
+
+# Objekt im 3MF für „Drucken …“ (auch Name im Slicer): „Werkstatt-2-3 Grundplatte“
+[druckteil]
+grundplatte = "{praefix} Baseplate"

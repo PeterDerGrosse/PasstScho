@@ -1,0 +1,379 @@
+# English. Vorlage: ../de/bibliothek.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Libraries › Tools page, library messages, chips and tag input, export and import of whole libraries as ZIP.
+# {liste} is a list name from [liste] (Category, Manufacturer, Part number, Description, Tag).
+# The tags “neu” and “nicht mehr verwenden” are identifiers and stay German (for now); texts naming them
+# show them in quotation marks.
+
+# Display for tools without a category (a fixed key or empty is stored)
+ohne_kategorie = "Uncategorized"
+# Accessible name of the tool list
+liste_zugang = "Library tools"
+
+# Names of the five lists (list dialog on the left, in messages as {liste})
+[liste]
+kategorie = "Category"
+hersteller = "Manufacturer"
+artikelnummer = "Part number"
+bezeichnung = "Description"
+tag = "Tag"
+# Tooltip of a row in the tool list, below name, dimensions and category
+
+# Labels of the detail fields (inspector, next to the field, narrow) and field names in messages
+[feld]
+name = "Name"
+kategorie = "Category"
+hoehe = "Height"
+hersteller = "Manufacturer"
+artikelnummer = "Part number"
+bezeichnung = "Description"
+groesse = "Size"
+tags = "Tags"
+kategorie_tipp = "Choose a category; a new one is created after confirmation"
+# in the height field at 0
+hoehe_leer = "empty"
+hoehe_tipp = "Height for the pocket depth; 0: asked at first use in an insert"
+hersteller_tipp = "Choose a manufacturer, new after confirmation; all four catalog fields empty: not linked"
+artikelnummer_tipp = "Manufacturer's part numbers; a known one fills in description and size"
+
+# Group headings in the tool list (drawn in capitals)
+[kopf]
+sitzung = "This session"
+weitere = "More tools"
+
+[leer]
+bibliothek = "The library is still empty.\n\nTo add tools: open a photo in Capture, select a tool\n(with no selection, all tools selected for export count) and below the tool list\nclick “Add to library”."
+nicht_erreichbar = "The library cannot be reached. Check the folder; the view reloads it as soon as it is back."
+kein_treffer = "No tool matches the search and filter."
+
+# Status line top right
+[anzahl]
+alle = { one = "{n} tool", other = "{n} tools" }
+gefiltert = { one = "{sichtbar} of {n} tool", other = "{sichtbar} of {n} tools" }
+mit_ordner = "{anzahl} · Folder {ordner}"
+
+# Default of a tool (group Origin and default); {liste} are the counts below, separated by commas
+[standard]
+keiner = "No default. In the insert: “Save as tool default”."
+text = "{liste}. Comes along when placed."
+formen = { one = "{n} shape", other = "{n} shapes" }
+schnittlinien = { one = "{n} split line", other = "{n} split lines" }
+zonen = { one = "{n} zone", other = "{n} zones" }
+beschriftungen = { one = "{n} label", other = "{n} labels" }
+
+[vorschau]
+keine_kontur = "No outline"
+
+[listen]
+titel = "Lists"
+hinweis = "Renaming carries the tools along; deleting clears the field on the tools (category: “Uncategorized”)."
+hersteller_zugang = "Manufacturer of the part numbers"
+# in parentheses after a value instead of the tool count
+reserviert = "reserved"
+nur_katalog = "catalog only"
+
+[listen.knopf]
+neu = "New …"
+umbenennen = "Rename …"
+loeschen = "Delete …"
+schliessen = "Close"
+
+[listen.anlegen]
+titel = "Create {liste}"
+text = "New value for {liste}:"
+
+[listen.umbenennen]
+titel = "Rename {liste}"
+text = "New name for “{wert}”:"
+
+# Toolbar buttons and context menu (text: button, max. ~22 characters; tipp: tooltip)
+[aktion.listen]
+text = "Lists …"
+tipp = "Manage categories, manufacturers, part numbers, descriptions and tags"
+
+[aktion.katalog]
+text = "Catalog …"
+tipp = "Load tool catalogs (CSV) and link entries to the selected tool"
+
+[aktion.kontur_exportieren]
+text = "Export outline …"
+tipp = "Outline as DXF and SVG with the layers “Kontur” and “Tasche”"
+
+[aktion.loeschen]
+text = "Delete …"
+tipp = "Delete the entry including its folder. Undo with Ctrl+Z."
+
+[aktion.foto]
+text = "Open photo in Capture"
+tipp = "Open the source photo in Capture (also double-click)"
+
+[aktion.standard_entfernen]
+text = "Remove default"
+tipp = "Delete the tool's default; existing inserts stay as they are"
+
+[knopf]
+speichern = "Save"
+verwerfen = "Discard"
+abbrechen = "Cancel"
+
+[suche]
+platzhalter = "Search: name, category, manufacturer, part number, description, size, tags"
+tipp = "Several words: all must match. Not case-sensitive."
+zugang = "Search the library"
+
+# Toggle, two narrow segments
+[ansicht]
+kacheln = "Tiles"
+liste = "List"
+
+# Notice above the list; followed by the files or catalogs, one per line
+[ladefehler]
+uebersprungen = { one = "{n} file skipped while loading:", other = "{n} files skipped while loading:" }
+weitere = { one = "… and {n} more", other = "… and {n} more" }
+kataloge = "Catalogs not loaded:"
+
+# Inspector on the right (380 px)
+[inspektor]
+titel = "Tool"
+anklicken = "Click a tool\nto edit it."
+kein_bild = "No image"
+bild_tipp = "Cut-out photo of the tool"
+kontur_tipp = "Saved outline, to scale"
+# after the dimensions, appended with “ · ”
+hand_kontur = "Hand-drawn outline (includes {offset} mm offset)"
+innenkonturen = { one = "{n} inner outline", other = "{n} inner outlines" }
+# Placeholder of the catalog fields and summary of the Catalog group
+nicht_verknuepft = "not linked"
+# Summary of the Used in group
+stellen = { one = "{n} place", other = "{n} places" }
+katalog = "Catalog"
+herkunft_standard = "Origin and default"
+herkunft = "Origin"
+standard = "Default"
+verwendet = "Used in"
+
+[herkunft]
+foto_unbekannt = "Photo unknown"
+uebernommen = "added on {datum}"
+bezug = "Reference: {bezug}"
+foto_fehlt = "Photo not found: {pfad}"
+kein_foto = "No source photo recorded"
+
+[verwendet]
+tipp = "Click shows the drawer or the insert in its own tab"
+schublade_zeigen = "Show drawer"
+einsatz_zeigen = "Show insert"
+leer = "Not used in any insert or drawer."
+
+# Unsaved detail fields (Block 108); {felder} are field names from [feld], separated by commas
+[entwurf]
+verwerfen_tipp = "Reset changed fields to the saved version"
+speichern_tipp = "Write changed fields to the library (Ctrl+S); one step, undo with Ctrl+Z"
+feld_tipp = "Changed, not saved yet"
+nicht_gespeichert = "Not saved"
+verfallen = "The tool no longer exists; unsaved changes ({felder}) were discarded."
+
+[frage.nicht_gespeichert]
+titel = "Tool not saved"
+text = "“{name}” has unsaved changes ({felder}). Save?"
+
+# Names of the steps in the history (shown as “Undo: …”)
+[schritt]
+details_speichern = "Save details"
+umbenennen = "Rename"
+kategorie_anlegen = "Create category"
+kategorie = "Category"
+hoehe = "Height"
+tags = "Tags"
+neu_ausblenden = "Hide “neu”"
+neu_einblenden = "Show “neu”"
+loeschen = "Delete"
+neu_erfassen = "Recapture"
+standard_entfernen = "Remove default"
+katalog_verknuepfen = "Link catalog"
+katalogdaten = "Catalog data"
+verknuepfung_loesen = "Unlink"
+liste_anlegen = "Create {liste}"
+liste_umbenennen = "Rename {liste}"
+liste_loeschen = "Delete {liste}"
+
+[verlauf]
+rueckgaengig = "Undo: {schritt}."
+wiederholt = "Redo: {schritt}."
+nichts_rueckgaengig = "Nothing to undo."
+nichts_wiederholen = "Nothing to redo."
+
+# Status messages
+[meldung]
+nichts_zu_speichern = "Nothing to save."
+gespeichert = "“{name}” saved: {felder}."
+gespeichert_kategorie = "“{name}” saved: {felder}. Category “{kategorie}” created."
+verworfen = "Unsaved changes discarded."
+name_leer = "The name must not be empty."
+erst_hersteller = "Choose a manufacturer first for a new part number."
+nicht_geladen = "The library is not loaded."
+# {schritt} is a name from [schritt]
+schritt_fehler = "{schritt} failed: {fehler}"
+umbenannt = "Renamed to “{name}”."
+kategorie_angelegt = "Category “{kategorie}” created, “{name}” is now in it."
+kategorie_gesetzt = "“{name}” is now in “{kategorie}”."
+# {hoehe} is a number
+hoehe = "Height of “{name}”: {hoehe} mm."
+hoehe_leer = "Height of “{name}”: empty."
+tags = "Tags of “{name}”: {tags}."
+tags_keine = "Tags of “{name}”: none."
+neu_ausgeblendet = "“neu” hidden on “{name}”."
+neu_eingeblendet = "“neu” shown again on “{name}”."
+nicht_geloescht = "Not deleted."
+geloescht = "“{name}” deleted. Undo with Ctrl+Z."
+nicht_mehr_da = "The entry is no longer in the library."
+standard_entfernt = "Default of “{name}” removed. Existing inserts stay as they are."
+verknuepft = "“{name}” linked to {hersteller} {artikelnummer}."
+katalog_geloescht = "Catalog data of “{name}” deleted."
+katalog_geaendert = "Catalog data of “{name}” changed."
+verknuepfung_geloest = "“{name}” unlinked."
+wert_angelegt = "{liste} “{wert}” created."
+nicht_umbenannt = "{liste} not renamed."
+wert_umbenannt = "{liste} “{alt}” is now “{neu}”."
+wert_umbenannt_werkzeuge = { one = "{liste} “{alt}” is now “{neu}”. {n} tool updated.", other = "{liste} “{alt}” is now “{neu}”. {n} tools updated." }
+nicht_geloescht_liste = "{liste} not deleted."
+wert_geloescht = "{liste} “{wert}” deleted."
+
+[rueckfrage.umbenennen]
+titel = "Rename {liste}"
+text = { one = "Rename {liste} “{alt}” to “{neu}”?\n\n{n} tool follows.", other = "Rename {liste} “{alt}” to “{neu}”?\n\n{n} tools follow." }
+
+[rueckfrage.loeschen]
+titel = "Delete {liste}"
+# {ohne} is the display of “Uncategorized”
+text_kategorie = { one = "Delete {liste} “{wert}”?\n\n{n} tool moves to “{ohne}”.", other = "Delete {liste} “{wert}”?\n\n{n} tools move to “{ohne}”." }
+text_tag = { one = "Delete {liste} “{wert}”?\n\nThe tag is removed from {n} tool.", other = "Delete {liste} “{wert}”?\n\nThe tag is removed from {n} tools." }
+text_feld = { one = "Delete {liste} “{wert}”?\n\nThe {liste} field is cleared on {n} tool.", other = "Delete {liste} “{wert}”?\n\nThe {liste} field is cleared on {n} tools." }
+
+# Confirmation before deleting a tool; {verwendet} are lines “• Insert …”, {ordner} the folder name
+[loeschen]
+titel = "Delete tool"
+text = "Delete “{name}” from the library?\n\nThe folder {ordner} will be removed. Undo with Ctrl+Z while the program is running."
+text_verwendet = "Delete “{name}” from the library?\n\nIt is used in:\n{verwendet}\n\nThere it will then show as “missing from the library”; inserts with an adopted version keep calculating with their copy.\n\nThe folder {ordner} will be removed. Undo with Ctrl+Z while the program is running."
+
+# Outline only, as DXF and SVG
+[kontur]
+titel = "Export outline"
+fehlgeschlagen = "Export failed: {fehler}"
+exportiert = "Outline “{name}” exported: {dateien} (layers Kontur and Tasche)."
+exportiert_zwei = "Outline “{name}” exported: {datei1} and {datei2} (layers Kontur and Tasche)."
+
+# Recapture (S13); {hinweis} is empty or a sentence from this table with a leading space, {grad} an integer
+[neu_erfasst]
+meldung = "“{name}” recaptured: outline and image replaced."
+gedreht = "The tool is rotated by about {grad}°: check pockets in inserts and anchored elements."
+gedreht_standard = "The tool is rotated by about {grad}°: check pockets in inserts, default and anchored elements."
+standard_pruefen = "Check the default: shapes, split lines and zones are aligned to the center of gravity."
+
+# Tool catalogs (CSV)
+rueckgaengig = "Undo in the library with Ctrl+Z."
+[katalog]
+aus_liste = "{fehler} (removed from the list)"
+geladen = "Catalog {name}: {eintraege} entries."
+geladen_zeilen = "Catalog {name}: {eintraege} entries, {zeilen} rows skipped."
+entfernt = "Catalog {name} removed. Existing links remain."
+
+# Errors from the model (bibliothek.py) and the view; shown as a message or in the notice
+[fehler]
+nicht_erreichbar = "Library cannot be reached: {ordner}: {fehler}"
+nicht_geladen = "The library is not loaded"
+kontur_punkte = "Outline with too few points"
+format_neuer = "Format {version} is newer than this program (supports {format})"
+name_fehlt = "Name missing"
+kennung_fehlt = "ID missing"
+bild_kodieren = "Could not encode image for {pfad}"
+fotopfad_relativ = "Relative photo path with “..” rejected: {pfad}"
+foto_fehlt = "Photo not found: {pfad}"
+nicht_in_fotos = "{datei}: not in the photo storage"
+nicht_im_papierkorb = "{datei}: not moved to the Recycle Bin"
+kennung_doppelt = "{datei}: ID {kennung} duplicated, skipped"
+# listen.json contains no JSON object
+kein_objekt = "not an object"
+startliste = "{datei}: {fehler}; using the initial list"
+kategorie_unbekannt = "Unknown category “{kategorie}”"
+kein_eintrag = "No entry with ID {kennung}"
+name_leer = "The name must not be empty"
+nicht_in_bibliothek = "{ordner} is not in the library"
+kategorie_name_leer = "The category name must not be empty"
+kategorie_gibt_es = "Category “{kategorie}” already exists"
+kategorie_gibt_es_nicht = "Category “{kategorie}” does not exist"
+kategorie_nicht_moeglich = "Category “{kategorie}” is not allowed"
+liste_unbekannt = "Unknown list “{liste}”"
+wert_leer = "The value for {liste} must not be empty"
+keine_eigene_kategorie = "“{kategorie}” is not a category of its own"
+tag_reserviert = "The tag “{tag}” is reserved"
+hersteller_fehlt = "A part number needs a manufacturer"
+wert_gibt_es = "{liste} “{wert}” already exists"
+wert_gibt_es_nicht = "{liste} “{wert}” does not exist"
+
+[hinweis]
+bild_beschnitten = "Image cropped at the photo edge, the image is inaccurate. “Recapture” fixes this."
+
+# Chips and tag input (gui_tags.py)
+[tags]
+
+[tags.chip]
+entfernen = "Remove “{tag}”"
+entfernen_zugang = "Remove {tag}"
+neu_ausblenden = "Hide “neu”"
+
+[tags.feld]
+zugang = "Add tag"
+platzhalter = "Add tag"
+tipp_anlegen = "Choose a tag; a new one is created after confirmation"
+tipp_nur_liste = "Choose a tag from the list; new tags in the Lists dialog"
+tipp_frei = "Choose a tag or type a new one, Enter adds it"
+
+# Export and import of whole libraries as ZIP (bibliothek_export.py, dialog in the options)
+[export.bereich]
+# also in the suggested file name “PasstScho_Tools_2026-11-23.zip”
+werkzeuge = "Tools"
+einsaetze = "Inserts"
+schubladen = "Drawers"
+
+[export.bericht]
+# {bereich} is a name from [export.bereich]
+ergebnis = "{bereich}: {importiert} imported, {ersetzt} replaced, {uebersprungen} skipped."
+ergebnis_fehlerhaft = "{bereich}: {importiert} imported, {ersetzt} replaced, {uebersprungen} skipped, {fehlerhaft} faulty."
+umbenannt = { one = "{n} entry under a new file name because the name was already taken.", other = "{n} entries under new file names because the names were already taken." }
+fotos = { one = "{n} file copied to Fotos.", other = "{n} files copied to Fotos." }
+# followed by lines “Name: number”
+verweise_werkzeuge = "Referenced tools that do not exist here:"
+verweise_einsaetze = "Referenced inserts or tools that do not exist here:"
+verweise_eintraege = "Referenced entries that do not exist here:"
+weitere = { one = "… and {n} more", other = "… and {n} more" }
+
+[export.fehler]
+bereich_unbekannt = "Unknown area {bereich}"
+exportieren = "Export to {ziel} failed: {fehler}"
+oeffnen = "Cannot open {datei}: {fehler}"
+keine_bibliothekszip = "{datei} is not a library ZIP from PasstScho (the ID file is missing or unreadable). A backup of the whole main folder can be restored under “Backup › Restore …”."
+kein_bereich = "{datei} names no known area."
+falscher_bereich = "{datei} contains {gefunden}, not {bereich}. Import it under {gefunden}."
+neuere_version = "{datei} comes from a newer program version (format {format})."
+enthaelt_kein_objekt = "contains no object"
+keine_json = "not a JSON file"
+ohne_datei = "without {datei}"
+ohne_kennung = "without ID"
+kennung_doppelt = "ID {kennung} also occurs in the ZIP at {stamm}"
+entscheidung_unbekannt = "Unknown decision {entscheidung}"
+kein_objekt = "not an object"
+
+[export.hinweis]
+ignoriert = { one = "{n} file in the ZIP is not part of {bereich} and was ignored.", other = "{n} files in the ZIP are not part of {bereich} and were ignored." }
+fehlerhaft = "Faulty, not imported: {fehler}"
+nicht_geschrieben = "Not written: {stamm}: {fehler}"
+datei_nicht_geschrieben = "{datei} not written: {fehler}"
+foto_pfad = "Photo with invalid path skipped: {pfad}"
+foto_nicht_geschrieben = "Photo not written: {pfad}: {fehler}"
+nicht_vereinigt = "{datei} not merged: {fehler}"
+gleicher_platz = "Same place (location, cabinet, number): {dateien}. Renumber one of them."
+
+# Name of a drawer in the import preview
+[export]
+schublade = "{ort} › Cabinet {schrank} › Drawer {nummer}"

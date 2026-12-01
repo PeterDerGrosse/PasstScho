@@ -1,0 +1,13 @@
+# Français. Vorlage: ../de/sicherung.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Datum und Uhrzeit, z. B. 27.11.2026 14:05; {tag}, {monat}, {stunde}, {minute} zweistellig, {jahr} vierstellig
+datum_zeit = "{tag}/{monat}/{jahr} {stunde}:{minute}"
+hauptordner_fehlt = "Le dossier principal {ordner} n'existe pas."
+# Wird in den Einstellungen gemerkt und beim nächsten Start gezeigt (in der Sprache von damals)
+fehlgeschlagen = "Échec de la sauvegarde vers la destination {nummer} le {datum} : {fehler}"
+unzulaessiger_pfad = "Le ZIP contient un chemin non autorisé : {pfad}"
+kein_ordner = "{ordner} n'est pas un dossier."
+nicht_leer = "Le dossier {ordner} n'est pas vide. Choisissez un nouveau dossier vide."
+nicht_lesbar = "Impossible d'ouvrir {datei} : {fehler}"
+entpacken_fehlgeschlagen = "Échec de l'extraction vers {ordner} : {fehler}"

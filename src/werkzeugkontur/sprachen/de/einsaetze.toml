@@ -1,0 +1,135 @@
+# Bereich Bibliotheken: Reiter Einsätze (gui_einsaetze.py) und das Umwandeln alter Standard-Bins in Einsätze
+# (standardbins_umwandeln.py, ohne Qt). Quelle Deutsch.
+# „Einsatz“ ist ein gedruckter Gridfinity-Bin mit Taschen für Werkzeuge; „Bin“ und „Standard-Bin“ bleiben als
+# Fachbegriff stehen (siehe Glossar).
+
+[aktion]
+# Knöpfe der Leiste und Einträge im Rechtsklickmenü
+oeffnen = "Öffnen"
+oeffnen_tipp = "Einsatz im Bereich Einsatz bearbeiten (auch Doppelklick)"
+drucken = "Drucken …"
+drucken_tipp = "Markierte Einsätze als 3MF schreiben und im Slicer öffnen (Schnelldruck)"
+loeschen = "Löschen …"
+loeschen_tipp = "Datei samt Vorschaubild löschen. Rückgängig mit Strg+Z."
+duplizieren = "Duplizieren"
+duplizieren_tipp = "Kopie mit neuer Kennung im Ordner Einsätze anlegen. Rückgängig mit Strg+Z."
+kopie_exportieren = "Kopie exportieren …"
+kopie_exportieren_tipp = "Einsatz als JSON-Kopie an einen anderen Ort schreiben"
+# Rechtsklick auf eine Zeile unter „Werkzeuge“ bzw. „Liegt in“
+werkzeug_zeigen = "Werkzeug zeigen"
+schublade_zeigen = "Schublade zeigen"
+
+[suche]
+platzhalter = "Suchen: Name, Bemerkung und enthaltene Werkzeuge"
+tipp = "Mehrere Wörter, alle müssen passen: Einsatz oder ein Werkzeug darin"
+zugang = "Suche in den Einsätzen"
+
+[liste]
+zugang = "Einsätze"
+leer = "Noch keine Einsätze.\n\nIm Bereich Einsatz Werkzeuge in einen Bin legen und speichern, oder hier mit „Neu“ beginnen.\nEinsätze von anderswo holt „Importieren …“ in den Ordner."
+kein_treffer = "Kein Einsatz passt zur Suche."
+# Zahl der Werkzeuge in einem Einsatz
+werkzeuge = { one = "{n} Werkzeug", other = "{n} Werkzeuge" }
+# Zeile unter dem Namen: „Tags: rot, blau“
+tags = "Tags: {tags}"
+# Statuszeile rechts
+anzahl = { one = "{n} Einsatz", other = "{n} Einsätze" }
+# „2 von 5 Einsätzen“: {gesamt} ist der Text aus `anzahl`
+gefiltert = "{gezeigt} von {gesamt}"
+mit_ordner = "{anzahl} · Ordner {ordner}"
+
+[ueberstand]
+# Abzeichen eines Einsatzes, der über seine Grundfläche hinausragt (kurz)
+abzeichen = "Überstand"
+# mit Maß, z. B. „Überstand: rechts 17,5 mm“
+mit_mass = "Überstand: {mass}"
+tipp = "Der Einsatz ragt über seine Grundfläche hinaus; ändern im Bereich Einsatz"
+
+[detail]
+titel = "Einsatz"
+name = "Name"
+name_tipp = "Name des Einsatzes. Der Dateiname bleibt, wie er ist. Rückgängig mit Strg+Z."
+bemerkung = "Bemerkung"
+bemerkung_platzhalter = "Freitext, zum Beispiel wofür der Einsatz gedacht ist"
+tags = "Tags"
+tags_tipp = "Freie Schlagwörter zum Filtern und Suchen. Rückgängig mit Strg+Z."
+tag_feld_tipp = "Tag wählen oder einen neuen eintippen, Enter fügt ihn hinzu."
+werkzeuge = "Werkzeuge"
+werkzeuge_zugang = "Enthaltene Werkzeuge"
+werkzeuge_tipp = "Klick zeigt das Werkzeug im Reiter Werkzeuge"
+liegt_in = "Liegt in"
+liegt_in_tipp = "Klick zeigt die Schublade im Reiter Schubladen"
+anklicken = "Einen Einsatz anklicken."
+kein_bild = "Kein Vorschaubild"
+# „2 × 1 × 3 Einheiten  ·  4 Werkzeuge“; {masse}: Bin-Größe in Einheiten, {werkzeuge}: Text aus liste.werkzeuge
+masse = "{masse} Einheiten  ·  {werkzeuge}"
+werkzeug_weg_tipp = "Das Werkzeug {kennung} gibt es in der Bibliothek nicht mehr"
+keine_werkzeuge = "Keine Werkzeuge"
+keine_schublade = "In keiner Schublade."
+# Zeile unter „Werkzeuge“; {menge} ist leer oder „2 × “
+werkzeug = "{menge}{name}"
+werkzeug_menge = "{anzahl} × "
+werkzeug_fehlt = "{menge}{name} – fehlt in der Bibliothek"
+werkzeug_fehlt_alt = "{menge}{name} – fehlt in der Bibliothek (alter Stand)"
+
+[meldung]
+name_leer = "Der Name darf nicht leer sein."
+werkzeug_fehlt = "Das Werkzeug {kennung} fehlt in der Bibliothek."
+# {name}: Name des Schritts aus [schritt]
+ging_nicht = "{name} ging nicht: {fehler}"
+rueckgaengig = "Rückgängig: {name}."
+wiederholt = "Wiederholt: {name}."
+nichts_rueckgaengig = "Nichts rückgängig zu machen."
+nichts_wiederholen = "Nichts zu wiederholen."
+gibt_es_nicht_mehr = "den Einsatz {kennung} gibt es nicht mehr"
+umbenannt = "Umbenannt in „{name}“. Rückgängig mit Strg+Z."
+bemerkung = "Bemerkung gespeichert. Rückgängig mit Strg+Z."
+tags = "Tags von „{name}“: {tags}. Rückgängig mit Strg+Z."
+tags_keine = "Tags von „{name}“: keine. Rückgängig mit Strg+Z."
+nicht_geloescht = "Nicht gelöscht."
+geloescht = "„{name}“ gelöscht. Rückgängig mit Strg+Z."
+angelegt = "„{name}“ angelegt ({datei}). Rückgängig mit Strg+Z."
+gleiche_kennung = "Eine Kopie im Ordner Einsätze hätte dieselbe Kennung. Bitte einen Ort außerhalb wählen."
+export_fehler = "Exportieren fehlgeschlagen: {fehler}"
+kopie_geschrieben = "Kopie geschrieben: {ziel}"
+drucken_nur_hauptfenster = "Drucken geht nur im Hauptfenster."
+
+# Rückfrage beim Löschen; die Teile werden mit Leerzeilen verbunden
+[loeschen]
+titel = "Einsatz löschen"
+frage = "Einsatz „{name}“ löschen?"
+# darunter je Schublade eine Zeile „• Werkstatt › Schrank 2 › Schublade 3“
+liegt_in = "Er liegt in:"
+dateien = "Die Datei {datei} und ihr Vorschaubild werden entfernt. Rückgängig mit Strg+Z, solange das Programm läuft."
+
+# Namen der Schritte im Verlauf (erscheinen in „Rückgängig: …“ und „… ging nicht“)
+[schritt]
+umbenennen = "Umbenennen"
+bemerkung = "Bemerkung"
+tags = "Tags"
+loeschen = "Löschen"
+duplizieren = "Duplizieren"
+
+# „Kopie exportieren …“ über den Export-Dialog
+[kopie]
+titel = "Kopie exportieren"
+format = "Einsatz-Datei"
+format_hinweis = "Kopie mit Vorschaubild, nicht im Ordner Einsätze"
+
+# Umwandeln alter Standard-Bins (standardbins_umwandeln.py)
+[standardbins]
+# Name des neuen Einsatzes: „Bin 2×1×3 2×1“ (Breite×Tiefe×Höhe in Einheiten, dann Fächer), danach Abweichungen
+name = "Bin {breite}×{tiefe}×{hoehe} {faecher_x}×{faecher_y}"
+name_merkmale = "{name}, {merkmale}"
+ohne_lippe = "ohne Lippe"
+umgewandelt = { one = "{n} Standard-Bin in einen Einsatz umgewandelt.", other = "{n} Standard-Bins in Einsätze umgewandelt." }
+unlesbar = "Standard-Bin {kennung} ist unlesbar und bleibt unverändert in der Schublade."
+fehler = "Standard-Bin {kennung} ließ sich nicht umwandeln: {fehler}"
+schreiben = "Die Schubladen ließen sich nicht schreiben: {fehler}"
+
+# Löcher im Fuß, als Abweichung im Namen (Magnetlöcher sind Standard und erscheinen dort nicht)
+[standardbins.loecher]
+magnete = "Magnetlöcher"
+schrauben = "Schraublöcher"
+beides = "Magnet- und Schraublöcher"
+ohne = "ohne Löcher"

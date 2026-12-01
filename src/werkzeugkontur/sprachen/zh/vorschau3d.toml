@@ -1,0 +1,24 @@
+# 中文. Vorlage: ../de/vorschau3d.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Kopfzeile: Platz ist knapp (sie bestimmt die Mindestbreite des Fensters mit), lieber kürzer als das Deutsche
+titel = "3D 预览"
+zuruecksetzen = "重置视图"
+zuruecksetzen_tipp = "初始视图：斜上方，整个收纳盒可见（也可双击）"
+zugang = "内衬 3D 预览"
+# Bedienhinweis unten in der Ansicht
+bedienung = "左键旋转 · 点击边缘选择开口 · 滚轮缩放 · 右键平移"
+rechnet = "计算中…"
+rechnet_erster_start = "计算中…（首次启动需加载几何内核）"
+fehlgeschlagen = "预览失败：{fehler}"
+nicht_verfuegbar = "3D 视图不可用：{fehler}"
+shader_fehler = "着色器编译失败：{fehler}"
+rueckfall = "网格内核失败（{fehler}），预览改用精确模型。"
+prozess_abgestuerzt = "3D 预览的计算进程已崩溃，下次修改时将重新启动。"
+
+# Einblendung oben in der Ansicht (netz3d.py): Einheiten Breite × Tiefe × Höhe, Außenmaß in mm, Gesamthöhe
+[beschriftung]
+mass = "{breite} × {tiefe} × {hoehe} · {aussen_breite} × {aussen_tiefe} mm · 高 {gesamthoehe} mm"
+# mit Überstand: {text} wie mass, {seiten} z. B. „vorne 3,0 mm, links 2,0 mm“
+mit_ueberstand = "{text} · 外伸 {seiten}"
+seite = "{seite} {mm} mm"

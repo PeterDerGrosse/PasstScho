@@ -1,0 +1,200 @@
+# English. Vorlage: ../de/schubladen.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Drawers tab in Libraries (gui_schubladen.py) and messages of the drawer model (schubladen.py, no Qt).
+# Location, cabinet and drawer are the three tree levels; "inner size" is the usable inner size in mm.
+
+# Drawer model (schubladen.py): sentences for the user, also notes when reading the files
+[fehler]
+# {feld}: field name from [feld], {wert}: the wrong value as it appears in the file
+ganzzahl = "{feld} must be a whole number of 1 or more, not {wert}"
+innenmass_zahl = "Inner size {feld} must be a number of 0 or more, not {wert}"
+eintrag_kein_objekt = "List entry is not an object"
+eintrag_ohne_kennung = "List entry has no ID"
+innenmass_kein_objekt = "Inner size is not an object"
+schublade_kein_objekt = "Drawer is not an object"
+format_neuer = "Drawer in format {format} is newer than this program (format {programm})"
+ohne_ort = "Drawer has no location"
+# {name}: key in the file (einsaetze, werkzeuge)
+keine_liste = "{name} is not a list"
+ort_leer = "The location must not be empty."
+# {schublade}: "Workshop › Cabinet 2 › Drawer 3"
+gibt_es_schon = "{schublade} already exists."
+gibt_es_nicht_mehr = "This drawer no longer exists."
+ort_fehlt = "The location “{ort}” does not exist."
+schrank_fehlt = "Cabinet {schrank} in “{ort}” does not exist."
+
+# Field names in the error messages above
+[feld]
+anzahl = "Quantity"
+schrank = "Cabinet"
+nummer = "Number"
+breite = "Width"
+tiefe = "Depth"
+hoehe = "Height"
+
+[hinweis]
+# {datei}, {andere}: file names
+gleicher_platz = "{datei} and {andere} have the same place ({ort}, cabinet {schrank}, drawer {nummer}). Renumber one of them."
+# {hoehe}, {grenze}: numbers in mm
+zu_hoch = "Insert “{name}” is {hoehe} mm high, usable height is {grenze} mm."
+
+# Parts of "Workshop › Cabinet 2 (rolling cart) › Drawer 3"
+[anzeige]
+schrank = "Cabinet {nr}"
+schrank_bemerkung = "Cabinet {nr} ({bemerkung})"
+schublade = "Drawer {nr}"
+schublade_bemerkung = "Drawer {nr} ({bemerkung})"
+# Location with count, e.g. "Workshop › Cabinet 2 › Drawer 3 (2×)"; only for more than one
+fundort_anzahl = "{fundort} ({anzahl}×)"
+
+# Short inner size, e.g. "W 400 × D 300 × H 50 mm" (W = width, D = depth, H = height)
+[innenmass]
+breite = "W {wert}"
+tiefe = "D {wert}"
+hoehe = "H {wert}"
+masse = "{masse} mm"
+
+# Drawers tab (gui_schubladen.py)
+[vorgabe]
+# Location of a new drawer when there is none yet (user content afterwards)
+ort = "Workshop"
+
+[aktion]
+# Toolbar buttons and context menu entries
+neu = "New drawer"
+neu_tipp = "Create a new drawer under the next free number"
+# Button at the top right in the row of sub-tabs
+neu_knopf = "+ New drawer"
+duplizieren = "Duplicate"
+duplizieren_tipp = "Create a drawer with the same content under the next free number"
+stueckliste = "Bill of materials …"
+stueckliste_tipp = "Bill of materials of the drawer, cabinet or location (S53)"
+planen = "Plan"
+planen_tipp = "Plan the drawer on the Drawer page (also double-click)"
+drucken = "Print …"
+drucken_tipp = "Open the baseplate as 3MF in the slicer, one object per tile (quick print)"
+drucken_gesperrt = "The drawer has no inner size, so no baseplate: enter width and depth"
+loeschen = "Delete …"
+loeschen_tipp = "Delete the drawer; inserts and tools stay. Undo with Ctrl+Z."
+# Right-click on a row of the content list
+einsatz_zeigen = "Show insert"
+
+[suche]
+platzhalter = "Search: location, cabinet, note, inserts and their tools"
+tipp = "Several words, all must match: drawer, cabinet, insert or tool"
+zugang = "Search drawers"
+
+[liste]
+zugang = "Drawers"
+leer = "No drawers yet.\n\n“New drawer” creates the first one. Location, cabinet and number can be changed on the right afterwards."
+kein_treffer = "No drawer matches the search."
+# Note above the tree about files in the Einsätze folder
+einsaetze_hinweis = "Inserts: {hinweis}"
+# Status bar on the right
+anzahl = { one = "{n} drawer", other = "{n} drawers" }
+# {gezeigt} of {gesamt}: "2 of 5 drawers", {gesamt} is the text from `anzahl`
+gefiltert = "{gezeigt} of {gesamt}"
+# {anzahl}: text above, {ordner}: folder name
+mit_ordner = "{anzahl} · folder {ordner}"
+
+# Row of a drawer in the tree: "Drawer 3 (note)  ·  2 inserts  ·  Tags: red, blue"
+[baum]
+einsaetze = { one = "{n} insert", other = "{n} inserts" }
+tags = "Tags: {tags}"
+
+[detail]
+titel = "Drawers"
+leer = "Click a location, cabinet or drawer on the left."
+ort = "Location"
+ort_zugang = "Location name"
+ort_tipp = "Renaming applies to all drawers at the location; if it exists, the cabinets are added"
+# {schraenke}, {schubladen}: texts from [detail.zahl]
+ortsinfo = "{schraenke}, {schubladen}. A new name applies to all drawers at this location."
+schrank_ort_zugang = "Cabinet location"
+schrank_ort_tipp = "Move the cabinet with its drawers to another location"
+schrank_nummer_zugang = "Cabinet number"
+schrank_nummer_tipp = "Renumbering changes all drawers of the cabinet in one step"
+schrank_bemerkung_zugang = "Cabinet note"
+schrank_bemerkung_platzhalter = "for example rolling cart"
+nummer = "Number"
+bemerkung = "Note"
+schrankinfo = { one = "{n} drawer. Location and number change all drawers of the cabinet in one step.", other = "{n} drawers. Location and number change all drawers of the cabinet in one step." }
+# Title of a cabinet: "Workshop › Cabinet 2"
+schrank_titel = "{ort} › {schrank}"
+feld_ort_tipp = "Choose a location or type a new one, for example Workshop or Basement"
+schrank = "Cabinet"
+nummer_tipp = "Count drawers from top to bottom, the top one is 1"
+# short line below cabinet and number
+nummer_hinweis = "count from top to bottom"
+nummer_hinweis_tipp = "Number: count drawers from top to bottom, the top one is 1"
+innenmass = "Inner size in mm (0 = empty)"
+breite = "Width"
+tiefe = "Depth"
+# long in the tooltip, short ("Height") as label above the field
+hoehe_lang = "usable height"
+hoehe = "Height"
+# Text in the number field at 0
+mass_leer = "empty"
+mass_zugang = "Inner size {mass}"
+mass_tipp = "Inner size {mass} in mm, 0 means empty"
+hoehe_tipp = "Inner size {mass} in mm, 0 means empty; warns about taller inserts"
+plan_zugang = "Plan preview"
+plan_tipp = "Drawer plan; “Plan” or double-clicking the drawer opens it"
+plan_ohne_mass = "No preview without inner size. Enter width and depth, then click “Plan”."
+bemerkung_platzhalter = "Free text about the drawer"
+tags = "Tags"
+tags_tipp = "Free keywords for filtering and searching. Undo with Ctrl+Z."
+tag_feld_tipp = "Choose a tag or type a new one, Enter adds it."
+inhalt = "Content (from the planner)"
+inhalt_zugang = "Drawer content"
+inhalt_tipp = "Read-only. Click an insert to show it in the Inserts tab."
+inhalt_leer = "Set the content in the planner (“Plan” at the top right)."
+# Row of the content list: "2 × Bin 2×1"
+inhalt_zeile = "{anzahl} × {text}"
+# Insert that no longer exists in the folder: "<ID> – missing"
+inhalt_fehlt = "{kennung} – missing"
+inhalt_nicht_platziert = "{text} · not placed"
+einsatz_fehlt = "Insert {kennung} is missing"
+
+[detail.zahl]
+schraenke = { one = "{n} cabinet", other = "{n} cabinets" }
+schubladen = { one = "{n} drawer", other = "{n} drawers" }
+
+[meldung]
+einsatz_weg = "Insert {kennung} no longer exists."
+auswahl_fehlt = "Select a drawer, cabinet or location on the left."
+# {probleme}: further reasons from the bill of materials (may be empty)
+nichts_zu_drucken = "Nothing to print: no baseplate and no inserts. {probleme}"
+schublade_waehlen = "Select a drawer on the left."
+kein_innenmass = "The drawer has no inner size and therefore no baseplate."
+drucken_nur_hauptfenster = "Printing only works in the main window."
+# {name}: step name from [schritt]
+ging_nicht = "{name} failed: {fehler}"
+rueckgaengig = "Undo: {name}."
+wiederholt = "Redo: {name}."
+nichts_rueckgaengig = "Nothing to undo."
+nichts_wiederholen = "Nothing to redo."
+angelegt = "{schublade} created. Undo with Ctrl+Z."
+geloescht = "{schublade} deleted. Undo with Ctrl+Z."
+platz = "Now {schublade}. Undo with Ctrl+Z."
+tags = "Tags: {tags}. Undo with Ctrl+Z."
+tags_keine = "Tags: none. Undo with Ctrl+Z."
+ort_umbenannt = { one = "Location is now “{ort}” ({n} drawer). Undo with Ctrl+Z.", other = "Location is now “{ort}” ({n} drawers). Undo with Ctrl+Z." }
+schrank_verschoben = "Now {ort} › Cabinet {nr}. Undo with Ctrl+Z."
+
+# Step names in the history (shown in "Undo: …")
+[schritt]
+neu = "New drawer"
+duplizieren = "Duplicate"
+loeschen = "Delete"
+platz = "Change place"
+bemerkung = "Note"
+tags = "Tags"
+innenmass = "Inner size"
+ort_umbenennen = "Rename location"
+schrank_umnummerieren = "Renumber cabinet"
+schrankbemerkung = "Cabinet note"
+
+# Object in the 3MF for "Print …" (also the name in the slicer): "Workshop-2-3 Baseplate"
+[druckteil]
+grundplatte = "{praefix} Baseplate"

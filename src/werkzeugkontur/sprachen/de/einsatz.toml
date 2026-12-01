@@ -1,0 +1,1294 @@
+# Seite Einsatz (gui_einsatz.py, gui_einsatz_stand.py; Block 123 Stufe 2). Quelle Deutsch.
+# Tabellen meist nach der Funktion im Code, die den Text setzt. [schritt]: Namen der Schritte im Verlauf
+# („Rückgängig: …“). [anzahl]: Mehrzahl in echten Formen, auch im Deutschen. Inspektor fest 380 px breit:
+# Beschriftungen und Knöpfe dort eher kürzer als das Deutsche.
+# Zahlen kommen fertig formatiert; „mm“ bleibt. Texte, die mit Leerzeichen, „, “ oder „ · “ beginnen, hängt der
+# Code an einen anderen Text an: Den Anfang so lassen.
+
+automatisch = "automatisch"
+hoehe_tipp = "Höhe relativ: negativ = tiefer (abziehend), positiv = höher (erhöhend)"
+hoehe_tipp_zone = "Höhe relativ zum Boden der Grundtasche: negativ tiefer, positiv höher"
+hoehe_tipp_form = "Höhe relativ zum Taschenboden: negativ tiefer, positiv höher (Sockel nur in der Tasche)"
+faecher_gesperrt = "Bin mit Fächern: ohne Werkzeuge, Griffmulden, Schnitte, Fase und sparenden Boden"
+export_tooltip = "Einsatz prüfen und exportieren: STL, 3MF, STEP, DXF, SVG, PDF 1:1 oder Kopie"
+ueberstand_alt_hinweis = "Überstand nach den neuen Regeln: geschnittener Fuß statt Fase, ohne Pfeil. Eine automatische Höhe kann kleiner werden."
+
+[stand_dialog]
+bibliothek_geaendert = "Bibliothek geändert"
+erklaerung = "Seit „{einsatzname}“ seinen Stand übernommen hat, haben sich Werkzeuge in der Bibliothek geändert. Angehakte Werkzeuge übernehmen den neuen Stand (ein Schritt, Rückgängig mit Strg+Z); die übrigen rechnen mit dem alten Stand weiter."
+geaenderte_werkzeuge = "Geänderte Werkzeuge"
+uebernehmen = "Übernehmen"
+alten_stand_behalten = "Alten Stand behalten"
+
+[drucker_hinweise]
+druckt_einfarbig_gefuellte_schrift = "{name} druckt einfarbig: gefüllte Schrift wird beim Drucken vertieft."
+druckt_einfarbig_schrift_oberflaeche = "{name} druckt einfarbig: {farbwechsel_text} Nur Schrift auf der Oberfläche wird farbig."
+druckt_einfarbig_ohne_farbschicht = "{name} druckt einfarbig: ohne Farbschicht im Taschenboden."
+
+[vorschau_schreiben]
+liess_nicht_schreiben = "{name} ließ sich nicht schreiben"
+
+[werkzeugvorrat]
+werkzeuge_bibliothek_ablegen_einsatz = "Werkzeuge der Bibliothek zum Ablegen im Einsatz"
+
+[stufen_text]
+ohne_wirkung = "ohne Wirkung"
+tiefe = "{tiefe} tief"
+
+[groessen_text]
+kante = "{groesse} mm"
+kante_module = "{groesse} mm · {n} × {n} Module · {wert} mm"
+
+[legende]
+legende_farben = "Legende der Farben"
+
+[draufsicht]
+draufsicht_einsatzes = "Draufsicht des Einsatzes"
+
+[wand_einziehen_an]
+wand_senkrecht = "Wand senkrecht"
+wand_waagrecht = "Wand waagrecht"
+
+[wand_modus_zeigen]
+rastgrund = " · {text}"
+
+[masse_zeigen]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "SW {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+drehung = " · {drehung}°"
+
+[textgriff_bewegen]
+drehung = "{drehung}°"
+
+[laenge_zeigen]
+winkel_laenge = "{achsenwinkel}° · {laenge} mm"
+
+[wand_zug_bewegen]
+rastgrund = " · {text}"
+
+[wand_neu_bewegen]
+rastgrund = " · {text}"
+
+[legende_setzen]
+werkzeugkontur = "Werkzeugkontur"
+knapp = "Zu knapp"
+ausschnitt = "Ausschnitt (Offset)"
+
+[raster_dialog]
+raster_gleichen_formen = "Raster aus gleichen Formen"
+form_rasters = "Form des Rasters"
+mass_form = "Maß der Form"
+laenge_form = "Länge der Form"
+spiel = "Spiel"
+kommt_jedes_mass_dazu_tipp = "Kommt auf jedes Maß dazu: 6,35 mm mit 0,2 mm Spiel ergibt 6,55 mm"
+spalten = "Spalten"
+reihen = "Reihen"
+steg_zwischen_formen = "Steg zwischen den Formen"
+material_zwischen_zwei_formen_tipp = "Material zwischen zwei Formen; der Mittenabstand ist Ausdehnung plus Steg"
+laenge = "Länge"
+form = "Form"
+spalten_x_reihen = "Spalten × Reihen"
+steg = "Steg"
+raster_anlegen = "Raster anlegen"
+abbrechen = "Abbrechen"
+schluesselweite = "Schlüsselweite"
+breite = "Breite"
+
+# Kästchen „Farbiger Boden“ im Raster-Dialog (Block 129)
+farbiger_boden_tipp = "Farbschicht im Boden aller Formen des Rasters (Farbiger Boden)"
+
+[raster_text]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "Schlüsselweite {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+abstand_x = "{ax} mm"
+abstand_y = "{ay} mm"
+abstand_xy = "{ax} × {ay} mm"
+zusammenfassung = "{spalten} × {reihen} {form}, {mass} mit Spiel, Mittenabstand {abstand}, zusammen {gesamt_x} × {gesamt_y} mm"
+
+[standardbin_name]
+bin_x_x_x = "Bin {breite}×{tiefe}×{hoehe} {faecher_x}×{faecher_y}"
+# voller Standard-Bin (Block 127), Namensvorschlag beim Speichern; „voll“ wie die Art im Dialog
+bin_voll = "Bin {breite}×{tiefe}×{hoehe} voll"
+
+[standardbin_text]
+innenraum_x_mm_etwa = "Innenraum {b} × {t} mm, {anzahl} zu etwa {fx} × {fy} mm (lichte Weite)"
+# Art „voll“: Außenmaß samt Überstand; umbrechende Zeile unter den Feldern des Dialogs
+voll = "Voller Einsatz {b} × {t} mm: Werkzeuge, Formen und Raster ohne Foto setzen"
+
+[standardbin_dialog]
+faecher_gleich_teilen = "Fächer gleich teilen"
+standard_bin = "Standard-Bin"
+# Art des Standard-Bins (Block 127): Umschalter aus zwei Segmenten, kurz halten
+art = "Art"
+art_faecher = "Fächer"
+art_voll = "voll"
+art_faecher_tipp = "Hohler Bin, in gleiche Fächer geteilt"
+art_voll_tipp = "Massiver Einsatz für Werkzeuge, Formen und Raster ohne Foto, z. B. Stecknuss oder Bits"
+# Tooltip der Auswahl „Farbiger Boden“ (aus, mitgedruckt, als Einlage) im Dialog; die Einstellung gilt global
+boden_farbig_tipp = "Zweite Farbe im Boden, bei Fächern unter dem ganzen Fachboden; für alle Einsätze"
+breite_einheiten = "Breite in Einheiten"
+tiefe_einheiten = "Tiefe in Einheiten"
+hoehe_einheiten = "Höhe in Einheiten"
+x_7_mm = " × 7 mm"
+faecher_nebeneinander = "Fächer nebeneinander"
+faecher_nebeneinander_links_rechts_tipp = "Fächer nebeneinander, von links nach rechts"
+faecher_hintereinander = "Fächer hintereinander"
+faecher_hintereinander_vorne_hinten_tipp = "Fächer hintereinander, von vorne nach hinten"
+stapellippe = "Stapellippe"
+magnetloecher = "Magnetlöcher"
+schraubloecher = "Schraublöcher"
+lochmuster = "Lochmuster"
+vier_je_einheit = "vier je Einheit"
+ecken_bins = "nur Ecken des Bins"
+groesse = "Größe"
+hoehe = "Höhe"
+faecher = "Fächer"
+loecher = "Löcher"
+faecher_teilen = "Fächer teilen"
+bin_anlegen = "Bin anlegen"
+abbrechen = "Abbrechen"
+
+# Aktionsleiste oben; Knöpfe kurz halten
+[leiste]
+neu = "Neu"
+neuen_leeren_einsatz_beginnen_tipp = "Neuen, leeren Einsatz beginnen"
+oeffnen = "Öffnen …"
+einsatz_ordner_einsaetze_oeffnen_tipp = "Einsatz aus dem Ordner Einsätze öffnen; eine Datei von anderswo wird dabei importiert"
+speichern = "Speichern"
+einsatz_ordner_einsaetze_hauptordners_tipp = "Einsatz im Ordner Einsätze des Hauptordners speichern (Strg+S)"
+importieren = "Importieren …"
+einsatz_datei_ausserhalb_ordner_tipp = "Einsatz-Datei von außerhalb in den Ordner Einsätze kopieren und öffnen"
+standard_bin = "Standard-Bin …"
+neuen_bin_gleichen_faechern_tipp = "Neuen Bin mit gleichen Fächern anlegen"
+drucken = "Drucken …"
+aktuellen_stand_3mf_unter_tipp = "Aktuellen Stand als 3MF im Slicer öffnen, auch ungespeichert (Strg+P)"
+exportieren = "Exportieren …"
+
+[vorrat]
+bibliothek = "BIBLIOTHEK"
+suchen = "Suchen"
+suche_bibliothek = "Suche in der Bibliothek"
+draufsicht_ziehen_doppelklicken_werkzeug_tipp = "Auf die Draufsicht ziehen oder doppelklicken, um das Werkzeug abzulegen"
+hinzufuegen = "Hinzufügen"
+gewaehltes_werkzeug_mitte_bins_tipp = "Gewähltes Werkzeug in die Mitte des Bins legen"
+tags = "Tags: {tags}"
+hoehe_mm = "{hoehe} mm"
+hoehe_fehlt = "fehlt (wird abgefragt)"
+tooltip = "{masse}, Höhe {hoehe}"
+nicht_verwenden = "Nicht mehr verwenden: ablegen geht, kommt aber mit Hinweis."
+
+[draufsicht_feld]
+draufsicht = "Draufsicht"
+ansicht_zuruecksetzen = "Ansicht zurücksetzen"
+ganzen_bin_wieder_einpassen_tipp = "Ganzen Bin wieder einpassen, nach Zoomen oder Verschieben"
+
+# Schwebende Zeichenleiste über der Draufsicht; Knöpfe sehr kurz
+[zeichenleiste]
+zeichenwerkzeuge = "Zeichenwerkzeuge"
+auswahl = "Auswahl"
+auswaehlen_verschieben_beendet_laufende_tipp = "Auswählen und verschieben: beendet das laufende Zeichenwerkzeug (auch Esc)"
+griffmulde = "Griffmulde"
+griffmulde_setzen_g_draufsicht_tipp = "Griffmulde setzen (G)"
+kreis_aufziehen_k_mitte = "Kreis aufziehen (K)"
+rechteck_aufziehen_ecke_ecke = "Rechteck aufziehen (E)"
+langloch_aufziehen_o_ecke = "Langloch aufziehen (O)"
+sechskant_aufziehen_h_mitte = "Sechskant aufziehen (H)"
+raster = "Raster …"
+raster_gleichen_formen_schritt_tipp = "Raster aus gleichen Formen anlegen, z. B. Löcher für 1/4\"-Bits"
+schnitt = "Schnitt"
+schnittlinie_zeichnen_l_klicks_tipp = "Schnittlinie zeichnen (L)"
+schnittlinie = "Schnittlinie"
+text = "Text"
+text_setzen_t_klick_tipp = "Text setzen (T)"
+code = "Code"
+data_matrix_code_setzen_tipp = "Data-Matrix-Code setzen (D)"
+zapfen = "Zapfen"   # Block 131: nur sichtbar bei Farbiger Boden „als Einlage“
+zapfen_setzen_tipp = "Zapfen an die Einlage setzen (Z)"
+
+# Statuszeile, solange ein Zeichenwerkzeug der Draufsicht läuft (Block 126, UI14): die Bedienschritte, die früher im
+# Tooltip standen. Tasten zuerst; die ganze Zeile muss bei kleinster Fensterbreite sichtbar bleiben
+# (höchstens etwa 150 Zeichen samt Zahlen). Zahlen mit Komma.
+[modus_status]
+griffmulde = "Griffmulde: von A nach B ziehen, Klick setzt eine runde Mulde, Alt+Klick auf eine Mulde greift das Werkzeug darunter. Esc bricht ab."
+# {durchmesser}: Standarddurchmesser in mm
+kreis = "Kreis: von der Mitte ziehen, Klick setzt Ø {durchmesser} mm. Mitte über einem Werkzeug: hängt daran, Tiefe ab Taschenboden. Esc bricht ab."
+# {breite}, {laenge}: Standardmaß in mm
+rechteck = "Rechteck: von Ecke zu Ecke ziehen, Klick setzt {breite} × {laenge} mm. Mitte über einem Werkzeug: hängt daran, Tiefe ab Taschenboden. Esc bricht ab."
+langloch = "Langloch: von Ecke zu Ecke ziehen, Klick setzt {breite} × {laenge} mm. Mitte über einem Werkzeug: hängt daran, Tiefe ab Taschenboden. Esc bricht ab."
+# {weite}: Schlüsselweite in mm
+sechskant = "Sechskant: von der Mitte ziehen, Klick setzt SW {weite} mm. Mitte über einem Werkzeug: hängt daran, Tiefe ab Taschenboden. Esc bricht ab."
+schnitt = "Schnittlinie: Klick setzt Punkte, Doppelklick, Enter oder Rechtsklick beendet, Esc bricht ab, Alt ohne Fang. Danach Klick auf einen Teil: Zone."
+text = "Text: Klick setzt ihn; in oder neben einer Tasche trägt er den Namen des Werkzeugs und hängt an ihm. Esc bricht ab."
+code = "Code: Klick in oder neben eine Tasche setzt einen Data-Matrix-Code mit den Katalogdaten des Werkzeugs. Esc bricht ab."
+zapfen = "Zapfen: Klick in einen farbigen Bereich setzt einen Zapfen Ø 2 mm an die Einlage. Esc beendet."
+
+# Namen der Schritte im Verlauf (Rückgängig/Wiederholen)
+[schritt]
+scoop = "Scoop ändern"   # Schritt im Verlauf: Scoop eines Fachs an, ab, andere Wand oder Radius (Block 136)
+ausrichten = "Ausrichten"   # Schritt im Verlauf: mehrere Werkzeuge bündig ausgerichtet (Block 128)
+verteilen = "Verteilen"   # Schritt im Verlauf: mehrere Werkzeuge mit gleichen Abständen verteilt (Block 128)
+griffmulde_verschieben = "Griffmulde verschieben"
+griffmulde_aendern = "Griffmulde ändern"
+griffmulde_drehen = "Griffmulde drehen"   # Schritt im Verlauf: Mulde am Drehgriff um ihre Mitte gedreht (Block 127)
+fase_standard = "Fase auf Standard"
+fase_aendern = "Fase ändern"
+anordnen = "Anordnen"
+unterseite = "Unterseite {seite}"
+standard_bin = "Standard-Bin"
+faecher_gleich_teilen = "Fächer gleich teilen"
+wand_einziehen = "Wand einziehen"
+hinzufuegen = "Hinzufügen"
+verschieben = "Verschieben"
+form_verschieben = "Form verschieben"
+code_verschieben = "Code verschieben"
+text_verschieben = "Text verschieben"
+drehen = "Drehen"
+spiegeln = "Spiegeln"
+duplizieren = "Duplizieren"
+entfernen = "Entfernen"
+tiefe = "Tiefe"
+offset = "Offset"
+standard = "Auf Standard"
+griffmulde = "Griffmulde"
+griffmulde_entfernen = "Griffmulde entfernen"
+hoehe_form = "Höhe der Form"
+farbiger_boden_form = "Farbiger Boden der Form"   # Schritt im Verlauf: Kästchen „Farbiger Boden“ an einer oder mehreren Formen (Block 129)
+form_entfernen = "Form entfernen"
+schnittlinie = "Schnittlinie"
+schnittlinie_aendern = "Schnittlinie ändern"
+schnittlinie_entfernen = "Schnittlinie entfernen"
+zone = "Zone"
+hoehe_zone = "Höhe der Zone"
+text = "Text"
+code = "Code"
+wer_entfernen = "{wer} entfernen"
+zone_entfernen = "Zone entfernen"
+erfassung = "Aus der Erfassung"
+stand_bibliothek_uebernehmen = "Stand der Bibliothek übernehmen"
+ueberstand = "Überstand"
+wand_verschieben = "Wand verschieben"
+waende_verschieben = "Wände verschieben"
+wand_entfernen = "Wand entfernen"
+waende_entfernen = "Wände entfernen"
+raster = "Raster {spalten} × {reihen} {form}"
+zapfen = "Zapfen setzen"   # Block 131
+zapfen_verschieben = "Zapfen verschieben"
+zapfen_entfernen = "Zapfen entfernen"
+zapfen_automatisch = "Zapfen automatisch"
+
+# Kopfzeile der 3D-Vorschau; Platz knapp (bestimmt die Mindestbreite des Fensters mit)
+[vorschau_feld]
+titel = "3D-VORSCHAU"
+anzeigen_zugang = "3D-Vorschau anzeigen"
+anzeigen_tipp = "3D-Vorschau zeigen; aus: die Draufsicht nutzt die ganze Breite, nichts wird gerechnet"
+zuruecksetzen = "Zurücksetzen"
+zuruecksetzen_zugang = "3D-Ansicht zurücksetzen"
+ansicht_zuruecksetzen_startansicht_schraeg_tipp = "Ansicht zurücksetzen: Startansicht schräg von oben, ganzer Bin im Bild (auch Doppelklick)"
+
+# Inspektor, Reiter „Einsatz“ (Gruppen, Felder, Tooltips)
+[eigenschaften]
+einsatz = "Einsatz"
+auswahl_nichts_gewaehlt = "Auswahl · nichts gewählt"
+reiter_inspektors = "Reiter des Inspektors"
+groesse_hoehe = "Größe und Höhe"
+name_einsatzes = "Name des Einsatzes"
+name = "Name"
+breite_einheiten = "Breite in Einheiten"
+tiefe_einheiten = "Tiefe in Einheiten"
+groesse = "Größe"
+groesse_automatisch = "Größe automatisch"
+jeder_aenderung_werkzeugen_kleinste_tipp = "Kleinste Größe mit Mindeststeg nach jeder Änderung; Maß von Hand schaltet es aus"
+anordnen = "Anordnen"
+werkzeuge_platzsparend_anordnen_s21b_tipp = "Werkzeuge platzsparend anordnen (S21b)"
+# Knopf unter der Gruppe „Beschriftung“ im Reiter Einsatz (Inspektor, 380 px, Knopf links mit Platz bis zum Rand)
+einsatz_standard = "Als Standard setzen …"
+einsatz_standard_tipp = "Diese Einstellungen als Vorgabe für neue Einsätze übernehmen"
+hoehe_einheiten = "Höhe in Einheiten"
+x_7_mm = " × 7 mm"
+hoehe_7_mm_einheiten_tipp = "Höhe in 7-mm-Einheiten. „automatisch“: kleinste Höhe für die tiefste Tasche"
+hoehe = "Höhe"
+stapellippe = "Stapellippe"
+fuss = "Fuß"
+magnete = "Magnete"
+magnetloecher = "Magnetlöcher"
+magnetloecher_fuss_durchmesser_tiefe_tipp = "Magnetlöcher im Fuß: Durchmesser und Tiefe"
+magnetloch_durchmesser = "Magnetloch Durchmesser"
+magnetloch_tiefe = "Magnetloch Tiefe"
+schrauben = "Schrauben"
+schraubloecher = "Schraublöcher"
+schraubloecher_fuss_durchmesser_tiefe_tipp = "Schraublöcher im Fuß: Durchmesser und Tiefe"
+schraubloch_durchmesser = "Schraubloch Durchmesser"
+schraubloch_tiefe = "Schraubloch Tiefe"
+lochmuster = "Lochmuster"
+vier_je_einheit = "vier je Einheit"
+ecken_bins = "nur Ecken des Bins"
+loecher = "Löcher"
+taschen = "Taschen"
+boden = "Boden"
+boden_unter_taschen_fussprofil_tipp = "Boden unter den Taschen, über dem Fußprofil"
+boden_sparen = "Boden sparen"
+materialsparender_boden_s31_je_tipp = "Hohlräume von unten unter Flächen ohne Tasche, nur im Körper (S31)"
+taschentiefe = "Taschentiefe"
+hoehe_1_mm = "Höhe + 1 mm"
+tiefe_alle_taschen_hoehe_tipp = "Tiefe für alle Taschen; „Höhe + 1 mm“: Werkzeughöhe plus 1 mm. Je Werkzeug überschreibbar"
+offset = "Offset"
+abstand_tasche_werkzeug_alle_tipp = "Abstand der Tasche zum Werkzeug für alle; je Werkzeug überschreibbar"
+fase = "Fase"
+standard_45grad_fase_oberkante_tipp = "Standard der 45°-Fase an der Oberkante jeder Öffnung (S24)"
+mindeststeg = "Mindeststeg"
+mindeststeg_zwischen_taschen_aussenwand_tipp = "Mindeststeg zwischen den Taschen und zur Außenwand"
+dicke_farbschicht = "Dicke der Farbschicht"
+ueberstand_unterseite = "Überstand und Unterseite"
+ueberstand = "Überstand {seite}"
+ueberstand_praefix = "{seite} "
+ueberstand_mm_ragt_bin_tipp = "Überstand {seite} in mm über den Bin hinaus; 0: kein Überstand"
+ueberstand_kopf = "Überstand"
+unterseite = "Unterseite"
+unterseite_seite = "Unterseite {seite}"
+unterseite_fuss = "{seite}: Fuß"
+unterseite_flach = "{seite}: flach"
+unterseite_ueberstands_fuss_fussmuster_tipp = "Unterseite des Überstands {seite}: Fuß im Raster oder flach (braucht Stützen)"
+faecher = "Fächer"
+einsatz_keine_faecher_bin = "Dieser Einsatz hat keine Fächer. Einen Bin mit gleichen Fächern legt „Standard-Bin …“ in der Leiste oben an."
+anzeige = "Anzeige"
+druckbett = "Druckbett"
+fotos = "Fotos"
+fotos_werkzeuge_zeigen = "Fotos der Werkzeuge zeigen"
+fotos_werkzeuge_halbtransparent_unter_tipp = "Fotos der Werkzeuge halbtransparent unter den Konturen zeigen (B)"
+deckkraft_fotos = "Deckkraft der Fotos"
+deckkraft_fotos_unter_konturen_tipp = "Deckkraft der Fotos unter den Konturen"
+deckkraft = "{deckkraft} %"
+beschriftung = "Beschriftung"
+werkzeuge_einsatz = "Werkzeuge im Einsatz"
+werkzeug = "Werkzeug"
+tiefe = "Tiefe"
+fett_blau_eigener_wert_tipp = "Fett und blau: eigener Wert statt Standard. Gelb: Höhe fehlt oder Eintrag fehlt."
+sparen = "sparen"
+
+[werkzeugseite]
+kein_werkzeug_gewaehlt = "Kein Werkzeug gewählt"
+werkzeug = "Werkzeug"
+lage_x = "Lage x"
+lage_y = "Lage y"
+drehung = "Drehung"
+links_90 = "↺ 90°"
+links_90_tipp = "Um 90° gegen den Uhrzeigersinn drehen (R)"
+rechts_90 = "↻ 90°"
+rechts_90_tipp = "Um 90° im Uhrzeigersinn drehen (Umschalt+R)"
+spiegeln = "Spiegeln"
+werkzeug_spiegeln_werkzeuge_umgedreht_tipp = "Werkzeug spiegeln, für Werkzeuge, die umgedreht liegen sollen (S)"
+tasche_werkzeugs = "Tasche dieses Werkzeugs"
+taschentiefe_werkzeugs = "Taschentiefe des Werkzeugs"
+offset_werkzeugs = "Offset des Werkzeugs"
+tiefe = "Tiefe"
+offset = "Offset"
+standard = "Auf Standard"
+eigene_tiefe_eigenen_offset_tipp = "Eigene Tiefe und eigenen Offset des Werkzeugs verwerfen"
+standard_werkzeugs_speichern = "Als Standard des Werkzeugs speichern"
+formen_schnittlinien_zonen_texte_tipp = "Formen, Schnittlinien, Zonen und Texte als Standard des Werkzeugs speichern (S38)"
+duplizieren = "Duplizieren"
+kopie_daneben_legen_strg_tipp = "Kopie daneben legen (Strg+D)"
+entfernen = "Entfernen"
+werkzeug_einsatz_nehmen_entf_tipp = "Werkzeug aus dem Einsatz nehmen (Entf)"
+waehlst_du_griffmulde_form = "Wählst du eine Griffmulde, Form, Zone, einen Text, Code, eine Wand oder die Kante einer Öffnung, zeigt dieser Reiter nur deren Eigenschaften."
+
+[faecherbereich]
+gleich_teilen = "Gleich teilen …"
+faecher_gleich_teilen = "Fächer gleich teilen …"
+innenraum_neu_x_x_tipp = "Innenraum neu in x × y gleiche Fächer teilen; ersetzt alle Wände"
+wand_fach_draufsicht_anklicken = "Wand oder Fach in der Draufsicht anklicken. Strg+Klick wählt nur ein Stück einer durchgehenden Wand."
+
+[wandbereich]
+wand = "Wand"
+lage_wand = "Lage der Wand …"
+lichte_weite_fachs_links_tipp = "Lichte Weite des Fachs links bzw. vorne eingeben (auch Doppelklick auf die Wand)"
+wand_entfernen = "Wand entfernen"
+gewaehlte_wand_samt_fluchtenden_tipp = "Gewählte Wand samt fluchtenden Stücken entfernen (Entf)"
+
+[fasenbereich]
+keine_oeffnung_gewaehlt = "Keine Öffnung gewählt"
+kante_tasche_mulde_form_tipp = "Kante in der Draufsicht oder 3D-Vorschau anklicken, Strg wählt mehrere"
+oeffnung = "Öffnung"
+fase_oeffnung = "Fase der Öffnung"
+z45grad_fase_ganzen_oberkante_tipp = "45°-Fase an der ganzen Oberkante der gewählten Öffnungen, 0: ohne Fase"
+standard = "Auf Standard"
+eigene_fase_verwerfen_wieder_tipp = "Eigene Fase verwerfen: wieder der Standard des Einsatzes"
+fase = "Fase"
+
+[muldenbereich]
+keine_griffmulde_gewaehlt = "Keine Griffmulde gewählt"
+griffmulde = "Griffmulde"
+breite_griffmulde = "Breite der Griffmulde"
+breite = "Breite"
+laenge_griffmulde = "Länge der Griffmulde"
+laenge_achse_mitte_bleibt_tipp = "Länge der Achse, die Mitte bleibt; 0: runde Mulde"
+laenge = "Länge"
+winkel_griffmulde = "Winkel der Griffmulde"
+richtung_achse_bin_0grad_tipp = "Richtung der Achse im Bin, 0° waagerecht, gegen den Uhrzeigersinn; dreht um die Mitte"
+winkel = "Winkel"
+tiefe_griffmulde = "Tiefe der Griffmulde"
+tasche = "wie Tasche"
+tasche_taschentiefe_werkzeugs_frei_tipp = "„wie Tasche“: Tiefe der Tasche, frei: tiefste Tasche; höchstens knapp über den Boden"
+zuruecksetzen = "Zurücksetzen"
+eigene_tiefe_verwerfen_wieder_tipp = "Eigene Tiefe verwerfen: wieder wie die Tasche"
+tiefe = "Tiefe"
+rundung_griffmulde = "Rundung der Griffmulde"
+radius_senkrechten_kanten_wo_tipp = "Radius der senkrechten Kanten, wo Mulde und Tasche sich treffen"
+rundung = "Rundung"
+griffmulde_entfernen = "Griffmulde entfernen"
+gewaehlte_griffmulde_entfernen_entf_tipp = "Gewählte Griffmulde entfernen (Entf)"
+
+[formbereich]
+keine_form_gewaehlt = "Keine Form gewählt"
+form = "Form"
+breite_form = "Breite der Form"
+laenge_form = "Länge der Form"
+# Zeilen Breite und Länge der Form (Block 132 Spur C; Kreis „Ø“, Sechskant „SW“ statt Breite)
+breite = "Breite"
+laenge = "Länge"
+eckenradius_form = "Eckenradius der Form"
+radius_ecken_hoechstens_halbe_tipp = "Radius der Ecken; höchstens die halbe kürzere Seite"
+seiten_gleich = "Seiten gleich"
+quadrat_laenge_folgt_breite_tipp = "Quadrat: Länge folgt der Breite"
+ecken = "Ecken"
+drehung_form = "Drehung der Form"
+drehung_bin_gegen_uhrzeigersinn_tipp = "Drehung im Bin, gegen den Uhrzeigersinn; an einem Werkzeug dreht die Form mit ihm"
+drehung = "Drehung"
+hoehe_form = "Höhe der Form"
+hoehe_relativ = "Höhe relativ"
+form_entfernen = "Form entfernen"
+gewaehlte_form_entfernen_entf_tipp = "Gewählte Form entfernen (Entf)"
+# Kästchen in den Eigenschaften der Form, eine Zeile im Inspektor (Block 129); gilt für alle gewählten Formen
+farbiger_boden = "Farbiger Boden"
+farbiger_boden_tipp = "Farbschicht im Boden dieser Form, wenn sie vertieft; gilt für alle gewählten Formen"
+# gesperrt: „Farbiger Boden“ ist die Auswahl in der Gruppe „Taschen“ im Reiter „Einsatz“
+farbiger_boden_global_aus_tipp = "Farbiger Boden ist aus; einschalten in der Gruppe „Taschen“"
+farbiger_boden_sockel_tipp = "Ein Sockel bekommt keine Farbschicht, nur vertiefende Formen"
+
+[zonenbereich]
+keine_zone_gewaehlt = "Keine Zone gewählt"
+zone = "Zone"
+hoehe_zone = "Höhe der Zone"
+hoehe_relativ = "Höhe relativ"
+zone_entfernen = "Zone entfernen"
+gewaehlte_zone_entfernen_teil_tipp = "Gewählte Zone entfernen, der Teil hat wieder die Tiefe der Tasche (Entf)"
+linie_entfernen = "Linie entfernen"
+gewaehlte_schnittlinie_entfernen_entf_tipp = "Gewählte Schnittlinie entfernen (Entf)"
+
+[textbereich]
+kein_text_gewaehlt = "Kein Text gewählt"
+text = "Text"
+inhalt_texts = "Inhalt des Texts"
+hoechstens_zwei_zeilen_uebernommen_tipp = "Höchstens zwei Zeilen. Übernommen beim Verlassen des Felds oder mit Strg+Enter"
+grossbuchstabenhoehe = "Großbuchstabenhöhe"
+hoehe_grossbuchstaben_4_bis_tipp = "Höhe der Großbuchstaben, 4 bis 20 mm"
+groesse = "Größe"
+drehung_texts = "Drehung des Texts"
+drehung_bin_gegen_uhrzeigersinn_tipp = "Drehung im Bin, gegen den Uhrzeigersinn; an einem Werkzeug dreht der Text mit ihm"
+drehung = "Drehung"
+schrift = "Schrift"
+text_entfernen = "Text entfernen"
+gewaehlten_text_entfernen_entf_tipp = "Gewählten Text entfernen (Entf)"
+
+[schriftverweis]
+ausfuehrung_schrift = "Ausführung der Schrift …"
+ausfuehrung_vertieft_zweifarbig_gefuellt_tipp = "Ausführung, Tiefe und Höhe gelten für alle: Reiter „Einsatz“, Gruppe Beschriftung"
+
+[schriftbereich]
+ausfuehrung_schrift = "Ausführung der Schrift"
+zweifarbig_gefuellt_buendig = "zweifarbig gefüllt (bündig)"
+gilt_alle_texte_codes_tipp = "Ausführung aller Texte und Codes des Einsatzes; STL und STEP sind immer einfarbig"
+ausfuehrung = "Ausführung"
+tiefe_schrift = "Tiefe der Schrift"
+tiefe_vertiefung_fuellung_0_tipp = "Tiefe der Vertiefung und der Füllung, 0,2 bis 3 mm"
+hoehe_schrift = "Höhe der Schrift"
+hoehe_erhabenen_schrift_0_tipp = "Höhe der erhabenen Schrift, 0,2 bis 2 mm; zählt zur Gesamthöhe"
+zweiter_farbe = "in zweiter Farbe"
+erhabene_schrift_zweiter_farbe = "Erhabene Schrift in zweiter Farbe"
+erhabene_schrift_codes_eigener_tipp = "Erhabene Schrift und Codes als eigener Körper „Farbe“ in der 3MF"
+# Block 131 (S101): Kästchen neben „in zweiter Farbe“, gilt für alle Texte und Codes
+label_separat = "Label separat"
+label_separat_zugang = "Texte und Codes als separate Labels"
+label_separat_tipp = "Texte und Codes als eigene Labels in flachen Taschen drucken"
+tiefe = "Tiefe"
+hinweis_schrift = "Hinweis zur Schrift"
+vertieft = "vertieft"
+erhaben = "erhaben"
+
+[schriftfelder_fuellen]
+hoehe = "Höhe"
+tiefe = "Tiefe"
+druckt_einfarbig_gefuellte_schrift_tipp = "{name} druckt einfarbig: gefüllte Schrift geht dort nicht"
+# Block 135: bei „Einlage separat“ trotzdem wählbar, die Schrift im farbigen Boden kommt zweifarbig in die Einlage
+druckt_einfarbig_gefuellt_einlage_tipp = "{name} druckt einfarbig: die Einlage braucht Mehrfarbdruck"
+
+[codebereich]
+code = "Code"
+feld_code = "Feld {feld} im Code"
+inhalt = "Inhalt"
+kantenlaenge_codes = "Kantenlänge des Codes"
+kantenlaenge_ohne_ruhezone_ruhezone_tipp = "Kantenlänge ohne Ruhezone; die Ruhezone von einem Modul kommt ringsum dazu"
+kante_codes_automatisch = "Kante des Codes automatisch"
+kleinste_kante_modul_mindestmodul_tipp = "Kleinste Kante für das Mindestmodul des Druckers; von Hand: Automatik aus"
+kante = "Kante"
+drehung_codes = "Drehung des Codes"
+drehung_bin_gegen_uhrzeigersinn_tipp = "Drehung im Bin, gegen den Uhrzeigersinn; an einem Werkzeug dreht der Code mit ihm"
+drehung = "Drehung"
+code_entfernen = "Code entfernen"
+gewaehlten_code_entfernen_entf_tipp = "Gewählten Code entfernen (Entf)"
+
+# „Als Standard setzen“ (S93, Block 127, Dialog seit Block 129): Dialog mit einem Kästchen je Einstellung und
+# Meldung in der Statuszeile. Die Namen der Zeilen kommen aus [eigenschaften] (Stapellippe, Löcher, Boden …).
+[vorgaben]
+titel = "Als Standard setzen"   # Fenstertitel des Dialogs
+# Satz oben im Dialog, bricht um (Dialog etwa 480 px breit)
+erklaerung = "Neue Einsätze und Standard-Bins beginnen mit den angehakten Einstellungen. Der übrige Standard bleibt."
+schrift = "Schrift"   # Zeile für Ausführung, Tiefe, Höhe und Farbe der Schrift
+label_separat = "Label separat"   # eigene Zeile (Block 131)
+# Werte in der zweiten Spalte; {wert} ist eine Zahl mit Dezimalzeichen der Sprache
+an = "an"
+aus = "aus"
+mm = "{wert} mm"
+ohne_loecher = "ohne Löcher"
+magnete = "Magnete Ø {durchmesser} × {tiefe} mm"
+schrauben = "Schrauben Ø {durchmesser} × {tiefe} mm"
+# Schrift: {art} ist „vertieft“, „zweifarbig gefüllt (bündig)“ oder „erhaben“
+schrift_tief = "{art}, {tiefe} mm tief"
+schrift_hoch = "{art}, {hoehe} mm hoch"
+schrift_hoch_farbig = "{art}, {hoehe} mm hoch, in zweiter Farbe"
+# unter dem Wert, gedämpft, nur wenn der Standard bisher anders war; {wert} ist ein Wert wie oben
+bisher = "bisher {wert}"
+# Tooltip gesperrter Zeilen bei einem Bin mit Fächern (höchstens 90 Zeichen, eine Zeile)
+gesperrt_faecher_tipp = "Ein Bin mit Fächern gibt das nicht weiter; der bisherige Standard bleibt"
+# Tooltip der Zeile Schrift, wenn sie nur für einen einfarbigen Drucker angepasst ist und deshalb nicht angehakt
+# (höchstens 90 Zeichen, eine Zeile)
+schrift_einfarbig_tipp = "Nur an den einfarbigen Drucker angepasst; ohne Haken bleibt der Standard"
+alle = "Alle"   # kleine Knöpfe links unten
+keine = "Keine"
+abbrechen = "Abbrechen"
+uebernehmen = "Übernehmen"   # blaue Hauptaktion
+gesetzt = "Einstellungen als Standard für neue Einsätze übernommen."
+
+# Rechtsklickmenüs und Tastenkürzel
+[aktionen]
+# Rechtsklick ins Fach (Block 136)
+raster = "Raster …"
+raster_tipp = "Raster aus gleichen Formen, mittig im Fach"
+fach_waehlen = "Fach wählen"
+fach_waehlen_tipp = "Wählt das Fach unter der Form oder dem Text"
+# Rechtsklickmenü bei mehreren gewählten Werkzeugen (Block 128, S96); bündig an der äußersten Kante der Gruppe
+ausrichten = "Ausrichten"   # Untermenü im Rechtsklickmenü bei mehreren gewählten Werkzeugen (Block 128)
+links_buendig = "Links bündig"
+rechts_buendig = "Rechts bündig"
+oben_buendig = "Oben bündig"
+unten_buendig = "Unten bündig"
+mitten_gleiche_hoehe = "Mitten auf gleiche Höhe"   # Mitten auf einer Waagrechten
+mitten_uebereinander = "Mitten übereinander"   # Mitten auf einer Senkrechten
+waagrecht_verteilen = "Waagrecht gleichmäßig verteilen"
+senkrecht_verteilen = "Senkrecht gleichmäßig verteilen"
+verteilen_tipp = "Macht die Abstände zwischen den Werkzeugen gleich, ab drei gewählten"
+entfernen = "Entfernen"
+schnittlinie_zeichnen = "Schnittlinie zeichnen"
+text_setzen = "Text setzen"
+data_matrix_code_setzen = "Data-Matrix-Code setzen"
+griffmulde_setzen = "Griffmulde setzen"
+kreis_aufziehen = "Kreis aufziehen"
+rechteck_aufziehen = "Rechteck aufziehen"
+langloch_aufziehen = "Langloch aufziehen"
+sechskant_aufziehen = "Sechskant aufziehen"
+duplizieren = "Duplizieren"
+drehen_90grad_links = "Drehen 90° links"
+drehen_90grad_rechts = "Drehen 90° rechts"
+spiegeln = "Spiegeln"
+fotos_zeigen = "Fotos zeigen"
+speichern = "Speichern"
+drucken = "Drucken …"
+standard = "Auf Standard"
+eigene_tiefe_eigenen_offset_tipp = "Eigene Tiefe und eigenen Offset des Werkzeugs verwerfen"
+standard_werkzeugs_speichern = "Als Standard des Werkzeugs speichern"
+stand_bibliothek_uebernehmen = "Stand der Bibliothek übernehmen"
+werkzeug_alter_stand_aktuellen_tipp = "Werkzeug mit „(alter Stand)“: den aktuellen Stand der Bibliothek übernehmen (Block 109)"
+fase = "Fase …"
+feld_fase_gewaehlten_oeffnungen_tipp = "Feld Fase der gewählten Öffnungen im Eigenschaftenfeld"
+fase_standard = "Fase auf Standard"
+eigene_fase_verwerfen_wieder_tipp = "Eigene Fase verwerfen: wieder der Standard des Einsatzes"
+tiefe_zuruecksetzen = "Tiefe zurücksetzen"
+eigene_tiefe_griffmulde_verwerfen_tipp = "Eigene Tiefe der Griffmulde verwerfen: wieder wie die Tasche"
+anordnen = "Anordnen"
+exportieren = "Exportieren …"
+pdf_1_1 = "PDF 1:1 …"
+kopie_exportieren = "Kopie exportieren …"
+hinzufuegen = "Hinzufügen"
+gewaehltes_werkzeug_mitte_bins_tipp = "Gewähltes Werkzeug in die Mitte des Bins legen"
+standard_bin = "Standard-Bin …"
+neuen_bin_gleichen_faechern_tipp = "Neuen Bin mit gleichen Fächern anlegen"
+einsatz_standard = "Als Standard setzen …"   # Rechtsklick in die leere Draufsicht, wie der Knopf im Inspektor
+einsatz_standard_tipp = "Einstellungen des Einsatzes als Vorgabe für neue Einsätze übernehmen"
+faecher_gleich_teilen = "Fächer gleich teilen …"
+innenraum_neu_x_x_tipp = "Innenraum neu in x × y gleiche Fächer teilen"
+hier = "{wand} hier"
+klickstelle_ins_fach_setzen_tipp = "{wand} an der Klickstelle ins Fach setzen"
+lage_wand = "Lage der Wand …"
+lichte_weite_fachs_links_tipp = "Lichte Weite des Fachs links bzw. vorne der Wand eingeben"
+ganze_flucht_waehlen = "Ganze Flucht wählen"
+wand_samt_fluchtenden_stuecken_tipp = "Wand samt fluchtenden Stücken wählen (Klick)"
+stueck_waehlen = "Nur dieses Stück wählen"
+angeklickte_stueck_waehlen_strg_tipp = "Nur das angeklickte Stück wählen (Strg+Klick)"
+# Block 131: Zapfen an den Einlagen
+zapfen_setzen = "Zapfen setzen"
+zapfen_automatisch = "Zapfen automatisch"
+zapfen_automatisch_tipp = "Je Einlage zwei Zapfen setzen; ersetzt die vorhandenen"
+
+[farbboden_sperren]
+oberste_schicht_taschenboeden_eigener = "Farbschicht im Taschenboden: mitgedruckt oder als Einlage; für alle Einsätze"
+# Grund der Sperre an „mitgedruckt“ in der Auswahl „Farbiger Boden“ (Gruppe „Taschen“, Standard-Bin-Dialog, Optionen) und am Kästchen „Farbiger Boden“ der Form; {name}: Druckername
+druckt_einfarbig_kurz = "{name} druckt einfarbig: keine Farbschicht"
+dicke_zweiten_farbe_taschenboden_tipp = "Dicke der zweiten Farbe im Taschenboden"
+
+[vorrat_fuellen]
+hoehe_fehlt = "Höhe fehlt"
+
+[hinweis_zeigen]
+vorschau_exakten_modell_netzkern = "Vorschau aus dem exakten Modell: Netzkern gescheitert."
+
+[step_warten_dialog]
+exaktes_modell_step_gerechnet = "Exaktes Modell für STEP wird gerechnet …"
+step_ueberspringen = "STEP überspringen"
+einsatz_exportieren = "Einsatz exportieren"
+fortschritt_sekunden = "Exaktes Modell für STEP wird gerechnet … {wert} s"
+# STEP der Einlagen und Labels (Block 131)
+einlagen_step = "STEP der Einlagen und Labels wird gerechnet …"
+
+[deckkraft_setzen]
+deckkraft = "{deckkraft} %"
+
+[text_tooltip]
+code = "{beschriftung_name}: {kante} mm, {status}, Ebene {ebene_text}"
+inhalt = "Inhalt: "
+text = "{beschriftung_name}: {hoehe} mm, Ebene {ebene_text}"
+
+[zonen_zeichnen]
+schnittlinie_tipp = "Schnittlinie an „{name}“"
+durchquert_tasche_nicht_ohne_tipp = ": durchquert die Tasche nicht, ohne Wirkung"
+
+[zone_tiefe_text]
+ohne_wirkung_keine_gueltige = "ohne Wirkung: keine gültige Schnittlinie"
+ohne_wirkung_bezugspunkt_nicht = "ohne Wirkung: Bezugspunkt nicht mehr in der Tasche"
+ohne_wirkung_selben_teil = "ohne Wirkung: im selben Teil wie eine später geänderte Zone"
+stufe_mm_taschenboden_mm = "Stufe {stufen_text} mm zum Taschenboden · {tiefe} mm ab Oberkante"
+oberkante_begrenzt = " · auf die Oberkante begrenzt"
+begrenzt_gewuenscht_mm = " · begrenzt (gewünscht {tiefe_gewuenscht} mm)"
+
+[zone_text]
+zone = "{zone_name}: {zone_tiefe_text}"
+
+[form_masse_text]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "Schlüsselweite {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+ecken_mm = ", Ecken {eckenradius} mm"
+
+[form_tiefe_text]
+# Block 136: Form im Bin mit Fächern, {stufen_text} mit Vorzeichen („−1,2“, „+15,0“)
+fach = "{stufen_text} mm zum Fachboden"
+ohne_wirkung_frei_liegende = "ohne Wirkung (frei liegende Formen wirken nur abziehend)"
+mm_ab_oberkante_oben = "{tiefe} mm ab Oberkante, oben mit Fase"
+stufe_mm_taschenboden_mm = "Stufe {stufen_text} mm zum Taschenboden · {tiefe} mm ab Oberkante"
+oberkante_begrenzt = " · auf die Oberkante begrenzt"
+begrenzt_gewuenscht_mm = " · begrenzt (gewünscht {tiefe_gewuenscht} mm)"
+
+[form_text]
+form = "{form_name}: {form_masse_text}, {form_tiefe_text}"
+
+[mulde_text]
+an_werkzeug = "an „{name}“"
+achse_mm = "Achse {achslaenge} mm"
+griffmulde_mm_breit_mm = "Griffmulde {wo}: {breite} mm breit, {tiefe} mm tief, {laenge}"
+frei = "frei"
+
+[tabelle_fuellen]
+fehlt_bibliothek = "{kennung} (fehlt in der Bibliothek)"
+hoehe_fehlt = "{name} (Höhe fehlt)"
+alter_stand = " (alter Stand)"
+tiefe = "{tiefe} mm"
+offset = "{offset} mm"
+fehlt_bibliothek_einsatz_rechnet_tipp = "Fehlt in der Bibliothek: der Einsatz rechnet mit seiner Kopie."
+bibliothek_geaendert_nicht_uebernommen_tipp = "Bibliothek geändert, der Einsatz rechnet mit dem alten Stand (Rechtsklick: übernehmen)"
+hoehe_fehlt_taschentiefe_mm_tipp = "Höhe fehlt: {tiefe_ohne_hoehe} mm angenommen, in der Bibliothek eintragen"
+eigener_wert_standard_setzt_tipp = "Eigener Wert; „Auf Standard“ setzt ihn zurück"
+
+[felder_fuellen]
+druckbett = "{breite} × {tiefe} mm"
+einstellen_optionen_zahnrad_oben_tipp = "{name}. Einstellen in den Optionen (Zahnrad oben rechts)."
+kein_werkzeug_gewaehlt = "Kein Werkzeug gewählt"
+fehlt = "{kennung} (fehlt)"
+
+[auswahl_seite_setzen]
+auswahl = "Auswahl · {auswahl}"
+
+[auswahl_seite_zeigen]
+wand = "Wand"
+fach = "Fach"
+
+[kurzfassungen_setzen]
+hoehe_automatisch = "Höhe automatisch"
+hoehe = "Höhe {hoehe}"
+groesse = "{breite} × {tiefe} · {hoehe}"
+offset_fase_steg = "Offset {offset} · Fase {fase} · Steg {steg}"
+kein_ueberstand = "kein Überstand"
+keine_faecher = "keine Fächer"
+druckbett_x_mm = "Druckbett {breite} × {tiefe} mm · {fotos}"
+
+[fasenfelder_fuellen]
+keine_oeffnung_gewaehlt = "Keine Öffnung gewählt"
+oeffnung = "Öffnung {name}"
+
+[muldenfelder_fuellen]
+keine_griffmulde_gewaehlt = "Keine Griffmulde gewählt"
+griffmulde = "Griffmulde an „{name}“"
+griffmulde_frei = "Griffmulde frei"
+wirksam_mm_tief = "Wirksam {tiefe} mm tief"
+begrenzt_gewuenscht_mm = ", begrenzt (gewünscht {tiefe_gewuenscht} mm)"
+rund = " · rund"
+achse_mm = " · Achse {achslaenge} mm"
+
+[formfelder_fuellen]
+fach_hoehe_tipp = "Höhe ab dem Fachboden: negativ vertieft, positiv erhöht (Sockel bis zur Wandoberkante)"
+keine_form_gewaehlt = "Keine Form gewählt"
+sw = "SW"
+frei_liegende_formen_wirken_tipp = "Frei liegende Formen wirken nur abziehend: negativ, die Tiefe zählt ab der Oberkante"
+
+[textfelder_fuellen]
+kein_text_gewaehlt = "Kein Text gewählt"
+ebene = "Ebene: {ebene_text}"
+
+[codefelder_fuellen]
+ebene = "Ebene: {ebene_text}"
+inhalt = "Inhalt: "
+
+[zonenfelder_fuellen]
+schnittlinie = "Schnittlinie"
+teilt_tasche_punkte_griffen = "Teilt die Tasche. Punkte mit den Griffen ziehen, die Linie selbst oder ihren Mittelgriff zum Verschieben (Umschalt: nur x oder y, Alt: ohne Fang)"
+erreicht_tasche_nicht_ohne = "Erreicht die Tasche nicht, ohne Wirkung: die Linie bis an oder über die Taschenkante führen"
+keine_zone_gewaehlt = "Keine Zone gewählt"
+
+[befunde_zeigen]
+ueberstand = " · Überstand {ueberstand_text}"
+
+[live_pruefen]
+ueberlappt = "überlappt „{namen}“"
+steg_mm_mindestens_mm = "Steg zu „{namen}“ nur {wert} mm (mindestens {steg} mm)"
+wand_mm_mindestens_mm = "Wand nur {wert} mm (mindestens {steg} mm)"
+ragt_rand = "ragt über den Rand"
+griffmulde = "Griffmulde: {text}"
+werkzeug_befund = "„{namen}“: {text}"
+
+[spartext]
+sparen_kein_platz = "sparen (kein Platz)"
+sparen_etwa_cm = "sparen (etwa {wert} cm³)"
+
+[anordnen]
+bibliothek_nicht_geladen = "Die Bibliothek ist nicht geladen."
+nichts_angeordnet = "Nichts angeordnet."
+
+[rueckgaengig]
+rueckgaengig = "Rückgängig"
+nichts_rueckgaengig_machen = "Nichts rückgängig zu machen."
+
+[wiederholen]
+wiederholt = "Wiederholt"
+nichts_wiederholen = "Nichts zu wiederholen."
+
+[faecherfelder_fuellen]
+fach_lichte_weite = "Fach {fach_text} (lichte Weite)"
+gleich_geteilt = ", {x} × {y} gleich geteilt"
+stuecke = " ({n} Stücke)"
+wand = "Wand {richtung}{stuecke}: {etikett}"
+
+[standardbin_neu]
+kein_standard_bin_angelegt = "Kein Standard-Bin angelegt: {text}"
+neuer_standard_bin_waende = "Neuer Standard-Bin „{name}“: {text}. Wände anklicken und ziehen, Entf entfernt. Noch nicht gespeichert (Strg+S)."
+# Art „voll“ (Block 127); {text} ist standardbin_text.voll
+neuer_voller_bin = "Neuer Standard-Bin „{name}“. {text}. Noch nicht gespeichert (Strg+S)."
+
+[faecher_gleich_teilen]
+bin_faechern_laesst_faecher = "Nur ein Bin mit Fächern lässt sich in Fächer teilen (Standard-Bin …)."
+faecher_gleich_teilen = "Fächer gleich teilen"
+waende_wurden_hand_geaendert = "Die Wände wurden von Hand geändert. Alle Wände durch {x} × {y} gleiche Fächer ersetzen?"
+# Block 136: hängt an den Satz davor, wenn Fächer einen Scoop haben
+scoops_zusatz = " Die Scoops fallen dabei weg."
+scoops_fallen_weg = "Neu in {x} × {y} gleiche Fächer teilen? Die Scoops fallen dabei weg."
+faecher_sind_schon_x = "Die Fächer sind schon {x} × {y} gleich geteilt."
+faecher_gleich_geteilt_x = "Fächer gleich geteilt: {x} × {y}, je {fach_text}."
+
+[waende_verschieben]
+meldung = "{name}: {etikett}."
+
+[wand_entfernen]
+wand_nicht_entfernt = "Wand nicht entfernt: {grund}"
+entfernt = "Wand entfernt, {faecher}. Rückgängig mit Strg+Z."
+
+[wand_lage_dialog]
+erst_wand_anklicken = "Erst eine Wand anklicken."
+lage_wand = "Lage der Wand"
+lichte_weite_fachs_mm = "Lichte Weite des Fachs {seite} in mm ({von} bis {bis}):"
+
+[hinzufuegen_geklickt]
+erst_links_werkzeug_waehlen = "Erst links ein Werkzeug wählen."
+
+[hinzufuegen]
+bin_faechern_nimmt_keine = "Ein Bin mit Fächern nimmt keine Werkzeuge auf. Für Werkzeuge einen neuen Einsatz beginnen (Neu)."
+werkzeug_gibt_bibliothek_nicht = "Werkzeug {kennung} gibt es in der Bibliothek nicht."
+alter_stand_anderen_einsatz = " (alter Stand, wie die anderen im Einsatz)"
+# „nicht mehr verwenden“ ist der reservierte Tag (bibliothek.TAG_NICHT_VERWENDEN), wie er in der Bibliothek heißt
+achtung_markiert = " Achtung: „{name}“ ist als „nicht mehr verwenden“ markiert."
+hoehe_fehlt_taschentiefe_mm = " Höhe fehlt: Taschentiefe {tiefe_ohne_hoehe} mm angenommen."
+standard_formen_schnittlinien_zonen = " Mit Standard (Formen, Schnittlinien, Zonen)."
+ohne_standard_abgelegt = " {fehler}; ohne Standard abgelegt."
+abgelegt = "„{name}“ abgelegt.{hinweis}"
+
+[als_standard_speichern]
+keine_formen_schnittlinien_zonen = "Keine Formen, Schnittlinien, Zonen oder Texte an diesem Werkzeug."
+werkzeug_gibt_bibliothek_nicht = "Werkzeug {kennung} gibt es in der Bibliothek nicht."
+standard_ersetzen = "Standard ersetzen"
+schon_standard_durch_formen = "„{name}“ hat schon einen Standard. Durch Formen, Schnittlinien und Zonen dieses Werkzeugs ersetzen?"
+
+[bibliothek]
+nicht_geladen = "Die Bibliothek ist nicht geladen"
+
+[standard_setzen]
+ging_nicht = "Standard ging nicht: {fehler}"
+standard_liess_nicht_speichern = "Standard ließ sich nicht speichern: {fehler}"
+standard = "Standard von „{name}“"
+gespeichert = "Standard von „{name}“ gespeichert: {inhalt}. Kommt beim nächsten Platzieren mit; vorhandene Einsätze bleiben, wie sie sind."
+
+[hoehe_eintragen]
+ging_nicht = "Höhe ging nicht: {fehler}"
+hoehe_liess_nicht_speichern = "Höhe ließ sich nicht speichern: {fehler}"
+hoehe = "Höhe von „{name}“"
+
+[entfernen]
+entfernt_rueckgaengig_strg_z = "Entfernt. Rückgängig mit Strg+Z."
+
+[mulde_anlegen]
+griffmulde_gesetzt = "Griffmulde an „{name}“ gesetzt."
+freie_griffmulde_gesetzt = "Freie Griffmulde gesetzt."
+
+[mulde_ausrichten]
+winkel_griffmulde = "Winkel der Griffmulde"
+laenge_griffmulde = "Länge der Griffmulde"
+
+[mulde_setzen]
+breite_griffmulde = "Breite der Griffmulde"
+tiefe_griffmulde = "Tiefe der Griffmulde"
+rundung_griffmulde = "Rundung der Griffmulde"
+
+[mulde_entfernen]
+griffmulde_entfernt_rueckgaengig_strg = "Griffmulde entfernt. Rückgängig mit Strg+Z."
+
+[form_anlegen]
+form = "Form"
+gesetzt = "{form_name} gesetzt."
+form_gesetzt = "Form gesetzt."
+
+[form_griff]
+form_verschieben = "Form verschieben"
+groesse_form = "Größe der Form"
+form_drehen = "Form drehen"
+form = "Form"
+
+[form_setzen]
+frei_liegende_formen_wirken = "Frei liegende Formen wirken nur abziehend."
+breite_form = "Breite der Form"
+laenge_form = "Länge der Form"
+eckenradius = "Eckenradius"
+seiten_gleich = "Seiten gleich"
+drehung_form = "Drehung der Form"
+wirkung_form = "Wirkung der Form"
+tiefe_form = "Tiefe der Form"
+
+[form_hoehe_setzen]
+frei_liegende_formen_wirken = "Frei liegende Formen wirken nur abziehend."
+
+[form_entfernen]
+form_entfernt_rueckgaengig_strg = "Form entfernt. Rückgängig mit Strg+Z."
+
+[raster_anlegen]
+bibliothek_nicht_geladen = "Die Bibliothek ist nicht geladen."
+raster_nicht_angelegt = "Raster nicht angelegt: {fehler}"
+raster_angelegt_schritt_strg = "Raster angelegt: {raster_text}. Ein Schritt, Strg+Z nimmt es ganz zurück."
+
+[linie_anlegen]
+schnittlinie_liegt_keinem_werkzeug = "Die Schnittlinie liegt über keinem Werkzeug."
+schnittlinie_gesetzt_klick_teil = "Schnittlinie an „{name}“ gesetzt. Klick auf einen Teil der Tasche wählt ihn als Zone."
+schnittlinie_durchquert_tasche_nicht = "Schnittlinie an „{name}“ durchquert die Tasche nicht. Ohne Wirkung."
+
+[linie_setzen]
+schnittlinie_haengt_jetzt = "Schnittlinie hängt jetzt an „{name}“."
+
+[linie_entfernen]
+schnittlinie_entfernt_rueckgaengig_strg = "Schnittlinie entfernt. Rückgängig mit Strg+Z."
+
+[teil_waehlen]
+zone_gewaehlt_stufe_0 = "Zone an „{name}“ gewählt, Stufe 0. Rechts unter „Zone“ die Stufe setzen."
+
+[zone_setzen]
+wirkung_zone = "Wirkung der Zone"
+stufe_zone = "Stufe der Zone"
+
+[text_anlegen]
+gesetzt_ebene = "{beschriftung_name} gesetzt, Ebene {ebene_text}."
+text_gesetzt = "Text gesetzt."
+
+[code_anlegen]
+code_nicht_gesetzt = "Code nicht gesetzt."
+gesetzt = "{beschriftung_name} gesetzt, {status}."
+
+[text_griff]
+code = "Code"
+text = "Text"
+verschieben = "{wer} verschieben"
+groesse_codes = "Größe des Codes"
+groesse_texts = "Größe des Texts"
+drehen = "{wer} drehen"
+
+[text_setzen]
+text_aendern = "Text ändern"
+groesse_texts = "Größe des Texts"
+text_drehen = "Text drehen"
+schrift_texts = "Schrift des Texts"
+inhalt_codes = "Inhalt des Codes"
+groesse_codes = "Größe des Codes"
+groesse_codes_automatisch = "Größe des Codes automatisch"
+code_drehen = "Code drehen"
+
+[text_entfernen]
+code = "Code"
+text = "Text"
+entfernt_rueckgaengig_strg_z = "{wer} entfernt. Rückgängig mit Strg+Z."
+
+[zone_entfernen]
+zone_entfernt_rueckgaengig_strg = "Zone entfernt. Rückgängig mit Strg+Z."
+
+[verwerfen_ok]
+einsatz_nicht_gespeichert = "Einsatz nicht gespeichert"
+ungespeicherte_aenderungen_verwerfen = "„{name}“ hat ungespeicherte Änderungen. Verwerfen?"
+
+[schliessen_antwort]
+einsatz_nicht_gespeichert = "Einsatz nicht gespeichert"
+ungespeicherte_aenderungen_speichern = "„{name}“ hat ungespeicherte Änderungen. Speichern?"
+
+[schliessen_ausfuehren]
+speichern_fehlgeschlagen = "Speichern fehlgeschlagen"
+einsatz_wurde_nicht_gespeichert = "Der Einsatz wurde nicht gespeichert: {fehler}"
+speichern_unvollstaendig = "Speichern unvollständig"
+gespeichert = "Gespeichert: {pfad}\n"
+
+[schliessen_dialog]
+speichern = "Speichern"
+verwerfen = "Verwerfen"
+abbrechen = "Abbrechen"
+
+[neu]
+neuer_einsatz = "Neuer Einsatz."
+
+[neu_aus_werkzeugen]
+bibliothek_nicht_geladen = "Die Bibliothek ist nicht geladen."
+keines_werkzeuge_bibliothek = "Keines der Werkzeuge ist in der Bibliothek."
+hoehe_fehlt_taschentiefe_mm = " Höhe fehlt bei {namen}: Taschentiefe {tiefe_ohne_hoehe} mm angenommen."
+neu = { one = "Neuer Einsatz aus der Erfassung mit {n} Werkzeug: {namen}. Noch nicht gespeichert (Strg+S).", other = "Neuer Einsatz aus der Erfassung mit {n} Werkzeugen: {namen}. Noch nicht gespeichert (Strg+S)." }
+
+[speichern]
+nicht_gespeichert = "Nicht gespeichert: {fehler}"
+speichern_fehlgeschlagen = "Speichern fehlgeschlagen: {fehler}"
+gespeichert = "Gespeichert: {pfad}"
+ohne_vorschaubild = "Ohne Vorschaubild: {fehler}"
+ohne_vorschaubild_anhang = " (ohne Vorschaubild: {fehler})"
+ohne_step = "Ohne STEP: {fehler}"
+ohne_step_anhang = " (ohne STEP: {fehler})"
+
+[kopie_exportieren]
+kopie_ordner_einsaetze_haette = "Eine Kopie im Ordner Einsätze hätte dieselbe Kennung. Bitte einen Ort außerhalb wählen."
+exportieren_fehlgeschlagen = "Exportieren fehlgeschlagen: {fehler}"
+kopie_geschrieben = "Kopie geschrieben: {ziel}"
+
+[oeffnen_oder_importieren]
+geoeffnet = "Geöffnet"
+importieren_fehlgeschlagen = "Importieren fehlgeschlagen: {fehler}"
+importiert = "Importiert als {name}"
+hinweis = " ({hinweis})"
+
+[stand_uebernehmen]
+neuer_stand_bibliothek_uebernommen = "Neuer Stand der Bibliothek übernommen: {namen}. Rückgängig mit Strg+Z."
+
+[stand_pruefen]
+alter_stand_behalten_einsatz = "Alter Stand behalten. Der Einsatz rechnet mit den Werkzeugen, wie er sie übernommen hat."
+neuer_stand_bibliothek_uebernommen = "Neuer Stand der Bibliothek übernommen: {namen}. Rückgängig mit Strg+Z."
+
+[exportieren]
+bibliothek_nicht_geladen = "Die Bibliothek ist nicht geladen."
+einsatz_exportieren = "Einsatz exportieren"
+einsatz_datei_im_ordner = "Die Einsatz-Datei darf nicht im Ordner Einsätze liegen: Dort hätte die Kopie dieselbe Kennung. Einen anderen Ordner wählen oder die Einsatz-Datei abwählen."
+
+[befunde_ok]
+einsatz_exportieren = "Einsatz exportieren"
+nicht_exportiert = "Nicht exportiert."
+frage = "Die Prüfung meldet:\n\n{befunde}\n\nTrotzdem exportieren?"
+
+[export_schreiben]
+pdf_nicht_geschrieben = "PDF nicht geschrieben: {fehler}."
+einsatz_datei_kopie_gehoert = "Die Einsatz-Datei ist eine Kopie, sie gehört nicht zu den Einsätzen im Hauptordner."
+einsatz_datei_nicht_geschrieben = "Einsatz-Datei nicht geschrieben: {fehler}."
+export_fehlgeschlagen = "Export fehlgeschlagen: {fehler}"
+einsatz_exportiert = "Einsatz exportiert: {dateien}"
+nichts_exportiert = "Nichts exportiert."
+ueberstand = ". Überstand {ueberstand_text}"
+einsatz = "Einsatz {breite} × {tiefe} × {hoehe} ({gesamthoehe} mm hoch), {taschen}: {dateien}"
+zweifarbig = ". 3MF zweifarbig: Teile „{grund}“ und „{farbe}“"
+# Einlagen und Labels als zweite STEP (Block 131)
+einlagen_step_fehler = "STEP der Einlagen nicht geschrieben: {fehler}."
+einlagen_step_fehlt = "Einlagen und Labels gibt es noch nicht als STEP."
+einlagen_step_uebersprungen = "STEP der Einlagen übersprungen."
+# Einlagen und Labels (Block 131); der Bin ist trotzdem geschrieben
+einlagen_fehler = "Einlagen und Labels nicht geschrieben: {fehler}."
+
+[step_exportieren]
+step_uebersprungen_exakte_modell = "STEP übersprungen: Das exakte Modell war noch nicht fertig."
+step_nicht_geschrieben = "STEP nicht geschrieben: {fehler}."
+
+[drucken]
+bibliothek_nicht_geladen = "Die Bibliothek ist nicht geladen."
+drucken_geht_hauptfenster = "Drucken geht nur im Hauptfenster."
+
+[pdf_exportieren]
+bibliothek_nicht_geladen = "Die Bibliothek ist nicht geladen."
+pdf_nicht_geschrieben = "PDF nicht geschrieben: {fehler}"
+
+[hoehe_dialog]
+hoehe_werkzeugs = "Höhe des Werkzeugs"
+hoch_dicksten_stelle_mm = "Wie hoch ist „{name}“ an der dicksten Stelle (mm, mit dem Messschieber)?\nDer Wert wird in der Bibliothek gespeichert. Abbrechen: 15 mm Taschentiefe."
+
+[name_dialog]
+einsatz_speichern = "Einsatz speichern"
+name_einsatzes = "Name des Einsatzes:"
+
+[import_dialog]
+einsatz_importieren = "Einsatz importieren"
+einsatz_json = "Einsatz (*.json)"
+
+[oeffnen_dialog]
+einsatz_oeffnen = "Einsatz öffnen"
+einsatz_json = "Einsatz (*.json)"
+
+[meldung]
+schritt = "{wort}: {name}."
+
+# Reiter „Auswahl · …“ im Inspektor und Chips; kurz halten
+[auswahl]
+hinweis = "Nichts gewählt. Ein Klick auf ein Werkzeug, eine Griffmulde, Form, Zone, Schnittlinie, einen Text, Code, eine Wand oder die Kante einer Öffnung zeigt hier dessen Eigenschaften."
+nichts = "nichts gewählt"
+werkzeug = "Werkzeug"
+oeffnung = "Öffnung"
+mulde = "Griffmulde"
+form = "Form"
+zone = "Zone"
+linie = "Linie"
+text = "Text"
+code = "Code"
+wand = "Wand"
+fach = "Fach"
+zapfen = "Zapfen"
+
+# Wand-Werkzeuge (Bin mit Fächern)
+[wand]
+senkrecht = "Wand senkrecht"
+waagrecht = "Wand waagrecht"
+senkrecht_tipp = "Senkrechte Wand ins Fach setzen (von vorne nach hinten)"
+waagrecht_tipp = "Waagrechte Wand ins Fach setzen (von links nach rechts)"
+tooltip = "Trennwand: Klick wählt, Ziehen verschiebt; vom Innenrand ziehen zeichnet eine neue"
+# Statuszeile beim Überfahren eines Fachs im Werkzeug „Wand“: {text} Etikett oder Grund, {schritte} Bedienschritte
+etikett_schritte = "{text} · {schritte}"
+in_fach_klicken = "{wand}: in ein Fach klicken (Alt: frei), danach ist das Werkzeug wieder abgewählt."
+zu_schmal_senkrecht = "Keine senkrechte Wand: Das Fach ist zu schmal, es muss mindestens {mm} mm breit sein."
+zu_schmal_waagrecht = "Keine waagrechte Wand: Das Fach ist zu schmal, es muss mindestens {mm} mm tief sein."
+
+# Namen der Schritte, wenn ein Feld des Einsatzes geändert wird
+[feld]
+name = "Name"
+breite = "Breite"
+tiefe = "Tiefe"
+hoehe = "Höhe"
+lippe = "Lippe"
+boden = "Boden"
+taschentiefe = "Taschentiefe"
+offset = "Offset"
+fase = "Fase"
+steg = "Steg"
+groesse_automatisch = "Größe automatisch"
+magnete = "Magnetlöcher"
+schrauben = "Schraublöcher"
+magnet_durchmesser = "Magnetloch Ø"
+magnet_tiefe = "Magnetloch Tiefe"
+schraube_durchmesser = "Schraubloch Ø"
+schraube_tiefe = "Schraubloch Tiefe"
+muster = "Lochmuster"
+schrift = "Ausführung der Schrift"
+schrift_tiefe = "Tiefe der Schrift"
+schrift_hoehe = "Höhe der Schrift"
+schrift_farbig = "Schrift in zweiter Farbe"
+boden_sparen = "Boden sparen"
+label_separat = "Label separat"
+
+# Richtung einer Wand oder eines Stücks einer Schnittlinie; klein, mitten im Satz
+[richtung]
+waagrecht = "waagrecht"
+senkrecht = "senkrecht"
+
+[linie]
+stueck = "{richtung} · {laenge} mm"
+ausrichtung = "Ausrichtung: {teile}"
+
+[mulde]
+rund = "rund"
+
+# Mehrzahl (one/other), {n} ist die Anzahl
+[anzahl]
+faecher = { one = "{n} Fach", other = "{n} Fächer" }
+oeffnungen = { one = "{n} Öffnung", other = "{n} Öffnungen" }
+werkzeuge = { one = "{n} Werkzeug", other = "{n} Werkzeuge" }
+taschen = { one = "{n} Tasche", other = "{n} Taschen" }
+formen = { one = "{n} Form", other = "{n} Formen" }
+schnittlinien = { one = "{n} Schnittlinie", other = "{n} Schnittlinien" }
+zonen = { one = "{n} Zone", other = "{n} Zonen" }
+texte = { one = "{n} Text", other = "{n} Texte" }
+codes = { one = "{n} Code", other = "{n} Codes" }
+
+[einsaetze_pruefen]
+hinweise = "Einsätze: {hinweise}"
+
+[szene]
+ueberstand = "Überstand: {werte}"
+
+# Kurzfassung rechts im Kopf einer Gruppe des Inspektors; sehr knapp
+[kurz]
+an = "an"
+aus = "aus"
+loecher = "Magnete {magnete} · Schrauben {schrauben}"
+fotos = "Fotos {deckkraft} %"
+fotos_aus = "Fotos aus"
+
+[befunde]
+hoehe = "Höhe {hoehe}"
+hoehe_automatisch = "Höhe {hoehe} (automatisch)"
+masse = "Bin {breite} × {tiefe}, {b} × {t} mm, {hoehe}, {gesamthoehe} mm hoch · {inhalt}"
+ladefehler = { one = "{n} Datei der Bibliothek beim Laden übersprungen", other = "{n} Dateien der Bibliothek beim Laden übersprungen" }
+nicht_gespeichert = "nicht gespeichert"
+datei = "{name} · {datei}"
+datei_geaendert = "{name} · {datei} · geändert"
+
+[wand_status]
+# Statuszeile zur gewählten Trennwand; {richtung}: senkrecht oder waagrecht, {etikett}: lichte Weiten beiderseits
+meldung = "Wand {richtung}: {etikett}. Ziehen verschiebt (Alt: frei), Umschalt+Ziehen: neue Wand, Entf entfernt, Doppelklick: Lage."
+# mehrere fluchtende Stücke gewählt ({n} ist mindestens 2)
+fluchtend = { one = "Wand {richtung}, {n} fluchtendes Stück (Strg+Klick: eins): {etikett}. Ziehen (Alt: frei), Umschalt: neue Wand, Entf, Doppelklick: Lage.", other = "Wand {richtung}, {n} fluchtende Stücke (Strg+Klick: eins): {etikett}. Ziehen (Alt: frei), Umschalt: neue Wand, Entf, Doppelklick: Lage." }
+# ein Stück einer Wand aus {teile} Stücken gewählt
+einzeln = "Wand {richtung}, Stück von {teile} (Klick ohne Strg: alle): {etikett}. Ziehen (Alt: frei), Umschalt+Ziehen: neue Wand, Entf."
+
+[oeffnen]
+geoeffnet = "{wie}: {datei}, {werkzeuge}."
+fehlen = " In der Bibliothek fehlen: {namen}."
+geloescht = " Gelöscht, mit altem Stand: {namen}."
+
+[pdf]
+hochkant = "hochkant"
+quer = "quer"
+# {lage}: hochkant oder quer
+seiten = { one = "{n} Seite A4 {lage}", other = "{n} Seiten A4 {lage}" }
+# bei mehr als einer Seite; {seiten}: Text von seiten
+mehrere_seiten = "{seiten} ({reihen} × {spalten}, an den Passkreuzen zusammenkleben)"
+geschrieben = "PDF 1:1 geschrieben: {datei}, {aufteilung}. Mit 100 % drucken und die Lineale nachmessen (100 mm)."
+
+[ausrichten]
+schon = "Die Werkzeuge liegen schon so."   # Statuszeile: Ausrichten oder Verteilen ändert nichts (Block 128)
+
+[rastung]
+# Leiste „Raster und Ausrichten“ unter der Draufsicht (Block 128, S96): Symbolknöpfe, Text als Zugangsname und
+# Tooltip (über freigegebenen Knöpfen kommt stattdessen die Hilfe-Karte)
+raster = "Raster"
+raster_tipp = "Elemente rasten mit ihrer Mitte auf das Raster"
+groesse = "Rastergröße"
+groesse_tipp = "Rastergröße; 42/n teilt die Gridfinity-Einheit von 42 mm in n Teile"
+mm = "{wert} mm"   # Eintrag der Auswahl Rastergröße, etwa „2,5 mm“; schmale Auswahl (etwa 80 px)
+fluchten = "Fluchten"
+fluchten_tipp = "Kanten und Mitten rasten an Kanten und Mitten anderer Elemente"
+mittellinien = "Mittellinien"
+mittellinien_tipp = "Die Mitte rastet auf die Mittellinien des Bins"
+abstaende = "Gleiche Abstände"
+abstaende_tipp = "Der Abstand zum Nachbarn rastet auf den eines anderen Paares"
+abstand = "{wert} mm"   # Wert am Maßpfeil in der Draufsicht beim Ziehen, etwa „12,5 mm“
+gesperrt_automatik = "Gesperrt bei „Größe automatisch“: der Bin wächst mit, das Raster hätte keinen Halt"
+
+# Farbiger Boden in drei Stufen (Block 131, S99): Zeile in der Gruppe „Taschen“ und im Standard-Bin-Dialog
+[farbboden]
+titel = "Farbiger Boden"   # Beschriftung der Zeile
+zugang = "Farbiger Boden der Taschen"
+aus = "aus"
+zweifarbig = "mitgedruckt"   # zweite Farbe im Bin, braucht zwei Düsen
+einlage = "als Einlage"      # eigenes Teil zum Einlegen, auf jedem Drucker
+dicke = "Farbschicht"   # Beschriftung vor dem Feld der Dicke
+spiel = "Spiel"
+spiel_zugang = "Spiel der Einlage je Seite"
+# Grund der Sperre am Knopf „Zapfen automatisch“ (höchstens 90 Zeichen)
+nur_einlage_tipp = "Nur bei Farbiger Boden „als Einlage“"
+# Grund der Sperre am Feld „Spiel“ (höchstens 90 Zeichen)
+spiel_sperre_tipp = "Nur bei „als Einlage“ oder „Label separat“"
+
+# Zapfen (Block 131, S100): Seite „Auswahl · Zapfen“ und Meldungen in der Statuszeile
+[zapfen]
+titel = "Zapfen {nummer}"
+info = "Ø 2 mm, 1 mm hoch; Bohrung im Bin Ø {bohrung} mm"
+entfernen = "Zapfen entfernen"
+entfernen_tipp = "Gewählten Zapfen entfernen (Entf)"
+ausserhalb = "Kein Zapfen gesetzt: Die Bohrung muss ganz in einem farbigen Bereich innerhalb der Stapellippe liegen."
+# Block 135: Klick im Zapfenmodus an eine Stelle, an der der Zapfen nicht wirken würde (Statuszeile)
+kein_schrift = "Kein Zapfen gesetzt: In ausgesparter oder vertiefter Schrift und unter einem Label hält er nicht."
+kein_loch = "Kein Zapfen gesetzt: Die Bohrung träfe ein Magnet- oder Schraubloch."
+kein_sparboden = "Kein Zapfen gesetzt: Die Bohrung träfe den sparenden Boden."
+kein_boden = "Kein Zapfen gesetzt: Unter der Bohrung bliebe zu wenig Boden."
+kein_scoop = "Kein Zapfen gesetzt: Auf der Rampe eines Scoops liegt keine Einlage."
+gesetzt = "Zapfen {nummer} gesetzt."
+entfernt = "Zapfen entfernt. Rückgängig mit Strg+Z."
+keine_stelle = "Keine Stelle für Zapfen gefunden: Die Einlagen sind zu klein oder Löcher liegen im Weg."
+automatisch = "{n} Zapfen gesetzt, je Einlage höchstens zwei."
+fehler = "Zapfen automatisch ging nicht: {fehler}"
+tooltip = "Zapfen {nummer}, Ø 2 mm"
+# kurz am Zapfen in der Draufsicht, der ganze Befund steht auf der Seite des Zapfens
+tooltip_entfaellt = "Zapfen {nummer} entfällt, anklicken zeigt den Grund"
+tooltip_rand = "Zapfen {nummer} sitzt knapp am Rand der Einlage"
+automatisch_schon = "Die Zapfen stehen schon an diesen Stellen."
+
+[scoop]
+# Scoop im Bin mit Fächern (Block 136): gerundete Rampe an einer Fachwand, über die Kleinteile herausrutschen.
+# Seite „Fach“ im Reiter Auswahl und Untermenü im Rechtsklick des Fachs
+scoop = "Scoop"
+aus = "Kein Scoop"
+kein = "keiner"   # Auswahl in der Zeile „Scoop“, daneben die Seiten vorne, rechts …
+aus_tipp = "Scoop in diesem Fach abschalten"
+wand_vorne = "Scoop vorne"
+wand_hinten = "Scoop hinten"
+wand_links = "Scoop links"
+wand_rechts = "Scoop rechts"
+wand_tipp = "Rampe an dieser Fachwand, über die Kleinteile herausrutschen"
+radius = "Radius"
+radius_menue = "Radius …"
+radius_tipp = "Radius der Rampe, Standard 10 mm; höchstens Fachhöhe und halbe Fachweite"
+radius_titel = "Radius des Scoops"
+radius_frage = "Radius in mm ({von} bis {bis}; das Fach kann ihn weiter begrenzen):"
+erst_fach = "Erst ein Fach anklicken."
+erst_scoop = "Das Fach hat keinen Scoop."
+gesetzt = "Scoop {wand}, Radius {radius} mm."
+entfernt = "Scoop entfernt. Rückgängig mit Strg+Z."
+# hängt an die Meldung „Wand entfernt …“, wenn dabei Scoops wegfallen
+weg_mit_wand = { one = " {n} Scoop fällt dabei weg.", other = " {n} Scoops fallen dabei weg." }

@@ -1,0 +1,327 @@
+# Befunde der Prüfung und Meldungen der Modelle ohne Qt (Block 123, Stufe 2). Quelle Deutsch.
+# Dateien: einsatzmodell.py, platzierung.py, faecher.py, anordnen.py, sparboden.py, einsatz.py, netzkern.py,
+# netzdatei.py. Die Texte erscheinen in der Liste der Befunde, in Tooltips und in der Statuszeile.
+# {wer} ist immer ein fertiger Name wie „Griffmulde an „Zange““ oder „Text „Fach A““ (Tabelle [namen]).
+# Zahlen kommen fertig formatiert, {fehler} ist eine Meldung des Programms.
+
+# Trenner in Aufzählungen („Hersteller, Größe und Name fehlen“)
+trenner = ", "
+# Inhalt einer neuen Beschriftung ohne Werkzeug darunter (danach Inhalt des Einsatzes, nicht mehr übersetzt)
+text_standard = "Text"
+
+[einsatz]
+# Name eines neuen, leeren Einsatzes
+name_vorgabe = "Einsatz"
+
+[seite]
+# Seiten des Bins (Überstand, Unterseite); klein, stehen mitten im Satz
+vorne = "vorne"
+rechts = "rechts"
+hinten = "hinten"
+links = "links"
+
+[form]
+kreis = "Kreis"
+rechteck = "Rechteck"
+langloch = "Langloch"
+sechskant = "Sechskant"
+form = "Form"
+# Frei liegende Form (an keinem Werkzeug); die Endung richtet sich nach dem Geschlecht
+frei_kreis = "Freier Kreis"
+frei_rechteck = "Freies Rechteck"
+frei_langloch = "Freies Langloch"
+frei_sechskant = "Freier Sechskant"
+frei_form = "Freie Form"
+an_werkzeug = "{form} an „{name}“"
+
+[datei]
+griffmulde_ohne_achse = "Griffmulde ohne Achse"
+unbekannte_form = "Unbekannte Form {art}"
+form_ohne_lage = "Form ohne Lage"
+schnittlinie_ohne_punkte = "Schnittlinie ohne Punkte"
+schnittlinie_weniger_zwei_punkten = "Schnittlinie mit weniger als zwei Punkten"
+zone_ohne_bezugspunkt = "Zone ohne Bezugspunkt"
+text_ohne_lage = "Text ohne Lage"
+data_matrix_code_ohne = "Data-Matrix-Code ohne Lage"
+beschriftung_kein_objekt = "Beschriftung ist kein Objekt"
+unbekannte_beschriftung = "Unbekannte Beschriftung {art}"
+werkzeug_ohne_kennung = "Werkzeug ohne Kennung"
+standard_unbrauchbar = "Standard unbrauchbar ({fehler})"
+format_neuer_programm_kann = "Format {version} ist neuer als dieses Programm (kann {format})"
+breite_tiefe_hoehe_muessen = "Breite, Tiefe und Höhe müssen mindestens 1 Einheit sein"
+laesst_nicht_lesen = "{name} lässt sich nicht lesen: {fehler}"
+
+[stand]
+leer = "leer"
+mm = "{wert} mm"
+kontur_flaeche = "Kontur geändert (Fläche {prozent} %)"
+hand_ja_nein = "Hand-Kontur: ja → nein"
+hand_nein_ja = "Hand-Kontur: nein → ja"
+name = "Name: {alt} → {neu}"
+hoehe = "Höhe: {alt} → {neu}"
+kontur_geaendert = "Kontur geändert"
+innenkonturen = "Innenkonturen: {alt} → {neu}"
+innenkonturen_geaendert = "Innenkonturen geändert"
+offset_kontur = "Offset in der Kontur: {alt} → {neu}"
+standard_entfernt = "Standard entfernt"
+standard_geaendert = "Standard geändert"
+bild_neu_ausgerichtet = "Bild neu ausgerichtet"
+stand_geaendert = "Stand geändert"
+fehlt_bibliothek_alter_stand = "fehlt in der Bibliothek – alter Stand wird benutzt"
+
+[ueberstand]
+seite_mm = "{seite} {u} mm"
+
+[taschen]
+werkzeug_fehlt_bibliothek = "Werkzeug {kennung} fehlt in der Bibliothek"
+fehlt_bibliothek_alter_stand = "„{name}“ fehlt in der Bibliothek – alter Stand wird benutzt"
+ueberlappen = "„{name}“ und „{name2}“ überlappen"
+steg_zwischen_mm_mindestens = "Steg zwischen „{name}“ und „{name2}“ nur {abstand} mm (mindestens {steg} mm)"
+ragt_rand_bins = "„{name}“ ragt über den Rand des Bins"
+wand_mm_mindestens_mm = "Wand bei „{name}“ nur {abstand} mm (mindestens {steg} mm)"
+
+[formen]
+unbekannte_form = "Unbekannte Form {art}"
+spalten_reihen_muessen_zwischen = "Spalten und Reihen müssen zwischen 1 und {raster_max} liegen"
+formen_brauchen_mindestens_mm = "Formen brauchen mindestens {form_min} mm"
+frei_liegende_formen_wirken = "{wer}: frei liegende Formen wirken nur abziehend, ohne Wirkung"
+sockel_reicht_oberkante_oberkante = "{wer}: Sockel reicht über die Oberkante, auf die Oberkante begrenzt"
+tief_mm_ab_oberkante = "{wer} zu tief ({tiefe_gewuenscht} mm ab Oberkante), auf {tiefe} mm begrenzt"
+ragt_rand_bins = "{wer} ragt über den Rand des Bins"
+wand_mm_mindestens_mm = "Wand bei {wer} nur {abstand} mm (mindestens {steg} mm)"
+ueberlappt = "{wer} überlappt „{name}“"
+steg_zwischen_mm_mindestens = "Steg zwischen {wer} und „{name}“ nur {abstand} mm (mindestens {steg} mm)"
+
+[schrift]
+tiefe_mm_begrenzt_darunter = "{wer}: Tiefe auf {tiefe} mm begrenzt, darunter bleiben {rest_unter_schrift} mm über dem Fuß"
+kein_platz_vertiefung_fuss = "{wer}: kein Platz für die Vertiefung über dem Fuß, fällt im Export weg"
+schrift_nicht_installiert_gesetzt = "{beschriftung_name}: Schrift „{name}“ ist nicht installiert, gesetzt mit {schrift_name}"
+
+[code]
+kein_werkzeug = "kein Werkzeug, keine Daten"
+feld_fehlt = "{feld} fehlt"
+felder_fehlen = "{felder} und {letztes} fehlen"
+zu_klein = "zu klein (Modul {modul} mm, mindestens {mindestens} mm): Code auf {kante} mm vergrößern"
+zu_klein_weglassen = "zu klein (Modul {modul} mm, mindestens {mindestens} mm): Code auf {kante} mm vergrößern oder ‚{feld}‘ weglassen"
+code_neben_tasche_setzen = "Einen Code in oder neben eine Tasche setzen: er trägt die Daten des Werkzeugs"
+status_module = "{module} × {module} Module · {modul} mm"
+# Befundliste, ganze Sätze; {wer}: „Code an „Zange““ oder „Code“
+befund_zu_klein = "{wer} ist zu klein (Modul {modul} mm, mindestens {mindestens} mm): Code auf {kante} mm vergrößern"
+befund_zu_klein_weglassen = "{wer} ist zu klein (Modul {modul} mm, mindestens {mindestens} mm): Code auf {kante} mm vergrößern oder ‚{feld}‘ weglassen"
+fehlt = "{wer}: {fehlt_text}"
+liegt_ruhezone = "{beschriftung_name} liegt in der Ruhezone von {wer}"
+
+[namen]
+leer = "leer"
+keine_ebene_ausserhalb = "keine Ebene (außerhalb des Bins)"
+keine_ebene_mulde = "keine Ebene (auf einer Griffmulde)"
+keine_ebene_fach = "keine Ebene (nicht ganz in einem Fach)"
+keine_ebene_scoop = "keine Ebene (auf einem Scoop)"
+griffmulde_ohne_name = "Griffmulde"
+code = "Code"
+code_an = "Code an „{name}“"
+text = "Text „{inhalt}“"
+text_an = "{wer} an „{name}“"
+oberflaeche = "Oberfläche"
+boden_mm_tief = "Boden {ebene} mm tief"
+zone = "Zone an „{name}“"
+werkzeug = "„{name}“"
+griffmulde = "Griffmulde an „{name}“"
+freie_griffmulde = "freie Griffmulde"
+oeffnung = "Öffnung"
+
+[beschriftung]
+liegt_ausserhalb_bins = "{wer} liegt außerhalb des Bins, fällt im Export weg"
+liegt_griffmulde = "{wer} liegt auf einer Griffmulde, fällt im Export weg"
+liegt_samt_ruhezone_kante = "{wer} liegt samt Ruhezone über einer Kante, im Export bleibt er ganz auf der Ebene seiner Mitte"
+liegt_kante_zeichen_fallen = "{wer} liegt über einer Kante, {weg} von {n} Zeichen fallen im Export weg"
+
+[zonen]
+schnittlinie_durchquert_tasche_nicht = "Schnittlinie an „{name}“ durchquert die Tasche nicht, ohne Wirkung"
+keine_gueltige_schnittlinie = "keine gültige Schnittlinie"
+bezugspunkt_nicht_mehr_tasche = "Bezugspunkt nicht mehr in der Tasche"
+selben_teil_spaeter_geaenderte = "im selben Teil wie eine später geänderte Zone"
+zone = "Zone an „{name}“"
+ohne_wirkung = "{wer}: {texte}, ohne Wirkung"
+sockel_reicht_oberkante_oberkante = "{wer}: Sockel reicht über die Oberkante, auf die Oberkante begrenzt"
+tief_mm_ab_oberkante = "{wer} zu tief ({tiefe_gewuenscht} mm ab Oberkante), auf {tiefe} mm begrenzt"
+
+[mulden]
+ragt_rand_bins = "{wer} ragt über den Rand des Bins"
+wand_mm_mindestens_mm = "Wand bei {wer} nur {abstand} mm (mindestens {steg} mm)"
+
+[pruefen]
+# {liste}: z. B. „Werkzeuge, Griffmulden, Überstand“ (Tabelle [faecher])
+faecher_verstoesse = "Ein Einsatz mit Fächern baut diese Teile nicht: {liste}"
+hoehe_fehlt_taschentiefe_mm = "Höhe von „{name}“ fehlt, Taschentiefe {tiefe_ohne_hoehe} mm angenommen"
+tasche_mm_tief_hoehe = "Tasche „{name}“ ist {tiefe} mm tief, die Höhe {hoehe} lässt {platz} mm"
+tief_mm_mm_begrenzt = "{wer} zu tief ({tiefe_gewuenscht} mm), auf {tiefe} mm begrenzt"
+# Hinweis (Block 132): gebaute Tiefe flacher als eingestellt, weil die Mulde sonst in der Farbschicht endet
+mulde_angehoben = "{wer} auf {tiefe} mm angehoben, liegt sonst in der Farbschicht"
+druckbett_zu_klein = "Bin {b} × {t} mm ist größer als das Druckbett ({name}, {breite} × {tiefe} mm)"
+
+[code.feld]
+# Felder eines Data-Matrix-Codes (Kästchen im Inspektor)
+hersteller = "Hersteller"
+artikelnummer = "Artikelnummer"
+bezeichnung = "Bezeichnung"
+groesse = "Größe"
+name = "Name"
+
+[platzierung]
+# Platz eines Einsatzes in der Schublade (Planer); Befunde stehen nach dem Namen des Einsatzes
+ueberlappung = "überlappt einen anderen Einsatz"
+ausserhalb = "ragt über die ganzen Zellen des Felds"
+wand = "stößt an eine Wand oder den Rand der Schublade"
+zu_hoch = "ist höher als die nutzbare Höhe"
+fehlt = "den Einsatz gibt es nicht mehr"
+flach_profil = "flacher Überstand über einer Teilzelle (dort „Fuß“ wählen)"
+ausserhalb_schublade = "Außerhalb der Schublade."
+freie_felder_nehmen_keine = "Freie Felder nehmen keine Einsätze an."
+diesem_feld_keine_ganze = "In diesem Feld ist keine ganze Rasterzelle."
+platziert = "{n} von {m} platziert"
+# E: Einheiten (Rastermaß 42 mm), kurz
+frei = "{frei} von {gesamt} E frei"
+diesen_platz_gibt_nicht = "Diesen Platz gibt es nicht mehr."
+hoehe_mm = "{hoehe} mm"
+
+[faecher]
+# Statuszeile, nachdem der Überstand eines gleich geteilten Bins kleiner wurde (Block 127)
+neu_gleich_geteilt = "Fächer neu gleich geteilt: {x} × {y} statt {x_alt} × {y_alt}, mehr passen nicht hinein."
+# Statuszeile, nachdem der Überstand eines Bins mit verschobenen Wänden kleiner wurde (Block 127)
+waende_fallen_weg = { one = "{n} Wand passt nicht mehr in den Innenraum und fällt weg.", other = "{n} Wände passen nicht mehr in den Innenraum und fallen weg." }
+# Grund, warum eine gezogene Wand hier einrastet (Schild in der Draufsicht, neben „1/3“)
+flucht = "Flucht"
+# lichte Weiten beiderseits einer Wand: „links 38,8 mm | rechts 38,8 mm“
+etikett = "{seite} {weite} mm | {seite2} {weite2} mm"
+fach_masse = "{x} × {y} mm"
+faecher_je_richtung_zwischen = "Fächer je Richtung zwischen 1 und {max_faecher}, nicht {wert}"
+x_faecher_passen_nicht = "{x} × {y} Fächer passen nicht in den Innenraum {breite} × {tiefe} mm (je Fach mindestens {fach_min} mm)."
+# Was ein Bin mit Fächern nicht haben darf; Nominativ, stehen als Liste hinter „… baut diese Teile nicht:“
+werkzeuge = "Werkzeuge"
+griffmulden = "Griffmulden"
+formen = "Formen"
+beschriftungen = "Beschriftungen"
+sparender_boden = "sparender Boden"
+plan_gibt_wand_nicht = "Im Plan gibt es die Wand {wand_id} nicht."
+wand_traegt_beiden_seiten = "Diese Wand trägt auf beiden Seiten weitere Wände. Erst die Wände auf einer Seite entfernen."
+
+[anordnen]
+nichts_anzuordnen_einsatz_leer = "Nichts anzuordnen: Der Einsatz ist leer."
+anordnen_geht_nicht_werkzeug = "Anordnen geht nicht: Ein Werkzeug fehlt in der Bibliothek."
+keine_bessere_anordnung_gefunden = "Keine bessere Anordnung gefunden. Der Einsatz bleibt, wie er war."
+keine_anordnung_verfuegbaren_zeit = "Keine Anordnung in der verfügbaren Zeit gefunden. Der Einsatz bleibt, wie er war."
+keine_anordnung_gefunden_druckbett = "Keine Anordnung gefunden, die auf das Druckbett passt. Der Einsatz bleibt, wie er war."
+werkzeuge_passen_steg_nicht = "Die Werkzeuge passen mit Steg nicht in {breite} × {tiefe} Einheiten. „Größe automatisch“ einschalten oder die Größe erhöhen; der Einsatz bleibt, wie er war."
+anordnung_schon_klein_vorschlag = "Die Anordnung ist schon so klein wie der Vorschlag ({breite} × {tiefe} Einheiten). Nichts geändert."
+anordnung_schon_klein_ohne_masse = "Die Anordnung ist schon so klein wie der Vorschlag. Nichts geändert."
+angeordnet_x_x_einheiten = "Angeordnet: {breite_vorher} × {tiefe_vorher} → {breite} × {tiefe} Einheiten."
+angeordnet_x_einheiten = "Angeordnet in {breite} × {tiefe} Einheiten."
+# {text}: eine der Meldungen oben
+zuruecknehmen = "{text} Strg+Z nimmt den Vorschlag zurück."
+
+[sparboden]
+bin_niedrig_sparenden_boden = "Der Bin ist zu niedrig für einen sparenden Boden."
+kein_platz_sparenden_boden = "Kein Platz für einen sparenden Boden: Taschen, Löcher oder Wände liegen zu dicht."
+
+# Warnungen beim Bau des 3D-Körpers (Vorschau, Export); {fehler} ist die Meldung des Geometriekerns
+[koerper]
+griffmulde = "Griffmulde an „{name}“"
+freie_griffmulde = "Freie Griffmulde"
+mulde_nicht_erzeugt = "{wer} ließ sich nicht erzeugen ({fehler}); Einsatz ohne diese Mulde."
+rundung_liess_nicht_erzeugen = "{wer}: Rundung ließ sich nicht erzeugen ({fehler}); Kanten bleiben scharf."
+schmaler_steg_liess_nicht = "{wer}: schmaler Steg ließ sich nicht abtragen ({fehler})."
+ergebnis_geometrisch_ungueltig = "Ergebnis geometrisch ungültig"
+formen_zonen_liessen_nicht = "Formen und Zonen ließen sich nicht bauen ({fehler}); Einsatz ohne Formen und Zonen."
+griffmulden_liessen_nicht_schneiden = "Griffmulden ließen sich nicht schneiden ({fehler}); Einsatz ohne Griffmulden."
+fase_liess_nicht_erzeugen = "Fase ließ sich nicht erzeugen ({fehler}); Einsatz ohne Fase."
+sparender_boden_liess_nicht = "Sparender Boden ließ sich nicht bauen ({fehler}); Boden bleibt voll."
+koerper_geometrisch_ungueltig_vor = "Der Körper ist geometrisch ungültig; vor dem Druck im Slicer prüfen."
+beschriftung_ansetzen = "Beschriftung ließ sich nicht ansetzen ({fehler}); Einsatz ohne Beschriftung."
+beschriftung_schneiden = "Beschriftung ließ sich nicht schneiden ({fehler}); Einsatz ohne Beschriftung."
+# {name}: Name der Öffnung im Nominativ (Tabelle [namen]: „„Zange““, „Griffmulde an „Zange““, „freie Griffmulde“)
+fase_begrenzt = "Fase ({name}) auf {fase} mm begrenzt: die Wand ist nicht tiefer."
+fase_an_liess_nicht = "Fase ({name}) ließ sich nicht erzeugen ({fehler}); ohne Fase."
+farbschicht_liess_nicht_bauen = "{wer}: Farbschicht ließ sich nicht bauen ({fehler}); Boden in der Grundfarbe."
+zweite_farbe_liess_nicht = "Zweite Farbe ließ sich nicht bauen ({fehler}); Einsatz einfarbig."
+ohne_standard_gerechnet = "{fehler}; ohne Standard gerechnet."
+# Farbboden als Einlage und Label separat (Block 131, S99 bis S101)
+einlage_liess_nicht = "Einlage ließ sich nicht bauen ({fehler}); Bin ohne Vertiefung für die Einlage."
+label_liess_nicht = "Labels ließen sich nicht bauen ({fehler}); Bin ohne Label-Taschen."
+einlagen_fehlen = "Einlagen fehlen ({fehler}); die Vertiefung im Bin ist geschnitten, aber leer."
+
+[dreimf]
+# Namen der Teile in der zweifarbigen 3MF, wie sie im Slicer (Bambu Studio, PrusaSlicer) stehen
+grundkoerper = "Grundkörper"
+farbe = "Farbe"
+# Fehler beim Schreiben der 3MF; erscheinen hinter „Export fehlgeschlagen“
+leerer_koerper = "leerer Körper"
+# {name}: Objekt, {teil}: Teil wie oben, {fehler}: Meldung wie leerer_koerper
+teil_fehler = "{name}, Teil „{teil}“: {fehler}"
+auftraege_passen_nicht = "3MF: Druckaufträge und Objekte passen nicht zusammen"
+# {ist}: gefundene Teile, {n}: erwartete
+teile_anzahl = { one = "3MF: {name} hat {ist} statt {n} Teil", other = "3MF: {name} hat {ist} statt {n} Teile" }
+
+[step]
+# Hinweis rechts in der Statuszeile und im Tooltip von „Exportieren …“ (brep_dienst.py)
+gesperrt_fehler = "STEP gesperrt: Das exakte Modell ließ sich nicht bauen ({fehler})."
+gesperrt_abweichung = "STEP gesperrt: Exaktes Modell und Netz weichen im Volumen um {abweichung} % ab (erlaubt {grenze} %). STL und 3MF sind nicht betroffen."
+
+[zapfen]
+# Zapfen an der Einlage (Block 131, S100); {nummer} zählt die Zapfen des Einsatzes ab 1
+ausserhalb = "Zapfen {nummer} liegt nicht ganz in einem farbigen Bereich innerhalb der Stapellippe und entfällt."
+# Block 135: in zweifarbiger Schrift der Einlage darf ein Zapfen sitzen, in vertiefter nicht
+schrift = "Zapfen {nummer} liegt in ausgesparter oder vertiefter Schrift oder unter einer Label-Tasche und trägt dort nicht, er entfällt."
+loch = "Zapfen {nummer}: Die Bohrung trifft ein Magnet- oder Schraubloch, der Zapfen entfällt."
+sparboden = "Zapfen {nummer}: Die Bohrung trifft den sparenden Boden, der Zapfen entfällt."
+boden = "Zapfen {nummer}: Unter der Bohrung bleibt zu wenig Boden, der Zapfen entfällt."
+rand = "Zapfen {nummer} sitzt näher als {rand} mm am Rand der Einlage. Das geht, hält aber schlechter."
+# Block 136: Zapfen auf der Rampe eines Scoops
+scoop = "Zapfen {nummer} liegt auf einem Scoop und entfällt."
+
+[scoop]
+# Scoop im Bin mit Fächern (Block 136): Rampe an einer Fachwand. {wand}: Seite aus [seite], {fach}: lichtes Maß „38,8 × 76,4 mm“
+grund_hoehe = "höher als das Fach"
+grund_weite = "mehr als die halbe Fachweite"
+begrenzt = "Scoop {wand} im Fach {fach}: Radius {gewuenscht} mm auf {radius} mm begrenzt, {grund}."
+entfaellt = "Scoop {wand} im Fach {fach} entfällt: Unter {minimum} mm Radius bleibt nichts, {grund}."
+# Element auf der Rampe eines Scoops (rot); {wer}: „Form Kreis“, „Text „AB““ usw.
+liegt_auf = "{wer} liegt auf einem Scoop. Element verschieben oder Scoop abschalten."
+fach_fehlt = "Das Fach {feld_id} gibt es im Plan nicht."
+# Überstand geändert, weniger gleiche Fächer passen: Scoops von Fächern, die es nicht mehr gibt
+weg_neu_geteilt = { one = "{n} Scoop fällt weg, sein Fach gibt es nicht mehr.", other = "{n} Scoops fallen weg, ihre Fächer gibt es nicht mehr." }
+wand_unbekannt = "Unbekannte Wand für den Scoop: {wand}"
+
+[einlage]
+# Namen der Teile auf dem zweiten Bett (Block 131, S102), wie sie im Slicer stehen; {nummer} ab 1
+einlage = "Einlage {nummer}"
+label = "Label {nummer}"
+# Teil der Schrift in einer zweifarbigen Einlage (Block 135)
+schrift = "Einlage {nummer}, Schrift"
+# Prüfung (Block 131)
+boden_duenn = "Unter der Vertiefung für die Einlage bleiben über dem Fuß nur {rest} mm statt {minimum} mm. Farbschicht dünner oder Bin höher wählen."
+label_rand = "{wer}: Die Label-Tasche ragt in die Stapellippe oder eine Wand."
+# Schrift in der Einlage (Block 135, S99), Hinweise, kein Fehler
+zweifarbig = "Die Einlage ist zweifarbig (Schrift in der Grundfarbe) und braucht einen mehrfarbigen Drucker."
+schrift_duenn = "Die Einlage ist mit {dicke} mm zu dünn für vertiefte Schrift (ab {minimum} mm); die Schrift wird aus der Einlage ausgespart."
+
+[faecher_elemente]
+# Formen, Texte und Codes im Bin mit Fächern (Block 136); rot, das Element wird nicht gebaut
+fach_ausserhalb = "{wer} liegt nicht in einem Fach und wird nicht gebaut."
+fach_rand = "{wer} reicht über das Fach hinaus und wird nicht gebaut."
+# gelb, begrenzt: Tiefe und Höhe zählen ab dem Fachboden
+form_boden = "{wer} nur {tiefe} statt {tiefe_gewuenscht} mm tief: nicht tiefer, Boden zu dünn. Dafür braucht der Fachboden {boden} mm."
+form_wand = "{wer} nur {hoehe} statt {hoehe_gewuenscht} mm hoch: höchstens bis zur Oberkante der Trennwände."
+form_null = "{wer} hat 0 mm und wirkt nicht."
+form_kein_platz = "{wer}: kein Platz im Fachboden, wird nicht gebaut. Dafür braucht der Fachboden {boden} mm."
+schrift_boden = "{wer}: nur {tiefe} mm tief, nicht tiefer, Boden zu dünn. Für die volle Tiefe braucht der Fachboden {boden} mm."
+schrift_kein_platz = "{wer}: kein Platz im Fachboden, wird nicht vertieft. Dafür braucht der Fachboden {boden} mm."
+label_boden = "{wer}: Für die Label-Tasche braucht der Fachboden {boden} mm, das Label entfällt."
+label_scoop = "{wer}: Die Label-Tasche reicht auf einen Scoop, das Label entfällt."
+
+[loecher]
+# Material über den Magnet- und Schraublöchern (Block 136), gelber Hinweis
+schrauben_duenn = "Über den Schraublöchern bleiben nur {rest} mm Material. Boden auf {boden} mm stellen."
+schrauben_offen = "Die Schraublöcher sind nach oben offen, darüber fehlt der Boden. Boden auf {boden} mm stellen."
+magnete_duenn = "Über den Magnetlöchern bleiben nur {rest} mm Material. Boden auf {boden} mm stellen."
+magnete_offen = "Die Magnetlöcher sind nach oben offen, darüber fehlt der Boden. Boden auf {boden} mm stellen."

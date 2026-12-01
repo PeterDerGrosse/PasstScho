@@ -1,0 +1,209 @@
+# Français. Vorlage: ../de/optionen.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Platz: zwei Spalten in 1000 px; Beschriftungen links („Hauptordner“, „Ziel 1“ …) werden gleich breit.
+
+titel = "Options"
+navigation_zugang = "Sections des options"
+version = "{name} {version}"
+# Datum und Uhrzeit, z. B. 27.11.2026 14:05; {tag}, {monat}, {stunde}, {minute} zweistellig, {jahr} vierstellig
+datum_zeit = "{tag}/{monat}/{jahr} {stunde}:{minute}"
+
+[knopf]
+uebernehmen = "Appliquer"
+abbrechen = "Annuler"
+ordner_waehlen = "Choisir…"
+
+[groesse]
+kb = "{n} Ko"
+mb = "{wert} Mo"
+
+[ablage]
+titel = "Stockage"   # Überschrift, wird in Großbuchstaben gezeigt
+hauptordner = "Dossier principal"
+erklaerung = "Contient les dossiers {bibliothek}, {einsaetze} et {schubladen}. Un changement charge le nouveau dossier et ne déplace rien."
+ordner_dialog = "Choisir le dossier principal"
+
+[fotos]
+knopf = "Nettoyer les photos inutilisées…"
+knopf_tipp = "Après confirmation, mettre à la Corbeille les photos inutilisées sous {ordner}"
+titel = "Nettoyer les photos"
+erklaerung = "Photos dont plus aucun outil, insert ni étape de l'historique n'a besoin. Confirmation demandée avant."
+unlesbar = "Pas de nettoyage : ces fichiers n'ont pas pu être lus, leurs photos pourraient encore servir."
+weitere = { one = "… et {n} autre", other = "… et {n} autres" }
+keine = "Aucune photo inutilisée trouvée."
+anzahl_fotos = { one = "{n} photo", other = "{n} photos" }
+anzahl_korrekturen = { one = "{n} correction", other = "{n} corrections" }
+# {fotos} ist „3 Fotos“, {korrekturen} „2 Korrekturen“ (siehe oben)
+fotos_und_korrekturen = "{fotos} et {korrekturen}"
+# {was}: „3 Fotos“ oder „3 Fotos und 2 Korrekturen“, {groesse}: „12,4 MB“
+frage = "{was} ({groesse}) sous {ordner} : plus aucun outil ne les utilise. Les déplacer dans la Corbeille ?\n\nIls peuvent être restaurés depuis la Corbeille. Les ordinateurs qui utilisent la même bibliothèque ne devraient rien avoir d'ouvert pendant ce temps."
+unlesbar_zweiter = "Pas de nettoyage : lors de la nouvelle recherche, des fichiers n'ont pas pu être lus."
+verschoben = { one = "{n} fichier déplacé dans la Corbeille.", other = "{n} fichiers déplacés dans la Corbeille." }
+nicht_verschoben = "Non déplacés :"
+
+[sicherung]
+titel = "Sauvegarde"
+karte_ziele = "Destinations"
+karte_automatik = "Automatique"
+automatisch = "Sauvegarder automatiquement à la fermeture"
+entfernen = "Retirer"
+ziel = "Destination {nummer}"
+ziel_optional = "Destination {nummer} (facultatif)"
+anzahl_zugang = "Nombre de sauvegardes conservées"
+je_ziel = " par destination"   # Endung im Zahlenfeld, mit Leerzeichen vorne: „5 je Ziel“
+aufbewahren = "Conserver"
+jetzt = "Sauvegarder"
+jetzt_tipp = "Sauvegarder tout le dossier principal en ZIP sur toutes les destinations définies"
+wiederherstellen = "Restaurer…"
+automatik_hinweis = "Au plus une fois par jour, après des modifications. Les sauvegardes en trop sont supprimées, jamais d'autres fichiers."
+wiederherstellen_hinweis = "La restauration décompresse dans un nouveau dossier vide, sans rien écraser."
+nicht_gesetzt = "non définie"
+noch_nicht = "Pas encore sauvegardé"
+letzte = "Dernière sauvegarde : {datum}"
+mit_fehler = "{text}. {fehler}"
+ziel_dialog = "Choisir la destination {nummer}"
+kein_ziel = "Aucune destination n'est définie."
+geschrieben = "Destination {nummer} : {datei} écrit"
+fehlgeschlagen = "Destination {nummer} : échec, {fehler}"
+
+[wiederherstellen]
+titel = "Restaurer"
+entpackt = "Extrait vers\n{ziel}\n\nAvec « Appliquer », ce dossier devient le dossier principal."
+zip_dialog = "Choisir une sauvegarde"
+zip_filter = "Sauvegardes (*.zip);;Tous les fichiers (*)"
+ordner_dialog = "Choisir ou créer un nouveau dossier vide pour l'extraction"
+
+[bibliotheken]
+titel = "Bibliothèques"
+exportieren = "Exporter…"
+importieren = "Importer…"
+erklaerung = "Un ZIP par section, aussi pour un autre ordinateur. L'import complète, demande une fois si l'identifiant existe et ne supprime rien."
+einzeln = "Les outils et inserts isolés s'exportent par le clic droit dans les bibliothèques."
+export_titel = "Exporter"
+import_titel = "Importer"
+zip_filter = "Fichiers ZIP (*.zip);;Tous les fichiers (*)"
+konflikt = { one = "{n} entrée existe déjà. Que faut-il en faire ?", other = "{n} entrées existent déjà. Que faut-il en faire ?" }
+ersetzen = "Remplacer"
+ueberspringen = "Ignorer"
+
+# Je Bereich ein ganzer Satz: Name des Knopfs für Screenreader und Titel der Dateiauswahl
+[bibliotheken.exportieren_zugang]
+werkzeuge = "Exporter les outils"
+einsaetze = "Exporter les inserts"
+schubladen = "Exporter les tiroirs"
+
+[bibliotheken.importieren_zugang]
+werkzeuge = "Importer des outils"
+einsaetze = "Importer des inserts"
+schubladen = "Importer des tiroirs"
+
+[bibliotheken.exportiert]   # Meldung nach dem Export
+werkzeuge = "Outils exportés vers\n{pfad}"
+einsaetze = "Inserts exportés vers\n{pfad}"
+schubladen = "Tiroirs exportés vers\n{pfad}"
+
+[drucker]
+titel = "Imprimantes"
+liste_zugang = "Imprimantes"
+hinzufuegen = "Ajouter…"
+bearbeiten = "Modifier…"
+loeschen = "Supprimer"
+als_standard = "Par défaut"
+als_standard_tipp = "L'insert, le tiroir et l'étiquetage calculent avec cette imprimante"
+erklaerung = "L'imprimante par défaut définit le plateau et le module minimal du code Data Matrix et est présélectionnée à l'impression. Monochrome : pas de couche de couleur dans le fond."
+standard = "{text}  (par défaut)"   # Zeile des Standarddruckers in der Liste
+zweitzeile = "{breite} × {tiefe} mm · {slicer} · {farbe}"
+standard_marke = "Par défaut"
+slicer_pfad = "{slicer} : {pfad}"
+slicer_fehlt = "{slicer} : {pfad} n'existe pas. Choisissez-en un autre via « Modifier… »."
+slicer_nicht_gefunden = "{slicer} introuvable. Choisissez l'exécutable via « Modifier… »."
+slicer_gefunden = "{slicer} : {pfad} (trouvé automatiquement)"
+
+[einsatz]
+titel = "Insert"
+boden_farbig = "Fond coloré"
+boden_farbig_tipp = "Couche supérieure du fond des logements en 2e couleur, intégrée ou en incrustation"
+boden_farbig_hinweis = "Pour tous les inserts, sous les logements d'outils et leurs zones et sous les formes avec « Fond coloré ». « intégré » demande une imprimante par défaut bicolore, « en incrustation » marche avec toutes : la couche devient une pièce à part et le bac reçoit un évidement pour elle."
+farbschicht = "Couche de couleur"
+farbschicht_zugang = "Épaisseur de la couche de couleur"
+farbschicht_tipp = "Épaisseur de la deuxième couleur dans le fond des logements"
+spiel = "Jeu"   # Block 131: Beschriftung vor dem Zahlenfeld, nur bei „als Einlage“
+spiel_zugang = "Jeu de l'incrustation par côté"
+spiel_tipp = "Écart tout autour entre incrustation ou étiquette et son évidement"
+mm = " mm"   # Endung im Zahlenfeld
+vorgaben = "Valeurs par défaut des nouveaux inserts"
+vorgaben_erklaerung = "« Définir par défaut… » dans l'Insert fixe les réglages de départ des nouveaux inserts. Les inserts enregistrés ne changent pas. Le fond coloré se règle avec la liste ci-dessus."
+vorgaben_eigene = "Valeurs par défaut personnalisées."
+vorgaben_eingebaut = "Valeurs par défaut intégrées."
+zuruecksetzen = "Rétablir les défauts…"
+zuruecksetzen_tipp = "Rétablir les valeurs par défaut intégrées des nouveaux inserts"
+zuruecksetzen_titel = "Rétablir les défauts"
+zuruecksetzen_frage = "Rétablir les valeurs par défaut intégrées des nouveaux inserts ? Effectif après « Appliquer »."
+
+[allgemein]
+titel = "Général"
+
+[darstellung]
+farbmodus = "Thème"
+farbmodus_tipp = "Sombre, clair ou comme défini dans Windows"
+farbmodus_hinweis = "Change avec « Appliquer », sans redémarrage. « Comme Windows » suit aussi un changement ultérieur dans Windows."
+sprache = "Langue"
+sprache_tipp = "Langue de l'interface ; « Comme Windows » suit la langue d'affichage de Windows"
+sprache_hinweis = "S'applique après un redémarrage. Sans traduction adaptée, « Comme Windows » prend l'anglais."
+
+[darstellung.modus]   # Einträge der Auswahl Farbmodus
+dunkel = "Sombre"
+hell = "Clair"
+system = "Comme Windows"
+
+# Karte auf der Seite Allgemein (Block 138): Versionssuche und Spendenhinweis
+[internet]
+titel = "Internet et notifications"
+versionssuche = "Rechercher une nouvelle version une fois par jour"
+versionssuche_tipp = "Au démarrage, demande à GitHub la dernière version publiée de PasstScho"
+versionssuche_hinweis = "Seule la requête est envoyée, aucune donnée vous concernant. C'est la seule connexion Internet de PasstScho. PasstScho ne télécharge jamais de mise à jour tout seul."
+spende_aus = "Ne plus afficher l'appel aux dons"
+spende_aus_tipp = "L'appel à Ko-fi après le dixième export ne reviendra plus jamais"
+
+[unterstuetzen]
+titel = "Soutenir PasstScho"
+text = "PasstScho a été créé avec beaucoup de passion et encore plus de tokens. Si vous le souhaitez, vous pouvez soutenir ce travail sur Ko-fi."
+
+[druckerdialog]
+titel = "Imprimante"
+name = "Nom"
+name_zugang = "Nom de l'imprimante"
+druckbett = "Plateau"
+breite_zugang = "Largeur du plateau"
+tiefe_zugang = "Profondeur du plateau"
+slicer = "Slicer"
+zweifarbig = "bicolore (deux buses, AMS ou MMU)"
+zweifarbig_tipp = "Non coché : pas de couche de couleur dans le fond, texte en relief avec changement M600"
+zweifarbig_hinweis = "Monochrome : le texte rempli est imprimé en creux."
+programmdatei = "Exécutable"
+programmdatei_zugang = "Exécutable du slicer"
+waehlen = "Choisir…"
+automatisch = "Automatique"
+automatisch_tipp = "Vider le chemin : le slicer est recherché dans Programmes et dans le registre"
+mindestmodul = "Module minimal"
+mindestmodul_zugang = "Module minimal du code Data Matrix"
+mindestmodul_tipp = "Plus petit carré d'un code Data Matrix que l'imprimante imprime proprement"
+mindestmodul_hinweis = "Un code plus petit passe au rouge dans l'éditeur d'insert."
+turm = "Tour de nettoyage"
+turm_frei = "laisser libre"
+turm_tipp = "Ne pas poser d'objets du 3MF à la place par défaut de la tour dans Bambu Studio"
+turm_x_zugang = "Tour : x du coin avant gauche depuis le centre du plateau"
+turm_y_zugang = "Tour : y du coin avant gauche depuis le centre du plateau"
+turm_b_zugang = "Largeur du rectangle de la tour"
+turm_t_zugang = "Profondeur du rectangle de la tour"
+turm_hinweis = "Bambu Studio seulement. x, y : coin avant gauche depuis le centre du plateau, puis largeur × profondeur."
+datei_fehlt = "Le fichier {pfad} n'existe pas."
+platzhalter_gefunden = "automatique : {pfad}"
+platzhalter_suchen = "recherche automatique"
+gefunden = "Trouvé automatiquement : {pfad}"
+nicht_gefunden = "{slicer} introuvable dans Programmes et dans le registre."
+name_fehlt = "L'imprimante doit avoir un nom."
+name_doppelt = "Une autre imprimante porte déjà ce nom."
+datei_dialog = "Choisir l'exécutable du slicer"
+datei_filter = "Programmes (*.exe);;Tous les fichiers (*)"

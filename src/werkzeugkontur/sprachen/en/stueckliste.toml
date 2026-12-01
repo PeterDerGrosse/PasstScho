@@ -1,0 +1,99 @@
+# English. Vorlage: ../de/stueckliste.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Bill of materials (stueckliste.py, without Qt): text in the dialog and as .txt in the print job, CSV, short text
+# in the interface. The program sets decimal point or comma. CSV separator and decimal mark follow the language.
+
+# Date after “As of”; {tag} and {monat} two digits, {jahr} four digits. ISO order, unambiguous worldwide.
+datum = "{jahr}-{monat}-{tag}"
+
+# Short text for properties and status bar: "4 tiles, 5 inserts, 48 magnets, 0 screws"
+[kurz]
+kacheln = { one = "{n} tile", other = "{n} tiles" }
+einsaetze = { one = "{n} insert", other = "{n} inserts" }
+magnete = { one = "{n} magnet", other = "{n} magnets" }
+schrauben = { one = "{n} screw", other = "{n} screws" }
+# Separator between the four parts
+trenner = ", "
+
+# Note on an insert (parts are joined with ", ")
+[bemerkung]
+platziert = "{platziert} of {anzahl} placed"
+ueberstand = "overhang {ueberstand}"
+zweifarbig = "two-color"
+schrift_hoch = "with raised text {hoehe} mm high"
+einsatz_fehlt = "Insert missing"
+werkzeuge_fehlen = { one = "{n} tool missing from the library", other = "{n} tools missing from the library" }
+
+# Kinds of magnets and screws; {d}, {t}: diameter and depth in mm
+[befestigung]
+magnete = "Magnets for holes {d} × {t} mm"
+senkkopf = "Countersunk screws for {d} mm holes (countersink {senkung} mm)"
+schrauben = "Screws for holes {d} × {t} mm"
+
+[problem]
+ohne_innenmass = "{schublade}: without width and depth in the inner size there is no baseplate."
+kein_feld = "{schublade}: no Gridfinity section with at least one unit, no baseplate."
+einsatz_fehlt = "The insert {kennung} no longer exists or cannot be read; it is missing from the print job."
+werkzeuge_fehlen = "Tools are missing from the library in the insert “{name}”, so their pockets are missing: {werkzeuge}"
+
+[titel]
+# Drawer display when no inventory is available
+schublade = "{ort} › Cabinet {schrank} › Drawer {nummer}"
+schubladen = { one = "{n} drawer", other = "{n} drawers" }
+
+# Bill of materials as text (dialog and .txt); headings in capitals
+[text]
+kopf = "Bill of materials {titel}"
+stand = "As of {datum}"
+zusammen = "Total: {kurz}"
+grundplatten = "BASEPLATES"
+keine_grundplatte = "{titel}: no baseplate"
+grundplatte = "{titel}: {kacheln}, {variante}, {hoehe} mm high"
+loecher_magnete = { one = "{n} magnet", other = "{n} magnets" }
+loecher_schrauben = { one = "{n} screw", other = "{n} screws" }
+# {einheiten}: "4.6 × 3", "U" stands for units; {mass}: "180 × 120 mm"; {loecher}: ", 16 magnets" or empty
+kachel = "Tile {nummer} (section {feld}): {einheiten} U, {mass}{loecher}"
+einsaetze = "INSERTS"
+keine = "none"
+# after the line of an insert in several drawers; {schubladen}: "S1 (2), S2 (1)"
+in_schubladen = " in {schubladen}"
+je_stueck = ", per piece {was}"
+befestigung = "MAGNETS AND SCREWS"
+befestigung_zeile = "{art}: {n} (baseplates {platte}, inserts {einsatz})"
+filament = "FILAMENT (rough): {gramm} PLA ({dichte} g/cm³, volume of the bodies, so an upper limit at full infill; the slicer is more accurate)"
+probleme = "PROBLEMS"
+
+# CSV file: header and values of the column “Type”
+loecher_anhang = ", {loecher}"
+einsatz_zeile = "{anzahl} × {name}, {groesse}"
+bemerkung = " ({bemerkung})"
+[csv]
+art = "Type"
+schublade = "Drawer"
+teil = "Part"
+groesse = "Size"
+mass = "Dimensions"
+anzahl = "Quantity"
+magnete = "Magnets"
+schrauben = "Screws"
+datei = "File"
+bemerkung = "Note"
+grundplatte = "Baseplate"
+einsatz = "Insert"
+filament = "Filament"
+kachel = "Tile {nummer} section {feld}"
+einheiten = "{einheiten} U"
+summen = "Baseplates {platte}, inserts {einsatz}"
+filament_teil = "PLA rough, upper limit at full infill"
+dichte = "Density {dichte} g/cm³"
+
+# Print job: progress and result
+[auftrag]
+kachel_fortschritt = "{praefix}: tile {i} of {n}"
+einsatz_fortschritt = "Insert {name}"
+stueckliste_fortschritt = "Bill of materials"
+grundplatte_fehler = "Baseplate {praefix}: {fehler}"
+abgebrochen = { one = "Print job canceled, {n} file in {ordner}.", other = "Print job canceled, {n} files in {ordner}." }
+ergebnis = { one = "Print job: {n} file in {ordner}", other = "Print job: {n} files in {ordner}" }
+filament = ", filament (rough) {gramm}"
+probleme = { one = "{n} problem: {fehler}", other = "{n} problems: {fehler}" }

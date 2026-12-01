@@ -1,0 +1,62 @@
+# English. Vorlage: ../de/allgemein.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# General texts (sprache.py).
+
+[sprache]
+automatisch = "System"
+neustart_titel = "Language"
+neustart = "The new language takes effect after restarting PasstScho."
+
+# Sentence building for messages made of several sentences (anzeigetexte.saetze, anzeigetexte.satz)
+[text]
+saetze = "{erster} {zweiter}"
+satz = "{satz}."
+# Reason for a search hit (suche.py)
+[suche]
+enthaelt = "contains"
+grund = "{vorsatz}: {namen}"
+gruende = "{erster}; {zweiter}"
+namen_und_weitere = { one = "{namen} and {n} more", other = "{namen} and {n} more" }
+und_weitere = { one = "and {n} more", other = "and {n} more" }
+einsatz = "Insert “{name}”"
+einsatz_fehlt = "Insert {kennung} (missing)"
+werkzeug_fehlt = "{kennung} (missing from library)"
+
+[filter]
+knopf = "Filter"
+knopf_n = "Filter ({n})"  # {n}: Zahl der aktiven Filter
+tipp_werkzeug = "Narrow tools beyond the search: category, manufacturer, tags, dimensions"
+tipp_einsatz = "Narrow inserts beyond the search: size, height, tags, unused, compartments"
+tipp_schublade = "Narrow drawers beyond the search: tags, cabinet"
+zugang = "List filter"
+titel = "Filter"
+zuruecksetzen = "Reset"
+zuruecksetzen_tipp = "Clear all filters of this list"
+alle = "All"  # erster Eintrag der Auswahlfelder Kategorie, Hersteller, Schrank
+kategorie = "Category"
+hersteller = "Manufacturer"
+schrank = "Cabinet"
+tags = "Tags"
+tags_tipp = "Several tags checked: one match is enough"
+keine_tags = "No tags yet"
+laenge = "Length"
+laenge_tipp = "Longer side of the tool in mm, from–to inclusive"
+breite = "Width"
+breite_tipp = "Shorter side of the tool in mm, from–to inclusive"
+groesse = "Size (units)"
+groesse_tipp = "Width and depth of the bin in units, both within the range"
+hoehe_einsatz = "Height (units)"
+hoehe_tipp = "Height of the bin in units, including the automatic one from the pockets"
+von_tipp = "Lower limit, inclusive; “–” means open"
+bis_tipp = "Upper limit, inclusive; “–” means open"
+von_zugang = "{name} from"  # {name}: Länge, Breite, Größe (Einheiten) oder Höhe (Einheiten)
+bis_zugang = "{name} to"
+nur_unbenutzt_werkzeug = "Only unused (in no insert)"
+nur_unbenutzt_einsatz = "Only unused (in no drawer)"
+hoehe_fehlt = "Height missing"
+ohne_nicht_verwenden = "Without “nicht mehr verwenden”"
+faecher = "Compartments"
+faecher_tipp = "Bins with compartments, with pockets, or both"
+faecher_egal = "Any"
+faecher_ja = "With compartments"
+faecher_nein = "Without compartments"

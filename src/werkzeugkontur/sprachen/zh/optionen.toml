@@ -1,0 +1,209 @@
+# 中文. Vorlage: ../de/optionen.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Optionen-Dialog (gui_optionen.py, Zahnrad oben rechts).
+# Platz: zwei Spalten in 1000 px; Beschriftungen links („Hauptordner“, „Ziel 1“ …) werden gleich breit.
+
+titel = "选项"
+navigation_zugang = "选项分区"
+version = "{name} {version}"
+# Datum und Uhrzeit, z. B. 27.11.2026 14:05; {tag}, {monat}, {stunde}, {minute} zweistellig, {jahr} vierstellig
+datum_zeit = "{jahr}-{monat}-{tag} {stunde}:{minute}"
+
+[knopf]
+uebernehmen = "应用"
+abbrechen = "取消"
+ordner_waehlen = "选择文件夹…"
+
+[groesse]
+kb = "{n} KB"
+mb = "{wert} MB"
+
+[ablage]
+titel = "存储"   # Überschrift, wird in Großbuchstaben gezeigt
+hauptordner = "主文件夹"
+erklaerung = "其中包含 {bibliothek}、{einsaetze} 和 {schubladen} 文件夹。切换后加载新文件夹，不移动任何文件。"
+ordner_dialog = "选择主文件夹"
+
+[fotos]
+knopf = "清理未使用的照片…"
+knopf_tipp = "确认后将 {ordner} 下未使用的照片移到回收站"
+titel = "清理照片"
+erklaerung = "不再被任何工具、内衬或历史步骤使用的照片。操作前会先确认。"
+unlesbar = "未清理：以下文件无法读取，其照片可能仍在使用。"
+weitere = { other = "… 以及另外 {n} 个" }
+keine = "未找到未使用的照片。"
+anzahl_fotos = { other = "{n} 张照片" }
+anzahl_korrekturen = { other = "{n} 个校正" }
+# {fotos} ist „3 Fotos“, {korrekturen} „2 Korrekturen“ (siehe oben)
+fotos_und_korrekturen = "{fotos}和{korrekturen}"
+# {was}: „3 Fotos“ oder „3 Fotos und 2 Korrekturen“, {groesse}: „12,4 MB“
+frage = "{ordner} 下的{was}（{groesse}）已不被任何工具使用。移到回收站？\n\n可从回收站恢复。使用同一个库的其他电脑此时不应打开任何内容。"
+unlesbar_zweiter = "未清理：重新查找时有文件无法读取。"
+verschoben = { other = "已将 {n} 个文件移到回收站。" }
+nicht_verschoben = "未移动："
+
+[sicherung]
+titel = "备份"
+karte_ziele = "目标"
+karte_automatik = "自动"
+automatisch = "关闭时自动备份"
+entfernen = "移除"
+ziel = "目标 {nummer}"
+ziel_optional = "目标 {nummer}（可选）"
+anzahl_zugang = "保留的备份数量"
+je_ziel = " 份/目标"   # Endung im Zahlenfeld, mit Leerzeichen vorne: „5 je Ziel“
+aufbewahren = "保留"
+jetzt = "立即备份"
+jetzt_tipp = "将整个主文件夹以 ZIP 备份到所有已设置的目标"
+wiederherstellen = "恢复…"
+automatik_hinweis = "每天最多一次，且仅在有更改后。超出数量的旧备份会被删除，其他文件绝不删除。"
+wiederherstellen_hinweis = "恢复会解压到一个新的空文件夹，不覆盖任何文件。"
+nicht_gesetzt = "未设置"
+noch_nicht = "尚未备份"
+letzte = "上次备份：{datum}"
+mit_fehler = "{text}。{fehler}"
+ziel_dialog = "选择目标 {nummer}"
+kein_ziel = "未设置目标。"
+geschrieben = "目标 {nummer}：已写入 {datei}"
+fehlgeschlagen = "目标 {nummer}：失败，{fehler}"
+
+[wiederherstellen]
+titel = "恢复"
+entpackt = "已解压到\n{ziel}\n\n点击“应用”后，此文件夹将成为主文件夹。"
+zip_dialog = "选择备份"
+zip_filter = "备份 (*.zip);;所有文件 (*)"
+ordner_dialog = "选择或新建一个用于解压的空文件夹"
+
+[bibliotheken]
+titel = "库"
+exportieren = "导出…"
+importieren = "导入…"
+erklaerung = "每个区域一个 ZIP，也可用于另一台电脑。导入时只添加，标识相同时询问一次，不删除任何内容。"
+einzeln = "单个工具和内衬可通过库中的右键菜单导出。"
+export_titel = "导出"
+import_titel = "导入"
+zip_filter = "ZIP 文件 (*.zip);;所有文件 (*)"
+konflikt = { other = "已有 {n} 个条目。如何处理？" }
+ersetzen = "替换"
+ueberspringen = "跳过"
+
+# Je Bereich ein ganzer Satz: Name des Knopfs für Screenreader und Titel der Dateiauswahl
+[bibliotheken.exportieren_zugang]
+werkzeuge = "导出工具"
+einsaetze = "导出内衬"
+schubladen = "导出抽屉"
+
+[bibliotheken.importieren_zugang]
+werkzeuge = "导入工具"
+einsaetze = "导入内衬"
+schubladen = "导入抽屉"
+
+[bibliotheken.exportiert]   # Meldung nach dem Export
+werkzeuge = "工具已导出到\n{pfad}"
+einsaetze = "内衬已导出到\n{pfad}"
+schubladen = "抽屉已导出到\n{pfad}"
+
+[drucker]
+titel = "打印机"
+liste_zugang = "打印机"
+hinzufuegen = "添加…"
+bearbeiten = "编辑…"
+loeschen = "删除"
+als_standard = "设为默认"
+als_standard_tipp = "内衬、抽屉和文本按此打印机计算"
+erklaerung = "默认打印机决定打印平台和 Data Matrix 码的最小模块，打印时默认选中。单色：凹槽底面没有颜色层。"
+standard = "{text}  （默认）"   # Zeile des Standarddruckers in der Liste
+zweitzeile = "{breite} × {tiefe} mm · {slicer} · {farbe}"
+standard_marke = "默认"
+slicer_pfad = "{slicer}：{pfad}"
+slicer_fehlt = "{slicer}：{pfad} 不存在。请在“编辑…”中另选一个。"
+slicer_nicht_gefunden = "未找到 {slicer}。请在“编辑…”中选择程序文件。"
+slicer_gefunden = "{slicer}：{pfad}（自动找到）"
+
+[einsatz]
+titel = "内衬"
+boden_farbig = "彩色底面"
+boden_farbig_tipp = "凹槽底面最上层使用第二种颜色，一体打印或作为嵌片"
+boden_farbig_hinweis = "适用于所有内衬：工具凹槽及其区域下方，以及勾选“彩色底面”的形状下方。“一体打印”需要双色默认打印机，“作为嵌片”适用于任何打印机：颜色层成为单独零件，收纳盒为其留出嵌槽。"
+farbschicht = "颜色层"
+farbschicht_zugang = "颜色层厚度"
+farbschicht_tipp = "凹槽底面中第二种颜色的厚度"
+spiel = "间隙"   # Block 131: Beschriftung vor dem Zahlenfeld, nur bei „als Einlage“
+spiel_zugang = "嵌片每边间隙"
+spiel_tipp = "嵌片和铭牌四周比其嵌槽小的量"
+mm = " mm"   # Endung im Zahlenfeld
+vorgaben = "新内衬的默认值"
+vorgaben_erklaerung = "内衬中的“设为默认…”决定新内衬的初始设置。已保存的内衬不会改变。彩色底面由上方的选项设置。"
+vorgaben_eigene = "已设置自定义默认值。"
+vorgaben_eingebaut = "内置默认值。"
+zuruecksetzen = "重置默认值…"
+zuruecksetzen_tipp = "恢复新内衬的内置默认值"
+zuruecksetzen_titel = "重置默认值"
+zuruecksetzen_frage = "恢复新内衬的内置默认值？点击“应用”后生效。"
+
+[allgemein]
+titel = "常规"
+
+[darstellung]
+farbmodus = "颜色模式"
+farbmodus_tipp = "深色、浅色或跟随 Windows 设置"
+farbmodus_hinweis = "点击“应用”即切换，无需重启。“跟随 Windows”也会跟随之后在 Windows 中的切换。"
+sprache = "语言"
+sprache_tipp = "界面语言；“跟随 Windows”使用 Windows 的显示语言"
+sprache_hinweis = "重启后生效。没有对应翻译时，“跟随 Windows”使用英语。"
+
+[darstellung.modus]   # Einträge der Auswahl Farbmodus
+dunkel = "深色"
+hell = "浅色"
+system = "跟随 Windows"
+
+# Karte auf der Seite Allgemein (Block 138): Versionssuche und Spendenhinweis
+[internet]
+titel = "网络与提示"
+versionssuche = "每天检查一次新版本"
+versionssuche_tipp = "启动时向 GitHub 查询 PasstScho 的最新发布版本"
+versionssuche_hinweis = "只发送查询请求，不发送任何个人数据。这是 PasstScho 唯一的网络连接。PasstScho 从不自行下载更新。"
+spende_aus = "不再显示捐助提示"
+spende_aus_tipp = "第十次导出后的 Ko-fi 提示将不再出现"
+
+[unterstuetzen]
+titel = "支持 PasstScho"
+text = "PasstScho 倾注了大量心血，也消耗了更多 token。如果愿意，可以通过 Ko-fi 支持这项工作。"
+
+[druckerdialog]
+titel = "打印机"
+name = "名称"
+name_zugang = "打印机名称"
+druckbett = "打印平台"
+breite_zugang = "打印平台宽度"
+tiefe_zugang = "打印平台深度"
+slicer = "切片软件"
+zweifarbig = "双色（双喷嘴、AMS 或 MMU）"
+zweifarbig_tipp = "不勾选：底面没有颜色层，凸起文字用 M600 换色"
+zweifarbig_hinweis = "单色：填充文字以凹刻方式打印。"
+programmdatei = "程序文件"
+programmdatei_zugang = "切片软件的程序文件"
+waehlen = "选择…"
+automatisch = "自动"
+automatisch_tipp = "清空路径：在程序文件夹和注册表中查找切片软件"
+mindestmodul = "最小模块"
+mindestmodul_zugang = "Data Matrix 码的最小模块"
+mindestmodul_tipp = "打印机能清晰打印的 Data Matrix 码最小方格"
+mindestmodul_hinweis = "码更小时，在内衬设计器中显示为红色。"
+turm = "擦料塔"
+turm_frei = "保持空出"
+turm_tipp = "3MF 中的对象不放在 Bambu Studio 擦料塔的默认位置"
+turm_x_zugang = "擦料塔：左前角相对平台中心的 x"
+turm_y_zugang = "擦料塔：左前角相对平台中心的 y"
+turm_b_zugang = "擦料塔矩形的宽度"
+turm_t_zugang = "擦料塔矩形的深度"
+turm_hinweis = "仅限 Bambu Studio。x、y：左前角相对平台中心的位置，然后是宽 × 深。"
+datei_fehlt = "文件 {pfad} 不存在。"
+platzhalter_gefunden = "自动：{pfad}"
+platzhalter_suchen = "自动查找"
+gefunden = "已自动找到：{pfad}"
+nicht_gefunden = "在程序文件夹和注册表中未找到 {slicer}。"
+name_fehlt = "打印机需要一个名称。"
+name_doppelt = "已有其他打印机使用此名称。"
+datei_dialog = "选择切片软件的程序文件"
+datei_filter = "程序 (*.exe);;所有文件 (*)"

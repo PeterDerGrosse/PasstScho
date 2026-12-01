@@ -1,0 +1,209 @@
+# English. Vorlage: ../de/optionen.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Options dialog (gui_optionen.py, gear icon top right). Space: two columns in 1000 px; labels on the left
+# (“Main folder”, “Target 1” …) get the same width.
+
+titel = "Options"
+navigation_zugang = "Options sections"
+version = "{name} {version}"
+# Date and time, e.g. 2026-11-27 14:05; {tag}, {monat}, {stunde}, {minute} two digits, {jahr} four digits (ISO order)
+datum_zeit = "{jahr}-{monat}-{tag} {stunde}:{minute}"
+
+[knopf]
+uebernehmen = "Apply"
+abbrechen = "Cancel"
+ordner_waehlen = "Choose folder …"
+
+[groesse]
+kb = "{n} KB"
+mb = "{wert} MB"
+
+[ablage]
+titel = "Storage"   # heading, shown in capitals
+hauptordner = "Main folder"
+erklaerung = "Contains the folders {bibliothek}, {einsaetze} and {schubladen}. Switching loads the new folder and moves nothing."
+ordner_dialog = "Choose main folder"
+
+[fotos]
+knopf = "Clean up unused photos …"
+knopf_tipp = "Move unused photos under {ordner} to the Recycle Bin after confirmation"
+titel = "Clean up photos"
+erklaerung = "Photos no longer needed by any tool, insert or history step. You are asked first."
+unlesbar = "Not cleaned up: these files could not be read, their photos might still be needed."
+weitere = { one = "… and {n} more", other = "… and {n} more" }
+keine = "No unused photos found."
+anzahl_fotos = { one = "{n} photo", other = "{n} photos" }
+anzahl_korrekturen = { one = "{n} correction", other = "{n} corrections" }
+# {fotos} is "3 photos", {korrekturen} "2 corrections" (see above)
+fotos_und_korrekturen = "{fotos} and {korrekturen}"
+# {was}: "3 photos" or "3 photos and 2 corrections", {groesse}: "12.4 MB"
+frage = "{was} ({groesse}) under {ordner} are no longer used by any tool. Move them to the Recycle Bin?\n\nThey can be restored from the Recycle Bin. Computers that share the same library should have nothing open meanwhile."
+unlesbar_zweiter = "Not cleaned up: some files could not be read during the second search."
+verschoben = { one = "{n} file moved to the Recycle Bin.", other = "{n} files moved to the Recycle Bin." }
+nicht_verschoben = "Not moved:"
+
+[sicherung]
+titel = "Backup"
+karte_ziele = "Targets"
+karte_automatik = "Automatic"
+automatisch = "Back up automatically on close"
+entfernen = "Remove"
+ziel = "Target {nummer}"
+ziel_optional = "Target {nummer} (optional)"
+anzahl_zugang = "Number of backups to keep"
+je_ziel = " per target"   # suffix in the number field, with a leading space: "5 per target"
+aufbewahren = "Keep"
+jetzt = "Back up now"
+jetzt_tipp = "Back up the whole main folder as a ZIP to all set targets"
+wiederherstellen = "Restore …"
+automatik_hinweis = "At most once a day and only after changes. Older backups beyond the number are deleted, other files never."
+wiederherstellen_hinweis = "Restore unpacks into a new, empty folder and overwrites nothing."
+nicht_gesetzt = "not set"
+noch_nicht = "Not backed up yet"
+letzte = "Last backup: {datum}"
+mit_fehler = "{text}. {fehler}"
+ziel_dialog = "Choose target {nummer}"
+kein_ziel = "No target is set."
+geschrieben = "Target {nummer}: {datei} written"
+fehlgeschlagen = "Target {nummer}: failed, {fehler}"
+
+[wiederherstellen]
+titel = "Restore"
+entpackt = "Unpacked to\n{ziel}\n\nWith “Apply” this folder becomes the main folder."
+zip_dialog = "Choose backup"
+zip_filter = "Backups (*.zip);;All files (*)"
+ordner_dialog = "Choose or create a new, empty folder to unpack into"
+
+[bibliotheken]
+titel = "Libraries"
+exportieren = "Export …"
+importieren = "Import …"
+erklaerung = "One ZIP per area, also for another computer. Import adds, asks once for identical IDs and deletes nothing."
+einzeln = "Single tools and inserts are exported from the right-click menu of the libraries."
+export_titel = "Export"
+import_titel = "Import"
+zip_filter = "ZIP files (*.zip);;All files (*)"
+konflikt = { one = "{n} entry already exists. What should happen to it?", other = "{n} entries already exist. What should happen to them?" }
+ersetzen = "Replace"
+ueberspringen = "Skip"
+
+# One full sentence per area: button name for screen readers and title of the file dialog
+[bibliotheken.exportieren_zugang]
+werkzeuge = "Export tools"
+einsaetze = "Export inserts"
+schubladen = "Export drawers"
+
+[bibliotheken.importieren_zugang]
+werkzeuge = "Import tools"
+einsaetze = "Import inserts"
+schubladen = "Import drawers"
+
+[bibliotheken.exportiert]   # message after the export
+werkzeuge = "Tools exported to\n{pfad}"
+einsaetze = "Inserts exported to\n{pfad}"
+schubladen = "Drawers exported to\n{pfad}"
+
+[drucker]
+titel = "Printers"
+liste_zugang = "Printers"
+hinzufuegen = "Add …"
+bearbeiten = "Edit …"
+loeschen = "Delete"
+als_standard = "Set as default"
+als_standard_tipp = "Insert, drawer and labels are computed with this printer"
+erklaerung = "The default printer sets the print bed and the minimum module of the Data Matrix code and is preselected when printing. Single-color: no color layer in the pocket floor."
+standard = "{text}  (default)"   # line of the default printer in the list
+zweitzeile = "{breite} × {tiefe} mm · {slicer} · {farbe}"
+standard_marke = "Default"
+slicer_pfad = "{slicer}: {pfad}"
+slicer_fehlt = "{slicer}: {pfad} does not exist. Choose another one under “Edit …”."
+slicer_nicht_gefunden = "{slicer} not found. Choose the program file under “Edit …”."
+slicer_gefunden = "{slicer}: {pfad} (found automatically)"
+
+[einsatz]
+titel = "Insert"
+boden_farbig = "Colored floor"
+boden_farbig_tipp = "Top layer of the pocket floors in the second color, integrated or as inlay"
+boden_farbig_hinweis = "Applies to all inserts, under tool pockets including zones and under shapes with “Colored floor”. “integrated” needs a two-color default printer, “as inlay” works with any: the layer becomes a separate part and the bin gets a recess for it."
+farbschicht = "Color layer"
+farbschicht_zugang = "Thickness of the color layer"
+farbschicht_tipp = "Thickness of the second color in the pocket floor"
+spiel = "Clearance"   # Block 131: Beschriftung vor dem Zahlenfeld, nur bei „als Einlage“
+spiel_zugang = "Inlay clearance per side"
+spiel_tipp = "Inlay and label are this much smaller all around than their recess"
+mm = " mm"   # suffix in the number field
+vorgaben = "Default for new inserts"
+vorgaben_erklaerung = "“Set as default …” in the insert defines what new inserts start with. Saved inserts do not change. The colored floor is set by the selection above."
+vorgaben_eigene = "Custom default set."
+vorgaben_eingebaut = "Built-in default."
+zuruecksetzen = "Reset default …"
+zuruecksetzen_tipp = "Restore the built-in default for new inserts"
+zuruecksetzen_titel = "Reset default"
+zuruecksetzen_frage = "Restore the built-in default for new inserts? Takes effect after “Apply”."
+
+[allgemein]
+titel = "General"
+
+[darstellung]
+farbmodus = "Color mode"
+farbmodus_tipp = "Dark, light or as set in Windows"
+farbmodus_hinweis = "Changes with “Apply”, no restart. “System” also follows a later change in Windows."
+sprache = "Language"
+sprache_tipp = "Language of the interface; “System” follows the Windows display language"
+sprache_hinweis = "Takes effect after a restart. Without a matching translation, “System” uses English."
+
+[darstellung.modus]   # entries of the color mode list
+dunkel = "Dark"
+hell = "Light"
+system = "System"
+
+# Karte auf der Seite Allgemein (Block 138): Versionssuche und Spendenhinweis
+[internet]
+titel = "Internet and notices"
+versionssuche = "Check for a new version once a day"
+versionssuche_tipp = "On startup, asks GitHub for the latest PasstScho release"
+versionssuche_hinweis = "Only the request is sent, no data about you. It is PasstScho's only internet connection. PasstScho never downloads an update by itself."
+spende_aus = "Don't show the donation notice again"
+spende_aus_tipp = "The Ko-fi notice after the tenth export will then never appear again"
+
+[unterstuetzen]
+titel = "Support PasstScho"
+text = "PasstScho was built with a lot of dedication and even more tokens. If you like, you can support this work on Ko-fi."
+
+[druckerdialog]
+titel = "Printer"
+name = "Name"
+name_zugang = "Printer name"
+druckbett = "Print bed"
+breite_zugang = "Print bed width"
+tiefe_zugang = "Print bed depth"
+slicer = "Slicer"
+zweifarbig = "two-color (two nozzles, AMS or MMU)"
+zweifarbig_tipp = "Unchecked: no color layer in the floor, raised text with M600 color change"
+zweifarbig_hinweis = "Single-color: filled text is printed recessed."
+programmdatei = "Program file"
+programmdatei_zugang = "Slicer program file"
+waehlen = "Choose …"
+automatisch = "Automatic"
+automatisch_tipp = "Clear the path: the slicer is searched in Program Files and the registry"
+mindestmodul = "Minimum module"
+mindestmodul_zugang = "Minimum module of the Data Matrix code"
+mindestmodul_tipp = "Smallest square of a Data Matrix code that the printer prints cleanly"
+mindestmodul_hinweis = "If a code is smaller, it turns red in the insert designer."
+turm = "Prime tower"
+turm_frei = "keep clear"
+turm_tipp = "Keep objects in the 3MF off the default prime tower position in Bambu Studio"
+turm_x_zugang = "Tower: x of the front left corner from plate center"
+turm_y_zugang = "Tower: y of the front left corner from plate center"
+turm_b_zugang = "Width of the tower rectangle"
+turm_t_zugang = "Depth of the tower rectangle"
+turm_hinweis = "Bambu Studio only. x, y: front left corner from plate center, then width × depth."
+datei_fehlt = "The file {pfad} does not exist."
+platzhalter_gefunden = "automatic: {pfad}"
+platzhalter_suchen = "search automatically"
+gefunden = "Found automatically: {pfad}"
+nicht_gefunden = "{slicer} was not found in Program Files or the registry."
+name_fehlt = "The printer needs a name."
+name_doppelt = "Another printer already has this name."
+datei_dialog = "Choose the slicer program file"
+datei_filter = "Programs (*.exe);;All files (*)"

@@ -1,0 +1,440 @@
+# English. Vorlage: ../de/schublade.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Drawer planner. "U" abbreviates unit (42 mm grid), "T" tile. "Vertical" divider runs front to back,
+# "horizontal" left to right (top view, front at the bottom). Feld = "section" of the drawer. Inspector 380 px.
+
+# Size of a rectangle: "296.5 × 272 mm"
+mass = "{breite} × {tiefe} mm"
+# Name of a drawer whose place (location, cabinet, number) is unknown
+name_ohne_platz = "Drawer"
+
+# Inspector headings (upper case as in the design); {feld} and {wand} are IDs like F1, W2
+[titel]
+schublade = "DRAWER"
+wand_werkzeug = "DIVIDER"
+feld = "SECTION {feld}"
+wand = "DIVIDER {wand}"
+
+# Center, while there is nothing to plan
+[leer]
+keine_schublade = "No drawer open.\n\nDouble-click a drawer in Libraries › Drawers or select one at the top."
+ohne_mass = "This drawer has no inner size yet.\n\nEnter width and depth on the right to plan it."
+
+# Action bar at the top
+[leiste]
+wahl_zugang = "Drawer"
+wahl_tipp = "Select the drawer to plan"
+keine_schubladen = "No drawers"
+schublade_waehlen = "Select drawer …"
+speichern = "Save"
+speichern_tipp = "Save inner size and plan of the drawer (Ctrl+S)"
+exportieren = "Export …"
+exportieren_tipp = "Export baseplates per tile as STL, 3MF or STEP with print list (S44)"
+druckauftrag = "Create print job …"
+druckauftrag_tipp = "Write tiles, inserts and bill of materials to a folder (S53, S54)"
+# Drawer name next to the buttons, with unsaved changes
+geaendert = "{schublade} · modified"
+
+# Floating mode bar above the top view (buttons, keep short)
+[modus]
+auswahl = "Select"
+auswahl_tipp = "Select and move (V)"
+wand = "Divider"
+wand_tipp = "Add divider (W)"
+umschalten = "Toggle section"
+umschalten_tipp = "Toggle section between Gridfinity and free (F)"
+
+[modus_status]
+auswahl = "Select: click a section or divider, drag a divider by its handle (Alt: no snapping), double-click: exact size, click near section edge: grid flush."
+wand = "Divider: choose Vertical or Horizontal on the right, click into the section; snaps to whole units, then back to Select. Esc cancels."
+umschalten = "Toggle section: click switches a section between Gridfinity and free. Esc: back to Select."
+
+# Insert list on the left (232 px wide)
+[liste]
+titel = "INSERTS"
+suchen = "Search"
+suchen_zugang = "Search inserts"
+zugang = "Inserts"
+platzieren_hinweis = "Drag into the top view, snaps to whole cells; R or right-click rotates, Del clears"
+# Entry with count: "Ratchets  ·  1 of 2 placed"
+eintrag = "{name}  ·  {zaehlung}"
+
+# Labels in the top view (short, centered in the section)
+[zeichnung]
+frei = "free · {breite} × {tiefe} mm"
+einheiten = "{nx} × {ny} U"
+einheiten_frei = "{nx} × {ny} U · {frei} U free"
+# Number of a baseplate tile
+kachel = "T{nummer}"
+
+[zugang]
+draufsicht = "Top view of the drawer"
+
+# Kinds of section
+[art]
+gridfinity = "Gridfinity"
+frei = "free"
+
+# Grid alignment in the section (choice in the inspector)
+[ausrichtung.x]
+anfang = "flush left"
+mittig = "centered"
+ende = "flush right"
+
+[ausrichtung.y]
+anfang = "flush front"
+mittig = "centered"
+ende = "flush back"
+
+# Inspector: drawer
+[schublade]
+ort = "Location"
+schrank = "Cabinet"
+nummer = "Number"
+platz_tipp = "Location, cabinet and number are changed in Libraries › Drawers."
+innenmass = "Inner size in mm (0 = empty)"
+# three fields side by side, label above (~100 px each)
+breite = "Width"
+breite_zugang = "Inner width"
+breite_tipp = "Inner width in mm, 0 means empty"
+tiefe = "Depth"
+tiefe_zugang = "Inner depth"
+tiefe_tipp = "Inner depth in mm, 0 means empty"
+hoehe = "Height"
+hoehe_zugang = "Usable inner height"
+hoehe_tipp = "Usable inner height in mm, 0 means empty"
+# shown in the input field when the value is 0
+leer = "empty"
+info_ohne_mass = "Enter width and depth to get one Gridfinity section across the whole drawer."
+# {felder} and {waende} are the entries anzahl_felder and anzahl_waende, {zaehlung} e.g. "1 of 2 placed"
+info = "{felder}, {waende}, inserts {zaehlung}. Click a section, divider or insert to see its properties."
+anzahl_felder = { one = "{n} section", other = "{n} sections" }
+anzahl_waende = { one = "{n} divider", other = "{n} dividers" }
+
+# Inspector: baseplate group (label on the left 110 px)
+[grundplatte]
+titel = "Baseplate"
+variante = "Variant"
+variante_zugang = "Baseplate variant"
+variante_tipp = "Slim, with magnet holes or with countersinks for screws (S43)"
+spiel = "Wall clearance"
+spiel_tipp = "Clearance between baseplate and drawer wall on each side (S40)"
+magnet_d = "Magnet diameter"
+magnet_d_tipp = "Diameter of the magnet holes"
+magnet_t = "Magnet depth"
+magnet_t_tipp = "Depth of the magnet holes"
+schraube_d = "Screw diameter"
+schraube_d_tipp = "Diameter of the bore"
+senkung_d = "Countersink diameter"
+senkung_d_tipp = "Diameter of the countersink at the top (90°)"
+magnet = "Magnet Ø, depth"
+schraube = "Screw Ø, countersink"
+# {kacheln} e.g. "4 tiles", {bett} e.g. "325 × 320 mm"
+zusammenfassung = "{kacheln}, {hoehe} mm high, print bed {bett}"
+kachel_zeile = "T{nummer}: {einheiten} U, {mass}"
+bett_tipp = "{drucker}. Change it in Options (gear at the top right)."
+
+# Inspector: bill of materials group
+[stueckliste]
+titel = "Bill of materials"
+anzeigen = "Show bill of materials …"
+anzeigen_tipp = "Bill of materials of the drawer: tiles, inserts, magnets, screws (S53)"
+
+# Inspector: section
+[feld]
+art = "Type"
+art_zugang = "Section type"
+raster_x = "Grid left–right"
+raster_y = "Grid front–back"
+groesse = "Size"
+einheiten = "Units"
+teilzellen = "Partial cells"
+frei = "Free area"
+frei_ohne_raster = "free section, no grid"
+keine_einsaetze = "takes no inserts"
+ganze_einheiten = "{nx} × {ny} whole units"
+tipp = "To split: choose “Divider” at the top, then “Vertical” or “Horizontal” on the right and click into the section, or right-click in the section; then the divider can be moved by its handle. A click near a section edge aligns the grid flush with it, a second click centers it again. Partial cells are blue, each with a pocket cut at the edge."
+
+# Dividers: tool, inspector, reasons
+[wand]
+hinweis = "Choose Vertical or Horizontal, then click into the section that gets the divider."
+unterteilen_tipp = "To split: choose “Divider” (W) at the top, then “Vertical” or “Horizontal” on the right and click into the section (or right-click in the section: “Vertical divider here” or “Horizontal divider here”)."
+verlauf = "Direction"
+verlauf_x = "front to back"
+verlauf_y = "left to right"
+abstand = "Distance"
+abstand_x = "Distance from left"
+abstand_y = "Distance from front"
+lage_zugang = "Divider position"
+felder = "Sections"
+entfernen = "Remove divider"
+entfernen_tipp = "Remove divider (Del); only works with a single section on each side"
+# Dialog for the exact position (double-click on a divider)
+lage_titel = "Divider position"
+abfrage_x = "Distance of the divider from the left in mm ({von} to {bis}):"
+abfrage_y = "Distance of the divider from the front in mm ({von} to {bis}):"
+
+# Icon buttons of the divider tool (text below the icon, ~80 px)
+[wand.kurz]
+x = "Vertical"
+y = "Horizontal"
+
+[wand.tipp]
+x = "Vertical divider (front to back): then click into the section where it should go. It snaps where a part has whole units (Alt: whole mm). Then the tool is deselected"
+y = "Horizontal divider (left to right): then click into the section where it should go. It snaps where a part has whole units (Alt: whole mm). Then the tool is deselected"
+
+[wand.knopf_tipp]
+x = "Place a vertical divider in the section (front to back)"
+y = "Place a horizontal divider in the section (left to right)"
+
+# Why a divider is not possible in the section
+[wand.grund]
+kein_feld = "No section at this spot."
+nur_lesen = "The plan comes from a newer version of the program and cannot be changed."
+zu_schmal_x = "The section is too narrow. A divider needs at least {mm} mm on both sides, so the section must be at least {feld_mm} mm wide."
+zu_schmal_y = "The section is too narrow. A divider needs at least {mm} mm on both sides, so the section must be at least {feld_mm} mm deep."
+
+# Inspector: insert
+[einsatz]
+groesse = "Size"
+hoehe = "Height"
+drehung = "Rotation"
+lage = "Position"
+anzahl = "In the drawer"
+ueberstand = "Overhang"
+groesse_wert = "{breite} × {tiefe} U ({aussen})"
+unbekannt = "unknown"
+hoehe_nutzbar = "{hoehe}, usable {mm} mm"
+drehung_getauscht = "{drehung}° (width and depth swapped)"
+lage_wert = "Section {feld}, cell {i} from left, {j} from front, {nb} × {nt} U"
+ueberstand_wert = "{ueberstand} (on the sides of the insert)"
+ueberstand_keiner = "none"
+befund_rot = "Marked red: {befunde}."
+befund_hinweis = "Note: {befunde}."
+drehen = "Rotate 90°"
+drehen_tipp = "Rotate counterclockwise (R or right-click)"
+designer = "Open in insert designer"
+designer_tipp = "Edit the insert on the Insert page"
+ueberstand_vorschlagen = "Suggest overhang …"
+ueberstand_tipp = "Apply the space up to divider, edge or neighbor as overhang in the insert"
+raeumen = "Clear spot"
+raeumen_tipp = "Clear spot (Del): the copy stays in the drawer, just not placed"
+heraus = "Take out of drawer"
+heraus_tipp = "Clear the spot and reduce the count in the drawer by one"
+
+# Context menu of the top view and key actions
+[menue]
+drehen = "Rotate 90°"
+entfernen = "Remove"
+abbrechen = "Cancel"
+drucken = "Print …"
+wand_lage = "Divider position …"
+# {art} is an entry of the table art
+feld_art = "Section {art}"
+buendig_hier = "Flush with this edge"
+grundplatten = "Export baseplates …"
+
+[menue.raster.x]
+anfang = "Grid flush left"
+mittig = "Grid centered (left–right)"
+ende = "Grid flush right"
+
+[menue.raster.y]
+anfang = "Grid flush front"
+mittig = "Grid centered (front–back)"
+ende = "Grid flush back"
+
+[menue.wand_hier]
+x = "Vertical divider here"
+y = "Horizontal divider here"
+
+[menue.wand_hier_tipp]
+x = "Add a vertical divider at the clicked spot"
+y = "Add a horizontal divider at the clicked spot"
+
+[menue.wand_hier_geht_nicht]
+x = "Vertical divider not possible: {grund}"
+y = "Horizontal divider not possible: {grund}"
+
+# Status bar below the top view; the program joins the parts with " · "
+[status]
+felder = { one = "{n} section", other = "{n} sections" }
+gridfinity_frei = "{gridfinity} Gridfinity, {frei} free"
+grundplatte = "Baseplate {kacheln}"
+einheiten = { one = "{n} whole unit", other = "{n} whole units" }
+einheiten_frei = { one = "{n} whole unit, {frei} free", other = "{n} whole units, {frei} free" }
+platziert = { one = "{n} insert placed", other = "{n} inserts placed" }
+rot = { one = "{n} insert marked red", other = "{n} inserts marked red" }
+spiel = "Wall clearance {mm} mm per side"
+# Insert while dragging; the rotation follows ("90°")
+geist = "{name}: section {feld}, cell {i}, {j}"
+
+# Step names for Undo and Redo ("Undo: Add divider.")
+[schritt]
+innenmass = "Inner size"
+grundplatte = "Baseplate"
+wand_einziehen = "Add divider"
+wand_verschieben = "Move divider"
+wand_genau = "Set divider position"
+wand_entfernen = "Remove divider"
+feld_umschalten = "Toggle section"
+ausrichtung = "Alignment"
+einsatz_platzieren = "Place insert"
+einsatz_verschieben = "Move insert"
+einsatz_verschieben_drehen = "Move and rotate insert"
+einsatz_drehen = "Rotate insert"
+platz_raeumen = "Clear spot"
+herausnehmen = "Take out of drawer"
+
+# Messages in the status bar of the main window
+[meldung]
+schublade_fehlt = "This drawer no longer exists."
+geoeffnet = "{schublade} opened."
+rueckgaengig = "Undo: {schritt}."
+nichts_rueckgaengig = "Nothing to undo."
+wiederholt = "Redo: {schritt}."
+nichts_wiederholen = "Nothing to redo."
+nicht_gespeichert_neuer = "Not saved: the plan comes from a newer version of the program."
+nicht_gespeichert_fehlt = "Not saved: this drawer no longer exists."
+speichern_fehler = "Could not save: {fehler}"
+gespeichert = "Saved: {schublade}"
+variante_unbekannt = "unknown variant {variante}"
+ohne_mass_keine_grundplatte = "Without width and depth in the inner size there is no baseplate."
+ohne_mass_nicht_planbar = "Without width and depth in the inner size the drawer cannot be planned."
+keine_offen = "No drawer open."
+# {probleme}: further notes from the bill of materials, may be empty
+nichts_zu_drucken = "Nothing to print: no baseplate and no inserts. {probleme}"
+wand_eingezogen = "Divider added: {etikett}. Undo with Ctrl+Z."
+in_feld_klicken = "Click into the section that gets the divider."
+# German source has a lower-case typo here; English is written correctly
+keine_wand_x = "No vertical divider: {grund}"
+keine_wand_y = "No horizontal divider: {grund}"
+richtung_waehlen = "Choose “Vertical” or “Horizontal” on the right, then click into the section."
+# {art} is an entry of the table art
+feld_jetzt = "Section is now {art}. Undo with Ctrl+Z."
+# {ausrichtung} is an entry of the table ausrichtung ("flush left")
+raster = "Grid {ausrichtung}. Undo with Ctrl+Z."
+einsatz_fehlt = "This insert no longer exists."
+nicht_platziert = "Not placed: {grund}"
+# {zaehlung} e.g. "1 of 2 placed"
+platziert = "“{name}” placed, {zaehlung}. R rotates, undo with Ctrl+Z."
+gedreht = "“{name}” is now at {drehung}°. Undo with Ctrl+Z."
+geraeumt = "Spot cleared, “{name}” {zaehlung}. To remove it completely, use “Take out of drawer”."
+herausgenommen = "“{name}” is now {anzahl}× in the drawer. Undo with Ctrl+Z."
+nicht_verschoben = "Not moved: {grund}"
+kann_nicht_liegen = "the insert cannot go here."
+nichts_druckbar = "There is nothing printable here."
+drucken_nur_hauptfenster = "Printing only works in the main window."
+platz = "“{name}” in section {feld}, cell {i}, {j}, {drehung}°. Undo with Ctrl+Z."
+platz_befund = "“{name}” in section {feld}, cell {i}, {j}, {drehung}°: {befund}. Undo with Ctrl+Z."
+
+# Prompt for unsaved changes
+[rueckfrage]
+ungespeichert_titel = "Drawer not saved"
+ungespeichert = "{schublade} has unsaved changes to the plan. Save?"
+speichern = "Save"
+verwerfen = "Discard"
+abbrechen = "Cancel"
+
+# Export baseplates (dialog, progress, messages)
+[export]
+titel = "Export baseplates"
+rechnet = "Computing baseplates …"
+abbrechen = "Cancel"
+kachel_rechnet = "Computing tile {nummer} of {n} …"
+abgebrochen = { one = "Export canceled after {fertig} of {n} tile.", other = "Export canceled after {fertig} of {n} tiles." }
+fehlgeschlagen = "Export failed: {fehler}"
+# {variante} from the table variante, {kacheln} e.g. "4 tiles", {format} STL, 3MF or STEP
+fertig = "Baseplate {variante}: {kacheln} as {format} and print list in {ordner}"
+
+# Suggest overhang (prompt)
+[ueberstand]
+titel = "Suggest overhang"
+erst_waehlen = "Select a placed insert first."
+nicht_moeglich = "No overhang possible for “{name}”: no side at the end of the whole cells has space up to 0.5 mm before a wall, edge or neighbor."
+frage = "Suggestion for “{name}” (up to 0.5 mm before a wall, edge or neighbor): {vorschlag}.\nCurrent: {bisher}.\n\nApply in the insert designer? You can adjust the value there; it is only saved there."
+# used for {bisher} when the insert has no overhang yet
+kein = "no overhang"
+
+# Baseplate variants (choice in the inspector, print list, bill of materials)
+[variante]
+schlank = "slim"
+magnete = "with magnet holes"
+schrauben = "with screw countersinks"
+
+# Sides of a divider or ends of an axis; inserted into the label and the partial cells ("left 4 U + 0 mm")
+[seite]
+links = "left"
+rechts = "right"
+vorne = "front"
+hinten = "back"
+
+# Plan messages (schubladenplan.py); shown in the status bar and as a note above the top view
+[plan]
+knoten_kein_objekt = "Plan node is not an object"
+wand_ohne_achse = "Divider {wand} has no valid axis"
+wand_ohne_lage = "Divider {wand} has no valid position"
+knoten_unbekannt = "Plan node is neither section nor divider"
+knoten_ohne_kennung = "Plan node has no ID"
+kennung_doppelt = "ID {kennung} appears twice in the plan"
+kein_objekt = "Plan is not an object"
+format_neuer = "Plan in format {format} is newer than this program (format {eigenes})"
+wand_faellt_weg = "Divider at {lage} mm does not fit the inner size and is dropped."
+fehlt = "{kennung} does not exist in the plan."
+feld_fehlt = "Section {feld} does not exist in the plan."
+wand_fehlt = "Divider {wand} does not exist in the plan."
+achse_unbekannt = "unknown axis {achse}"
+art_unbekannt = "unknown type {art}"
+ausrichtung_unbekannt = "unknown alignment {achse}: {ausrichtung}"
+wand_mindestens = "The divider needs at least {mm} mm on both sides."
+wand_traegt = "Other dividers rest on this divider. Remove the dividers on one side first."
+spiel_bereich = "Wall clearance must be between 0 and {mm} mm."
+# Width of a section next to a divider: "free 120 mm" or "4 U + 17.5 mm" (U = unit)
+breite_frei = "free {mm} mm"
+breite_einheiten = { one = "{n} U + {rest} mm", other = "{n} U + {rest} mm" }
+# Divider label per side: "left 4 U + 0 mm"; the program joins both sides with " | "
+etikett_seite = "{seite} {breite}"
+zelle_ausserhalb = "Cell ({i}, {j}) is outside the {nx} × {ny} grid"
+# Partial cells per axis: "left 8.8 mm, right 8.8 mm"; the program joins both axes with " · "
+teilzellen = "{seite_a} {rest_a} mm, {seite_b} {rest_b} mm"
+nicht_lesbar = "Plan cannot be read: {fehler}. It will be replaced when saving."
+nicht_lesbar_neuer = "Plan cannot be read: {fehler}. It stays unchanged."
+neuer_unveraendert = "The plan comes from a newer version of the program and stays unchanged."
+
+# Baseplate and tiles (kacheln.py)
+[kacheln]
+# Size of a tile: "296.5 × 272 mm"
+mass = "{breite} × {tiefe} mm"
+feld_zu_schmal = "Section {feld} is narrower than one unit and gets no baseplate."
+passt_nicht = { one = "Section {feld}: {n} tile does not fit on the {breite} × {tiefe} mm print bed.", other = "Section {feld}: {n} tiles do not fit on the {breite} × {tiefe} mm print bed." }
+# Short text for inspector and status bar: "4 tiles" or "4 tiles in 2 sections" ({kacheln} is the entry anzahl)
+keine = "no baseplate"
+anzahl = { one = "{n} tile", other = "{n} tiles" }
+in_feldern = { one = "{kacheln} in {n} section", other = "{kacheln} in {n} sections" }
+keine_grundplatte = "No baseplate: the drawer has no Gridfinity section of at least one unit."
+format_unbekannt = "unknown format {format}"
+
+# Column headers of the print list (CSV)
+[kacheln.spalte]
+kachel = "Tile"
+feld = "Section"
+einheiten = "Units"
+breite = "Width mm"
+tiefe = "Depth mm"
+lage_links = "Position from left mm"
+lage_vorne = "Position from front mm"
+spalte = "Column"
+zeile = "Row"
+variante = "Variant"
+hoehe = "Height mm"
+datei = "File"
+
+# Errors when writing the 3D files (gridfinity.py)
+[gridfinity]
+stl_nicht_geschrieben = "Could not write STL for {datei}"
+teil_leer = "Part “{teil}” is empty"
+
+# Bin dimensions (gridmass.py)
+[gridmass]
+mindestens_eine_einheit = "Width, depth and height must be at least 1 unit"
+hoeher_als_fuss = "The bin must be taller than its base"

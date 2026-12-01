@@ -1,0 +1,70 @@
+# Export-Dialog (Block 116, gui_exportdialog.py). Quelle Deutsch.
+# Formatnamen wie DXF, SVG, STL, 3MF, STEP bleiben im Code (Produktnamen); Hinweise und Gruppen stehen hier.
+
+[gruppe]
+formate = "Formate"
+ziel = "Ziel"
+es_entstehen = "Es entstehen"
+# Überschriften über Formatgruppen (Einsatz, Grundplatten)
+modell = "3D-Modell"
+zeichnung = "Zeichnung"
+einsatz_datei = "Einsatz-Datei"
+kachel = "Format je Kachel"
+
+[feld]
+ordner = "Ordner"
+ordner_zugang = "Zielordner"
+name = "Name"
+name_zugang = "Dateiname ohne Endung"
+
+[knopf]
+ordner_waehlen = "Ordner wählen …"
+exportieren = "Exportieren"
+ueberschreiben = "Überschreiben"
+abbrechen = "Abbrechen"
+
+[ordnerdialog]
+titel = "Zielordner wählen"
+
+[grund]
+kein_format = "Mindestens ein Format wählen."
+kein_name = "Einen Dateinamen eingeben."
+name_zeichen = 'Der Name darf keine Steuerzeichen und keines der Zeichen < > : " / \ | ? * enthalten.'
+keine_datei = "Es entsteht keine Datei (nichts zu exportieren)."
+kein_ordner = "Einen Zielordner wählen."
+ordner_relativ = "Den Zielordner als vollständigen Pfad angeben (mit Laufwerk)."
+ordner_zeichen = 'Der Ordner darf keines der Zeichen < > : " | ? * enthalten.'
+ordner_ist_datei = "Der Zielordner ist eine Datei."
+ordner_ungueltig = "Der Zielordner ist ungültig."
+
+[dateien]
+# „weitere“ meint Dateien: im Deutschen Einzahl und Mehrzahl gleich
+weitere = { one = "… und {n} weitere", other = "… und {n} weitere" }
+keine = "Keine Datei."
+kein_format = "Keine Datei: kein Format gewählt."
+vorhanden_eine = "„{name}“ gibt es schon und wird überschrieben."
+vorhanden_mehrere = "{n} der Dateien gibt es schon und werden überschrieben."
+
+[format]
+pdf = "PDF 1:1"                # Häkchen, Druck im Maßstab 1:1
+einsatz_datei = "Einsatz-Datei"
+
+# Hinweis neben bzw. unter dem Häkchen eines Formats, kurz
+[hinweis]
+erfassung_dxf = "Kontur für CAD (Fusion 360)"
+erfassung_svg = "Kontur als Vektorgrafik"
+# „Kontur“ und „Tasche“ sind die Namen der Ebenen in der Datei; sie bleiben deutsch
+kontur_ebenen = "Ebenen „Kontur“ und „Tasche“"
+stl = "Druckteil mit vertiefter Schrift"
+3mf = "Druckteil, zweifarbig mit zwei Körpern"
+step = "Exaktes Modell für CAD, rechnet im Hintergrund"
+draufsicht = "Draufsicht mit Taschen"
+pdf = "A4 mit Prüflinealen zum Auflegen"
+json = "Kopie als JSON, nicht im Ordner Einsätze"
+grundplatte_stl = "für jeden Slicer"
+grundplatte_3mf = "Projektdatei für den Slicer"
+grundplatte_step = "exaktes Modell für CAD"
+
+[option]
+slicer = "Danach im Slicer öffnen"
+slicer_hinweis = "Die 3MF im Slicer des Standarddruckers öffnen"

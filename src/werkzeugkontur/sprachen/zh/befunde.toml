@@ -1,0 +1,318 @@
+# 中文. Vorlage: ../de/befunde.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Befunde der Prüfung und Meldungen der Modelle ohne Qt (Block 123, Stufe 2).
+# Dateien: einsatzmodell.py, platzierung.py, faecher.py, anordnen.py, sparboden.py, einsatz.py, netzkern.py,
+# netzdatei.py. Die Texte erscheinen in der Liste der Befunde, in Tooltips und in der Statuszeile.
+# {wer} ist immer ein fertiger Name wie „Griffmulde an „Zange““ oder „Text „Fach A““ (Tabelle [namen]).
+# Zahlen kommen fertig formatiert, {fehler} ist eine Meldung des Programms.
+
+# Trenner in Aufzählungen („Hersteller, Größe und Name fehlen“)
+trenner = "、"
+# Inhalt einer neuen Beschriftung ohne Werkzeug darunter (danach Inhalt des Einsatzes, nicht mehr übersetzt)
+text_standard = "文本"
+
+[einsatz]
+# Name eines neuen, leeren Einsatzes
+name_vorgabe = "内衬"
+
+[seite]
+# Seiten des Bins (Überstand, Unterseite); klein, stehen mitten im Satz
+vorne = "前侧"
+rechts = "右侧"
+hinten = "后侧"
+links = "左侧"
+
+[form]
+kreis = "圆形"
+rechteck = "矩形"
+langloch = "长圆孔"
+sechskant = "六边形"
+form = "形状"
+# Frei liegende Form (an keinem Werkzeug); die Endung richtet sich nach dem Geschlecht
+frei_kreis = "独立圆形"
+frei_rechteck = "独立矩形"
+frei_langloch = "独立长圆孔"
+frei_sechskant = "独立六边形"
+frei_form = "独立形状"
+an_werkzeug = "“{name}”上的{form}"
+
+[datei]
+griffmulde_ohne_achse = "指槽缺少轴线"
+unbekannte_form = "未知形状 {art}"
+form_ohne_lage = "形状缺少位置"
+schnittlinie_ohne_punkte = "分割线缺少点"
+schnittlinie_weniger_zwei_punkten = "分割线少于两个点"
+zone_ohne_bezugspunkt = "区域缺少参考点"
+text_ohne_lage = "文本缺少位置"
+data_matrix_code_ohne = "Data Matrix 码缺少位置"
+beschriftung_kein_objekt = "文本不是对象"
+unbekannte_beschriftung = "未知文本类型 {art}"
+werkzeug_ohne_kennung = "工具缺少标识"
+standard_unbrauchbar = "默认值不可用（{fehler}）"
+format_neuer_programm_kann = "格式 {version} 比本程序新（支持 {format}）"
+breite_tiefe_hoehe_muessen = "宽度、深度和高度至少为 1 个单元"
+laesst_nicht_lesen = "无法读取 {name}：{fehler}"
+
+[stand]
+leer = "空"
+mm = "{wert} mm"
+kontur_flaeche = "轮廓已更改（面积 {prozent} %）"
+hand_ja_nein = "手动轮廓：是 → 否"
+hand_nein_ja = "手动轮廓：否 → 是"
+name = "名称：{alt} → {neu}"
+hoehe = "高度：{alt} → {neu}"
+kontur_geaendert = "轮廓已更改"
+innenkonturen = "内轮廓：{alt} → {neu}"
+innenkonturen_geaendert = "内轮廓已更改"
+offset_kontur = "轮廓中的偏移：{alt} → {neu}"
+standard_entfernt = "默认值已移除"
+standard_geaendert = "默认值已更改"
+bild_neu_ausgerichtet = "图像已重新对齐"
+stand_geaendert = "版本已更改"
+fehlt_bibliothek_alter_stand = "库中缺失，使用旧版本"
+
+[ueberstand]
+seite_mm = "{seite} {u} mm"
+
+[taschen]
+werkzeug_fehlt_bibliothek = "库中缺少工具 {kennung}"
+fehlt_bibliothek_alter_stand = "库中缺少“{name}”，使用旧版本"
+ueberlappen = "“{name}”与“{name2}”重叠"
+steg_zwischen_mm_mindestens = "“{name}”与“{name2}”之间壁厚仅 {abstand} mm（至少 {steg} mm）"
+ragt_rand_bins = "“{name}”超出收纳盒边缘"
+wand_mm_mindestens_mm = "“{name}”处外壁仅 {abstand} mm（至少 {steg} mm）"
+
+[formen]
+unbekannte_form = "未知形状 {art}"
+spalten_reihen_muessen_zwischen = "列数和行数必须在 1 到 {raster_max} 之间"
+formen_brauchen_mindestens_mm = "形状至少需要 {form_min} mm"
+frei_liegende_formen_wirken = "{wer}：独立形状只能挖空，此处无效"
+sockel_reicht_oberkante_oberkante = "{wer}：底台超出顶面，已限制到顶面"
+tief_mm_ab_oberkante = "{wer} 过深（距顶面 {tiefe_gewuenscht} mm），已限制为 {tiefe} mm"
+ragt_rand_bins = "{wer} 超出收纳盒边缘"
+wand_mm_mindestens_mm = "{wer} 处外壁仅 {abstand} mm（至少 {steg} mm）"
+ueberlappt = "{wer} 与“{name}”重叠"
+steg_zwischen_mm_mindestens = "{wer} 与“{name}”之间壁厚仅 {abstand} mm（至少 {steg} mm）"
+
+[schrift]
+tiefe_mm_begrenzt_darunter = "{wer}：深度已限制为 {tiefe} mm，下方距底座还剩 {rest_unter_schrift} mm"
+kein_platz_vertiefung_fuss = "{wer}：底座上方没有凹刻空间，导出时省略"
+schrift_nicht_installiert_gesetzt = "{beschriftung_name}：字体“{name}”未安装，已改用 {schrift_name}"
+
+[code]
+kein_werkzeug = "没有工具，没有数据"
+feld_fehlt = "缺少{feld}"
+felder_fehlen = "缺少{felder}和{letztes}"
+zu_klein = "太小（模块 {modul} mm，至少 {mindestens} mm）：将码放大到 {kante} mm"
+zu_klein_weglassen = "太小（模块 {modul} mm，至少 {mindestens} mm）：将码放大到 {kante} mm 或省略“{feld}”"
+code_neben_tasche_setzen = "将码放在凹槽内或旁边：它包含该工具的数据"
+status_module = "{module} × {module} 模块 · {modul} mm"
+# Befundliste, ganze Sätze; {wer}: „Code an „Zange““ oder „Code“
+befund_zu_klein = "{wer} 太小（模块 {modul} mm，至少 {mindestens} mm）：将码放大到 {kante} mm"
+befund_zu_klein_weglassen = "{wer} 太小（模块 {modul} mm，至少 {mindestens} mm）：将码放大到 {kante} mm 或省略“{feld}”"
+fehlt = "{wer}：{fehlt_text}"
+liegt_ruhezone = "{beschriftung_name} 位于 {wer} 的静区内"
+
+[namen]
+leer = "空"
+keine_ebene_ausserhalb = "无平面（在收纳盒外）"
+keine_ebene_mulde = "无平面（在指槽上）"
+keine_ebene_fach = "无层面（未完全位于分格内）"
+keine_ebene_scoop = "无层面（位于 Scoop 上）"
+griffmulde_ohne_name = "指槽"
+code = "码"
+code_an = "“{name}”上的码"
+text = "文本“{inhalt}”"
+text_an = "“{name}”上的{wer}"
+oberflaeche = "顶面"
+boden_mm_tief = "{ebene} mm 深的底面"
+zone = "“{name}”上的区域"
+werkzeug = "“{name}”"
+griffmulde = "“{name}”上的指槽"
+freie_griffmulde = "独立指槽"
+oeffnung = "开口"
+
+[beschriftung]
+liegt_ausserhalb_bins = "{wer} 位于收纳盒外，导出时省略"
+liegt_griffmulde = "{wer} 位于指槽上，导出时省略"
+liegt_samt_ruhezone_kante = "{wer} 连同静区跨越边缘，导出时整体保持在其中心所在平面"
+liegt_kante_zeichen_fallen = "{wer} 跨越边缘，导出时 {n} 个字符中省略 {weg} 个"
+
+[zonen]
+schnittlinie_durchquert_tasche_nicht = "“{name}”上的分割线未穿过凹槽，无效"
+keine_gueltige_schnittlinie = "无有效分割线"
+bezugspunkt_nicht_mehr_tasche = "参考点已不在凹槽内"
+selben_teil_spaeter_geaenderte = "与之后更改的区域位于同一部分"
+zone = "“{name}”上的区域"
+ohne_wirkung = "{wer}：{texte}，无效"
+sockel_reicht_oberkante_oberkante = "{wer}：底台超出顶面，已限制到顶面"
+tief_mm_ab_oberkante = "{wer} 过深（距顶面 {tiefe_gewuenscht} mm），已限制为 {tiefe} mm"
+
+[mulden]
+ragt_rand_bins = "{wer} 超出收纳盒边缘"
+wand_mm_mindestens_mm = "{wer} 处外壁仅 {abstand} mm（至少 {steg} mm）"
+
+[pruefen]
+# {liste}: z. B. „Werkzeuge, Griffmulden, Überstand“ (Tabelle [faecher])
+faecher_verstoesse = "带分格的内衬不生成以下部分：{liste}"
+hoehe_fehlt_taschentiefe_mm = "缺少“{name}”的高度，凹槽深度按 {tiefe_ohne_hoehe} mm 计"
+tasche_mm_tief_hoehe = "凹槽“{name}”深 {tiefe} mm，高度 {hoehe} 只留 {platz} mm"
+tief_mm_mm_begrenzt = "{wer} 过深（{tiefe_gewuenscht} mm），已限制为 {tiefe} mm"
+mulde_angehoben = "{wer} 已抬高至 {tiefe} mm，否则会落入颜色层"
+druckbett_zu_klein = "收纳盒 {b} × {t} mm 大于打印平台（{name}，{breite} × {tiefe} mm）"
+
+[code.feld]
+# Felder eines Data-Matrix-Codes (Kästchen im Inspektor)
+hersteller = "制造商"
+artikelnummer = "货号"
+bezeichnung = "品名"
+groesse = "尺寸"
+name = "名称"
+
+[platzierung]
+# Platz eines Einsatzes in der Schublade (Planer); Befunde stehen nach dem Namen des Einsatzes
+ueberlappung = "与另一个内衬重叠"
+ausserhalb = "超出区域内的完整网格单元"
+wand = "碰到隔板或抽屉边缘"
+zu_hoch = "高于可用高度"
+fehlt = "该内衬已不存在"
+flach_profil = "不完整格上方有平直外伸（此处选择“底座”）"
+ausserhalb_schublade = "在抽屉外。"
+freie_felder_nehmen_keine = "空闲区域不能放置内衬。"
+diesem_feld_keine_ganze = "此区域没有完整的网格单元。"
+platziert = "已放置 {n}/{m}"
+# E: Einheiten (Rastermaß 42 mm), kurz
+frei = "空闲 {frei}/{gesamt} 单元"
+diesen_platz_gibt_nicht = "该位置已不存在。"
+hoehe_mm = "{hoehe} mm"
+
+[faecher]
+neu_gleich_geteilt = "分格已重新均分：{x} × {y}，原为 {x_alt} × {y_alt}，放不下更多。"
+waende_fallen_weg = { other = "{n} 个隔板已放不进内部空间，将被移除。" }
+# Grund, warum eine gezogene Wand hier einrastet (Schild in der Draufsicht, neben „1/3“)
+flucht = "对齐"
+# lichte Weiten beiderseits einer Wand: „links 38,8 mm | rechts 38,8 mm“
+etikett = "{seite} {weite} mm | {seite2} {weite2} mm"
+fach_masse = "{x} × {y} mm"
+faecher_je_richtung_zwischen = "每个方向的分格数须在 1 到 {max_faecher} 之间，而不是 {wert}"
+x_faecher_passen_nicht = "{x} × {y} 个分格放不进内部空间 {breite} × {tiefe} mm（每格至少 {fach_min} mm）。"
+# Was ein Bin mit Fächern nicht haben darf; Nominativ, stehen als Liste hinter „… baut diese Teile nicht:“
+werkzeuge = "工具"
+griffmulden = "指槽"
+formen = "形状"
+beschriftungen = "文本"
+sparender_boden = "省料底面"
+plan_gibt_wand_nicht = "方案中不存在隔板 {wand_id}。"
+wand_traegt_beiden_seiten = "此隔板两侧都连着其他隔板。请先移除一侧的隔板。"
+
+[anordnen]
+nichts_anzuordnen_einsatz_leer = "无可摆放：内衬为空。"
+anordnen_geht_nicht_werkzeug = "无法摆放：库中缺少一个工具。"
+keine_bessere_anordnung_gefunden = "未找到更好的摆放。内衬保持不变。"
+keine_anordnung_verfuegbaren_zeit = "在可用时间内未找到摆放。内衬保持不变。"
+keine_anordnung_gefunden_druckbett = "未找到适合打印平台的摆放。内衬保持不变。"
+werkzeuge_passen_steg_nicht = "加上壁厚后，工具放不进 {breite} × {tiefe} 单元。请开启“自动尺寸”或增大尺寸；内衬保持不变。"
+anordnung_schon_klein_vorschlag = "当前摆放已与建议一样小（{breite} × {tiefe} 单元）。未更改。"
+anordnung_schon_klein_ohne_masse = "当前摆放已与建议一样小。未更改。"
+angeordnet_x_x_einheiten = "已摆放：{breite_vorher} × {tiefe_vorher} → {breite} × {tiefe} 单元。"
+angeordnet_x_einheiten = "已摆放为 {breite} × {tiefe} 单元。"
+# {text}: eine der Meldungen oben
+zuruecknehmen = "{text}Ctrl+Z 可撤销此建议。"
+
+[sparboden]
+bin_niedrig_sparenden_boden = "收纳盒太矮，无法使用省料底面。"
+kein_platz_sparenden_boden = "没有空间做省料底面：凹槽、孔或隔板太密。"
+
+# Warnungen beim Bau des 3D-Körpers (Vorschau, Export); {fehler} ist die Meldung des Geometriekerns
+[koerper]
+griffmulde = "“{name}”上的指槽"
+freie_griffmulde = "独立指槽"
+mulde_nicht_erzeugt = "无法生成{wer}（{fehler}）；内衬不含此指槽。"
+rundung_liess_nicht_erzeugen = "{wer}：无法生成圆角（{fehler}）；边缘保持尖锐。"
+schmaler_steg_liess_nicht = "{wer}：无法去除过窄的壁（{fehler}）。"
+ergebnis_geometrisch_ungueltig = "结果几何无效"
+formen_zonen_liessen_nicht = "无法生成形状和区域（{fehler}）；内衬不含形状和区域。"
+griffmulden_liessen_nicht_schneiden = "无法切出指槽（{fehler}）；内衬不含指槽。"
+fase_liess_nicht_erzeugen = "无法生成倒角（{fehler}）；内衬不含倒角。"
+sparender_boden_liess_nicht = "无法生成省料底面（{fehler}）；底面保持实心。"
+koerper_geometrisch_ungueltig_vor = "实体几何无效；打印前请在切片软件中检查。"
+beschriftung_ansetzen = "无法添加文本（{fehler}）；内衬不含文本。"
+beschriftung_schneiden = "无法切出文本（{fehler}）；内衬不含文本。"
+# {name}: Name der Öffnung im Nominativ (Tabelle [namen]: „„Zange““, „Griffmulde an „Zange““, „freie Griffmulde“)
+fase_begrenzt = "倒角（{name}）已限制为 {fase} mm：壁没有更深。"
+fase_an_liess_nicht = "无法生成倒角（{name}）（{fehler}）；不含倒角。"
+farbschicht_liess_nicht_bauen = "{wer}：无法生成颜色层（{fehler}）；底面使用基础色。"
+zweite_farbe_liess_nicht = "无法生成第二种颜色（{fehler}）；内衬为单色。"
+ohne_standard_gerechnet = "{fehler}；已按无默认值计算。"
+# Farbboden als Einlage und Label separat (Block 131, S99 bis S101)
+einlage_liess_nicht = "无法生成嵌片（{fehler}）；收纳盒不带嵌槽。"
+label_liess_nicht = "无法生成铭牌（{fehler}）；收纳盒不带铭牌凹槽。"
+einlagen_fehlen = "缺少嵌片（{fehler}）；收纳盒中的嵌槽已切出，但是空的。"
+
+[dreimf]
+# Namen der Teile in der zweifarbigen 3MF, wie sie im Slicer (Bambu Studio, PrusaSlicer) stehen
+grundkoerper = "主体"
+farbe = "颜色"
+# Fehler beim Schreiben der 3MF; erscheinen hinter „Export fehlgeschlagen“
+leerer_koerper = "空实体"
+# {name}: Objekt, {teil}: Teil wie oben, {fehler}: Meldung wie leerer_koerper
+teil_fehler = "{name}，部件“{teil}”：{fehler}"
+auftraege_passen_nicht = "3MF：打印任务与对象不匹配"
+# {ist}: gefundene Teile, {n}: erwartete
+teile_anzahl = { other = "3MF：{name} 有 {ist} 个部件，应为 {n} 个" }
+
+[step]
+# Hinweis rechts in der Statuszeile und im Tooltip von „Exportieren …“ (brep_dienst.py)
+gesperrt_fehler = "STEP 已锁定：无法生成精确模型（{fehler}）。"
+gesperrt_abweichung = "STEP 已锁定：精确模型与网格的体积相差 {abweichung} %（允许 {grenze} %）。STL 和 3MF 不受影响。"
+
+[zapfen]
+# Zapfen an der Einlage (Block 131, S100); {nummer} zählt die Zapfen des Einsatzes ab 1
+ausserhalb = "定位销 {nummer} 未完全位于堆叠唇边以内的彩色部分，已舍弃。"
+schrift = "定位销 {nummer} 位于镂空或凹刻文字中或铭牌凹槽下方，在此无法固定，已舍弃。"
+loch = "定位销 {nummer}：销孔与磁铁孔或螺丝孔重叠，已舍弃。"
+sparboden = "定位销 {nummer}：销孔触及省料底面，已舍弃。"
+boden = "定位销 {nummer}：销孔下方底厚不足，已舍弃。"
+rand = "定位销 {nummer} 距嵌片边缘不足 {rand} mm。可以使用，但固定效果较差。"
+scoop = "定位销 {nummer} 位于 Scoop 上，已取消。"
+
+[scoop]
+grund_hoehe = "高于分格"
+grund_weite = "超过分格宽度的一半"
+begrenzt = "分格 {fach} 的{wand} Scoop：半径由 {gewuenscht} mm 限制为 {radius} mm，{grund}。"
+entfaellt = "分格 {fach} 的{wand} Scoop 取消：半径小于 {minimum} mm 时什么也不剩，{grund}。"
+liegt_auf = "{wer} 位于 Scoop 上。请移动该元素或关闭 Scoop。"
+fach_fehlt = "方案中没有分格 {feld_id}。"
+weg_neu_geteilt = { other = "{n} 个 Scoop 被移除，其分格已不存在。" }
+wand_unbekannt = "Scoop 的侧壁未知：{wand}"
+
+[einlage]
+# Namen der Teile auf dem zweiten Bett (Block 131, S102), wie sie im Slicer stehen; {nummer} ab 1
+einlage = "嵌片 {nummer}"
+label = "铭牌 {nummer}"
+# Teil der Schrift in einer zweifarbigen Einlage (Block 135)
+schrift = "嵌片 {nummer}，文字"
+# Prüfung (Block 131)
+boden_duenn = "嵌片嵌槽下方、底座上方只剩 {rest} mm，应为 {minimum} mm。请减薄颜色层或加高收纳盒。"
+label_rand = "{wer}：铭牌凹槽伸入堆叠唇边或侧壁。"
+# Schrift in der Einlage (Block 135, S99), Hinweise, kein Fehler
+zweifarbig = "嵌片为双色（文字为基础色），需要多色打印机。"
+schrift_duenn = "嵌片厚 {dicke} mm，太薄，无法凹刻文字（至少 {minimum} mm）；文字从嵌片中镂空。"
+
+[faecher_elemente]
+fach_ausserhalb = "{wer} 不在任何分格内，不会生成。"
+fach_rand = "{wer} 超出分格，不会生成。"
+form_boden = "{wer} 仅深 {tiefe} mm，而非 {tiefe_gewuenscht} mm：底厚不足，无法更深。为此分格底面需要 {boden} mm。"
+form_wand = "{wer} 仅高 {hoehe} mm，而非 {hoehe_gewuenscht} mm：最高到隔板上沿。"
+form_null = "{wer} 为 0 mm，不起作用。"
+form_kein_platz = "{wer}：分格底面没有空间，不会生成。为此分格底面需要 {boden} mm。"
+schrift_boden = "{wer}：仅深 {tiefe} mm，底厚不足，无法更深。要达到完整深度，分格底面需要 {boden} mm。"
+schrift_kein_platz = "{wer}：分格底面没有空间，不做凹刻。为此分格底面需要 {boden} mm。"
+label_boden = "{wer}：铭牌凹槽需要 {boden} mm 的分格底面，铭牌取消。"
+label_scoop = "{wer}：铭牌凹槽伸到 Scoop 上，铭牌取消。"
+
+[loecher]
+schrauben_duenn = "螺丝孔上方仅剩 {rest} mm 材料。请将底厚设为 {boden} mm。"
+schrauben_offen = "螺丝孔顶部敞开，上方没有底。请将底厚设为 {boden} mm。"
+magnete_duenn = "磁铁孔上方仅剩 {rest} mm 材料。请将底厚设为 {boden} mm。"
+magnete_offen = "磁铁孔顶部敞开，上方没有底。请将底厚设为 {boden} mm。"

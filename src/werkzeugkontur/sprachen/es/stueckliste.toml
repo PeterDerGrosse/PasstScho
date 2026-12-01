@@ -1,0 +1,98 @@
+# Español. Vorlage: ../de/stueckliste.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Zahlen mit Komma bzw. Punkt setzt das Programm. Trenner und Dezimalzeichen der CSV folgen der Sprache.
+
+# Datum hinter „Stand“; {tag} und {monat} zweistellig, {jahr} vierstellig
+datum = "{tag}/{monat}/{jahr}"
+
+# Kurztext für Eigenschaften und Statuszeile: „4 Kacheln, 5 Einsätze, 48 Magnete, 0 Schrauben“
+[kurz]
+kacheln = { one = "{n} pieza", other = "{n} piezas" }
+einsaetze = { one = "{n} inserto", other = "{n} insertos" }
+magnete = { one = "{n} imán", other = "{n} imanes" }
+schrauben = { one = "{n} tornillo", other = "{n} tornillos" }
+# Trenner zwischen den vier Teilen
+trenner = ", "
+
+# Bemerkung zu einem Einsatz (Teile werden mit „, “ verbunden)
+[bemerkung]
+platziert = "{platziert} de {anzahl} colocados"
+ueberstand = "Voladizo {ueberstand}"
+zweifarbig = "bicolor"
+schrift_hoch = "con texto en relieve de {hoehe} mm"
+einsatz_fehlt = "Falta el inserto"
+werkzeuge_fehlen = { one = "Falta {n} herramienta en la biblioteca", other = "Faltan {n} herramientas en la biblioteca" }
+
+# Arten von Magneten und Schrauben; {d}, {t}: Durchmesser und Tiefe in mm
+[befestigung]
+magnete = "Imanes para orificios de {d} × {t} mm"
+senkkopf = "Tornillos avellanados para taladro de {d} mm (avellanado {senkung} mm)"
+schrauben = "Tornillos para orificios de {d} × {t} mm"
+
+[problem]
+ohne_innenmass = "{schublade}: sin ancho ni fondo en la medida interior no hay baseplate."
+kein_feld = "{schublade}: ningún campo Gridfinity con al menos una unidad, sin baseplate."
+einsatz_fehlt = "El inserto {kennung} no existe (ya) o no se puede leer; falta en el trabajo de impresión."
+werkzeuge_fehlen = "En el inserto «{name}» faltan herramientas en la biblioteca y sus huecos no aparecen: {werkzeuge}"
+
+[titel]
+# Anzeige einer Schublade, wenn kein Bestand da ist
+schublade = "{ort} › Armario {schrank} › Cajón {nummer}"
+schubladen = { one = "{n} cajón", other = "{n} cajones" }
+
+# Stückliste als Text (Dialog und .txt); Überschriften in Großbuchstaben
+[text]
+kopf = "Lista de materiales {titel}"
+stand = "Fecha: {datum}"
+zusammen = "Total: {kurz}"
+grundplatten = "BASEPLATES"
+keine_grundplatte = "{titel}: sin baseplate"
+grundplatte = "{titel}: {kacheln}, {variante}, {hoehe} mm de alto"
+loecher_magnete = { one = "{n} imán", other = "{n} imanes" }
+loecher_schrauben = { one = "{n} tornillo", other = "{n} tornillos" }
+# {einheiten}: „4,6 × 3“, „U“ steht für Einheiten (unidades); {mass}: „180 × 120 mm“; {loecher}: „, 16 imanes“ oder leer
+kachel = "Pieza {nummer} (campo {feld}): {einheiten} U, {mass}{loecher}"
+einsaetze = "INSERTOS"
+keine = "ninguno"
+# hinter der Zeile eines Einsatzes bei mehreren Schubladen; {schubladen}: „S1 (2), S2 (1)“
+in_schubladen = " en {schubladen}"
+je_stueck = ", cada uno: {was}"
+befestigung = "IMANES Y TORNILLOS"
+befestigung_zeile = "{art}: {n} (baseplates {platte}, insertos {einsatz})"
+filament = "FILAMENTO aprox.: {gramm} de PLA ({dichte} g/cm³, volumen de los cuerpos, es decir, un máximo con relleno completo; el slicer calcula con más precisión)"
+probleme = "PROBLEMAS"
+
+# CSV-Datei: Kopfzeile und Werte der Spalte „Art“
+loecher_anhang = ", {loecher}"
+einsatz_zeile = "{anzahl} × {name}, {groesse}"
+bemerkung = " ({bemerkung})"
+[csv]
+art = "Tipo"
+schublade = "Cajón"
+teil = "Elemento"
+groesse = "Tamaño"
+mass = "Medida"
+anzahl = "Cantidad"
+magnete = "Imanes"
+schrauben = "Tornillos"
+datei = "Archivo"
+bemerkung = "Nota"
+grundplatte = "Baseplate"
+einsatz = "Inserto"
+filament = "Filamento"
+kachel = "Pieza {nummer} campo {feld}"
+einheiten = "{einheiten} U"
+summen = "Baseplates {platte}, insertos {einsatz}"
+filament_teil = "PLA aprox., máximo con relleno completo"
+dichte = "Densidad {dichte} g/cm³"
+
+# Druckauftrag: Fortschritt und Ergebnis
+[auftrag]
+kachel_fortschritt = "{praefix}: pieza {i} de {n}"
+einsatz_fortschritt = "Inserto {name}"
+stueckliste_fortschritt = "Lista de materiales"
+grundplatte_fehler = "Baseplate {praefix}: {fehler}"
+abgebrochen = { one = "Trabajo de impresión cancelado, {n} archivo en {ordner}.", other = "Trabajo de impresión cancelado, {n} archivos en {ordner}." }
+ergebnis = { one = "Trabajo de impresión: {n} archivo en {ordner}", other = "Trabajo de impresión: {n} archivos en {ordner}" }
+filament = ", filamento aprox. {gramm}"
+probleme = { one = "{n} problema: {fehler}", other = "{n} problemas: {fehler}" }

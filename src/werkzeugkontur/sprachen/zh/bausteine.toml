@@ -1,0 +1,36 @@
+# 中文. Vorlage: ../de/bausteine.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+[gruppe]
+zuklappen = "折叠"        # Tooltip am Kopf einer Gruppe
+aufklappen = "展开"
+aufgeklappt = "已展开"    # für Bildschirmleser
+zugeklappt = "已折叠"
+
+[werkzeugliste]
+zugang = "已识别的工具"
+
+[auswahl]
+neu = "新"                    # kleines Schild hinter dem Feld, sehr kurz
+neu_tipp = "此值尚不存在，将作为新值添加。"
+anlegen_titel = "新建"
+
+[auswahl.anlegen]   # Rückfrage beim Anlegen eines neuen Listenwerts je Art, {wert}: Eingabe des Nutzers
+kategorie = "新建类别“{wert}”？"
+hersteller = "新建制造商“{wert}”？"
+artikelnummer = "新建货号“{wert}”？"
+bezeichnung = "新建品名“{wert}”？"
+tag = "新建标签“{wert}”？"
+wert = "新建值“{wert}”？"
+
+[schrift]
+vorgabe = "{name}（默认）"
+fehlt = "（缺失）"             # hinter dem Namen einer fehlenden Schrift
+zugang = "文本字体"
+tipp = "文本字体；可选能以轮廓打印的已安装字体"
+
+# Liste „Verwendet in“ der Bibliothek
+[bezuege]
+einsatz = "内衬“{name}”{anzahl}"
+im_ort = "{ort} › 内衬“{name}”{anzahl}"
+anzahl = "（{n}×）"             # hinter dem Namen, nur bei mehr als einem

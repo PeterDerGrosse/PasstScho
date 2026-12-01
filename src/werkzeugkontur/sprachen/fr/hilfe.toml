@@ -1,0 +1,36 @@
+# Français. Vorlage: ../de/hilfe.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+[fenster]   # eigenes Fenster mit Inhaltsverzeichnis links, Text rechts
+titel = "Aide"
+zurueck = "Retour"
+zurueck_tipp = "Revenir à l'endroit précédent (Alt+Gauche)"
+vor = "Avancer"
+vor_tipp = "Avancer à l'endroit suivant (Alt+Droite)"
+suche_platzhalter = "Rechercher dans l'aide"
+suche_tipp = "Recherche dans tous les chapitres, les résultats s'affichent à gauche (Entrée : ouvrir le premier)"
+inhalt_zugang = "Table des matières"
+treffer_zugang = "Résultats de recherche"
+kein_treffer = "Aucun résultat."
+ueber = "À propos de PasstScho"
+ueber_tipp = "Version, licence, licences des bibliothèques et recherche de nouvelle version"
+# Hinweis oben im Text, wenn ein Kapitel in der gewählten Sprache fehlt und Deutsch einspringt
+rueckfall = "Cette page n'existe pas encore dans votre langue. Vous voyez la version allemande."
+# Platzhalter an Stelle eines Bildschirmfotos, das noch nicht erzeugt wurde
+bild_fehlt = "Image générée lors de la création de l'installateur"
+bild_titel = "Image en taille réelle"
+karte_marke = "Carte d'aide"
+gruppe_start = "Démarrage"
+gruppe_grundlagen = "Bases"
+gruppe_bereiche = "Zones"
+gruppe_nachschlagen = "Référence"
+
+[knopf]   # „?“-Knopf rechts im Kopf, nur Symbol
+name = "Aide"
+tipp = "Ouvrir l'aide (F1)"
+
+[karte]   # unten in jeder Hilfe-Karte, klein und gedämpft, 272 px breit
+f1 = "F1 : en savoir plus"
+
+[leer]   # Link in leeren Zuständen (leere Bibliothek, Erfassung ohne Foto)
+erste_schritte = "Premiers pas dans l'aide"

@@ -1,0 +1,7 @@
+# Nur für Tests: Decoder für den Data-Matrix-Code (Block 58). Bringt libdmtx als DLL mit; fehlt er, werden
+# die Lesetests übersprungen.
+-r requirements.txt
+pylibdmtx>=0.1.10
+# Parallele Läufe (pytest -n 4) und Abbruch hängender Tests (--timeout=600)
+pytest-xdist>=3.8
+pytest-timeout>=2.4

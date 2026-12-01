@@ -1,0 +1,61 @@
+# Español. Vorlage: ../de/allgemein.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+[sprache]
+automatisch = "Como Windows"
+neustart_titel = "Idioma"
+neustart = "El nuevo idioma se aplica después de reiniciar PasstScho."
+
+# Frases de un mensaje compuesto (anzeigetexte.saetze, anzeigetexte.satz)
+[text]
+saetze = "{erster} {zweiter}"
+satz = "{satz}."
+# Motivo de un resultado de búsqueda (suche.py)
+[suche]
+enthaelt = "contiene"
+grund = "{vorsatz}: {namen}"
+gruende = "{erster}; {zweiter}"
+namen_und_weitere = { one = "{namen} y {n} más", other = "{namen} y {n} más" }
+und_weitere = { one = "y {n} más", other = "y {n} más" }
+einsatz = "Inserto «{name}»"
+einsatz_fehlt = "Inserto {kennung} (falta)"
+werkzeug_fehlt = "{kennung} (falta en la biblioteca)"
+
+[filter]
+knopf = "Filtro"
+knopf_n = "Filtros ({n})"  # {n}: Zahl der aktiven Filter
+tipp_werkzeug = "Acotar herramientas además de la búsqueda: categoría, fabricante, tags, medidas"
+tipp_einsatz = "Acotar insertos además de la búsqueda: tamaño, altura, tags, sin usar, compartimentos"
+tipp_schublade = "Acotar cajones además de la búsqueda: tags, armario"
+zugang = "Filtro de la lista"
+titel = "Filtro"
+zuruecksetzen = "Restablecer"
+zuruecksetzen_tipp = "Quitar todos los filtros de esta lista"
+alle = "Todos"  # erster Eintrag der Auswahlfelder Kategorie, Hersteller, Schrank
+kategorie = "Categoría"
+hersteller = "Fabricante"
+schrank = "Armario"
+tags = "Tags"
+tags_tipp = "Varios tags marcados: basta con que coincida uno"
+keine_tags = "Aún no hay tags"
+laenge = "Largo"
+laenge_tipp = "Lado más largo de la herramienta en mm, desde–hasta inclusive"
+breite = "Ancho"
+breite_tipp = "Lado más corto de la herramienta en mm, desde–hasta inclusive"
+groesse = "Tamaño (unidades)"
+groesse_tipp = "Ancho y fondo del bin en unidades, ambos dentro del rango"
+hoehe_einsatz = "Altura (unidades)"
+hoehe_tipp = "Altura del bin en unidades, también la automática según los huecos"
+von_tipp = "Límite inferior, incluido; «–» significa sin límite"
+bis_tipp = "Límite superior, incluido; «–» significa sin límite"
+von_zugang = "{name} desde"  # {name}: Länge, Breite, Größe (Einheiten) oder Höhe (Einheiten)
+bis_zugang = "{name} hasta"
+nur_unbenutzt_werkzeug = "Solo sin usar (en ningún inserto)"
+nur_unbenutzt_einsatz = "Solo sin usar (en ningún cajón)"
+hoehe_fehlt = "Falta la altura"
+ohne_nicht_verwenden = "Sin «nicht mehr verwenden»"
+faecher = "Compartimentos"
+faecher_tipp = "Bins con compartimentos, con huecos o ambos"
+faecher_egal = "Indiferente"
+faecher_ja = "Con compartimentos"
+faecher_nein = "Sin compartimentos"

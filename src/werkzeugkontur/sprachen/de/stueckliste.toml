@@ -1,0 +1,99 @@
+# Stückliste (stueckliste.py, ohne Qt): Text im Dialog und als .txt im Druckauftrag, CSV, Kurztext in der Oberfläche.
+# Quelle Deutsch. Zahlen mit Komma bzw. Punkt setzt das Programm. Trenner und Dezimalzeichen der CSV folgen der Sprache.
+
+# Datum hinter „Stand“; {tag} und {monat} zweistellig, {jahr} vierstellig
+datum = "{tag}.{monat}.{jahr}"
+
+# Kurztext für Eigenschaften und Statuszeile: „4 Kacheln, 5 Einsätze, 48 Magnete, 0 Schrauben“
+[kurz]
+kacheln = { one = "{n} Kachel", other = "{n} Kacheln" }
+einsaetze = { one = "{n} Einsatz", other = "{n} Einsätze" }
+magnete = { one = "{n} Magnet", other = "{n} Magnete" }
+schrauben = { one = "{n} Schraube", other = "{n} Schrauben" }
+# Trenner zwischen den vier Teilen
+trenner = ", "
+
+# Bemerkung zu einem Einsatz (Teile werden mit „, “ verbunden)
+[bemerkung]
+platziert = "{platziert} von {anzahl} platziert"
+ueberstand = "Überstand {ueberstand}"
+zweifarbig = "zweifarbig"
+schrift_hoch = "mit erhabener Schrift {hoehe} mm hoch"
+einsatz_fehlt = "Einsatz fehlt"
+# im Deutschen ohne eigene Mehrzahl („Werkzeug(e)“)
+werkzeuge_fehlen = { one = "{n} Werkzeug fehlt in der Bibliothek", other = "{n} Werkzeuge fehlen in der Bibliothek" }
+
+# Arten von Magneten und Schrauben; {d}, {t}: Durchmesser und Tiefe in mm
+[befestigung]
+magnete = "Magnete für Löcher {d} × {t} mm"
+senkkopf = "Senkkopfschrauben für Bohrung {d} mm (Senkung {senkung} mm)"
+schrauben = "Schrauben für Löcher {d} × {t} mm"
+
+[problem]
+ohne_innenmass = "{schublade}: ohne Breite und Tiefe im Innenmaß gibt es keine Grundplatte."
+kein_feld = "{schublade}: kein Gridfinity-Feld mit mindestens einer Einheit, keine Grundplatte."
+einsatz_fehlt = "Den Einsatz {kennung} gibt es nicht (mehr) oder er ist unlesbar; er fehlt im Druckauftrag."
+werkzeuge_fehlen = "Im Einsatz „{name}“ fehlen Werkzeuge in der Bibliothek, ihre Taschen fehlen: {werkzeuge}"
+
+[titel]
+# Anzeige einer Schublade, wenn kein Bestand da ist
+schublade = "{ort} › Schrank {schrank} › Schublade {nummer}"
+schubladen = { one = "{n} Schublade", other = "{n} Schubladen" }
+
+# Stückliste als Text (Dialog und .txt); Überschriften in Großbuchstaben
+[text]
+kopf = "Stückliste {titel}"
+stand = "Stand {datum}"
+zusammen = "Zusammen: {kurz}"
+grundplatten = "GRUNDPLATTEN"
+keine_grundplatte = "{titel}: keine Grundplatte"
+grundplatte = "{titel}: {kacheln}, {variante}, {hoehe} mm hoch"
+loecher_magnete = { one = "{n} Magnet", other = "{n} Magnete" }
+loecher_schrauben = { one = "{n} Schraube", other = "{n} Schrauben" }
+# {einheiten}: „4,6 × 3“, „E“ steht für Einheiten; {mass}: „180 × 120 mm“; {loecher}: „, 16 Magnete“ oder leer
+kachel = "Kachel {nummer} (Feld {feld}): {einheiten} E, {mass}{loecher}"
+einsaetze = "EINSÄTZE"
+keine = "keine"
+# hinter der Zeile eines Einsatzes bei mehreren Schubladen; {schubladen}: „S1 (2), S2 (1)“
+in_schubladen = " in {schubladen}"
+je_stueck = ", je Stück {was}"
+befestigung = "MAGNETE UND SCHRAUBEN"
+befestigung_zeile = "{art}: {n} (Grundplatten {platte}, Einsätze {einsatz})"
+filament = "FILAMENT grob: {gramm} PLA ({dichte} g/cm³, Volumen der Körper, also eine Obergrenze bei voller Füllung; der Slicer rechnet genauer)"
+probleme = "PROBLEME"
+loecher_anhang = ", {loecher}"
+einsatz_zeile = "{anzahl} × {name}, {groesse}"
+bemerkung = " ({bemerkung})"
+
+# CSV-Datei: Kopfzeile und Werte der Spalte „Art“
+[csv]
+art = "Art"
+schublade = "Schublade"
+teil = "Teil"
+groesse = "Größe"
+mass = "Maß"
+anzahl = "Anzahl"
+magnete = "Magnete"
+schrauben = "Schrauben"
+datei = "Datei"
+bemerkung = "Bemerkung"
+grundplatte = "Grundplatte"
+einsatz = "Einsatz"
+filament = "Filament"
+kachel = "Kachel {nummer} Feld {feld}"
+einheiten = "{einheiten} E"
+summen = "Grundplatten {platte}, Einsätze {einsatz}"
+filament_teil = "PLA grob, Obergrenze bei voller Füllung"
+dichte = "Dichte {dichte} g/cm³"
+
+# Druckauftrag: Fortschritt und Ergebnis
+[auftrag]
+kachel_fortschritt = "{praefix}: Kachel {i} von {n}"
+einsatz_fortschritt = "Einsatz {name}"
+stueckliste_fortschritt = "Stückliste"
+grundplatte_fehler = "Grundplatte {praefix}: {fehler}"
+# im Deutschen ohne eigene Mehrzahl („Datei(en)“, „Problem(e)“)
+abgebrochen = { one = "Druckauftrag abgebrochen, {n} Datei in {ordner}.", other = "Druckauftrag abgebrochen, {n} Dateien in {ordner}." }
+ergebnis = { one = "Druckauftrag: {n} Datei in {ordner}", other = "Druckauftrag: {n} Dateien in {ordner}" }
+filament = ", Filament grob {gramm}"
+probleme = { one = "{n} Problem: {fehler}", other = "{n} Probleme: {fehler}" }

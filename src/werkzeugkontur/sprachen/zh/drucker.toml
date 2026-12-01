@@ -1,0 +1,15 @@
+# 中文. Vorlage: ../de/drucker.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Liste der Drucker in den Optionen, z. B. „Prusa MK3S · 250 × 210 mm · PrusaSlicer · einfarbig“
+listenzeile = "{name} · {breite} × {tiefe} mm · {slicer} · {farbe}"
+zweifarbig = "双色"
+einfarbig = "单色"
+
+# Namen der Vorgaben. Gespeichert wird intern immer der deutsche Name (Kennung), angezeigt dieser Text.
+# Nennt der Nutzer einen Drucker selbst, bleibt sein Name.
+[vorgabe]
+h2d_eine_duese = "Bambu Lab H2D，单喷嘴"
+h2d_zwei_duesen = "Bambu Lab H2D，双喷嘴"
+eigener_drucker = "自定义打印机"
+eigenes_druckbett = "自定义打印平台"

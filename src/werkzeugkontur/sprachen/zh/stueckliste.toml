@@ -1,0 +1,97 @@
+# 中文. Vorlage: ../de/stueckliste.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Datum hinter „Stand“; {tag} und {monat} zweistellig, {jahr} vierstellig
+datum = "{jahr}-{monat}-{tag}"
+
+# Kurztext für Eigenschaften und Statuszeile: „4 Kacheln, 5 Einsätze, 48 Magnete, 0 Schrauben“
+[kurz]
+kacheln = { other = "{n} 个分块" }
+einsaetze = { other = "{n} 个内衬" }
+magnete = { other = "{n} 个磁铁" }
+schrauben = { other = "{n} 颗螺丝" }
+# Trenner zwischen den vier Teilen
+trenner = "，"
+
+# Bemerkung zu einem Einsatz (Teile werden mit befunde.trenner verbunden)
+[bemerkung]
+platziert = "已放置 {platziert}/{anzahl}"
+ueberstand = "外伸 {ueberstand}"
+zweifarbig = "双色"
+schrift_hoch = "凸起文字高 {hoehe} mm"
+einsatz_fehlt = "内衬缺失"
+werkzeuge_fehlen = { other = "库中缺少 {n} 个工具" }
+
+# Arten von Magneten und Schrauben; {d}, {t}: Durchmesser und Tiefe in mm
+[befestigung]
+magnete = "磁铁，用于 {d} × {t} mm 的孔"
+senkkopf = "沉头螺丝，用于 {d} mm 的孔（沉头 {senkung} mm）"
+schrauben = "螺丝，用于 {d} × {t} mm 的孔"
+
+[problem]
+ohne_innenmass = "{schublade}：内部尺寸缺少宽度和深度，无法生成底板。"
+kein_feld = "{schublade}：没有至少一个单元的 Gridfinity 区块，无法生成底板。"
+einsatz_fehlt = "内衬 {kennung} 不存在或无法读取，打印任务中将缺少它。"
+werkzeuge_fehlen = "内衬“{name}”中有工具在库中缺失，其凹槽也会缺失：{werkzeuge}"
+
+[titel]
+# Anzeige einer Schublade, wenn kein Bestand da ist
+schublade = "{ort} › {schrank} 号柜 › {nummer} 号抽屉"
+schubladen = { other = "{n} 个抽屉" }
+
+# Stückliste als Text (Dialog und .txt); Überschriften (im Deutschen in Großbuchstaben)
+[text]
+kopf = "物料清单 {titel}"
+stand = "日期 {datum}"
+zusammen = "合计：{kurz}"
+grundplatten = "【底板】"
+keine_grundplatte = "{titel}：无底板"
+grundplatte = "{titel}：{kacheln}，{variante}，高 {hoehe} mm"
+loecher_magnete = { other = "{n} 个磁铁" }
+loecher_schrauben = { other = "{n} 颗螺丝" }
+# {einheiten}: „4,6 × 3“, „E“ steht für Einheiten; {mass}: „180 × 120 mm“; {loecher}: „, 16 Magnete“ oder leer
+kachel = "分块 {nummer}（区块 {feld}）：{einheiten} 单元，{mass}{loecher}"
+einsaetze = "【内衬】"
+keine = "无"
+# hinter der Zeile eines Einsatzes bei mehreren Schubladen; {schubladen}: „S1 (2), S2 (1)“
+in_schubladen = "，位于 {schubladen}"
+je_stueck = "，每件 {was}"
+befestigung = "【磁铁和螺丝】"
+befestigung_zeile = "{art}：{n}（底板 {platte}，内衬 {einsatz}）"
+filament = "【耗材估算】{gramm} PLA（{dichte} g/cm³，按实体体积计算，即 100% 填充时的上限；切片软件计算更准确）"
+probleme = "【问题】"
+
+# CSV-Datei: Kopfzeile und Werte der Spalte „Art“
+loecher_anhang = "，{loecher}"
+einsatz_zeile = "{anzahl} × {name}，{groesse}"
+bemerkung = "（{bemerkung}）"
+[csv]
+art = "类型"
+schublade = "抽屉"
+teil = "部件"
+groesse = "尺寸"
+mass = "规格"
+anzahl = "数量"
+magnete = "磁铁"
+schrauben = "螺丝"
+datei = "文件"
+bemerkung = "备注"
+grundplatte = "底板"
+einsatz = "内衬"
+filament = "耗材"
+kachel = "分块 {nummer} 区块 {feld}"
+einheiten = "{einheiten} 单元"
+summen = "底板 {platte}，内衬 {einsatz}"
+filament_teil = "PLA 估算，100% 填充时的上限"
+dichte = "密度 {dichte} g/cm³"
+
+# Druckauftrag: Fortschritt und Ergebnis
+[auftrag]
+kachel_fortschritt = "{praefix}：分块 {i} / {n}"
+einsatz_fortschritt = "内衬 {name}"
+stueckliste_fortschritt = "物料清单"
+grundplatte_fehler = "底板 {praefix}：{fehler}"
+abgebrochen = { other = "打印任务已取消，{ordner} 中有 {n} 个文件。" }
+ergebnis = { other = "打印任务：{ordner} 中有 {n} 个文件" }
+filament = "，耗材约 {gramm}"
+probleme = { other = "{n} 个问题：{fehler}" }

@@ -1,0 +1,202 @@
+# 中文. Vorlage: ../de/schubladen.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Reiter Schubladen im Bereich Bibliotheken (gui_schubladen.py) und Meldungen des Schubladen-Modells
+# (schubladen.py, ohne Qt).
+# Ort, Schrank und Schublade sind die drei Ebenen des Baums (Ort › Schrank › Schublade); „Innenmaß“ ist das
+# nutzbare Innenmaß der Schublade in mm.
+
+# Schubladen-Modell (schubladen.py): Sätze für den Nutzer, auch Hinweise beim Einlesen der Dateien
+[fehler]
+# {feld}: Name des Felds aus [feld], {wert}: der falsche Wert so, wie er in der Datei steht
+ganzzahl = "{feld}必须是不小于 1 的整数，而不是 {wert}"
+innenmass_zahl = "内部尺寸{feld}必须是不小于 0 的数字，而不是 {wert}"
+eintrag_kein_objekt = "列表条目不是对象"
+eintrag_ohne_kennung = "列表条目没有标识"
+innenmass_kein_objekt = "内部尺寸不是对象"
+schublade_kein_objekt = "抽屉不是对象"
+format_neuer = "抽屉格式 {format} 比本程序更新（本程序格式 {programm}）"
+ohne_ort = "抽屉没有位置"
+# {name}: Schlüssel in der Datei (einsaetze, werkzeuge)
+keine_liste = "{name} 不是列表"
+ort_leer = "位置不能为空。"
+# {schublade}: „Werkstatt › Schrank 2 › Schublade 3“
+gibt_es_schon = "{schublade} 已存在。"
+gibt_es_nicht_mehr = "此抽屉已不存在。"
+ort_fehlt = "位置“{ort}”不存在。"
+schrank_fehlt = "“{ort}”中不存在柜子 {schrank}。"
+
+# Feldnamen in den Fehlermeldungen oben
+[feld]
+anzahl = "数量"
+schrank = "柜子"
+nummer = "编号"
+breite = "宽度"
+tiefe = "深度"
+hoehe = "高度"
+
+[hinweis]
+# {datei}, {andere}: Dateinamen
+gleicher_platz = "{datei} 和 {andere} 的位置相同（{ort}，柜子 {schrank}，抽屉 {nummer}）。请为其中一个重新编号。"
+# {hoehe}, {grenze}: Zahlen in mm
+zu_hoch = "内衬“{name}”高 {hoehe} mm，可用高度为 {grenze} mm。"
+
+# Teile von „Werkstatt › Schrank 2 (Rollwagen) › Schublade 3“
+[anzeige]
+schrank = "{nr} 号柜"
+schrank_bemerkung = "{nr} 号柜（{bemerkung}）"
+schublade = "{nr} 号抽屉"
+schublade_bemerkung = "{nr} 号抽屉（{bemerkung}）"
+# Fundort mit Anzahl, z. B. „Werkstatt › Schrank 2 › Schublade 3 (2×)“; nur bei mehr als einem
+fundort_anzahl = "{fundort}（{anzahl}×）"
+
+# Innenmaß kurz, z. B. „B 400 × T 300 × H 50 mm“ (B = Breite, T = Tiefe, H = Höhe)
+[innenmass]
+breite = "宽 {wert}"
+tiefe = "深 {wert}"
+hoehe = "高 {wert}"
+masse = "{masse} mm"
+
+# Reiter Schubladen (gui_schubladen.py)
+[vorgabe]
+# Ort einer neuen Schublade, wenn es noch keinen gibt (danach Inhalt des Nutzers)
+ort = "工作间"
+
+[aktion]
+# Knöpfe der Leiste und Einträge im Rechtsklickmenü
+neu = "新建抽屉"
+neu_tipp = "以下一个空闲编号新建抽屉"
+# Knopf oben rechts in der Zeile der Unterreiter
+neu_knopf = "+ 新建抽屉"
+duplizieren = "复制"
+duplizieren_tipp = "以下一个空闲编号创建内容相同的抽屉"
+stueckliste = "物料清单…"
+stueckliste_tipp = "抽屉、柜子或位置的物料清单（S53）"
+planen = "规划"
+planen_tipp = "在“抽屉”区域规划抽屉（也可双击）"
+drucken = "打印…"
+drucken_tipp = "将底板以 3MF 在切片软件中打开，每个分块一个对象（快速打印）"
+drucken_gesperrt = "此抽屉没有内部尺寸，因此没有底板：请输入宽度和深度"
+loeschen = "删除…"
+loeschen_tipp = "删除抽屉；内衬和工具保留。按 Ctrl+Z 撤销。"
+# Rechtsklick auf eine Zeile der Inhaltsliste
+einsatz_zeigen = "显示内衬"
+
+[suche]
+platzhalter = "搜索：位置、柜子、备注、内衬及其工具"
+tipp = "多个词须全部匹配：抽屉、柜子、内衬或工具"
+zugang = "在抽屉中搜索"
+
+[liste]
+zugang = "抽屉"
+leer = "还没有抽屉。\n\n点击“新建抽屉”创建第一个。之后可在右侧修改位置、柜子和编号。"
+kein_treffer = "没有与搜索匹配的抽屉。"
+# Hinweis über dem Baum zu Dateien im Ordner Einsätze
+einsaetze_hinweis = "内衬：{hinweis}"
+# Statuszeile rechts
+anzahl = { other = "{n} 个抽屉" }
+# {gezeigt} von {gesamt}: „2 von 5 Schubladen“, {gesamt} ist der Text aus `anzahl`
+gefiltert = "{gezeigt} / {gesamt}"
+# {anzahl}: Text oben, {ordner}: Name des Ordners
+mit_ordner = "{anzahl} · 文件夹 {ordner}"
+
+# Zeile einer Schublade im Baum: „Schublade 3 (Bemerkung)  ·  2 Einsätze  ·  Tags: rot, blau“
+[baum]
+einsaetze = { other = "{n} 个内衬" }
+tags = "标签：{tags}"
+
+[detail]
+titel = "抽屉"
+leer = "在左侧点击位置、柜子或抽屉。"
+ort = "位置"
+ort_zugang = "位置名称"
+ort_tipp = "重命名作用于此位置的所有抽屉；若位置已存在，柜子会并入其中"
+# {schraenke}, {schubladen}: Texte aus [detail.zahl]
+ortsinfo = "{schraenke}，{schubladen}。新名称适用于此位置的所有抽屉。"
+schrank_ort_zugang = "柜子位置"
+schrank_ort_tipp = "将柜子连同抽屉移到其他位置"
+schrank_nummer_zugang = "柜子编号"
+schrank_nummer_tipp = "重新编号会一次性修改柜子中的所有抽屉"
+schrank_bemerkung_zugang = "柜子备注"
+schrank_bemerkung_platzhalter = "例如：工具车"
+nummer = "编号"
+bemerkung = "备注"
+schrankinfo = { other = "{n} 个抽屉。修改位置和编号会一次性修改柜子中的所有抽屉。" }
+# Titel eines Schranks: „Werkstatt › Schrank 2“
+schrank_titel = "{ort} › {schrank}"
+feld_ort_tipp = "选择位置或输入新位置，例如工作间或地下室"
+schrank = "柜子"
+nummer_tipp = "抽屉从上往下编号，最上面的为 1"
+# kurze Zeile unter Schrank und Nummer
+nummer_hinweis = "从上往下编号"
+nummer_hinweis_tipp = "编号：抽屉从上往下编号，最上面的为 1"
+innenmass = "内部尺寸 mm（0 = 空）"
+breite = "宽度"
+tiefe = "深度"
+# lang im Tooltip, kurz („Höhe“) als Beschriftung über dem Feld
+hoehe_lang = "可用高度"
+hoehe = "高度"
+# Text im Zahlenfeld bei 0
+mass_leer = "空"
+mass_zugang = "内部尺寸：{mass}"
+mass_tipp = "内部尺寸：{mass}（mm），0 表示空"
+hoehe_tipp = "内部尺寸：{mass}（mm），0 表示空；内衬更高时发出警告"
+plan_zugang = "规划预览"
+plan_tipp = "抽屉规划；点击“规划”或双击抽屉打开"
+plan_ohne_mass = "没有内部尺寸就没有预览。输入宽度和深度，然后点击“规划”。"
+bemerkung_platzhalter = "抽屉备注"
+tags = "标签"
+tags_tipp = "用于筛选和搜索的自定义关键词。按 Ctrl+Z 撤销。"
+tag_feld_tipp = "选择标签或输入新标签，按 Enter 添加。"
+inhalt = "内容（来自规划器）"
+inhalt_zugang = "抽屉内容"
+inhalt_tipp = "只读。点击内衬会在“内衬”标签页中显示。"
+inhalt_leer = "在规划器中确定内容（右上角“规划”）。"
+# Zeile der Inhaltsliste: „2 × Bin 2×1“
+inhalt_zeile = "{anzahl} × {text}"
+# Einsatz, den es im Ordner nicht mehr gibt: „<Kennung> – fehlt“
+inhalt_fehlt = "{kennung} – 缺失"
+inhalt_nicht_platziert = "{text} · 未放置"
+einsatz_fehlt = "内衬 {kennung} 缺失"
+
+[detail.zahl]
+schraenke = { other = "{n} 个柜子" }
+schubladen = { other = "{n} 个抽屉" }
+
+[meldung]
+einsatz_weg = "内衬 {kennung} 已不存在。"
+auswahl_fehlt = "请在左侧选择抽屉、柜子或位置。"
+# {probleme}: weitere Gründe aus der Stückliste (darf leer sein)
+nichts_zu_drucken = "没有可打印的内容：没有底板，也没有内衬。{probleme}"
+schublade_waehlen = "请在左侧选择抽屉。"
+kein_innenmass = "此抽屉没有内部尺寸，因此没有底板。"
+drucken_nur_hauptfenster = "只能在主窗口中打印。"
+# {name}: Name des Schritts aus [schritt]
+ging_nicht = "{name}失败：{fehler}"
+rueckgaengig = "已撤销：{name}。"
+wiederholt = "已重做：{name}。"
+nichts_rueckgaengig = "没有可撤销的操作。"
+nichts_wiederholen = "没有可重做的操作。"
+angelegt = "已创建 {schublade}。按 Ctrl+Z 撤销。"
+geloescht = "已删除 {schublade}。按 Ctrl+Z 撤销。"
+platz = "现在为 {schublade}。按 Ctrl+Z 撤销。"
+tags = "标签：{tags}。按 Ctrl+Z 撤销。"
+tags_keine = "标签：无。按 Ctrl+Z 撤销。"
+ort_umbenannt = { other = "位置已改名为“{ort}”（{n} 个抽屉）。按 Ctrl+Z 撤销。" }
+schrank_verschoben = "现在为 {ort} › {nr} 号柜。按 Ctrl+Z 撤销。"
+
+# Namen der Schritte im Verlauf (erscheinen in „Rückgängig: …“)
+[schritt]
+neu = "新建抽屉"
+duplizieren = "复制"
+loeschen = "删除"
+platz = "位置"
+bemerkung = "备注"
+tags = "标签"
+innenmass = "内部尺寸"
+ort_umbenennen = "重命名位置"
+schrank_umnummerieren = "柜子重新编号"
+schrankbemerkung = "柜子备注"
+
+# Objekt im 3MF für „Drucken …“ (auch Name im Slicer): „Werkstatt-2-3 Grundplatte“
+[druckteil]
+grundplatte = "{praefix} 底板"

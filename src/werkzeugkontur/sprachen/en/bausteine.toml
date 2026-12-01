@@ -1,0 +1,37 @@
+# English. Vorlage: ../de/bausteine.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Shared building blocks of the interface (bausteine.py, gui_auswahl.py, gui_schrift.py, bezuege.py).
+
+[gruppe]
+zuklappen = "Collapse"        # tooltip on a group header
+aufklappen = "Expand"
+aufgeklappt = "expanded"      # for screen readers
+zugeklappt = "collapsed"
+
+[werkzeugliste]
+zugang = "Detected tools"
+
+[auswahl]
+neu = "new"                    # small tag behind the field, very short
+neu_tipp = "This value is not known yet and will be added."
+anlegen_titel = "Create new"
+
+[auswahl.anlegen]   # confirmation when creating a new list value per kind, {wert}: user input
+kategorie = "Create new category “{wert}”?"
+hersteller = "Create new manufacturer “{wert}”?"
+artikelnummer = "Create new part number “{wert}”?"
+bezeichnung = "Create new description “{wert}”?"
+tag = "Create new tag “{wert}”?"
+wert = "Create new value “{wert}”?"
+
+[schrift]
+vorgabe = "{name} (default)"
+fehlt = " (missing)"             # after the name of a missing font, with a leading space
+zugang = "Text font"
+tipp = "Font of the text; installed fonts that can be printed as outlines"
+
+# List “Used in” of the library
+[bezuege]
+einsatz = "Insert “{name}”{anzahl}"
+im_ort = "{ort} › Insert “{name}”{anzahl}"
+anzahl = " ({n}×)"             # after the name, only for more than one

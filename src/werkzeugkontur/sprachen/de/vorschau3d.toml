@@ -1,0 +1,23 @@
+# 3D-Vorschau des Einsatzes (gui_vorschau3d.py, Block 123 Stufe 2). Quelle Deutsch.
+
+# Kopfzeile: Platz ist knapp (sie bestimmt die Mindestbreite des Fensters mit), lieber kürzer als das Deutsche
+titel = "3D-VORSCHAU"
+zuruecksetzen = "Ansicht zurücksetzen"
+zuruecksetzen_tipp = "Startansicht schräg von oben, ganzer Bin im Bild (auch Doppelklick)"
+zugang = "3D-Vorschau des Einsatzes"
+# Bedienhinweis unten in der Ansicht
+bedienung = "Links drehen · Klick auf eine Kante wählt die Öffnung · Rad zoomen · Rechts verschieben"
+rechnet = "rechnet …"
+rechnet_erster_start = "rechnet … (erster Start lädt den Geometriekern)"
+fehlgeschlagen = "Vorschau fehlgeschlagen: {fehler}"
+nicht_verfuegbar = "3D-Ansicht nicht verfügbar: {fehler}"
+shader_fehler = "Shader ließen sich nicht übersetzen: {fehler}"
+rueckfall = "Netzkern gescheitert ({fehler}); Vorschau aus dem exakten Modell."
+prozess_abgestuerzt = "Der Rechenprozess der 3D-Vorschau ist abgestürzt; die nächste Änderung startet ihn neu."
+
+# Einblendung oben in der Ansicht (netz3d.py): Einheiten Breite × Tiefe × Höhe, Außenmaß in mm, Gesamthöhe
+[beschriftung]
+mass = "{breite} × {tiefe} × {hoehe} · {aussen_breite} × {aussen_tiefe} mm · {gesamthoehe} mm hoch"
+# mit Überstand: {text} wie mass, {seiten} z. B. „vorne 3,0 mm, links 2,0 mm“
+mit_ueberstand = "{text} · Überstand {seiten}"
+seite = "{seite} {mm} mm"

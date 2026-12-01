@@ -1,0 +1,32 @@
+# Vorschau-Karte über Listeneinträgen (Block 130, gui_vorschaukarte.py): erscheint nach 1 s Verweilen neben den
+# Listen im Einsatz-Designer, im Planer und in den Reitern Werkzeuge, Einsätze, Schubladen. Karte 300 px breit,
+# Text bricht um. Oben ein großes Bild, darunter der Name und je Angabe eine Zeile.
+
+# Bildfläche ohne Bild (kein Foto, keine Kontur, keine Draufsicht)
+kein_bild = "Keine Vorschau"
+
+[werkzeug]
+# {kategorie}: Name der Kategorie aus der Bibliothek
+kategorie = "Kategorie: {kategorie}"
+# {hersteller} und {nummer} aus den Katalogdaten des Werkzeugs
+hersteller_nummer = "Hersteller: {hersteller} · {nummer}"
+hersteller = "Hersteller: {hersteller}"
+artikelnummer = "Artikelnummer: {nummer}"
+# Reiter Werkzeuge (kurz): steht hinter „238,0 × 77,0 mm, Höhe “
+hoehe_fehlt = "fehlt"
+nicht_verwenden = "Nicht mehr verwenden"
+
+[einsatz]
+# {masse}: Bin-Größe in Einheiten „3 × 2 × 6“ (Breite × Tiefe × Höhe), {werkzeuge}: „5 Werkzeuge“
+groesse = "{masse} Einheiten · {werkzeuge}"
+# {datei}: Dateiname der JSON im Ordner Einsätze
+datei = "Datei: {datei}"
+
+[schublade]
+# {ort}: „Werkstatt › Schrank 2“
+ort = "Ort: {ort}"
+# {masse}: Innenmaß kurz, z. B. „B 400 × T 300 × H 50 mm“
+innenmass = "Innenmaß: {masse}"
+ohne_innenmass = "Ohne Innenmaß"
+# Karte eines Einsatzes in der Inhaltsliste einer Schublade (Reiter Schubladen): was ein Klick tut
+inhalt_klick = "Klick zeigt ihn im Reiter Einsätze"

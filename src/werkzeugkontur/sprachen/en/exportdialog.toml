@@ -1,0 +1,70 @@
+# English. Vorlage: ../de/exportdialog.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Export dialog (gui_exportdialog.py). Format names such as DXF, SVG, STL, 3MF, STEP stay in the code.
+
+[gruppe]
+formate = "Formats"
+ziel = "Destination"
+es_entstehen = "Files created"
+# Headings above format groups (insert, baseplates)
+modell = "3D model"
+zeichnung = "Drawing"
+einsatz_datei = "Insert file"
+kachel = "Format per tile"
+
+[feld]
+ordner = "Folder"
+ordner_zugang = "Destination folder"
+name = "Name"
+name_zugang = "File name without extension"
+
+[knopf]
+ordner_waehlen = "Choose folder …"
+exportieren = "Export"
+ueberschreiben = "Overwrite"
+abbrechen = "Cancel"
+
+[ordnerdialog]
+titel = "Choose destination folder"
+
+[grund]
+kein_format = "Select at least one format."
+kein_name = "Enter a file name."
+name_zeichen = 'The name must not contain control characters or any of the characters < > : " / \ | ? *.'
+keine_datei = "No file is created (nothing to export)."
+kein_ordner = "Choose a destination folder."
+ordner_relativ = "Enter the destination folder as a full path (with drive)."
+ordner_zeichen = 'The folder must not contain any of the characters < > : " | ? *.'
+ordner_ist_datei = "The destination folder is a file."
+ordner_ungueltig = "The destination folder is invalid."
+
+[dateien]
+weitere = { one = "… and {n} more", other = "… and {n} more" }
+keine = "No file."
+kein_format = "No file: no format selected."
+vorhanden_eine = "“{name}” already exists and will be overwritten."
+vorhanden_mehrere = "{n} of the files already exist and will be overwritten."
+
+[format]
+pdf = "PDF 1:1"                # checkbox, print at 1:1 scale
+einsatz_datei = "Insert file"
+
+# Short note next to or below the checkbox of a format
+[hinweis]
+erfassung_dxf = "Outline for CAD (Fusion 360)"
+erfassung_svg = "Outline as vector graphic"
+# “Kontur” and “Tasche” are the layer names in the file; they stay German
+kontur_ebenen = "Layers “Kontur” and “Tasche”"
+stl = "Print part with recessed text"
+3mf = "Print part, two-color with two bodies"
+step = "Exact model for CAD, computed in the background"
+draufsicht = "Top view with pockets"
+pdf = "A4 with test rulers to lay the tool on"
+json = "Copy as JSON, not in the folder Einsätze"
+grundplatte_stl = "for any slicer"
+grundplatte_3mf = "Project file for the slicer"
+grundplatte_step = "exact model for CAD"
+
+[option]
+slicer = "Open in slicer afterwards"
+slicer_hinweis = "Open the 3MF in the slicer of the default printer"

@@ -1,0 +1,36 @@
+# Français. Vorlage: ../de/bausteine.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+[gruppe]
+zuklappen = "Replier"          # Tooltip am Kopf einer Gruppe
+aufklappen = "Déplier"
+aufgeklappt = "déplié"         # für Bildschirmleser
+zugeklappt = "replié"
+
+[werkzeugliste]
+zugang = "Outils détectés"
+
+[auswahl]
+neu = "nouv."                  # kleines Schild hinter dem Feld, sehr kurz
+neu_tipp = "Cette valeur n'existe pas encore et sera ajoutée."
+anlegen_titel = "Créer"
+
+[auswahl.anlegen]   # Rückfrage beim Anlegen eines neuen Listenwerts je Art, {wert}: Eingabe des Nutzers
+kategorie = "Créer la catégorie « {wert} » ?"
+hersteller = "Créer le fabricant « {wert} » ?"
+artikelnummer = "Créer la référence « {wert} » ?"
+bezeichnung = "Créer la désignation « {wert} » ?"
+tag = "Créer le tag « {wert} » ?"
+wert = "Créer la valeur « {wert} » ?"
+
+[schrift]
+vorgabe = "{name} (par défaut)"
+fehlt = " (absente)"           # hinter dem Namen einer fehlenden Schrift, mit Leerzeichen vorne
+zugang = "Police du texte"
+tipp = "Police du texte ; polices installées qui s'impriment sous forme de contour"
+
+# Liste „Verwendet in“ der Bibliothek
+[bezuege]
+einsatz = "Insert « {name} »{anzahl}"
+im_ort = "{ort} › Insert « {name} »{anzahl}"
+anzahl = " ({n}×)"             # hinter dem Namen, nur bei mehr als einem

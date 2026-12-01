@@ -1,0 +1,27 @@
+# Meldungen der Erkennung (pipeline.py, erkennung.py, entzerrung.py), erscheinen in der Erfassung. Quelle Deutsch.
+
+[warnung]
+quadrat_nicht_wiedergefunden = "Kalibrierquadrat im skalierten Bild nicht wiedergefunden."
+kein_blatt = "Kein A4-Blatt gefunden. Entzerrt über das Kalibrierquadrat, nur Drehung und Maßstab, keine Perspektive."
+blattrand = "Werkzeug {nr} berührt den Blattrand; die Kontur ist dort abgeschnitten."
+quadrat_beruehrt = "Werkzeug {nr} berührt das Kalibrierquadrat; die Kontur ist dort unsicher."
+kein_werkzeug = "Kein Werkzeug erkannt. Empfindlichkeit erhöhen oder das Werkzeug mit dem Pinsel malen."
+# {abweichung} mit Vorzeichen, z. B. „+2,3“
+quadrat_misst = "Kalibrierquadrat misst {ist} mm statt {soll} mm ({abweichung} %). Blattecken oder Quadrat prüfen."
+
+# Zeile „Entzerrung“ in der Erfassung
+[info]
+quadrat = "Kalibrierquadrat {soll} mm, nur Maßstab, keine Entzerrung"
+blatt = "DIN-A4-Blatt {breite} × {hoehe} mm"
+rueckfall = "Rückfall: Drehung und Maßstab aus dem Kalibrierquadrat"
+# Eigener Maßstab (F60); {laenge} in mm, {px_pro_mm} Pixel des Fotos je mm, z. B. „13,52“
+strecke = "Eigener Maßstab: Strecke {laenge} mm, {px_pro_mm} px/mm im Foto, keine Entzerrung"
+ohne_massstab = "Eigener Maßstab: noch ohne Maßstab, Foto unverändert"
+
+# Fehler beim Laden eines Bilds (Meldung „Bild nicht verwendbar“)
+[fehler]
+weder_blatt_noch_quadrat = "Weder Blatt noch Kalibrierquadrat gefunden: {fehler}"
+kein_quadrat = "Kein Kalibrierquadrat im Bild gefunden."
+kein_viereck = "Kalibrierquadrat lässt sich nicht als Viereck annähern."
+transformation = "Transformation über das Kalibrierquadrat fehlgeschlagen."
+massstab_unplausibel = "Maßstab unplausibel: Das Bild würde zu groß oder zu klein. Länge der Strecke prüfen."

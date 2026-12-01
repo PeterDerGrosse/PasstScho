@@ -1,0 +1,395 @@
+# Insert
+
+Dans la zone « Insert » (<kbd>Ctrl</kbd>+<kbd>3</kbd>), vous disposez des outils de la bibliothèque dans un bac Gridfinity. Chaque outil reçoit un logement à sa forme. S'y ajoutent des encoches de préhension, des formes sans photo, des étiquettes et, si vous le souhaitez, un fond de logement coloré. Le résultat est une pièce à imprimer en STL, 3MF ou STEP.
+
+Organisation de la page : la barre d'actions a à gauche « Nouveau », « Ouvrir… », « Enregistrer », « Importer… » et « Bac standard… », à droite l'interrupteur « Afficher l'aperçu 3D », « Imprimer… » et l'action principale « Exporter… ». À gauche se trouve la « BIBLIOTHÈQUE » avec tous les outils, au centre la vue de dessus avec la barre de dessin, à côté l'aperçu 3D. L'inspecteur à droite a deux onglets : « Insert » avec les réglages de tout le bac et « Sélection » avec les champs de l'élément sélectionné. Quand vous sélectionnez quelque chose, il passe à « Sélection » ; un clic dans le vide ramène en arrière.
+
+![Insert vide](bild:einsatz_leer)
+
+Si la souris reste une seconde sur une ligne de l'inspecteur ou un bouton de la barre de dessin, une carte d'aide apparaît avec un titre, une phrase et un petit graphique. <kbd>F1</kbd> mène de là à la section correspondante ci-dessous.
+
+## Déroulement typique {#einsatz_ablauf}
+
+1. « Nouveau » commence un insert vide.
+2. Glisser les outils de la liste de gauche sur la vue de dessus ou double-cliquer dessus. Si la hauteur d'un outil manque, le programme la demande et l'enregistre dans la bibliothèque.
+3. Avec « Taille automatique », PasstScho choisit la plus petite taille adaptée. « Disposer » place plusieurs outils de façon compacte.
+4. Placer les encoches (<kbd>G</kbd>), au besoin des textes (<kbd>T</kbd>) ou des codes (<kbd>D</kbd>).
+5. Sous « Logements », vérifier l'offset, le chanfrein et la paroi minimale.
+6. « Enregistrer » (<kbd>Ctrl</kbd>+<kbd>S</kbd>), puis « Imprimer… » ou « Exporter… ».
+
+![Insert avec la pince à dénuder](bild:einsatz_zange)
+
+## Outils dans la vue de dessus {#einsatz_werkzeuge}
+
+La vue de dessus dessine le contour de l'outil en orange et la découpe avec offset en vert ; avec un offset de 0, le contour de l'outil est aussi vert. Sous chaque contour, la photo de l'outil apparaît en semi-transparence. <kbd>B</kbd> affiche ou masque les photos, le curseur « Photos » du groupe « Affichage » règle l'opacité. Une légende en bas à gauche indique les couleurs.
+
+Vous déplacez un outil sélectionné à la souris ou avec les flèches : 1 mm par appui, avec <kbd>Maj</kbd> 0,1 mm. En haut, il a une poignée de rotation ronde : la faire glisser le tourne autour de son centre par degrés entiers et s'aimante sur les multiples de 5°, avec <kbd>Maj</kbd> sans aimantation. <kbd>Ctrl</kbd>+<kbd>D</kbd> duplique, <kbd>Suppr</kbd> retire.
+
+Les logements qui passent sous la paroi minimale ou dépassent du bac deviennent rouges, dès le glissement et aussi dans l'aperçu 3D. Une étiquette sur l'outil et la barre d'état indiquent le problème. Ce n'est pas interdit ; avant l'export, le programme demande confirmation.
+
+Si un outil change dans la bibliothèque, par exemple avec une nouvelle photo, l'insert demande à l'ouverture s'il doit reprendre la nouvelle version. Les outils dans une ancienne version portent « (ancienne version) » ; clic droit, « Reprendre la version de la bibliothèque » charge la nouvelle.
+
+## Onglet « Insert » {#einsatz_reiter}
+
+L'onglet « Insert » contient les groupes « Taille et hauteur », « Base », « Logements », « Débord et dessous », « Compartiments », « Affichage », « Étiquetage » et « Outils de l'insert ». Chaque groupe peut se replier et affiche alors un résumé dans son en-tête.
+
+## Taille et hauteur {#einsatz_groesse}
+
+« Taille » est largeur × profondeur en unités, de 1 à 20 chacune. Avec « auto » (par défaut), le programme choisit après chaque modification des outils la plus petite taille et centre les outils. Quand vous les déplacez, ils restent où vous les avez glissés, tant qu'ils tiennent dans le bac. Une cote saisie à la main désactive l'automatisme.
+
+« Hauteur » compte en unités de 7 mm. « auto » prend la plus petite hauteur dans laquelle le logement le plus profond tient avec le fond. Avec une hauteur fixe, la vérification signale les logements trop profonds.
+
+L'en-tête de l'aperçu 3D indique la taille, les dimensions extérieures et la hauteur d'impression.
+
+### Disposer {#anordnen}
+
+{{karte:anordnen}}
+
+Avec « auto » pour la taille, « Disposer » cherche la plus petite taille, sinon il dispose dans la taille réglée. La paroi minimale est respectée entre tous les logements. Les encoches, formes et textes liés à un outil le suivent.
+
+Si le programme ne trouve rien de mieux, la barre d'état indique « Aucune meilleure disposition trouvée. L'insert reste inchangé. » Si les outils ne tiennent pas dans une taille fixe, elle conseille d'activer « Taille automatique » ou d'augmenter la taille.
+
+### Lèvre d'empilage {#lippe}
+
+{{karte:lippe}}
+
+La lèvre mesure 4,4 mm de haut et, avec un débord, va jusqu'à son bord extérieur. Sans lèvre, le dessus du bac est plat. Cela économise un peu de hauteur et de matière, et un texte en relief sur la surface compte alors dans la hauteur totale. Dans un tiroir peu haut, cela peut faire la différence.
+
+Les incrustations sont réduites à l'ouverture libre de la lèvre pour pouvoir être posées par le haut, voir [Fond coloré](#zweifarbig).
+
+## Base {#einsatz_fuss}
+
+La base est le profil sous le bac qui s'emboîte dans la plaque de base. Les nouveaux inserts n'ont pas de trous d'aimant ; les anciens fichiers sans indication se lisent toujours avec aimants.
+
+### Trous d'aimant {#magnete}
+
+{{karte:magnete}}
+
+Par défaut Ø 6,5 mm et 2,4 mm de profondeur, adaptés aux aimants disques 6 × 2 mm. Sont admis Ø 1 à 20 mm et 0,2 à 10 mm de profondeur. La plaque de base doit alors être en variante « avec trous d'aimant », voir [Plaque de base](14_grundplatte.md#grundplatte_variante).
+
+> **En pratique :** une goutte de colle suffit le plus souvent à tenir les aimants.
+
+Les trous d'aimant et de vis ne s'accordent pas avec les ergots et le fond allégé au même endroit. Ce qui est alors supprimé est décrit sous [Ergot](#zapfen).
+
+### Trous de vis {#schrauben}
+
+{{karte:schrauben}}
+
+Par défaut Ø 3 mm et 6 mm de profondeur. Sont admis Ø 1 à 10 mm et 0,5 à 20 mm de profondeur. Pour visser le bac, la plaque de base doit être en variante « avec fraisures pour vis ».
+
+### Motif de trous {#lochmuster}
+
+{{karte:lochmuster}}
+
+« quatre par unité » est la façon habituelle de Gridfinity. « coins du bac seulement » économise des aimants sur les grands bacs : un bac 4 × 3 en demande alors quatre au lieu de 48. Le choix reste grisé tant que ni les trous d'aimant ni les trous de vis ne sont activés.
+
+## Logements {#einsatz_taschen}
+
+Le groupe « Logements » vaut pour tous les logements de l'insert. « Profondeur des logements » vaut par défaut « Hauteur + 1 mm », c'est-à-dire la hauteur de l'outil dans la bibliothèque plus 1 mm, pour qu'il soit légèrement enfoncé. La profondeur et l'offset peuvent être modifiés par outil dans l'onglet « Sélection » ; les valeurs propres apparaissent en gras et en bleu dans la liste « Outils de l'insert », « Par défaut » les réinitialise.
+
+### Fond {#boden}
+
+{{karte:boden}}
+
+Par défaut 2 mm, admis 0,4 à 20 mm. Un fond plus épais rend le bac plus rigide et plus lourd.
+
+« alléger » évide le corps par unité depuis le dessous, avec un écart aux logements et aux trous. À côté s'affiche le volume économisé, par exemple « alléger (environ 12 cm³) ». L'aperçu 3D ne montre pas les cavités, STL, 3MF et STEP les contiennent. Si le bac est trop bas ou si les logements sont trop serrés, on y lit « alléger (pas de place) ».
+
+### Offset {#offset}
+
+{{karte:offset}}
+
+Par défaut 1 mm par côté, admis 0 à 5 mm.
+
+![Offset tout autour entre l'outil et la paroi du logement, vue de dessus](bild:offset)
+
+> **En pratique :** pour des outils lisses en métal, 0,5 à 1 mm suffisent le plus souvent. Des poignées souples ou une photo imprécise demandent plus. En cas de doute, essayez une petite impression de test ou le [PDF 1:1](15_export_drucken.md#export_pdf) à poser dessus.
+
+Pour un outil donné, vous modifiez l'offset dans l'onglet « Sélection » sous « Logement de cet outil ».
+
+### Chanfrein {#fase}
+
+{{karte:fase}}
+
+Par défaut 0,5 mm, admis 0 à 3 mm, à 45°. 0 signifie pas de chanfrein. Chaque ouverture peut recevoir sa propre valeur : cliquez sur l'arête dans la vue de dessus ou l'aperçu 3D, <kbd>Ctrl</kbd> en sélectionne plusieurs. L'onglet « Sélection » affiche alors « Chanfrein de l'ouverture », « Par défaut » annule la valeur propre. Le menu contextuel d'une arête contient « Chanfrein… » et « Chanfrein par défaut ».
+
+Si la paroi est moins haute que le chanfrein, le programme limite le chanfrein et le signale dans la vérification.
+
+### Paroi minimale {#steg}
+
+{{karte:steg}}
+
+Par défaut 2 mm, admis 0 à 10 mm.
+
+> **En pratique :** en dessous d'environ 1,2 mm, les parois deviennent minces à l'impression et cassent facilement. Cela dépend de la buse et du matériau.
+
+La paroi minimale s'applique aussi lors de la disposition et de l'aimantation : deux logements s'aimantent à la distance de la paroi, pas au contact.
+
+### Fond coloré {#zweifarbig}
+
+{{karte:zweifarbig}}
+
+Le choix a trois niveaux :
+
+- « non » : pas de fond coloré.
+- « intégré » : la deuxième buse imprime la couche de couleur dans le bac. Cela ne fonctionne qu'avec une imprimante par défaut bicolore ; avec une imprimante monocolore, ce niveau est verrouillé et la raison figure sur l'entrée.
+- « en incrustation » : la couche de couleur devient une pièce à part. Le bac reçoit à cet endroit un évidement de l'épaisseur de la couche ; vous imprimez l'incrustation séparément et la posez dedans. Cela fonctionne avec n'importe quelle imprimante.
+
+« Couche de couleur » est l'épaisseur, 0,2 à 3 mm, 0,6 mm par défaut. La couche se trouve dans les fonds des logements d'outils, zones comprises. Les encoches restent dans la couleur de base. Une forme ne reçoit la couche de couleur que si la case « Fond coloré » est cochée dans ses propriétés, par exemple le cercle d'une douille.
+
+Le réglage vaut pour tous les inserts ; le même se trouve dans les [Options](16_optionen.md#optionen_einsatz) et dans le dialogue « Bac standard ».
+
+À propos des incrustations :
+
+- Les surfaces qui se touchent forment une seule pièce. Si des surfaces colorées sont à des hauteurs de fond différentes, par exemple à cause de zones ou de formes plus profondes, chaque hauteur reçoit sa propre incrustation plate.
+- L'incrustation s'imprime retournée, la face visible sur le plateau.
+- Les petits restes où un cercle de 2 mm ne tient pas restent dans la couleur de base.
+- Les textes et codes dans le fond coloré passent dans l'incrustation. Avec « rempli bicolore », l'incrustation devient bicolore : le texte y affleure dans la couleur de base, ce qui demande une imprimante à deux couleurs. Avec « en creux », le texte est creusé dans l'incrustation depuis la face visible, au plus couche de couleur − 0,2 mm. Si la couche de couleur fait moins de 0,4 mm, le texte est évidé. Un texte en relief est évidé comme avant.
+- En STL ou STEP, une incrustation bicolore est monocolore, avec le texte en creux.
+- L'export et l'impression écrivent les incrustations dans un deuxième fichier, voir [Incrustations et étiquettes](15_export_drucken.md#export_einlagen).
+
+### Jeu {#spiel}
+
+{{karte:spiel}}
+
+Le jeu s'entend par côté : 0 à 0,5 mm, 0,1 mm par défaut. Le trou d'un ergot fait Ø 2 mm plus deux fois le jeu. Le champ n'est actif qu'avec « en incrustation » ou « Étiquette séparée », sinon il est grisé.
+
+> **En pratique :** si l'incrustation coince après la première impression, essayez 0,15 ou 0,2 mm. Si elle tombe, moins de jeu ou un ergot aide.
+
+## Débord et dessous {#einsatz_ueberstand}
+
+### Débord {#ueberstand}
+
+{{karte:ueberstand}}
+
+Le débord va de 0 à 41 mm par côté, donc moins d'une unité ; au-delà, ce serait un bac plus grand. Il est prévu pour les tiroirs dont le bord ne tombe pas juste en unités entières : l'insert remplit alors le reste à côté de la grille.
+
+Sous chaque débord, vous choisissez le « Dessous » :
+
+- « Base » (par défaut) prolonge le motif de la base dans la grille et le coupe droit 0,25 mm avant le bord. L'insert repose ainsi dans une cellule partielle de la plaque de base.
+- « plat » s'arrête à la hauteur de la plaque de base, par exemple au-dessus d'une zone libre. À l'impression, cela demande des supports.
+
+Au-dessus de la base, le débord est plein, les logements y ont toute leur profondeur. Dans le planificateur, « Proposer un débord… » propose la valeur adaptée, voir [Tiroir](13_schublade.md#schublade_ueberstand). Les fichiers exportés portent « _Ueberstand » dans leur nom.
+
+## Compartiments et bac standard {#einsatz_faecher}
+
+« Bac standard… » dans la barre d'actions crée un nouveau bac. Le dialogue demande le type, la taille (1 à 20 unités), la hauteur, les compartiments, la lèvre d'empilage, les trous, le débord et « Fond coloré ».
+
+- Type « Compartiments » : un bac creux avec cloisons, par exemple pour des vis ou des petites pièces. Il n'accueille ni outils ni encoches, mais bien des formes, des textes, des codes et des ergots, voir [Formes, textes et codes dans un compartiment](#form_hoehe).
+- Type « plein » : un insert massif de taille et de hauteur fixes. Vous y placez des outils de la bibliothèque, des formes et des grilles, par exemple des trous pour embouts.
+
+Pour un bac à compartiments, la vue de dessus montre les cloisons et dans chaque compartiment sa cote intérieure. Un clic sélectionne une cloison avec les segments alignés, <kbd>Ctrl</kbd>+clic seulement le segment cliqué. Glisser déplace la cloison ; elle s'aimante sur une division égale et sur l'alignement d'autres cloisons, avec <kbd>Alt</kbd> librement par mm entiers. Un double-clic ou « Position de la cloison… » demande la largeur intérieure. <kbd>Suppr</kbd> retire la cloison sélectionnée. « Cloison verticale » et « Cloison horizontale » dans le groupe « Compartiments » placent une nouvelle cloison d'un clic dans le compartiment.
+
+### Compartiments égaux {#faecher}
+
+{{karte:faecher}}
+
+« Diviser… » dans le groupe « Compartiments » demande x × y, de 1 à 10 chacun. Si vous avez modifié des cloisons à la main, le programme demande d'abord. Aucun compartiment ne devient plus étroit que 5 mm. Pour un insert sans compartiments, le groupe ne contient qu'un renvoi vers « Bac standard… ».
+
+### Formes, textes et codes dans un compartiment {#form_hoehe}
+
+{{karte:form_hoehe}}
+
+Dans un bac à compartiments, vous placez cercle, rectangle, oblong, hexagone, « Grille… », texte, code et ergot comme dans un bac plein, aussi par un clic droit dans le compartiment. « Grille… » place la grille au centre du compartiment sélectionné. L'encoche, la ligne de coupe et les outils de la bibliothèque restent verrouillés.
+
+La « Hauteur » d'une forme se mesure depuis le fond du compartiment : négative en creux, positive en relief comme socle. Un creux ne va que dans le fond du compartiment, il reste 0,8 mm dessous, avec « Fond coloré » sous la couche de couleur. Au-dessus d'un trou d'aimant ou de vis, les 0,8 mm comptent depuis le haut du trou ; s'il ne reste pas de place, la forme n'est pas construite. Un socle monte au plus jusqu'au bord supérieur des cloisons. Ce qui demande davantage est limité, et une indication jaune donne le fond nécessaire. Les textes et codes se trouvent sur le fond du compartiment, dans l'exécution de l'insert, avec la même limite ; dans un fond coloré, ils vont dans l'incrustation. Un code porte le nom de l'insert.
+
+Chaque élément se trouve entièrement dans un compartiment. Un socle peut toucher une cloison et se fond avec elle, au plus jusqu'au milieu de la cloison. Il ne doit pas non plus se trouver sur la rampe d'un scoop. Sinon l'élément est affiché en tirets rouges et n'est pas construit, dès le glissement ; la raison s'affiche dans la barre d'état et dans la sélection. Si vous déplacez des cloisons ou redivisez, les éléments restent en place. Lors du déplacement, ils s'aimantent aussi au centre et au bord du compartiment.
+
+### Scoop {#scoop}
+
+{{karte:scoop}}
+
+Un scoop est une rampe arrondie entre le fond du compartiment et une paroi du compartiment. Vous poussez les petites pièces comme des vis hors du compartiment du bout du doigt, au lieu de les gratter dans le coin. Clic droit dans le compartiment, puis « Scoop » : paroi avant, arrière, gauche ou droite ; « Pas de scoop » le désactive, « Rayon … » demande le rayon. La même chose se fait sur la page « Compartiment » de l'onglet « Sélection ».
+
+Le rayon est de 10 mm si vous ne changez rien, au moins 3 mm. Il ne dépasse ni la hauteur du compartiment ni la moitié de sa largeur perpendiculaire à la paroi : le programme construit alors le rayon plus petit et en donne la raison en jaune. S'il reste moins de 3 mm, le scoop est supprimé.
+
+Si vous divisez à la main un compartiment avec scoop, la moitié côté paroi du scoop le garde ; si la nouvelle cloison est perpendiculaire à la paroi du scoop, les deux moitiés le gardent. « Diviser… » supprime tous les scoops et demande d'abord. Rien ne doit se trouver sur la rampe : un ergot y est supprimé, les formes, textes et codes sont affichés en tirets rouges et ne sont pas construits. Avec un fond coloré, il n'y a pas de couche de couleur sous la rampe, l'incrustation s'arrête à son pied.
+
+## Étiquetage {#einsatz_beschriftung}
+
+Le groupe « Étiquetage » définit le rendu de tous les textes et codes de l'insert :
+
+- « en creux » : profondeur 0,2 à 3 mm.
+- « rempli bicolore (affleurant) » : le texte est rempli de la deuxième couleur et affleure. Dans le 3MF, c'est une pièce à part « Couleur ».
+- « en relief » : hauteur 0,2 à 2 mm, au choix « 2e couleur ».
+
+Un nouvel insert commence avec « rempli bicolore (affleurant) » et 0,2 mm, avec une imprimante par défaut monocolore avec « en creux » et 0,6 mm. Si la place au-dessus de la base ne suffit pas pour toute la profondeur, un message jaune indique à combien elle est limitée.
+
+Vous placez les textes et codes eux-mêmes avec la barre de dessin, voir [Texte](#text) et [Code](#code).
+
+### Étiquette séparée {#label_separat}
+
+{{karte:label_separat}}
+
+Le bac reçoit pour chaque texte ou code un logement plat de 1,2 mm de profondeur, aux coins arrondis, avec 1 mm de marge autour du texte. L'étiquette est une plaquette, plus petite que le logement de la valeur du jeu, affleurant avec le dessus du bac. Le texte y est en relief de la profondeur réglée.
+
+Sur une imprimante monocolore, l'étiquette reçoit un changement de couleur là où commence le texte. Sur une imprimante bicolore, la plaque et le texte sont sur les deux filaments. Étiquettes et incrustations vont dans le même deuxième fichier, voir [Incrustations et étiquettes](15_export_drucken.md#export_einlagen).
+
+« Étiquette séparée » est indépendante du fond coloré. Elle est utile par exemple si vous voulez le texte dans une autre couleur mais n'avez qu'une imprimante monocolore.
+
+### Définir par défaut {#einsatz_standard}
+
+{{karte:einsatz_standard}}
+
+Le bouton « Définir par défaut… » se trouve sous le groupe « Étiquetage », ainsi que dans le menu contextuel de la vue de dessus vide. Il ouvre un dialogue avec une case par réglage : lèvre d'empilage, trous, fond, fond allégé, profondeur des logements, offset, chanfrein, paroi minimale, texte et « Étiquette séparée ». Chaque ligne montre la valeur et, en dessous, « avant : … » si la valeur par défaut était différente. « Tous » et « Aucun » basculent toutes les cases, « Appliquer » ne retient comme valeur par défaut que ce qui est coché.
+
+Les nouveaux inserts, « Nouvel insert depuis la capture » et les bacs standard commencent avec ces valeurs. Les inserts enregistrés ne changent pas. Pour un bac à compartiments, seuls la lèvre, les trous et le fond sont disponibles. « Rétablir les défauts… » dans les [Options](16_optionen.md#optionen_einsatz) restaure les valeurs par défaut d'origine.
+
+## Onglet « Sélection » {#einsatz_auswahl}
+
+L'onglet « Sélection » affiche les champs de l'élément sélectionné : outil, encoche, forme, zone, ligne de coupe, texte, code, ergot, cloison ou arête d'une ouverture. Pour un outil, ce sont la position, la rotation, « Miroir », « Logement de cet outil » avec profondeur et offset, « Enregistrer comme défaut de l'outil », « Dupliquer » et « Retirer ».
+
+« Enregistrer comme défaut de l'outil » écrit les formes, lignes de coupe, zones et textes de cet outil dans la bibliothèque. Au prochain placement, ils sont copiés avec lui. Des valeurs par défaut existantes sont remplacées après confirmation.
+
+### Position {#lage}
+
+{{karte:lage}}
+
+« Position x » et « Position y » sont précises à 0,1 mm, x vers la droite, y vers le haut. Les flèches déplacent de 1 mm, avec <kbd>Maj</kbd> de 0,1 mm. Si plusieurs outils sont sélectionnés, le menu contextuel a un sous-menu « Aligner », voir [Grille et alignement](#einsatz_rastung).
+
+### Rotation {#drehung}
+
+{{karte:drehung}}
+
+Le champ « Rotation » contient l'angle en degrés, dans le sens antihoraire. Les boutons « ↺ 90° » et « ↻ 90° » tournent de 90°. Avec la poignée de rotation dans la vue de dessus, l'outil tourne par degrés entiers et s'aimante sur les multiples de 5°, avec <kbd>Maj</kbd> sans aimantation. Les formes, textes, lignes et zones liés à l'outil tournent avec lui.
+
+### Miroir {#spiegeln}
+
+{{karte:spiegeln}}
+
+La photo montre l'outil vu de dessus. S'il est rangé dans le tiroir l'autre face vers le haut, par exemple une pince à poignée coudée, le logement doit être en miroir. « Disposer » n'applique jamais de miroir de lui-même.
+
+## Barre de dessin {#einsatz_zeichenleiste}
+
+La barre de dessin est verticale, en haut à gauche de la vue de dessus : « Sélection », « Encoche », cercle, rectangle, oblong, hexagone, « Grille… », « Coupe », « Texte », « Code » et, seulement avec « en incrustation », « Ergot ». Un deuxième clic sur le même bouton ou <kbd>Échap</kbd> termine l'outil. Tant qu'un outil est actif, ses étapes s'affichent dans la barre d'état.
+
+Si un outil de dessin est actif et qu'une poignée se trouve sous la souris, la poignée a la priorité : glisser tourne ou déplace au lieu de créer un nouvel élément.
+
+### Encoche de préhension (G) {#griffmulde}
+
+{{karte:griffmulde}}
+
+En glissant, vous créez une encoche allongée de A vers B, un clic en place une ronde. L'onglet « Sélection » contient « Largeur », « Longueur » (0 signifie ronde), « Angle », « Profondeur » et « Arrondi ». La profondeur vaut par défaut « = logement » ; librement, elle descend jusqu'un peu au-dessus du fond. « Réinit. » reprend la profondeur du logement. Une encoche allongée a une poignée de rotation qui la tourne autour de son centre.
+
+Une encoche liée à un outil le suit. S'il reste à côté de l'encoche une paroi plus étroite que le double de l'arrondi, le programme la rabote droit dans le corps, comme le montre la vue de dessus. Les encoches restent dans la couleur de base dans le fond coloré.
+
+### Cercle (K) {#kreis}
+
+{{karte:kreis}}
+
+Un clic place Ø 10 mm. Pour de nombreux trous identiques, par exemple des embouts, « Grille… » est plus pratique : en une étape, il crée colonnes × rangées de formes identiques, avec jeu et paroi entre elles. Préréglage : dix hexagones de 6,35 mm pour embouts 1/4".
+
+Pour toutes les formes : si le centre se trouve au-dessus d'un outil, la forme est liée à lui et le suit. Sa « Hauteur relative » compte alors à partir du fond du logement, négative plus profond, positive comme socle. Sans outil dessous, la forme est libre, compte à partir du bord supérieur, reçoit le chanfrein en haut et ne va que vers le bas. Dans un bac à compartiments, elle se mesure depuis le fond du compartiment et peut aussi être en relief, voir [Formes, textes et codes dans un compartiment](#form_hoehe). La vue de dessus colore les formes selon leur profondeur. Si une forme va trop profond ou un socle dépasse le bord supérieur, elle est limitée et affichée en tirets jaunes.
+
+La poignée au centre déplace, celle au coin change la taille, le bouton au-dessus tourne par degrés entiers et s'aimante sur les multiples de 5° (<kbd>Maj</kbd> sans aimantation).
+
+### Rectangle (E) {#rechteck}
+
+{{karte:rechteck}}
+
+Il se trace d'un coin à l'autre, un clic place 20 × 10 mm. L'onglet « Sélection » contient les cotes à 0,1 mm, « Coins » (rayon des coins, au plus la moitié du côté le plus court), « Côtés égaux », la rotation et la hauteur. Un rectangle lié à un outil convient par exemple au carré d'une clé à cliquet, placé plus bas que le reste.
+
+### Oblong (O) {#langloch}
+
+{{karte:langloch}}
+
+Il se trace d'un coin à l'autre, un clic place 20 × 8 mm. Les extrémités sont toujours en demi-cercle. Il se tourne comme le rectangle.
+
+### Hexagone (H) {#sechskant}
+
+{{karte:sechskant}}
+
+Il se trace du centre vers un pan, un clic place un surplat de 6,35 mm pour embouts 1/4". La cote est le surplat (S/P), les pans sont à gauche et à droite. Pour un porte-embouts, ajoutez un peu de jeu dans le dialogue de grille, 0,2 mm par défaut, soit 6,55 mm.
+
+### Ligne de coupe (L) {#schnitt}
+
+{{karte:schnitt}}
+
+Les clics placent des points, un double-clic, <kbd>Entrée</kbd> ou un clic droit termine la ligne, <kbd>Échap</kbd> annule. Glisser avec le bouton droit continue de déplacer la vue.
+
+Les points s'aimantent sur les coins du contour de découpe vert et sur le début, le milieu et la fin des arcs. Les segments qui s'écartent d'au plus 2° de l'horizontale ou de la verticale s'alignent ; une étiquette indique par exemple « horizontale · 45 mm ». <kbd>Alt</kbd> désactive l'aimantation et l'alignement. Une extrémité dans le logement est prolongée en ligne droite dans le calcul jusqu'à la première arête. Si la ligne n'atteint pas le logement, elle reste en tirets rouges et sans effet.
+
+Ensuite, un clic sur une partie du logement la sélectionne comme zone. L'onglet « Sélection » affiche alors « Hauteur relative » : positive pour un appui plus haut, par exemple pour une poignée, négative pour plus profond. Les formes priment sur les zones. Les lignes et zones suivent l'outil. <kbd>Échap</kbd> revient de la zone à l'outil, <kbd>Suppr</kbd> retire la ligne ou la zone.
+
+### Texte (T) {#text}
+
+{{karte:text}}
+
+Un nouveau texte porte le nom de l'outil le plus proche ; le champ de texte a aussitôt le focus avec le contenu sélectionné. Deux lignes au plus ; <kbd>Ctrl</kbd>+<kbd>Entrée</kbd> valide. « Hauteur des majuscules » va de 4 à 20 mm. Avec la poignée de rotation, le texte tourne par pas de 15°, avec <kbd>Alt</kbd> ou <kbd>Maj</kbd> librement.
+
+« Police » choisit pour chaque texte une police TrueType ou OpenType installée, par défaut Atkinson Hyperlegible Bold. La liste se crée à la première ouverture et demande pour cela quelques secondes. Si une police manque sur l'ordinateur, elle apparaît comme « Nom (absent) » et le texte est composé en Atkinson.
+
+Le rendu du texte à l'impression est décrit sous [Étiquetage](#einsatz_beschriftung). Si un texte se trouve sur une arête entre deux niveaux, des caractères disparaissent ; la vérification indique combien.
+
+### Code (D) {#code}
+
+{{karte:code}}
+
+Le code contient le fabricant et la référence issus du catalogue de l'outil, une ligne par champ. Sans données catalogue, il reste vide, la vérification nomme le champ manquant. La caméra d'un téléphone lit le code imprimé.
+
+Le côté est sur « auto » : le plus petit que permettent le contenu et le module minimal de l'imprimante, de 5 à 60 mm. Une modification à la main désactive cet automatisme. Si le code est trop petit pour le module minimal, il devient rouge et la vérification indique la taille nécessaire. Vous réglez le module minimal par imprimante dans les [Options](16_optionen.md#optionen_drucker), 1,0 mm par défaut.
+
+### Ergot (Z) {#zapfen}
+
+{{karte:zapfen}}
+
+L'outil « Ergot » n'existe qu'avec « Fond coloré : en incrustation ». Un ergot fait Ø 2 mm et 1 mm de haut ; dans le bac, un trou se forme dessous, Ø 2 mm plus deux fois le jeu, 1,2 mm de profondeur. Dans un bac à compartiments, il figure aussi dans le menu du clic droit d'un compartiment. Un clic ne place un ergot que s'il y est permis ; sinon, il ne place rien et la barre d'état indique la raison. Le mode reste actif jusqu'à <kbd>Échap</kbd>.
+
+« Ergots automatiques » dans le groupe « Logements » place deux ergots par incrustation, aussi éloignés que possible, et remplace ceux qui existent. Sur de très petites incrustations, il en place un au centre ou aucun.
+
+Un ergot est permis si son trou se trouve entièrement dans une surface colorée à l'intérieur de la lèvre d'empilage. Il est supprimé si le trou touche un trou d'aimant ou de vis, le fond allégé ou un texte en creux ou évidé, ou s'il reste trop peu de fond dessous. Il peut en revanche se trouver sous un texte rempli bicolore. La vue de dessus l'affiche alors en tirets rouges, un clic dessus indique la raison. S'il est tout près du bord de l'incrustation, un message apparaît.
+
+Vous déplacez les ergots comme les autres éléments, <kbd>Suppr</kbd> les retire. Avec un autre niveau de fond coloré, ils sont masqués, pas supprimés.
+
+## Grille et alignement {#einsatz_rastung}
+
+Les outils, formes, textes, codes, encoches et ergots s'aimantent lors du déplacement et de la création, pas avec la touche <kbd>Alt</kbd> enfoncée. La référence est le rectangle englobant de l'élément, pour un outil le logement avec offset.
+
+La barre sous la vue de dessus a quatre interrupteurs avec symboles. Pendant le glissement, une ligne verte en tirets montre sur quoi l'élément s'aimante : un cercle pour un centre, un carré pour une arête. Si tous les interrupteurs sont désactivés, tout est libre. Les réglages valent par ordinateur. Dans un bac à compartiments, le centre s'aimante en plus au centre du compartiment (avec « Axes médians »), les arêtes au bord du compartiment (avec « Repères d'alignement »).
+
+Si plusieurs outils sont sélectionnés, le menu contextuel a un sous-menu « Aligner » avec « Aligner à gauche », « Aligner à droite », « Aligner en haut », « Aligner en bas », « Centres sur une même horizontale », « Centres sur une même verticale » ainsi que, à partir de trois outils, « Répartir horizontalement » et « Répartir verticalement ». Chacun compte comme une étape pour <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
+
+### Grille {#rast_raster}
+
+{{karte:rast_raster}}
+
+Au choix : 1, 2, 2,5, 5 et 10 mm ainsi que 42/2, 42/3, 42/4 et 42/6, 5 mm par défaut. Quand la grille est activée, la vue de dessus l'affiche en points fins, et le centre saute toujours au point le plus proche. Les repères d'alignement, axes médians et écarts priment s'ils sont à une demi-maille au plus. x et y s'aimantent indépendamment.
+
+La poignée de taille d'une forme place l'arête sur une ligne de la grille, tant que la forme est tournée d'un multiple de 90°. Pour le cercle et l'hexagone, le diamètre et le surplat varient par pas de grille, avec <kbd>Maj</kbd> par 0,5 mm.
+
+### Repères d'alignement {#rast_fluchten}
+
+{{karte:rast_fluchten}}
+
+Un repère d'alignement agit dès que l'arête ou le centre est à 8 pixels au plus à l'écran. Deux logements conservent alors la paroi minimale. Le bord du bac n'est pas un point d'aimantation. Les repères d'alignement restent disponibles aussi avec « Taille automatique ».
+
+### Axes médians {#rast_mitte}
+
+{{karte:rast_mitte}}
+
+Utile pour centrer exactement un outil seul ou un texte. Avec un débord, les axes médians sont au milieu de la surface de base, pas de tout le bac.
+
+### Espacement égal {#rast_abstaende}
+
+{{karte:rast_abstaende}}
+
+Pratique pour une rangée de tournevis : vous fixez le premier écart à la main, les suivants s'aimantent sur la même valeur. Pour une rangée terminée, « Répartir horizontalement » dans le menu contextuel est plus rapide. L'espacement égal reste disponible aussi avec « Taille automatique ».
+
+## Aperçu 3D {#einsatz_vorschau}
+
+L'aperçu 3D montre le bac terminé et suit une modification après environ 0,1 à 0,5 s ; au premier démarrage, cela prend quelques secondes de plus. Un insert avec débord demande plus de temps après une nouvelle taille.
+
+![Aperçu 3D](bild:einsatz_3d)
+
+Le bouton gauche tourne, la molette zoome, le bouton droit déplace. Un double-clic ou « Réinitialiser la vue » dans l'en-tête affiche de nouveau la vue de départ. Un clic sur une arête sélectionne l'ouverture, par exemple pour un chanfrein propre. L'interrupteur « Afficher l'aperçu 3D » dans la barre d'actions masque l'aperçu ; la vue de dessus prend alors toute la largeur, et rien n'est calculé.
+
+Les fonds de logement sont colorés selon la profondeur, les incrustations et étiquettes dans la deuxième couleur. L'aperçu ne montre pas les cavités du fond allégé.
+
+## Enregistrer, ouvrir, importer {#einsatz_speichern}
+
+« Enregistrer » (<kbd>Ctrl</kbd>+<kbd>S</kbd>) range l'insert en JSON dans le dossier `Einsätze` du dossier principal, avec une vignette et un fichier STEP à côté. « Ouvrir… » charge un insert depuis ce dossier. « Importer… » copie un fichier d'insert venant d'ailleurs dans le dossier et l'ouvre.
+
+Si vous fermez le programme avec un insert non enregistré, il propose « Enregistrer », « Ignorer » ou « Annuler ». <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule chaque étape dans l'insert.
+
+L'impression et l'export sont décrits dans [Export et impression](15_export_drucken.md).

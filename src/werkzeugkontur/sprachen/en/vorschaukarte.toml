@@ -1,0 +1,35 @@
+# English. Vorlage: ../de/vorschaukarte.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Vorschau-Karte über Listeneinträgen (Block 130, gui_vorschaukarte.py): erscheint nach 1 s Verweilen neben den
+# Listen im Einsatz-Designer, im Planer und in den Reitern Werkzeuge, Einsätze, Schubladen. Karte 300 px breit,
+# Text bricht um. Oben ein großes Bild, darunter der Name und je Angabe eine Zeile.
+
+# Bildfläche ohne Bild (kein Foto, keine Kontur, keine Draufsicht)
+kein_bild = "No preview"
+
+[werkzeug]
+# {kategorie}: Name der Kategorie aus der Bibliothek
+kategorie = "Category: {kategorie}"
+# {hersteller} und {nummer} aus den Katalogdaten des Werkzeugs
+hersteller_nummer = "Manufacturer: {hersteller} · {nummer}"
+hersteller = "Manufacturer: {hersteller}"
+artikelnummer = "Part number: {nummer}"
+# Reiter Werkzeuge (kurz): steht hinter „238,0 × 77,0 mm, Höhe “
+hoehe_fehlt = "missing"
+nicht_verwenden = "No longer in use"
+
+[einsatz]
+# {masse}: Bin-Größe in Einheiten „3 × 2 × 6“ (Breite × Tiefe × Höhe), {werkzeuge}: „5 Werkzeuge“
+groesse = "{masse} units · {werkzeuge}"
+# {datei}: Dateiname der JSON im Ordner Einsätze
+datei = "File: {datei}"
+
+[schublade]
+# {ort}: „Werkstatt › Schrank 2“
+ort = "Location: {ort}"
+# {masse}: Innenmaß kurz, z. B. „B 400 × T 300 × H 50 mm“
+innenmass = "Inner size: {masse}"
+ohne_innenmass = "No inner size"
+# Karte eines Einsatzes in der Inhaltsliste einer Schublade (Reiter Schubladen): was ein Klick tut
+inhalt_klick = "Click shows it in the Inserts tab"

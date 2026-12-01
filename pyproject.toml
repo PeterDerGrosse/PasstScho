@@ -1,0 +1,12 @@
+[project]
+name = "werkzeugkontur"
+version = "0.4.0"
+license = "GPL-3.0-or-later"
+description = "PasstScho: erzeugt aus Handyfotos maßhaltige Werkzeugkonturen als DXF für Gridfinity-Schalen in Fusion 360."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = '-m "not langsam" --timeout=300'   # Zeitlimit je Test (01.12.2026): ein Hänger bricht mit Stack ab
+markers = ["langsam: braucht ein installiertes Programm oder läuft lange (z. B. Bambu-Studio-CLI)"]

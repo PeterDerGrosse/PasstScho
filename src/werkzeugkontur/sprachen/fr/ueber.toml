@@ -1,0 +1,47 @@
+# Français. Vorlage: ../de/ueber.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Dialog „Über PasstScho“, Lizenzen der Bibliotheken und schwebende Hinweise (gui_ueber.py, Block 138).
+
+[dialog]
+titel = "À propos de PasstScho"
+version = "Version {version}"
+copyright = "© 2026 Peter Roth (PeterDerGrosse)"
+lizenz = "Logiciel libre sous licence GNU General Public License, version 3 ou ultérieure (GPL-3.0-or-later)."
+lizenz_link = "Texte de la licence GPLv3"
+github_link = "Code source et téléchargements sur GitHub"
+kofi = "PasstScho est gratuit. S'il vous est utile, vous pouvez soutenir son développement sur Ko-fi."
+kofi_zugang = "Soutenir sur Ko-fi"
+kofi_tipp = "Ouvre ko-fi.com/U4Y02BCIKA dans le navigateur"
+suchen = "Rechercher une nouvelle version"
+suchen_tipp = "Demande à GitHub la dernière version publiée, sans données vous concernant"
+sucht = "Recherche en cours…"
+neu = "PasstScho {version} est disponible."
+aktuell = "PasstScho est à jour."
+nicht_erreichbar = "GitHub est injoignable. Réessayez plus tard."
+download = "Page de téléchargement"
+lizenzen = "Licences des bibliothèques…"
+lizenzen_tipp = "Nom, version et licence de toutes les bibliothèques et polices de PasstScho"
+schliessen = "Fermer"
+
+[lizenzen]
+titel = "Licences des bibliothèques"
+einleitung = "PasstScho utilise ces bibliothèques et polices libres. Les textes des licences se trouvent dans le dossier du programme, sous « lizenzen »."
+name = "Nom"
+version = "Version"
+lizenz = "Licence"
+link = "Lien"
+unbekannt = "voir le texte de la licence"
+baustein = "{name} (dans {paket})"
+schrift = "{name} (police)"
+link_tipp = "Un double-clic ouvre la page dans le navigateur"
+
+# Schwebende Hinweise unten rechts im Hauptfenster (nicht modal)
+[hinweis]
+netz = "PasstScho vérifie une fois par jour sur GitHub s'il existe une nouvelle version. Seule cette requête est envoyée, aucune donnée vous concernant. Vous pouvez la désactiver dans Options › Général."
+netz_ok = "Compris"
+netz_optionen = "Options…"
+neu = "PasstScho {version} est disponible."
+download = "Page de téléchargement"
+schliessen = "Fermer"
+spende = "PasstScho vous plaît ? Offrez un café sur Ko-fi pour soutenir son développement."
+spende_aus = "Ne plus afficher"

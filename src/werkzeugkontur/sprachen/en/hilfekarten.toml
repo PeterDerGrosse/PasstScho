@@ -1,0 +1,267 @@
+# English. Vorlage: ../de/hilfekarten.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Help cards in the insert designer (gui_hilfekarte.py). Per card: titel (14 px bold), satz (13 px, wraps at 272 px)
+# and the image captions (bild…, 11 px Inter, at most 272 px wide, measured by test_sprache.py).
+# bild_name is a sample tool name in 18 px semibold.
+
+[magnete]
+titel = "Magnet holes"
+satz = "Round pockets for magnets are added to the base of the bin. Set diameter and depth next to it."
+bild = "Base from below, two units"
+
+[schrauben]
+titel = "Screw holes"
+satz = "Narrow holes in the base so you can screw the bin down. They sit centered in the magnet holes; both work together. Set diameter and depth next to it."
+bild = "Base from below: screw centered in magnet hole"
+
+[lochmuster]
+titel = "Hole pattern"
+satz = "Every unit gets four holes, or only the four corners of the whole bin."
+bild_alle = "four per unit"
+bild_ecken = "bin corners only"
+
+[ueberstand]
+titel = "Overhang"
+satz = "The bin extends beyond the grid, here to the right. The pocket stays in place. This works on all four sides, 0 means no overhang; choose the underside for each side."
+bild = "dashed: grid · pocket stays"
+
+[zweifarbig]
+titel = "Colored floor"
+satz = "The pocket floor gets a thin layer in a second color. “integrated” prints it with the second nozzle in the bin, “as inlay” as a separate part to drop in, which works with any printer. Text in the floor goes into the inlay. With “two-color filled” the inlay needs a multicolor printer, with “recessed” it does not. Set the thickness next to it. This applies to all inserts."
+bild = "Section through the pocket"
+bild_schicht = "Color layer"
+
+[lippe]
+titel = "Stacking lip"
+satz = "A lip along the top edge. The next bin locks into it and does not slide off."
+bild = "Side view, two bins stacked"
+
+[boden]
+titel = "Floor"
+satz = "Minimum thickness below the deepest pocket, above the base. With automatic height the bin grows tall enough; with a fixed height the check reports pockets that are too deep. “hollow” hollows out the floor under areas without pockets and saves material."
+bild = "Section through the pocket"
+
+[offset]
+titel = "Offset"
+satz = "The pocket is made slightly larger than the tool all around. This gives clearance so the tool does not jam. The value applies to all tools and can be overridden per tool."
+
+[fase]
+titel = "Chamfer"
+satz = "The pocket edge is beveled. The tool is easier to put in and take out. Can be changed per opening: click the edge."
+bild = "Section through the pocket edge"
+
+[steg]
+titel = "Minimum wall"
+satz = "Smallest distance between two pockets and to the outer wall. If pockets are closer, the top view marks the spot in red; nothing is moved."
+
+[griffmulde]
+titel = "Finger notch (G)"
+satz = "A notch at the pocket edge so you can grip the tool with your fingers. Drag across the edge in the top view; a click adds a round notch. Alt+click on a notch grabs the tool below."
+
+[schnitt]
+titel = "Split line (L)"
+satz = "The line divides the pocket; right-click or Enter finishes it. Click a part to turn it into a zone that you can raise or lower, for example higher as a rest for a handle."
+bild = "Side view: zone sits higher"
+
+[kreis]
+titel = "Circle (K)"
+satz = "A round pocket, for example for bits or round stock. Drag out from the center; a click uses the default diameter."
+
+[rechteck]
+titel = "Rectangle (E)"
+satz = "A rectangular pocket. Set size, corner radius and rotation afterwards. “Equal sides” makes it a square."
+
+[langloch]
+titel = "Slot (O)"
+satz = "A pocket with rounded ends, suited to long, narrow parts such as keys or pens."
+
+[sechskant]
+titel = "Hexagon (H)"
+satz = "A hexagonal pocket, for example for nuts or bits."
+
+[anordnen]
+titel = "Arrange"
+satz = "Places the tools to save space, rotates in 90° steps and never mirrors. With “Auto size” the bin becomes as small as possible. Ctrl+Z undoes the suggestion."
+bild = "rotates in 90° steps, never mirrors"
+
+[text]
+titel = "Text (T)"
+satz = "A click adds a text. Inside or next to a pocket it shows the tool name and moves with the tool."
+bild = "shows the tool name next to it"
+bild_name = "Pliers"
+
+[code]
+titel = "Code (D)"
+satz = "A click inside or next to a pocket adds a Data Matrix code with the catalog data of that tool."
+bild = "Tool catalog data as Data Matrix"
+
+[faecher]
+titel = "Split into equal compartments"
+satz = "Divides the interior into equal compartments, for example 3 × 2. This replaces all dividers."
+bild = "3 × 2 equal compartments, replaces dividers"
+
+[scoop]   # Seite „Fach“ im Reiter Auswahl und Rechtsklick ins Fach (Block 136)
+titel = "Scoop"
+satz = "Rounded ramp at a compartment wall: small parts slide out over it when you grab them. Radius up to compartment height and half the compartment width."
+bild = "Ramp at the wall, parts slide out"
+
+[lage]
+titel = "Position"
+satz = "Where the center of the tool lies, in mm from the center of the bin. Dragging in the top view or the arrow keys do the same."
+bild = "x to the right, y up, in mm"
+
+[drehung]
+titel = "Rotation"
+satz = "Rotates the tool around its center. R rotates 90° counterclockwise, Shift+R clockwise."
+bild = "counterclockwise, around the center"
+
+[spiegeln]
+titel = "Mirror"
+satz = "Mirrors the tool if it should lie upside down in the pocket (S)."
+bild = "for tools that lie upside down"
+
+[einsatz_standard]
+titel = "Set as default"
+satz = "New inserts start with these settings: lip, holes, floor, pockets and text. Size, height, overhang and name belong to the individual insert."
+bild = "new inserts take these settings"
+
+[rast_raster]
+titel = "Grid"
+satz = "The center of a dragged element jumps to the nearest grid point; the origin is the center of the bin. The selector next to it sets the size, 42/4 divides the 42 mm unit into four. Locked with “Auto size”. Alt: no snapping."
+bild = "Center snaps to the grid points"
+
+[rast_fluchten]
+titel = "Alignment guides"
+satz = "Edges and centers snap to edges and centers of the other elements; two pockets keep the minimum wall. A dashed line shows what it is snapping to. Alt: no snapping."
+bild = "Edges and centers line up"
+
+[rast_mitte]
+titel = "Center lines"
+satz = "The center of a dragged element snaps to the center lines of the bin. Locked with “Auto size”. Alt: no snapping."
+bild = "Center on the center line of the bin"
+
+[rast_abstaende]
+titel = "Equal spacing"
+satz = "An element snaps when its gap to the neighbor equals that of another pair or when it sits centered between two neighbors. Dimension arrows show the value. Alt: no snapping."
+bild = "same gap as the neighboring pair"
+
+# Block 131 (S99 bis S101)
+[spiel]
+titel = "Clearance"
+satz = "The inlay is this much smaller all around than its recess in the bin, so it drops in without force. The same clearance applies to labels and the peg holes."
+bild = "Section: inlay in its recess"
+bild_spalt = "Clearance"
+
+[zapfen]   # Werkzeug in der Zeichenleiste und Knopf „Zapfen automatisch“
+titel = "Peg (Z)"
+satz = "Small pins under the inlay that engage holes in the bin so it does not shift. A click in a colored area places one, also in a bin with compartments. Where it cannot hold, the click places nothing and the status bar says why. “Auto pegs” places two per inlay."
+bild = "Section: pegs engage the holes"
+
+[label_separat]
+titel = "Separate label"
+satz = "Texts and codes go on a separate label in a flat pocket in the bin. You print the label lying flat, with the text raised on top. This applies to all texts and codes of the insert."
+bild = "Section: label in its pocket"
+
+[form_hoehe]   # Block 136: Feld „Höhe“ der Form, vertieft oder erhöhend
+titel = "Shape height"
+satz = "Negative recesses the shape, positive raises it as a pedestal, for example a cylinder to hang an open-end wrench on. On a tool it counts from the pocket floor, in a bin with compartments from the compartment floor. There a pedestal reaches up to the top edge of the dividers, and 0.8 mm of floor remains under a recess. Free in a solid bin, a shape only goes down."
+bild = "Section through a compartment"
+bild_sockel = "Pedestal"
+bild_tiefe = "recessed"
+
+[eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
+titel = "Custom scale"
+satz = "Drag a line across a known dimension, e.g. a ruler, and enter its length. The longer the line, the more accurate."
+bild = "Line across the ruler · enter length"
+bild_laenge = "100 mm"
+
+# Block 135 (UI9): Erfassung, Werkzeugleiste (Karte rechts vom Knopf), Pinselgröße über dem Bild und die Zeilen der
+# Schritte Maßstab, Erkennung und Kontur im Seitenfeld. Bei Reglern sagt der Satz, in welche Richtung man dreht.
+[erfassung_zeiger]   # Knopf „Zeiger“ der Werkzeugleiste
+titel = "Pointer (V)"
+satz = "A click selects a tool; the sliders then apply only to it. A double-click removes it from the export or adds it back."
+bild = "Click selects · double-click excludes"
+
+[erfassung_pinsel]   # Knopf „Pinsel“ der Werkzeugleiste
+titel = "Brush (B)"
+satz = "If a piece is missing, e.g. because of a reflection, paint it in green as tool with the left mouse button. The right mouse button erases brush strokes again."
+bild = "Paint in the missing piece"
+
+[erfassung_messen]   # Knopf „Messen“ der Werkzeugleiste
+titel = "Measure (M)"
+satz = "Drag a line in the image; its length in mm appears next to it, with Δx and Δy. Right-clicking the line opens a menu, Esc removes all."
+bild = "Drag a line · length in mm"
+bild_wert = "158.0 mm"
+
+[erfassung_feinschliff]   # Knopf „Kontur“ der Werkzeugleiste (Feinschliff)
+titel = "Outline (F)"
+satz = "Fine-tuning by hand: click the tool and drag the points of the finished outline. The outline stays that way even if you change sliders afterwards."
+bild = "Drag a point · outline follows"
+
+[erfassung_pinselgroesse]   # Regler „Pinselgröße“ über dem Bild (nur beim Pinsel)
+titel = "Brush size"
+satz = "Radius of brush and eraser. Move it left for fine edges, right for larger areas."
+bild = "to the right: wider stroke"
+
+[erfassung_bezug]   # Auswahl „Bezug“ im Schritt Maßstab
+titel = "Reference"
+satz = "Where the scale comes from. The A4 sheet also straightens an angled photo; with the calibration square and the custom scale, the photo must be taken straight from above."
+bild = "A4: angled photo is straightened"
+
+[erfassung_sollmass]   # Zeile „Quadrat Sollmaß“ mit „Neu wählen“
+titel = "Square nominal size"
+satz = "The real edge length of the calibration square, usually 50 mm. If detection took the wrong dark area, click “Select again” and then the correct square."
+bild = "Edge length of the square"
+bild_mass = "50 mm"
+
+[erfassung_kontrolle]   # Schalter „Kalibrierquadrat als Kontrolle messen“ und Zeile „Kontrollmessung“
+titel = "Calibration square as a check"
+satz = "Measures the calibration square again and shows the deviation from the nominal size under “Check measurement”. If it deviates clearly, PasstScho warns you."
+bild = "Check measurement with deviation"
+bild_wert = "50.2 mm · +0.4%"
+
+[erfassung_empfindlichkeit]   # Regler „Empfindlichkeit“ im Schritt Erkennung
+titel = "Sensitivity"
+satz = "If part of the tool is missing, move it to the right so that weak edges count too; if shadows or paper are included, to the left. PasstScho sets the starting value per image itself."
+bild = "to the right: weak edges too"
+
+[erfassung_luecken]   # Regler „Lücken schließen“ in „Erweiterte Einstellungen“
+titel = "Close gaps"
+satz = "If a reflection interrupts the edge, a piece is missing there. To the right, the slider bridges wider gaps, but also closes narrow notches in the tool."
+bild = "to the right: gap in the edge closed"
+
+[erfassung_helligkeit]   # Schalter „Helligkeitsbereich als Werkzeug“, Zeile „Bereich“ mit Pipette und die Leiste
+titel = "Brightness range as tool"
+satz = "Anything as bright as the range between the handles counts as tool, e.g. chrome. Drag the handles or stroke over the spot in the image with the “Eyedropper”."
+bild = "Chrome in the range counts as tool"
+
+[erfassung_innen]   # Schalter „Innenkonturen (Löcher) ausgeben“
+titel = "Inner outlines (holes)"
+satz = "Also outputs holes in the tool as a separate outline, e.g. the ring of a box-end wrench. Usually not needed for pockets in the insert."
+bild = "Hole as a separate outline"
+
+[erfassung_uebertragen]   # Knopf „Einstellungen auf alle Objekte übertragen“
+titel = "Apply to all objects"
+satz = "Afterwards the sliders of the selected tool apply to all tools. The other tools' own sliders are dropped."
+bild = "One tool's sliders for all"
+
+[erfassung_umriss]   # Regler „Umriss vereinfachen“ im Schritt Kontur
+titel = "Simplify outline"
+satz = "To the right, the outline fills gaps and indentations up to this width; it only gets larger. At the maximum it lies around the tool like a rubber band, at “off” it stays as detected."
+bild = "to the right: gap closed, up to rubber band"
+
+[erfassung_toleranz]   # Regler „Toleranz“ im Schritt Kontur
+titel = "Tolerance"
+satz = "How far the outline may deviate from the measured edge. To the left it follows the edge more closely and needs more points; to the right it gets coarser and needs fewer."
+bild = "to the right: fewer points"
+
+[erfassung_offset]   # Regler „Offset“ im Schritt Kontur
+titel = "Offset"
+satz = "To the right, more clearance all around towards the outside, for the export as DXF or SVG. The outline goes into the library without offset; in the insert each pocket has its own."
+bild = "to the right: more clearance all around"
+
+[erfassung_darstellung]   # Umschalter „Darstellung“ mit „Polygon“ und „Geometrie“
+titel = "Display"
+satz = "“Geometry” fits straight lines and arcs to the outline, curves stay round. “Polygon” places a polyline with corners on it."
+bild_polygon = "Polygon"
+bild_geometrie = "Geometry"

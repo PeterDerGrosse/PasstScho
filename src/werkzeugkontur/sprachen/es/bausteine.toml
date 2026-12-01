@@ -1,0 +1,36 @@
+# Español. Vorlage: ../de/bausteine.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+[gruppe]
+zuklappen = "Contraer"        # Tooltip am Kopf einer Gruppe
+aufklappen = "Expandir"
+aufgeklappt = "expandido"    # für Bildschirmleser
+zugeklappt = "contraído"
+
+[werkzeugliste]
+zugang = "Herramientas detectadas"
+
+[auswahl]
+neu = "nuevo"                    # kleines Schild hinter dem Feld, sehr kurz
+neu_tipp = "Este valor aún no existe y se añadirá."
+anlegen_titel = "Crear nuevo"
+
+[auswahl.anlegen]   # Rückfrage beim Anlegen eines neuen Listenwerts je Art, {wert}: Eingabe des Nutzers
+kategorie = "¿Crear la categoría nueva «{wert}»?"
+hersteller = "¿Crear el fabricante nuevo «{wert}»?"
+artikelnummer = "¿Crear la referencia nueva «{wert}»?"
+bezeichnung = "¿Crear la descripción nueva «{wert}»?"
+tag = "¿Crear el tag nuevo «{wert}»?"
+wert = "¿Crear el valor nuevo «{wert}»?"
+
+[schrift]
+vorgabe = "{name} (predeterminada)"
+fehlt = " (no instalada)"             # hinter dem Namen einer fehlenden Schrift, mit Leerzeichen vorne
+zugang = "Fuente del texto"
+tipp = "Fuente del texto; fuentes instaladas que se pueden imprimir como contorno"
+
+# Liste „Verwendet in“ der Bibliothek
+[bezuege]
+einsatz = "Inserto «{name}»{anzahl}"
+im_ort = "{ort} › Inserto «{name}»{anzahl}"
+anzahl = " ({n}×)"             # hinter dem Namen, nur bei mehr als einem

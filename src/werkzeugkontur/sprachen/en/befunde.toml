@@ -1,0 +1,316 @@
+# English. Vorlage: ../de/befunde.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Check findings and messages from the models without Qt. Shown in the findings list, tooltips and the status bar.
+# {wer} is always a finished name like “Finger notch at “Pliers”” or “Text “Bin A”” (table [namen]).
+# Numbers arrive formatted, {fehler} is a program message.
+
+# Separator in lists (“Manufacturer, Size and Name are missing”)
+trenner = ", "
+# Content of a new label without a tool underneath (afterwards content of the insert, no longer translated)
+text_standard = "Text"
+
+[einsatz]
+# Name of a new, empty insert
+name_vorgabe = "Insert"
+
+[seite]
+# Sides of the bin (overhang, underside); lowercase, used mid-sentence
+vorne = "front"
+rechts = "right"
+hinten = "back"
+links = "left"
+
+[form]
+kreis = "Circle"
+rechteck = "Rectangle"
+langloch = "Slot"
+sechskant = "Hexagon"
+form = "Shape"
+# Free shape (not attached to a tool)
+frei_kreis = "Free circle"
+frei_rechteck = "Free rectangle"
+frei_langloch = "Free slot"
+frei_sechskant = "Free hexagon"
+frei_form = "Free shape"
+an_werkzeug = "{form} at “{name}”"
+
+[datei]
+griffmulde_ohne_achse = "Finger notch without axis"
+unbekannte_form = "Unknown shape {art}"
+form_ohne_lage = "Shape without position"
+schnittlinie_ohne_punkte = "Split line without points"
+schnittlinie_weniger_zwei_punkten = "Split line with fewer than two points"
+zone_ohne_bezugspunkt = "Zone without reference point"
+text_ohne_lage = "Text without position"
+data_matrix_code_ohne = "Data Matrix code without position"
+beschriftung_kein_objekt = "Label is not an object"
+unbekannte_beschriftung = "Unknown label {art}"
+werkzeug_ohne_kennung = "Tool without ID"
+standard_unbrauchbar = "Standard unusable ({fehler})"
+format_neuer_programm_kann = "Format {version} is newer than this program (supports {format})"
+breite_tiefe_hoehe_muessen = "Width, depth and height must be at least 1 unit"
+laesst_nicht_lesen = "Cannot read {name}: {fehler}"
+
+[stand]
+leer = "empty"
+mm = "{wert} mm"
+kontur_flaeche = "Outline changed (area {prozent}%)"
+hand_ja_nein = "Hand-drawn outline: yes → no"
+hand_nein_ja = "Hand-drawn outline: no → yes"
+name = "Name: {alt} → {neu}"
+hoehe = "Height: {alt} → {neu}"
+kontur_geaendert = "Outline changed"
+innenkonturen = "Inner outlines: {alt} → {neu}"
+innenkonturen_geaendert = "Inner outlines changed"
+offset_kontur = "Offset in the outline: {alt} → {neu}"
+standard_entfernt = "Standard removed"
+standard_geaendert = "Standard changed"
+bild_neu_ausgerichtet = "Image realigned"
+stand_geaendert = "Version changed"
+fehlt_bibliothek_alter_stand = "missing from the library – using the old version"
+
+[ueberstand]
+seite_mm = "{seite} {u} mm"
+
+[taschen]
+werkzeug_fehlt_bibliothek = "Tool {kennung} is missing from the library"
+fehlt_bibliothek_alter_stand = "“{name}” is missing from the library – using the old version"
+ueberlappen = "“{name}” and “{name2}” overlap"
+steg_zwischen_mm_mindestens = "Wall between “{name}” and “{name2}” only {abstand} mm (minimum {steg} mm)"
+ragt_rand_bins = "“{name}” extends past the edge of the bin"
+wand_mm_mindestens_mm = "Wall at “{name}” only {abstand} mm (minimum {steg} mm)"
+
+[formen]
+unbekannte_form = "Unknown shape {art}"
+spalten_reihen_muessen_zwischen = "Columns and rows must be between 1 and {raster_max}"
+formen_brauchen_mindestens_mm = "Shapes need at least {form_min} mm"
+frei_liegende_formen_wirken = "{wer}: free shapes only cut, no effect"
+sockel_reicht_oberkante_oberkante = "{wer}: pedestal extends above the top edge, limited to the top edge"
+tief_mm_ab_oberkante = "{wer} too deep ({tiefe_gewuenscht} mm from top edge), limited to {tiefe} mm"
+ragt_rand_bins = "{wer} extends past the edge of the bin"
+wand_mm_mindestens_mm = "Wall at {wer} only {abstand} mm (minimum {steg} mm)"
+ueberlappt = "{wer} overlaps “{name}”"
+steg_zwischen_mm_mindestens = "Wall between {wer} and “{name}” only {abstand} mm (minimum {steg} mm)"
+
+[schrift]
+tiefe_mm_begrenzt_darunter = "{wer}: depth limited to {tiefe} mm, leaving {rest_unter_schrift} mm above the base"
+kein_platz_vertiefung_fuss = "{wer}: no room for the recess above the base, omitted on export"
+schrift_nicht_installiert_gesetzt = "{beschriftung_name}: font “{name}” is not installed, using {schrift_name}"
+
+[code]
+kein_werkzeug = "no tool, no data"
+feld_fehlt = "{feld} missing"
+felder_fehlen = "{felder} and {letztes} missing"
+zu_klein = "too small (module {modul} mm, minimum {mindestens} mm): enlarge code to {kante} mm"
+zu_klein_weglassen = "too small (module {modul} mm, minimum {mindestens} mm): enlarge code to {kante} mm or omit ‘{feld}’"
+code_neben_tasche_setzen = "Place a code in or next to a pocket: it carries the tool's data"
+status_module = "{module} × {module} modules · {modul} mm"
+# Findings list, full sentences; {wer}: “Code at “Pliers”” or “Code”
+befund_zu_klein = "{wer} is too small (module {modul} mm, minimum {mindestens} mm): enlarge code to {kante} mm"
+befund_zu_klein_weglassen = "{wer} is too small (module {modul} mm, minimum {mindestens} mm): enlarge code to {kante} mm or omit ‘{feld}’"
+fehlt = "{wer}: {fehlt_text}"
+liegt_ruhezone = "{beschriftung_name} is in the quiet zone of {wer}"
+
+[namen]
+leer = "empty"
+keine_ebene_ausserhalb = "no level (outside the bin)"
+keine_ebene_mulde = "no level (on a finger notch)"
+keine_ebene_fach = "no level (not entirely in a compartment)"
+keine_ebene_scoop = "no level (on a scoop)"
+griffmulde_ohne_name = "Finger notch"
+code = "Code"
+code_an = "Code at “{name}”"
+text = "Text “{inhalt}”"
+text_an = "{wer} at “{name}”"
+oberflaeche = "Surface"
+boden_mm_tief = "Floor {ebene} mm deep"
+zone = "Zone at “{name}”"
+werkzeug = "“{name}”"
+griffmulde = "Finger notch at “{name}”"
+freie_griffmulde = "free finger notch"
+oeffnung = "Opening"
+
+[beschriftung]
+liegt_ausserhalb_bins = "{wer} is outside the bin, omitted on export"
+liegt_griffmulde = "{wer} is on a finger notch, omitted on export"
+liegt_samt_ruhezone_kante = "{wer} and its quiet zone cross an edge; on export it stays entirely at the level of its center"
+liegt_kante_zeichen_fallen = "{wer} crosses an edge, {weg} of {n} characters are omitted on export"
+
+[zonen]
+schnittlinie_durchquert_tasche_nicht = "Split line at “{name}” does not cross the pocket, no effect"
+keine_gueltige_schnittlinie = "no valid split line"
+bezugspunkt_nicht_mehr_tasche = "reference point no longer in the pocket"
+selben_teil_spaeter_geaenderte = "in the same part as a zone changed later"
+zone = "Zone at “{name}”"
+ohne_wirkung = "{wer}: {texte}, no effect"
+sockel_reicht_oberkante_oberkante = "{wer}: pedestal extends above the top edge, limited to the top edge"
+tief_mm_ab_oberkante = "{wer} too deep ({tiefe_gewuenscht} mm from top edge), limited to {tiefe} mm"
+
+[mulden]
+ragt_rand_bins = "{wer} extends past the edge of the bin"
+wand_mm_mindestens_mm = "Wall at {wer} only {abstand} mm (minimum {steg} mm)"
+
+[pruefen]
+# {liste}: e.g. “Tools, Finger notches, Overhang” (table [faecher])
+faecher_verstoesse = "An insert with compartments does not build these parts: {liste}"
+hoehe_fehlt_taschentiefe_mm = "Height of “{name}” missing, pocket depth {tiefe_ohne_hoehe} mm assumed"
+tasche_mm_tief_hoehe = "Pocket “{name}” is {tiefe} mm deep, height {hoehe} leaves {platz} mm"
+tief_mm_mm_begrenzt = "{wer} too deep ({tiefe_gewuenscht} mm), limited to {tiefe} mm"
+mulde_angehoben = "{wer} raised to {tiefe} mm, would otherwise end in the color layer"
+druckbett_zu_klein = "Bin {b} × {t} mm is larger than the print bed ({name}, {breite} × {tiefe} mm)"
+
+[code.feld]
+# Fields of a Data Matrix code (checkboxes in the inspector)
+hersteller = "Manufacturer"
+artikelnummer = "Part number"
+bezeichnung = "Description"
+groesse = "Size"
+name = "Name"
+
+[platzierung]
+# Place of an insert in the drawer (planner); findings follow the name of the insert
+ueberlappung = "overlaps another insert"
+ausserhalb = "extends beyond the full cells of the area"
+wand = "touches a divider or the edge of the drawer"
+zu_hoch = "is taller than the usable height"
+fehlt = "the insert no longer exists"
+flach_profil = "flat overhang over a partial cell (choose “Base” there)"
+ausserhalb_schublade = "Outside the drawer."
+freie_felder_nehmen_keine = "Free areas do not accept inserts."
+diesem_feld_keine_ganze = "This area has no full grid cell."
+platziert = "{n} of {m} placed"
+# U: units (42 mm grid), short
+frei = "{frei} of {gesamt} U free"
+diesen_platz_gibt_nicht = "This place no longer exists."
+hoehe_mm = "{hoehe} mm"
+
+[faecher]
+neu_gleich_geteilt = "Compartments split evenly again: {x} × {y} instead of {x_alt} × {y_alt}, no more fit."
+waende_fallen_weg = { one = "{n} divider no longer fits in the interior and is removed.", other = "{n} dividers no longer fit in the interior and are removed." }
+# Reason why a dragged divider snaps here (tag in the top view, next to “1/3”)
+flucht = "Aligned"
+# Clear widths on both sides of a divider: “left 38.8 mm | right 38.8 mm”
+etikett = "{seite} {weite} mm | {seite2} {weite2} mm"
+fach_masse = "{x} × {y} mm"
+faecher_je_richtung_zwischen = "Compartments per direction between 1 and {max_faecher}, not {wert}"
+x_faecher_passen_nicht = "{x} × {y} compartments do not fit in the interior {breite} × {tiefe} mm (at least {fach_min} mm each)."
+# What a bin with compartments must not have; listed after “… does not build these parts:”
+werkzeuge = "tools"
+griffmulden = "finger notches"
+formen = "shapes"
+beschriftungen = "labels"
+sparender_boden = "filament-saving floor"
+plan_gibt_wand_nicht = "Divider {wand_id} does not exist in the plan."
+wand_traegt_beiden_seiten = "This divider carries further dividers on both sides. Remove the dividers on one side first."
+
+[anordnen]
+nichts_anzuordnen_einsatz_leer = "Nothing to arrange: the insert is empty."
+anordnen_geht_nicht_werkzeug = "Cannot arrange: a tool is missing from the library."
+keine_bessere_anordnung_gefunden = "No better arrangement found. The insert is unchanged."
+keine_anordnung_verfuegbaren_zeit = "No arrangement found in the available time. The insert is unchanged."
+keine_anordnung_gefunden_druckbett = "No arrangement found that fits the print bed. The insert is unchanged."
+werkzeuge_passen_steg_nicht = "The tools with walls do not fit in {breite} × {tiefe} units. Turn on “Automatic size” or increase the size; the insert is unchanged."
+anordnung_schon_klein_vorschlag = "The arrangement is already as small as the suggestion ({breite} × {tiefe} units). Nothing changed."
+anordnung_schon_klein_ohne_masse = "The arrangement is already as small as the suggestion. Nothing changed."
+angeordnet_x_x_einheiten = "Arranged: {breite_vorher} × {tiefe_vorher} → {breite} × {tiefe} units."
+angeordnet_x_einheiten = "Arranged in {breite} × {tiefe} units."
+# {text}: one of the messages above
+zuruecknehmen = "{text} Ctrl+Z reverts the suggestion."
+
+[sparboden]
+bin_niedrig_sparenden_boden = "The bin is too low for a filament-saving floor."
+kein_platz_sparenden_boden = "No room for a filament-saving floor: pockets, holes or dividers are too close."
+
+# Warnings while building the 3D body (preview, export); {fehler} is the geometry kernel's message
+[koerper]
+griffmulde = "Finger notch at “{name}”"
+freie_griffmulde = "Free finger notch"
+mulde_nicht_erzeugt = "Could not create {wer} ({fehler}); insert without this notch."
+rundung_liess_nicht_erzeugen = "{wer}: could not create rounding ({fehler}); edges stay sharp."
+schmaler_steg_liess_nicht = "{wer}: could not remove narrow wall ({fehler})."
+ergebnis_geometrisch_ungueltig = "Result geometrically invalid"
+formen_zonen_liessen_nicht = "Could not build shapes and zones ({fehler}); insert without shapes and zones."
+griffmulden_liessen_nicht_schneiden = "Could not cut finger notches ({fehler}); insert without finger notches."
+fase_liess_nicht_erzeugen = "Could not create chamfer ({fehler}); insert without chamfer."
+sparender_boden_liess_nicht = "Could not build filament-saving floor ({fehler}); floor stays solid."
+koerper_geometrisch_ungueltig_vor = "The body is geometrically invalid; check it in the slicer before printing."
+beschriftung_ansetzen = "Could not attach label ({fehler}); insert without label."
+beschriftung_schneiden = "Could not cut label ({fehler}); insert without label."
+# {name}: name of the opening (table [namen]: ““Pliers””, “Finger notch at “Pliers””, “free finger notch”)
+fase_begrenzt = "Chamfer ({name}) limited to {fase} mm: the wall is not deeper."
+fase_an_liess_nicht = "Could not create chamfer ({name}) ({fehler}); without chamfer."
+farbschicht_liess_nicht_bauen = "{wer}: could not build color layer ({fehler}); floor in the base color."
+zweite_farbe_liess_nicht = "Could not build second color ({fehler}); insert in one color."
+ohne_standard_gerechnet = "{fehler}; calculated without standard."
+# Farbboden als Einlage und Label separat (Block 131, S99 bis S101)
+einlage_liess_nicht = "Could not build inlay ({fehler}); bin without inlay recess."
+label_liess_nicht = "Could not build labels ({fehler}); bin without label pockets."
+einlagen_fehlen = "Inlays missing ({fehler}); the recess in the bin is cut but empty."
+
+[dreimf]
+# Names of the parts in the two-color 3MF, as shown in the slicer (Bambu Studio, PrusaSlicer)
+grundkoerper = "Body"
+farbe = "Color"
+# Errors writing the 3MF; shown after “Export failed”
+leerer_koerper = "empty body"
+# {name}: object, {teil}: part as above, {fehler}: message like leerer_koerper
+teil_fehler = "{name}, part “{teil}”: {fehler}"
+auftraege_passen_nicht = "3MF: print jobs and objects do not match"
+# {ist}: parts found, {n}: expected
+teile_anzahl = { one = "3MF: {name} has {ist} instead of {n} part", other = "3MF: {name} has {ist} instead of {n} parts" }
+
+[step]
+# Note on the right of the status bar and in the tooltip of “Export …” (brep_dienst.py)
+gesperrt_fehler = "STEP locked: the exact model could not be built ({fehler})."
+gesperrt_abweichung = "STEP locked: exact model and mesh differ in volume by {abweichung}% (allowed {grenze}%). STL and 3MF are not affected."
+
+[zapfen]
+# Zapfen an der Einlage (Block 131, S100); {nummer} zählt die Zapfen des Einsatzes ab 1
+ausserhalb = "Peg {nummer} is not fully inside a colored area within the stacking lip and is dropped."
+schrift = "Peg {nummer} lies in cut-out or recessed text or under a label pocket and cannot hold there, it is dropped."
+loch = "Peg {nummer}: the hole hits a magnet or screw hole, the peg is dropped."
+sparboden = "Peg {nummer}: the hole hits the filament-saving floor, the peg is dropped."
+boden = "Peg {nummer}: too little floor remains under the hole, the peg is dropped."
+rand = "Peg {nummer} is closer than {rand} mm to the edge of the inlay. That works, but holds less well."
+scoop = "Peg {nummer} lies on a scoop and is left out."
+
+[scoop]
+grund_hoehe = "higher than the compartment"
+grund_weite = "more than half the compartment width"
+begrenzt = "Scoop {wand} in compartment {fach}: radius limited from {gewuenscht} mm to {radius} mm, {grund}."
+entfaellt = "Scoop {wand} in compartment {fach} is left out: below {minimum} mm radius nothing remains, {grund}."
+liegt_auf = "{wer} lies on a scoop. Move the element or turn the scoop off."
+fach_fehlt = "Compartment {feld_id} does not exist in the plan."
+weg_neu_geteilt = { one = "{n} scoop is removed, its compartment no longer exists.", other = "{n} scoops are removed, their compartments no longer exist." }
+wand_unbekannt = "Unknown wall for the scoop: {wand}"
+
+[einlage]
+# Namen der Teile auf dem zweiten Bett (Block 131, S102), wie sie im Slicer stehen; {nummer} ab 1
+einlage = "Inlay {nummer}"
+label = "Label {nummer}"
+# Teil der Schrift in einer zweifarbigen Einlage (Block 135)
+schrift = "Inlay {nummer}, text"
+# Prüfung (Block 131)
+boden_duenn = "Under the inlay recess only {rest} mm remain above the base instead of {minimum} mm. Choose a thinner color layer or a taller bin."
+label_rand = "{wer}: The label pocket reaches into the stacking lip or a wall."
+# Schrift in der Einlage (Block 135, S99), Hinweise, kein Fehler
+zweifarbig = "The inlay has two colors (text in the base color) and needs a multicolor printer."
+schrift_duenn = "At {dicke} mm the inlay is too thin for recessed text (needs {minimum} mm); the text is cut out of the inlay."
+
+[faecher_elemente]
+fach_ausserhalb = "{wer} is not in a compartment and is not built."
+fach_rand = "{wer} extends beyond the compartment and is not built."
+form_boden = "{wer} only {tiefe} instead of {tiefe_gewuenscht} mm deep: no deeper, the floor is too thin. That needs a compartment floor of {boden} mm."
+form_wand = "{wer} only {hoehe} instead of {hoehe_gewuenscht} mm high: at most up to the top edge of the dividers."
+form_null = "{wer} has 0 mm and has no effect."
+form_kein_platz = "{wer}: no room in the compartment floor, not built. That needs a compartment floor of {boden} mm."
+schrift_boden = "{wer}: only {tiefe} mm deep, no deeper, the floor is too thin. The full depth needs a compartment floor of {boden} mm."
+schrift_kein_platz = "{wer}: no room in the compartment floor, not recessed. That needs a compartment floor of {boden} mm."
+label_boden = "{wer}: the label pocket needs a compartment floor of {boden} mm, the label is left out."
+label_scoop = "{wer}: the label pocket reaches onto a scoop, the label is left out."
+
+[loecher]
+schrauben_duenn = "Only {rest} mm of material remains above the screw holes. Set the floor to {boden} mm."
+schrauben_offen = "The screw holes are open at the top, there is no floor above them. Set the floor to {boden} mm."
+magnete_duenn = "Only {rest} mm of material remains above the magnet holes. Set the floor to {boden} mm."
+magnete_offen = "The magnet holes are open at the top, there is no floor above them. Set the floor to {boden} mm."

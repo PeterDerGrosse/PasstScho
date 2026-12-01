@@ -1,0 +1,134 @@
+# Español. Vorlage: ../de/druckauftrag.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Hinweise zum Drucker (drucken.py)
+[hinweis]
+einfarbig_boden = "{drucker} imprime en un solo color: sin capa de color en el fondo del hueco."
+einfarbig_schrift = "{drucker} imprime en un solo color: el texto relleno se imprime hundido."
+# Wo der Farbwechsel liegt, eingesetzt als {wo} in farbwechsel_m600 und farbwechsel_bambu
+wo_oberkante = "a la altura del borde superior"
+wo_hoehe = "a {hoehe} mm (primera capa sobre el borde superior)"
+farbwechsel_m600 = "Cambio de color M600 {wo}."
+farbwechsel_bambu = "En Bambu Studio, coloca a mano el cambio de filamento {wo}."
+keine_schrift_oben = "No hay texto en relieve en la superficie: sin cambio de color."
+lippe_zweite_farbe = "A partir del cambio de color, el labio de apilado también se imprime en el segundo color."
+schrift_grundfarbe = "El texto en relieve dentro de huecos o sobre formas queda en el color base."
+# {hoehen}: „21,2, 25,4“ (mm)
+hoehen_verschieden = "Los insertos necesitan el cambio de color a alturas distintas ({hoehen} mm); se ha guardado sin cambio de color. Imprímelos por separado y cada uno tendrá su cambio."
+# {objekte}: Namen der Objekte mit „, “
+ab_hoehe = "A partir de {hoehe} mm todo se imprime en el segundo color, también {objekte}."
+# Farbwechsel im Dialog: „„Name“: <Hinweis>“
+farbwechsel_teil = "«{name}»: {hinweis}"
+turm_verschieben = "En Bambu Studio, el bin queda en el sitio de la torre de purga. Mueve allí el bin o la torre, u organiza de nuevo (tecla A)."
+turm_verschieben_teile = "En Bambu Studio, las piezas quedan en el sitio de la torre de purga. Mueve allí las piezas o la torre, u organiza de nuevo (tecla A)."
+turm_kein_platz = "No hay sitio para la torre de purga junto al bin. En Bambu Studio, haz la torre más estrecha o divide el bin."
+turm_kein_platz_teile = "No hay sitio para la torre de purga junto a las piezas. En Bambu Studio, haz la torre más estrecha o reparte las piezas en varias placas."
+
+# Druckbett (drucken.py)
+[bett]
+# {drucker}: Name mit Druckbett, aus bett.drucker
+drucker = "{name} ({breite} × {tiefe} mm)"
+teilen_links = "divide por la línea de cuadrícula tras {k} de {n} unidades desde la izquierda ({k} + {rest})"
+teilen_vorne = "divide por la línea de cuadrícula tras {k} de {n} unidades desde delante ({k} + {rest})"
+passt_nicht = "«{name}» ({breite} × {tiefe} mm) no cabe en la cama de impresión {drucker}."
+# {vorschlag}: teilen_links oder teilen_vorne
+vorschlag = " Sugerencia: en el slicer, {vorschlag}; ahí no hay ningún hueco."
+kein_vorschlag = " No hay ninguna línea de cuadrícula sin hueco que permita que ambas partes quepan en la cama; divide a mano en el slicer."
+trotzdem = " El archivo se guarda de todos modos."
+# K1, K2 …: Nummern der Kacheln
+kachel_passt_nicht = "La pieza {kachel} no cabe en la cama de impresión {drucker}."
+kacheln_passen_nicht = "Las piezas {kacheln} no caben en la cama de impresión {drucker}."
+
+# Schnelldruck (drucken.py)
+[schnelldruck]
+keine_kachel_hier = "En este punto no hay ninguna pieza de la baseplate."
+keine_grundplatte = "El cajón no tiene baseplate."
+gedruckt_wird = "se imprime P{nummer}"
+alle = "se imprimen todas"
+# {welche}: gedruckt_wird oder alle
+geschnitten = { one = "Baseplate dividida para {drucker}: {n} pieza, {welche}.", other = "Baseplate dividida para {drucker}: {n} piezas, {welche}." }
+# Name eines Objekts in der 3MF (im Slicer sichtbar); {einheiten}: „2 × 3“ (wird im ganzen Namen zu „2x3“)
+objekt_kachel = "{name} pieza P{nummer} {einheiten}"
+# Name aus mehreren Teilen: „Ratsche und 2 weitere“ (auch im Dateinamen)
+und_weitere = { one = "{name} y {n} más", other = "{name} y {n} más" }
+nichts = "Nada que imprimir."
+
+# Slicer (drucken.py)
+[slicer]
+fehlt = "No se encontró {slicer} para «{drucker}»{wo}. Indica la ruta en Opciones › Impresora (engranaje arriba a la derecha)."
+startet_nicht = "No se pudo iniciar {slicer}: {fehler}"
+ordner_fehler = "No se pudo abrir la carpeta: {fehler}"
+geoeffnet = "Abierto en {slicer}."
+
+# Einlagen und Labels in eigener Datei <name>_einlagen.<format> (drucken.py, S102, Block 131)
+[einlagen]
+# {teile}: teile; {dateien}: Dateinamen mit „, “
+geschrieben = "Incrustaciones y etiquetas ({teile}) en un archivo aparte: {dateien}"
+teile = { one = "{n} pieza", other = "{n} piezas" }
+# einfarbiger Drucker; {hinweis}: druckauftrag.hinweis.farbwechsel_m600 bzw. farbwechsel_bambu
+labels_farbwechsel = "Etiquetas: {hinweis}"
+# einfarbiger Drucker, Einlagen und Labels in einer Datei: ein Farbwechsel gilt für die ganze Platte
+einfarbig_gemischt = "Las incrustaciones se imprimen antes del cambio de color, es decir, en el color de las placas de etiqueta. Para incrustaciones en el color del texto, imprime incrustaciones y etiquetas por separado."
+# zweifarbiger Drucker mit PrusaSlicer: das Filament je Teil steht nur für Bambu Studio in der Datei
+prusa_extruder = "En PrusaSlicer, asigna las incrustaciones y el texto de las etiquetas al segundo extrusor."
+# Block 135: zweifarbige Einlage (Schrift in der Grundfarbe, Einlage in der zweiten)
+prusa_extruder_schrift = "En PrusaSlicer, asigna las incrustaciones y el texto de las etiquetas al segundo extrusor, y el texto de las incrustaciones al primero."
+prusa_extruder_schrift_ohne_label = "En PrusaSlicer, asigna las incrustaciones al segundo extrusor y el texto de las incrustaciones al primero."
+prusa_extruder_ohne_label = "En PrusaSlicer, asigna las incrustaciones al segundo extrusor."
+zweifarbig_einfarbig = "La incrustación es bicolor y necesita una impresora multicolor; {drucker} imprime en un color. Imprime el archivo de incrustaciones en una impresora multicolor o elige «hundido»."
+# {breite}, {tiefe}: Rahmen aller Teile in mm; {drucker}: druckauftrag.bett.drucker
+zu_gross = "Las incrustaciones y etiquetas ocupan {breite} × {tiefe} mm y no caben en {drucker}. Repártelas en varias placas en el slicer."
+# {name}: Einsatz oder Datei; der Bin ist trotzdem geschrieben
+fehler = "{name}: incrustaciones y etiquetas no escritas: {fehler}"
+
+# Dialog „Drucken“ (gui_drucken.py)
+[dialog]
+titel = "Imprimir"
+eins = "Guardar «{name}» como 3MF y abrirlo en el slicer"
+mehrere = { one = "Guardar {n} objeto en un 3MF y abrirlo en el slicer", other = "Guardar {n} objetos separados en un 3MF y abrirlo en el slicer" }
+drucker_zugang = "Impresora"
+hinweise_zugang = "Notas de impresión"
+ablage = "Almacenamiento: {pfad}"
+# Knöpfe
+drucken = "Imprimir"
+abbrechen = "Cancelar"
+
+# Meldungen in der Statuszeile (gui_drucken.py)
+[meldung]
+nichts_gewaehlt = "No hay nada seleccionado para imprimir."
+nicht_gedruckt = "No impreso: {fehler}"
+objekte = { one = "{n} objeto", other = "{n} objetos" }
+geschrieben = "{datei} guardado ({objekte}, {drucker})."
+
+# Stückliste und Druckauftrag (gui_druckauftrag.py)
+[stueckliste]
+titel = "Lista de materiales {titel}"
+zugang = "Lista de materiales"
+# Knopf
+auftrag = "Crear trabajo de impresión…"
+auftrag_tipp = "Guardar piezas, insertos y lista de materiales en una carpeta (S54)"
+schliessen = "Cerrar"
+
+[auftrag]
+titel = "Crear trabajo de impresión"
+drucker_frage = "Impresora (cama de impresión de las piezas, colores de los insertos):"
+format_frage = "Formato de piezas e insertos (3MF: insertos bicolores con dos cuerpos):"
+ordner_titel = "Carpeta para el trabajo de impresión"
+gerechnet = "Calculando el trabajo de impresión…"
+abbrechen = "Cancelar"
+# {was}: Teil aus der Stückliste („Werkstatt-S1-2: Kachel 1 von 4“)
+schritt = "{was} ({i} de {n})…"
+stueckliste = "Guardando la lista de materiales…"
+fehlgeschlagen = "Error en el trabajo de impresión: {fehler}"
+
+[ergebnis]
+titel = "Trabajo de impresión guardado"
+dateien_zugang = "Archivos del trabajo de impresión"
+# Knopf je Datei
+slicer = "Abrir en el slicer"
+slicer_tipp = "Abrir {datei} en {slicer} ({drucker})"
+ordner = "Abrir carpeta"
+ordner_tipp = "Abrir {ordner} en el Explorador"
+schliessen = "Cerrar"
+kein_drucker = "No hay ninguna impresora seleccionada."
+ordner_geoeffnet = "{ordner} abierto."

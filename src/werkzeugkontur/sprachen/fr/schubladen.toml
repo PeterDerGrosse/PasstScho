@@ -1,0 +1,201 @@
+# Français. Vorlage: ../de/schubladen.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Ort, Schrank und Schublade sind die drei Ebenen des Baums (Ort › Schrank › Schublade); „Innenmaß“ ist das
+# nutzbare Innenmaß der Schublade in mm. Französisch: Lieu › Armoire › Tiroir, Dimensions intérieures.
+
+# Schubladen-Modell (schubladen.py): Sätze für den Nutzer, auch Hinweise beim Einlesen der Dateien
+[fehler]
+# {feld}: Name des Felds aus [feld], {wert}: der falsche Wert so, wie er in der Datei steht
+ganzzahl = "{feld} : un nombre entier à partir de 1 est attendu, pas {wert}"
+innenmass_zahl = "Dimension intérieure {feld} : un nombre à partir de 0 est attendu, pas {wert}"
+eintrag_kein_objekt = "L'entrée de liste n'est pas un objet"
+eintrag_ohne_kennung = "Entrée de liste sans identifiant"
+innenmass_kein_objekt = "Les dimensions intérieures ne sont pas un objet"
+schublade_kein_objekt = "Le tiroir n'est pas un objet"
+format_neuer = "Le tiroir au format {format} est plus récent que ce programme (format {programm})"
+ohne_ort = "Tiroir sans lieu"
+# {name}: Schlüssel in der Datei (einsaetze, werkzeuge)
+keine_liste = "{name} n'est pas une liste"
+ort_leer = "Le lieu ne peut pas être vide."
+# {schublade}: „Werkstatt › Schrank 2 › Schublade 3“
+gibt_es_schon = "{schublade} existe déjà."
+gibt_es_nicht_mehr = "Ce tiroir n'existe plus."
+ort_fehlt = "Le lieu « {ort} » n'existe pas."
+schrank_fehlt = "L'armoire {schrank} n'existe pas dans « {ort} »."
+
+# Feldnamen in den Fehlermeldungen oben
+[feld]
+anzahl = "Nombre"
+schrank = "Armoire"
+nummer = "Numéro"
+breite = "Largeur"
+tiefe = "Profondeur"
+hoehe = "Hauteur"
+
+[hinweis]
+# {datei}, {andere}: Dateinamen
+gleicher_platz = "{datei} et {andere} ont le même emplacement ({ort}, armoire {schrank}, tiroir {nummer}). Renumérotez-en un."
+# {hoehe}, {grenze}: Zahlen in mm
+zu_hoch = "L'insert « {name} » fait {hoehe} mm de haut, la hauteur utile est de {grenze} mm."
+
+# Teile von „Werkstatt › Schrank 2 (Rollwagen) › Schublade 3“
+[anzeige]
+schrank = "Armoire {nr}"
+schrank_bemerkung = "Armoire {nr} ({bemerkung})"
+schublade = "Tiroir {nr}"
+schublade_bemerkung = "Tiroir {nr} ({bemerkung})"
+# Fundort mit Anzahl, z. B. „Werkstatt › Schrank 2 › Schublade 3 (2×)“; nur bei mehr als einem
+fundort_anzahl = "{fundort} ({anzahl}×)"
+
+# Innenmaß kurz, z. B. „B 400 × T 300 × H 50 mm“ (fr: L = largeur, P = profondeur, H = hauteur)
+[innenmass]
+breite = "L {wert}"
+tiefe = "P {wert}"
+hoehe = "H {wert}"
+masse = "{masse} mm"
+
+# Reiter Schubladen (gui_schubladen.py)
+[vorgabe]
+# Ort einer neuen Schublade, wenn es noch keinen gibt (danach Inhalt des Nutzers)
+ort = "Atelier"
+
+[aktion]
+# Knöpfe der Leiste und Einträge im Rechtsklickmenü
+neu = "Nouveau tiroir"
+neu_tipp = "Créer un tiroir sous le prochain numéro libre"
+# Knopf oben rechts in der Zeile der Unterreiter
+neu_knopf = "+ Nouveau tiroir"
+duplizieren = "Dupliquer"
+duplizieren_tipp = "Créer un tiroir au même contenu sous le prochain numéro libre"
+stueckliste = "Nomenclature"
+stueckliste_tipp = "Nomenclature du tiroir, de l'armoire ou du lieu (S53)"
+planen = "Planifier"
+planen_tipp = "Planifier le tiroir dans la section Tiroir (aussi double-clic)"
+drucken = "Imprimer…"
+drucken_tipp = "Ouvrir la plaque de base en 3MF dans le slicer, un objet par tuile (impression rapide)"
+drucken_gesperrt = "Le tiroir n'a pas de dimensions intérieures, donc pas de plaque de base : saisir largeur et profondeur"
+loeschen = "Supprimer…"
+loeschen_tipp = "Supprimer le tiroir ; inserts et outils restent. Annuler avec Ctrl+Z."
+# Rechtsklick auf eine Zeile der Inhaltsliste
+einsatz_zeigen = "Afficher l'insert"
+
+[suche]
+platzhalter = "Rechercher : lieu, armoire, remarque, inserts et leurs outils"
+tipp = "Plusieurs mots, tous doivent correspondre : tiroir, armoire, insert ou outil"
+zugang = "Recherche dans les tiroirs"
+
+[liste]
+zugang = "Tiroirs"
+leer = "Aucun tiroir pour l'instant.\n\n« Nouveau tiroir » crée le premier. Le lieu, l'armoire et le numéro se modifient ensuite à droite."
+kein_treffer = "Aucun tiroir ne correspond à la recherche."
+# Hinweis über dem Baum zu Dateien im Ordner Einsätze
+einsaetze_hinweis = "Inserts : {hinweis}"
+# Statuszeile rechts
+anzahl = { one = "{n} tiroir", other = "{n} tiroirs" }
+# {gezeigt} von {gesamt}: „2 von 5 Schubladen“, {gesamt} ist der Text aus `anzahl`
+gefiltert = "{gezeigt} sur {gesamt}"
+# {anzahl}: Text oben, {ordner}: Name des Ordners
+mit_ordner = "{anzahl} · Dossier {ordner}"
+
+# Zeile einer Schublade im Baum: „Schublade 3 (Bemerkung)  ·  2 Einsätze  ·  Tags: rot, blau“
+[baum]
+einsaetze = { one = "{n} insert", other = "{n} inserts" }
+tags = "Tags : {tags}"
+
+[detail]
+titel = "Tiroirs"
+leer = "Cliquez à gauche sur un lieu, une armoire ou un tiroir."
+ort = "Lieu"
+ort_zugang = "Nom du lieu"
+ort_tipp = "Renommer vaut pour tous les tiroirs du lieu ; s'il existe déjà, les armoires s'y ajoutent"
+# {schraenke}, {schubladen}: Texte aus [detail.zahl]
+ortsinfo = "{schraenke}, {schubladen}. Un nouveau nom s'applique à tous les tiroirs de ce lieu."
+schrank_ort_zugang = "Lieu de l'armoire"
+schrank_ort_tipp = "Déplacer l'armoire et ses tiroirs vers un autre lieu"
+schrank_nummer_zugang = "Numéro de l'armoire"
+schrank_nummer_tipp = "Renuméroter modifie tous les tiroirs de l'armoire en une étape"
+schrank_bemerkung_zugang = "Remarque sur l'armoire"
+schrank_bemerkung_platzhalter = "par exemple servante d'atelier"
+nummer = "Numéro"
+bemerkung = "Remarque"
+schrankinfo = { one = "{n} tiroir. Le lieu et le numéro modifient tous les tiroirs de l'armoire en une étape.", other = "{n} tiroirs. Le lieu et le numéro modifient tous les tiroirs de l'armoire en une étape." }
+# Titel eines Schranks: „Werkstatt › Schrank 2“
+schrank_titel = "{ort} › {schrank}"
+feld_ort_tipp = "Choisissez un lieu ou saisissez-en un nouveau, par exemple Atelier ou Cave"
+schrank = "Armoire"
+nummer_tipp = "Comptez les tiroirs de haut en bas, celui du haut est le 1"
+# kurze Zeile unter Schrank und Nummer
+nummer_hinweis = "compter de haut en bas"
+nummer_hinweis_tipp = "Numéro : comptez les tiroirs de haut en bas, celui du haut est le 1"
+innenmass = "Dimensions intérieures en mm (0 = vide)"
+breite = "Largeur"
+tiefe = "Profondeur"
+# lang im Tooltip, kurz („Höhe“) als Beschriftung über dem Feld
+hoehe_lang = "hauteur utile"
+hoehe = "Hauteur"
+# Text im Zahlenfeld bei 0
+mass_leer = "vide"
+mass_zugang = "Dimension intérieure {mass}"
+mass_tipp = "Dimension intérieure {mass} en mm, 0 signifie vide"
+hoehe_tipp = "Dimension intérieure {mass} en mm, 0 signifie vide ; avertit si un insert est plus haut"
+plan_zugang = "Aperçu du plan"
+plan_tipp = "Plan du tiroir ; « Planifier » ou un double-clic sur le tiroir l'ouvre"
+plan_ohne_mass = "Sans dimensions intérieures, pas d'aperçu. Saisissez la largeur et la profondeur, puis « Planifier »."
+bemerkung_platzhalter = "Texte libre sur le tiroir"
+tags = "Tags"
+tags_tipp = "Mots-clés libres pour filtrer et rechercher. Annuler avec Ctrl+Z."
+tag_feld_tipp = "Choisissez un tag ou saisissez-en un nouveau, Entrée l'ajoute."
+inhalt = "Contenu (du planificateur)"
+inhalt_zugang = "Contenu du tiroir"
+inhalt_tipp = "Lecture seule. Un clic sur un insert l'affiche dans l'onglet Inserts."
+inhalt_leer = "Définissez le contenu dans le planificateur (« Planifier » en haut à droite)."
+# Zeile der Inhaltsliste: „2 × Bin 2×1“
+inhalt_zeile = "{anzahl} × {text}"
+# Einsatz, den es im Ordner nicht mehr gibt: „<Kennung> – fehlt“
+inhalt_fehlt = "{kennung} – absent"
+inhalt_nicht_platziert = "{text} · non placé"
+einsatz_fehlt = "Insert {kennung} absent"
+
+[detail.zahl]
+schraenke = { one = "{n} armoire", other = "{n} armoires" }
+schubladen = { one = "{n} tiroir", other = "{n} tiroirs" }
+
+[meldung]
+einsatz_weg = "L'insert {kennung} n'existe plus."
+auswahl_fehlt = "Choisissez à gauche un tiroir, une armoire ou un lieu."
+# {probleme}: weitere Gründe aus der Stückliste (darf leer sein)
+nichts_zu_drucken = "Rien à imprimer : pas de plaque de base ni d'inserts. {probleme}"
+schublade_waehlen = "Choisissez un tiroir à gauche."
+kein_innenmass = "Le tiroir n'a pas de dimensions intérieures, donc pas de plaque de base."
+drucken_nur_hauptfenster = "L'impression n'est possible que dans la fenêtre principale."
+# {name}: Name des Schritts aus [schritt]
+ging_nicht = "{name} impossible : {fehler}"
+rueckgaengig = "Annulé : {name}."
+wiederholt = "Rétabli : {name}."
+nichts_rueckgaengig = "Rien à annuler."
+nichts_wiederholen = "Rien à rétablir."
+angelegt = "{schublade} créé. Annuler avec Ctrl+Z."
+geloescht = "{schublade} supprimé. Annuler avec Ctrl+Z."
+platz = "Maintenant {schublade}. Annuler avec Ctrl+Z."
+tags = "Tags : {tags}. Annuler avec Ctrl+Z."
+tags_keine = "Tags : aucun. Annuler avec Ctrl+Z."
+ort_umbenannt = { one = "Le lieu s'appelle maintenant « {ort} » ({n} tiroir). Annuler avec Ctrl+Z.", other = "Le lieu s'appelle maintenant « {ort} » ({n} tiroirs). Annuler avec Ctrl+Z." }
+schrank_verschoben = "Maintenant {ort} › Armoire {nr}. Annuler avec Ctrl+Z."
+
+# Namen der Schritte im Verlauf (erscheinen in „Rückgängig: …“)
+[schritt]
+neu = "Nouveau tiroir"
+duplizieren = "Dupliquer"
+loeschen = "Supprimer"
+platz = "Emplacement"
+bemerkung = "Remarque"
+tags = "Tags"
+innenmass = "Dimensions intérieures"
+ort_umbenennen = "Renommer le lieu"
+schrank_umnummerieren = "Renuméroter l'armoire"
+schrankbemerkung = "Remarque sur l'armoire"
+
+# Objekt im 3MF für „Drucken …“ (auch Name im Slicer): „Werkstatt-2-3 Grundplatte“
+[druckteil]
+grundplatte = "{praefix} Plaque de base"

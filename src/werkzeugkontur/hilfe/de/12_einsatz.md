@@ -1,0 +1,395 @@
+# Einsatz
+
+Im Bereich „Einsatz“ (<kbd>Strg</kbd>+<kbd>3</kbd>) ordnest du Werkzeuge aus der Bibliothek in einem Gridfinity-Bin an. Jedes Werkzeug bekommt eine Tasche in seiner Form. Dazu kommen Griffmulden, Formen ohne Foto, Beschriftungen und auf Wunsch ein farbiger Taschenboden. Heraus kommt ein Druckteil als STL, 3MF oder STEP.
+
+Aufbau der Seite: Die Aktionsleiste hat links „Neu“, „Öffnen …“, „Speichern“, „Importieren …“ und „Standard-Bin …“, rechts den Schalter „3D-Vorschau anzeigen“, „Drucken …“ und die Hauptaktion „Exportieren …“. Links steht die „BIBLIOTHEK“ mit allen Werkzeugen, in der Mitte die Draufsicht mit der Zeichenleiste, daneben die 3D-Vorschau. Der Inspektor rechts hat zwei Reiter: „Einsatz“ mit den Einstellungen des ganzen Bins und „Auswahl“ mit den Feldern des gewählten Elements. Wählst du etwas aus, springt er auf „Auswahl“, ein Klick ins Leere führt zurück.
+
+![Leerer Einsatz](bild:einsatz_leer)
+
+Bleibt die Maus eine Sekunde auf einer Zeile des Inspektors oder einem Knopf der Zeichenleiste, erscheint eine Hilfe-Karte mit Titel, einem Satz und einer kleinen Grafik. <kbd>F1</kbd> springt von dort zum passenden Abschnitt unten.
+
+## Typischer Ablauf {#einsatz_ablauf}
+
+1. „Neu“ beginnt einen leeren Einsatz.
+2. Werkzeuge aus der Liste links auf die Draufsicht ziehen oder doppelklicken. Fehlt die Höhe eines Werkzeugs, fragt das Programm danach und speichert sie in der Bibliothek.
+3. Mit „Größe automatisch“ wählt PasstScho die kleinste passende Größe. „Anordnen“ legt mehrere Werkzeuge platzsparend.
+4. Griffmulden setzen (<kbd>G</kbd>), bei Bedarf Texte (<kbd>T</kbd>) oder Codes (<kbd>D</kbd>).
+5. Unter „Taschen“ Offset, Fase und Mindeststeg prüfen.
+6. „Speichern“ (<kbd>Strg</kbd>+<kbd>S</kbd>), dann „Drucken …“ oder „Exportieren …“.
+
+![Einsatz mit der Abisolierzange](bild:einsatz_zange)
+
+## Werkzeuge in der Draufsicht {#einsatz_werkzeuge}
+
+Die Draufsicht zeichnet die Werkzeugkontur orange und den Ausschnitt mit Offset grün; bei Offset 0 ist auch die Werkzeugkontur grün. Unter jeder Kontur liegt halbtransparent das Foto des Werkzeugs. <kbd>B</kbd> blendet die Fotos ein und aus, der Regler „Fotos“ in der Gruppe „Anzeige“ stellt die Deckkraft ein. Eine Legende unten links nennt die Farben.
+
+Ein gewähltes Werkzeug verschiebst du mit der Maus oder den Pfeiltasten: 1 mm je Druck, mit <kbd>Umschalt</kbd> 0,1 mm. Oben hat es einen runden Drehgriff: Ziehen dreht es um seine Mitte in ganzen Grad und rastet an 5°-Vielfachen ein, mit <kbd>Umschalt</kbd> ohne Rasten. <kbd>Strg</kbd>+<kbd>D</kbd> dupliziert, <kbd>Entf</kbd> entfernt.
+
+Taschen, die den Mindeststeg unterschreiten oder aus dem Bin ragen, werden rot, schon während des Ziehens und auch in der 3D-Vorschau. Ein Schild am Werkzeug und die Statuszeile nennen das Problem. Verboten ist es nicht; vor dem Export fragt das Programm nach.
+
+Ändert sich ein Werkzeug in der Bibliothek, etwa durch ein neues Foto, fragt der Einsatz beim Öffnen, ob er den neuen Stand übernehmen soll. Werkzeuge mit altem Stand tragen „(alter Stand)“; Rechtsklick, „Stand der Bibliothek übernehmen“ holt den neuen.
+
+## Reiter „Einsatz“ {#einsatz_reiter}
+
+Der Reiter „Einsatz“ hat die Gruppen „Größe und Höhe“, „Fuß“, „Taschen“, „Überstand und Unterseite“, „Fächer“, „Anzeige“, „Beschriftung“ und „Werkzeuge im Einsatz“. Jede Gruppe lässt sich einklappen und zeigt dann eine Kurzfassung im Kopf.
+
+## Größe und Höhe {#einsatz_groesse}
+
+„Größe“ ist Breite × Tiefe in Einheiten, je 1 bis 20. Mit „automatisch“ (Standard) wählt das Programm nach jeder Änderung an den Werkzeugen die kleinste Größe und rückt die Werkzeuge mittig. Beim Verschieben bleiben sie, wo du sie hingezogen hast, solange sie in den Bin passen. Ein Maß von Hand schaltet die Automatik aus.
+
+„Höhe“ zählt in 7-mm-Einheiten. „automatisch“ nimmt die kleinste Höhe, in der die tiefste Tasche samt Boden Platz hat. Bei fester Höhe meldet die Prüfung zu tiefe Taschen.
+
+Die Kopfzeile der 3D-Vorschau nennt Größe, Außenmaß und Druckhöhe.
+
+### Anordnen {#anordnen}
+
+{{karte:anordnen}}
+
+Mit „automatisch“ bei der Größe sucht „Anordnen“ die kleinste Größe, sonst ordnet es in die eingestellte. Der Mindeststeg bleibt zwischen allen Taschen. Griffmulden, Formen und Texte an einem Werkzeug wandern mit.
+
+Findet das Programm nichts Besseres, sagt die Statuszeile „Keine bessere Anordnung gefunden. Der Einsatz bleibt, wie er war.“ Passen die Werkzeuge bei fester Größe nicht hinein, rät sie, „Größe automatisch“ einzuschalten oder die Größe zu erhöhen.
+
+### Stapellippe {#lippe}
+
+{{karte:lippe}}
+
+Die Lippe ist 4,4 mm hoch und läuft bei einem Überstand bis an dessen Außenrand. Ohne Lippe ist der Bin oben flach. Das spart etwas Höhe und Material, und erhabene Schrift auf der Oberfläche zählt dann zur Gesamthöhe. In einer Schublade mit wenig Höhe kann das den Ausschlag geben.
+
+Einlagen werden auf die lichte Öffnung der Lippe gekürzt, damit sie sich von oben einlegen lassen, siehe [Farbiger Boden](#zweifarbig).
+
+## Fuß {#einsatz_fuss}
+
+Der Fuß ist das Profil unter dem Bin, das in die Grundplatte greift. Neue Einsätze haben keine Magnetlöcher; ältere Dateien ohne Angabe lesen sich weiter mit Magneten.
+
+### Magnetlöcher {#magnete}
+
+{{karte:magnete}}
+
+Standard sind Ø 6,5 mm und 2,4 mm Tiefe, passend für Scheibenmagnete 6 × 2 mm. Erlaubt sind Ø 1 bis 20 mm und 0,2 bis 10 mm Tiefe. Die Grundplatte braucht dann die Variante „mit Magnetlöchern“, siehe [Grundplatte](14_grundplatte.md#grundplatte_variante).
+
+> **Erfahrungswert:** Die Magnete hält meist ein Tropfen Kleber.
+
+Magnet- und Schraublöcher vertragen sich nicht mit Zapfen und sparendem Boden an derselben Stelle. Was dabei wegfällt, steht unter [Zapfen](#zapfen).
+
+### Schraublöcher {#schrauben}
+
+{{karte:schrauben}}
+
+Standard sind Ø 3 mm und 6 mm Tiefe. Erlaubt sind Ø 1 bis 10 mm und 0,5 bis 20 mm Tiefe. Zum Festschrauben braucht die Grundplatte die Variante „mit Schraubensenkungen“.
+
+### Lochmuster {#lochmuster}
+
+{{karte:lochmuster}}
+
+„vier je Einheit“ ist die übliche Gridfinity-Art. „nur Ecken des Bins“ spart bei großen Bins Magnete: Ein 4 × 3-Bin braucht dann vier statt 48. Die Auswahl ist grau, solange weder Magnet- noch Schraublöcher an sind.
+
+## Taschen {#einsatz_taschen}
+
+Die Gruppe „Taschen“ gilt für alle Taschen des Einsatzes. „Taschentiefe“ ist Standard „Höhe + 1 mm“, also die Höhe des Werkzeugs aus der Bibliothek plus 1 mm, damit es etwas versenkt liegt. Tiefe und Offset lassen sich je Werkzeug im Reiter „Auswahl“ überschreiben; eigene Werte stehen in der Liste „Werkzeuge im Einsatz“ fett und blau, „Auf Standard“ setzt sie zurück.
+
+### Boden {#boden}
+
+{{karte:boden}}
+
+Standard sind 2 mm, erlaubt 0,4 bis 20 mm. Mehr Boden macht den Bin steifer und schwerer.
+
+„sparen“ höhlt den Körper je Einheit von unten aus, mit Abstand zu Taschen und Löchern. Daneben steht das gesparte Volumen, etwa „sparen (etwa 12 cm³)“. Die 3D-Vorschau zeigt die Hohlräume nicht, STL, 3MF und STEP enthalten sie. Ist der Bin zu niedrig oder liegen Taschen zu dicht, steht dort „sparen (kein Platz)“.
+
+### Offset {#offset}
+
+{{karte:offset}}
+
+Standard ist 1 mm je Seite, erlaubt 0 bis 5 mm.
+
+![Offset rundum zwischen Werkzeug und Taschenwand, Draufsicht](bild:offset)
+
+> **Erfahrungswert:** Bei glatten Werkzeugen aus Metall reichen meist 0,5 bis 1 mm. Weiche Griffe oder ein ungenaues Foto brauchen mehr. Probier im Zweifel einen kleinen Testdruck oder das [PDF 1:1](15_export_drucken.md#export_pdf) zum Auflegen.
+
+Je Werkzeug änderst du den Offset im Reiter „Auswahl“ unter „Tasche dieses Werkzeugs“.
+
+### Fase {#fase}
+
+{{karte:fase}}
+
+Standard sind 0,5 mm, erlaubt 0 bis 3 mm, im Winkel von 45°. 0 heißt keine Fase. Je Öffnung lässt sich ein eigener Wert setzen: Kante in der Draufsicht oder der 3D-Vorschau anklicken, <kbd>Strg</kbd> wählt mehrere. Der Reiter „Auswahl“ zeigt dann „Fase der Öffnung“, „Auf Standard“ verwirft den eigenen Wert. Im Rechtsklickmenü einer Kante stehen „Fase …“ und „Fase auf Standard“.
+
+Ist die Wand flacher als die Fase, begrenzt das Programm die Fase und sagt es in der Prüfung.
+
+### Mindeststeg {#steg}
+
+{{karte:steg}}
+
+Standard sind 2 mm, erlaubt 0 bis 10 mm.
+
+> **Erfahrungswert:** Unter etwa 1,2 mm werden Stege beim Druck dünn und brechen leicht. Das hängt von Düse und Material ab.
+
+Der Mindeststeg gilt auch beim Anordnen und beim Rasten: Zwei Taschen rasten im Abstand des Stegs aneinander, nicht auf Berührung.
+
+### Farbiger Boden {#zweifarbig}
+
+{{karte:zweifarbig}}
+
+Die Auswahl hat drei Stufen:
+
+- „aus“: kein farbiger Boden.
+- „mitgedruckt“: Die zweite Düse druckt die Farbschicht im Bin. Das geht nur mit einem zweifarbigen Standarddrucker; bei einfarbigem ist die Stufe gesperrt, der Grund steht am Eintrag.
+- „als Einlage“: Die Farbschicht wird ein eigenes Teil. Der Bin bekommt dort eine Vertiefung in Schichtdicke, die Einlage druckst du separat und legst sie ein. Das geht mit jedem Drucker.
+
+„Farbschicht“ ist die Dicke, 0,2 bis 3 mm, Standard 0,6 mm. Die Schicht liegt in den Böden der Werkzeugtaschen samt ihren Zonen. Griffmulden bleiben in der Grundfarbe. Eine Form bekommt die Farbschicht nur, wenn in ihren Eigenschaften das Kästchen „Farbiger Boden“ angehakt ist, etwa der Kreis für eine Stecknuss.
+
+Die Einstellung gilt für alle Einsätze, dieselbe steht in den [Optionen](16_optionen.md#optionen_einsatz) und im Dialog „Standard-Bin“.
+
+Zu den Einlagen:
+
+- Bereiche, die sich berühren, bilden ein Teil. Liegen farbige Bereiche auf verschiedenen Bodenhöhen, etwa durch Zonen oder tiefere Formen, bekommt jede Höhe eine eigene flache Einlage.
+- Gedruckt wird die Einlage umgedreht, mit der Sichtseite auf dem Bett.
+- Kleine Reste, in die kein Kreis von 2 mm passt, bleiben in der Grundfarbe.
+- Texte und Codes im farbigen Boden kommen in die Einlage. Bei „zweifarbig gefüllt“ wird die Einlage zweifarbig: Die Schrift steht in der Grundfarbe bündig darin, das braucht einen Drucker mit zwei Farben. Bei „vertieft“ ist die Schrift von der Sichtseite in die Einlage vertieft, höchstens Farbschicht − 0,2 mm. Ist die Farbschicht dünner als 0,4 mm, wird die Schrift ausgespart. Erhabene Schrift wird wie bisher ausgespart.
+- Als STL oder STEP ist eine zweifarbige Einlage einfarbig, die Schrift darin vertieft.
+- Export und Drucken schreiben Einlagen in eine zweite Datei, siehe [Einlagen und Labels](15_export_drucken.md#export_einlagen).
+
+### Spiel {#spiel}
+
+{{karte:spiel}}
+
+Das Spiel gilt je Seite: 0 bis 0,5 mm, Standard 0,1 mm. Die Bohrung für einen Zapfen ist Ø 2 mm plus zweimal das Spiel. Frei ist das Feld nur bei „als Einlage“ oder „Label separat“, sonst grau.
+
+> **Erfahrungswert:** Klemmt die Einlage nach dem ersten Druck, probier 0,15 oder 0,2 mm. Fällt sie heraus, hilft weniger Spiel oder ein Zapfen.
+
+## Überstand und Unterseite {#einsatz_ueberstand}
+
+### Überstand {#ueberstand}
+
+{{karte:ueberstand}}
+
+Der Überstand ist je Seite 0 bis 41 mm, also weniger als eine Einheit; mehr wäre ein größerer Bin. Gedacht ist er für Schubladen, deren Rand nicht in ganzen Einheiten aufgeht: Der Einsatz füllt dann den Rest neben dem Raster aus.
+
+Unter jedem Überstand wählst du die „Unterseite“:
+
+- „Fuß“ (Standard) setzt das Fußmuster im Raster fort und schneidet es 0,25 mm vor dem Rand gerade ab. So sitzt der Einsatz in einer Teilzelle der Grundplatte.
+- „flach“ endet auf Höhe der Grundplatte, etwa über einem freien Feld. Beim Druck braucht das Stützen.
+
+Über dem Fuß ist der Überstand voll, Taschen haben darin die volle Tiefe. Im Planer schlägt „Überstand vorschlagen …“ den passenden Wert vor, siehe [Schublade](13_schublade.md#schublade_ueberstand). Exportdateien tragen „_Ueberstand“ im Namen.
+
+## Fächer und Standard-Bin {#einsatz_faecher}
+
+„Standard-Bin …“ in der Aktionsleiste legt einen neuen Bin an. Der Dialog fragt die Art, Größe (1 bis 20 Einheiten), Höhe, Fächer, Stapellippe, Löcher, Überstand und „Farbiger Boden“.
+
+- Art „Fächer“: ein hohler Bin mit Trennwänden, etwa für Schrauben oder Kleinteile. Er nimmt keine Werkzeuge und Griffmulden auf, wohl aber Formen, Texte, Codes und Zapfen, siehe [Formen, Texte und Codes im Fach](#form_hoehe).
+- Art „voll“: ein massiver Einsatz mit fester Größe und Höhe. In ihn setzt du Werkzeuge aus der Bibliothek, Formen und Raster, etwa Löcher für Bits.
+
+Bei einem Bin mit Fächern zeigt die Draufsicht die Trennwände und in jedem Fach sein lichtes Maß. Ein Klick wählt eine Wand samt den fluchtenden Stücken, <kbd>Strg</kbd>+Klick nur das angeklickte Stück. Ziehen verschiebt die Wand; sie rastet auf gleiche Teilung und auf die Flucht anderer Wände, mit <kbd>Alt</kbd> frei in ganzen mm. Ein Doppelklick oder „Lage der Wand …“ fragt die lichte Weite. <kbd>Entf</kbd> entfernt die gewählte Wand. „Wand senkrecht“ und „Wand waagrecht“ in der Gruppe „Fächer“ setzen eine neue Wand per Klick ins Fach.
+
+### Fächer gleich teilen {#faecher}
+
+{{karte:faecher}}
+
+„Gleich teilen …“ in der Gruppe „Fächer“ fragt x × y, je 1 bis 10. Hast du Wände von Hand geändert, fragt das Programm vorher. Kein Fach wird schmaler als 5 mm. Bei einem Einsatz ohne Fächer steht in der Gruppe nur ein Hinweis auf „Standard-Bin …“.
+
+### Formen, Texte und Codes im Fach {#form_hoehe}
+
+{{karte:form_hoehe}}
+
+Im Bin mit Fächern setzt du Kreis, Rechteck, Langloch, Sechskant, „Raster …“, Text, Code und Zapfen wie im vollen Bin, auch über den Rechtsklick ins Fach. „Raster …“ legt das Raster mittig ins gewählte Fach. Griffmulde, Schnitt und Werkzeuge aus der Bibliothek bleiben gesperrt.
+
+Die „Höhe“ einer Form zählt ab dem Fachboden: negativ vertieft, positiv erhöht als Sockel. Eine Vertiefung geht nur in den Fachboden, darunter bleiben 0,8 mm, mit „Farbiger Boden“ unter der Farbschicht. Über einem Magnet- oder Schraubloch zählen die 0,8 mm ab dessen Oberkante; bleibt kein Platz, wird die Form nicht gebaut. Ein Sockel reicht höchstens bis zur Oberkante der Trennwände. Was mehr verlangt, wird begrenzt, und ein gelber Hinweis nennt den nötigen Boden. Texte und Codes liegen auf dem Fachboden in der Ausführung des Einsatzes, mit derselben Grenze; im farbigen Boden kommen sie in die Einlage. Ein Code trägt den Namen des Einsatzes.
+
+Jedes Element liegt ganz in einem Fach. Ein Sockel darf eine Wand berühren und verschmilzt mit ihr, höchstens bis zur Mitte der Wand. Auf der Rampe eines Scoops darf es auch nicht liegen. Sonst ist das Element rot gestrichelt und wird nicht gebaut, schon beim Ziehen; der Grund steht in der Statuszeile und in der Auswahl. Verschiebst du Wände oder teilst neu, bleiben die Elemente stehen. Beim Verschieben rasten sie auch an Mitte und Rand des Fachs.
+
+### Scoop {#scoop}
+
+{{karte:scoop}}
+
+Ein Scoop ist eine gerundete Rampe zwischen Fachboden und einer Fachwand. Kleinteile wie Schrauben schiebst du mit dem Finger über sie aus dem Fach, statt sie aus der Ecke zu kratzen. Rechtsklick ins Fach, dann „Scoop“: Wand vorne, hinten, links oder rechts, „Kein Scoop“ schaltet ab, „Radius …“ fragt den Radius. Dasselbe geht auf der Seite „Fach“ im Reiter „Auswahl“.
+
+Der Radius ist 10 mm, wenn du nichts änderst, mindestens 3 mm. Höher als das Fach oder breiter als die halbe Fachweite quer zur Wand wird er nicht: Dann baut das Programm den kleineren Radius und nennt den Grund gelb. Bleiben unter 3 mm, entfällt der Scoop.
+
+Teilst du ein Fach mit Scoop von Hand, behält die Hälfte an der Scoop-Wand ihn; läuft die neue Wand quer zur Scoop-Wand, behalten ihn beide Hälften. „Gleich teilen …“ entfernt alle Scoops und fragt vorher. Auf der Rampe darf nichts liegen: Ein Zapfen dort entfällt, Formen, Texte und Codes werden rot gestrichelt und nicht gebaut. Bei farbigem Boden liegt unter der Rampe keine Farbschicht, die Einlage endet an ihrem Fuß.
+
+## Beschriftung {#einsatz_beschriftung}
+
+Die Gruppe „Beschriftung“ legt die Ausführung aller Texte und Codes des Einsatzes fest:
+
+- „vertieft“: Tiefe 0,2 bis 3 mm.
+- „zweifarbig gefüllt (bündig)“: Die Schrift ist mit der zweiten Farbe gefüllt und schließt bündig ab. In der 3MF ist sie ein eigenes Teil „Farbe“.
+- „erhaben“: Höhe 0,2 bis 2 mm, wahlweise „in zweiter Farbe“.
+
+Ein neuer Einsatz beginnt mit „zweifarbig gefüllt (bündig)“ und 0,2 mm, bei einfarbigem Standarddrucker mit „vertieft“ und 0,6 mm. Reicht der Platz über dem Fuß nicht für die volle Tiefe, sagt ein gelber Hinweis, auf wie viel sie begrenzt ist.
+
+Texte und Codes selbst setzt du mit der Zeichenleiste, siehe [Text](#text) und [Code](#code).
+
+### Label separat {#label_separat}
+
+{{karte:label_separat}}
+
+Der Bin bekommt je Text oder Code eine flache Tasche, 1,2 mm tief, mit gerundeten Ecken und 1 mm Rand um die Schrift. Das Label ist ein Plättchen, um das Spiel kleiner als die Tasche, oben bündig mit dem Bin. Die Schrift steht um die eingestellte Tiefe erhaben darauf.
+
+Auf einem einfarbigen Drucker bekommt das Label einen Farbwechsel dort, wo die Schrift beginnt. Auf einem zweifarbigen Drucker liegen Platte und Schrift auf den beiden Filamenten. Labels und Einlagen kommen in dieselbe zweite Datei, siehe [Einlagen und Labels](15_export_drucken.md#export_einlagen).
+
+„Label separat“ ist unabhängig vom farbigen Boden. Es lohnt sich zum Beispiel, wenn du die Schrift in einer anderen Farbe willst, aber nur einen einfarbigen Drucker hast.
+
+### Als Standard setzen {#einsatz_standard}
+
+{{karte:einsatz_standard}}
+
+Der Knopf „Als Standard setzen …“ steht unter der Gruppe „Beschriftung“, dazu im Rechtsklickmenü der leeren Draufsicht. Er öffnet einen Dialog mit einem Kästchen je Einstellung: Stapellippe, Löcher, Boden, Boden sparen, Taschentiefe, Offset, Fase, Mindeststeg, Schrift und „Label separat“. Jede Zeile zeigt den Wert, darunter „bisher …“, wenn der Standard anders war. „Alle“ und „Keine“ schalten die Kästchen zusammen, „Übernehmen“ macht nur das Angehakte zur Vorgabe.
+
+Neue Einsätze, „Neuer Einsatz aus Erfassung“ und Standard-Bins beginnen damit. Gespeicherte Einsätze ändern sich nicht. Bei einem Bin mit Fächern sind nur Lippe, Löcher und Boden frei. Den eingebauten Standard stellt „Standard zurücksetzen …“ in den [Optionen](16_optionen.md#optionen_einsatz) wieder her.
+
+## Reiter „Auswahl“ {#einsatz_auswahl}
+
+Der Reiter „Auswahl“ zeigt die Felder des gewählten Elements: Werkzeug, Griffmulde, Form, Zone, Schnittlinie, Text, Code, Zapfen, Wand oder die Kante einer Öffnung. Beim Werkzeug sind das Lage, Drehung, „Spiegeln“, „Tasche dieses Werkzeugs“ mit Tiefe und Offset, „Als Standard des Werkzeugs speichern“, „Duplizieren“ und „Entfernen“.
+
+„Als Standard des Werkzeugs speichern“ schreibt die Formen, Schnittlinien, Zonen und Texte dieses Werkzeugs in die Bibliothek. Beim nächsten Platzieren kommen sie als Kopie mit. Ein vorhandener Standard wird nach Rückfrage ersetzt.
+
+### Lage {#lage}
+
+{{karte:lage}}
+
+„Lage x“ und „Lage y“ stehen auf 0,1 mm genau, x nach rechts, y nach oben. Die Pfeiltasten verschieben um 1 mm, mit <kbd>Umschalt</kbd> um 0,1 mm. Sind mehrere Werkzeuge gewählt, hat das Rechtsklickmenü ein Untermenü „Ausrichten“, siehe [Raster und Ausrichten](#einsatz_rastung).
+
+### Drehung {#drehung}
+
+{{karte:drehung}}
+
+Im Feld „Drehung“ steht der Winkel in Grad, gegen den Uhrzeigersinn. Die Knöpfe „↺ 90°“ und „↻ 90°“ drehen um 90°. Am Drehgriff in der Draufsicht dreht das Werkzeug in ganzen Grad und rastet an 5°-Vielfachen ein, mit <kbd>Umschalt</kbd> ohne Rasten. Formen, Texte, Linien und Zonen am Werkzeug drehen mit.
+
+### Spiegeln {#spiegeln}
+
+{{karte:spiegeln}}
+
+Das Foto zeigt das Werkzeug von oben. Liegt es in der Schublade mit der anderen Seite nach oben, etwa eine Zange mit gebogenem Griff, muss die Tasche gespiegelt sein. Anordnen spiegelt nie von selbst.
+
+## Zeichenleiste {#einsatz_zeichenleiste}
+
+Die Zeichenleiste steht senkrecht oben links in der Draufsicht: „Auswahl“, „Griffmulde“, Kreis, Rechteck, Langloch, Sechskant, „Raster …“, „Schnitt“, „Text“, „Code“ und, nur bei „als Einlage“, „Zapfen“. Ein zweiter Klick auf denselben Knopf oder <kbd>Esc</kbd> beendet das Werkzeug. Solange eins läuft, stehen seine Bedienschritte in der Statuszeile.
+
+Ist ein Zeichenwerkzeug aktiv und liegt ein Griff unter der Maus, geht der Griff vor: Ziehen dreht oder verschiebt, statt ein neues Element anzulegen.
+
+### Griffmulde (G) {#griffmulde}
+
+{{karte:griffmulde}}
+
+Gezogen entsteht eine längliche Mulde von A nach B, ein Klick setzt eine runde. Im Reiter „Auswahl“ stehen „Breite“, „Länge“ (0 heißt rund), „Winkel“, „Tiefe“ und „Rundung“. Die Tiefe ist Standard „wie Tasche“; frei geht sie bis knapp über den Boden. „Zurücksetzen“ nimmt wieder die Tiefe der Tasche. Eine längliche Mulde hat einen Drehgriff, der sie um ihre Mitte dreht.
+
+Eine Mulde an einem Werkzeug wandert mit ihm. Bleibt neben der Mulde ein Steg schmaler als die doppelte Rundung, trägt das Programm ihn im Körper gerade ab, wie es die Draufsicht zeigt. Mulden bleiben im farbigen Boden in der Grundfarbe.
+
+### Kreis (K) {#kreis}
+
+{{karte:kreis}}
+
+Ein Klick setzt Ø 10 mm. Für viele gleiche Löcher, etwa Bits, ist „Raster …“ bequemer: Es legt in einem Schritt Spalten × Reihen gleicher Formen an, mit Spiel und Steg dazwischen. Vorbelegt sind zehn Sechskante mit 6,35 mm für 1/4"-Bits.
+
+Für alle Formen gilt: Liegt die Mitte über einem Werkzeug, hängt die Form an ihm und wandert mit. Ihre „Höhe relativ“ zählt dann ab dem Taschenboden, negativ tiefer, positiv als Sockel. Ohne Werkzeug darunter liegt die Form frei, zählt ab der Oberkante, bekommt oben die Fase und geht nur nach unten. Im Bin mit Fächern zählt sie ab dem Fachboden und darf auch erhöhen, siehe [Formen, Texte und Codes im Fach](#form_hoehe). Die Draufsicht färbt Formen nach Tiefe. Reicht eine Form zu tief oder ein Sockel über die Oberkante, wird sie begrenzt und gelb gestrichelt.
+
+Der Griff in der Mitte verschiebt, der an der Ecke ändert die Größe, der Knauf darüber dreht in ganzen Grad und rastet an 5°-Vielfachen ein (<kbd>Umschalt</kbd> ohne Rasten).
+
+### Rechteck (E) {#rechteck}
+
+{{karte:rechteck}}
+
+Aufgezogen wird von Ecke zu Ecke, ein Klick setzt 20 × 10 mm. Im Reiter „Auswahl“ stehen die Maße auf 0,1 mm, „Ecken“ (Eckenradius, höchstens die halbe kürzere Seite), „Seiten gleich“, Drehung und Höhe. Ein Rechteck an einem Werkzeug eignet sich etwa für den Vierkant einer Ratsche, der tiefer sitzt als der Rest.
+
+### Langloch (O) {#langloch}
+
+{{karte:langloch}}
+
+Aufgezogen wird von Ecke zu Ecke, ein Klick setzt 20 × 8 mm. Die Enden sind immer halbrund. Gedreht wird es wie das Rechteck.
+
+### Sechskant (H) {#sechskant}
+
+{{karte:sechskant}}
+
+Aufgezogen wird von der Mitte zur Flanke, ein Klick setzt die Schlüsselweite 6,35 mm für 1/4"-Bits. Das Maß ist die Schlüsselweite (SW), die Flanken liegen links und rechts. Für einen Bit-Halter gib im Raster-Dialog etwas Spiel dazu, Standard sind 0,2 mm, also 6,55 mm.
+
+### Schnittlinie (L) {#schnitt}
+
+{{karte:schnitt}}
+
+Klicks setzen Punkte, Doppelklick, <kbd>Enter</kbd> oder Rechtsklick beendet die Linie, <kbd>Esc</kbd> bricht ab. Rechts-Ziehen verschiebt dabei weiter die Ansicht.
+
+Die Punkte rasten auf die Ecken der grünen Ausschnittkontur und auf Anfang, Mitte und Ende von Bögen. Stücke, die höchstens 2° von waagrecht oder senkrecht abweichen, richten sich aus; ein Schild nennt etwa „waagrecht · 45 mm“. <kbd>Alt</kbd> schaltet Fang und Ausrichtung ab. Ein Ende in der Tasche läuft in der Rechnung geradeaus bis zur ersten Kante. Erreicht die Linie die Tasche nicht, bleibt sie rot gestrichelt und ohne Wirkung.
+
+Danach wählt ein Klick auf einen Teil der Tasche diesen als Zone. Im Reiter „Auswahl“ steht dann „Höhe relativ“: positiv als höhere Auflage, etwa für einen Griff, negativ tiefer. Formen gelten vor Zonen. Linien und Zonen wandern mit dem Werkzeug. <kbd>Esc</kbd> geht von der Zone zurück zum Werkzeug, <kbd>Entf</kbd> entfernt Linie oder Zone.
+
+### Text (T) {#text}
+
+{{karte:text}}
+
+Ein neuer Text trägt den Namen des nächsten Werkzeugs, das Textfeld hat sofort den Fokus mit markiertem Inhalt. Höchstens zwei Zeilen; <kbd>Strg</kbd>+<kbd>Enter</kbd> übernimmt. „Großbuchstabenhöhe“ geht von 4 bis 20 mm. Am Drehgriff dreht der Text in 15°-Schritten, mit <kbd>Alt</kbd> oder <kbd>Umschalt</kbd> frei.
+
+„Schrift“ wählt je Text eine installierte TrueType- oder OpenType-Schrift, Vorgabe ist Atkinson Hyperlegible Bold. Die Liste entsteht beim ersten Aufklappen und braucht dafür ein paar Sekunden. Fehlt eine Schrift auf dem Rechner, steht sie als „Name (fehlt)“ da, gesetzt wird dann mit Atkinson.
+
+Wie die Schrift gedruckt wird, steht unter [Beschriftung](#einsatz_beschriftung). Liegt ein Text über einer Kante zwischen zwei Ebenen, fallen Zeichen weg; die Prüfung sagt, wie viele.
+
+### Code (D) {#code}
+
+{{karte:code}}
+
+Der Code trägt Hersteller und Artikelnummer aus dem Katalog des Werkzeugs, je Feld eine Zeile. Ohne Katalogdaten bleibt er leer, die Prüfung nennt das fehlende Feld. Eine Handykamera liest den gedruckten Code.
+
+Die Kante steht auf „automatisch“: die kleinste, die Inhalt und Mindestmodul des Druckers zulassen, 5 bis 60 mm. Eine Änderung von Hand schaltet das ab. Ist der Code zu klein für das Mindestmodul, wird er rot und die Prüfung nennt die nötige Größe. Das Mindestmodul stellst du je Drucker in den [Optionen](16_optionen.md#optionen_drucker) ein, Standard 1,0 mm.
+
+### Zapfen (Z) {#zapfen}
+
+{{karte:zapfen}}
+
+Das Werkzeug „Zapfen“ gibt es nur bei „Farbiger Boden: als Einlage“. Ein Zapfen ist Ø 2 mm und 1 mm hoch; im Bin entsteht darunter eine Bohrung, Ø 2 mm plus zweimal Spiel, 1,2 mm tief. Im Bin mit Fächern steht es zusätzlich im Rechtsklick eines Fachs. Ein Klick setzt nur dann einen Zapfen, wenn er dort erlaubt ist; sonst setzt er nichts, und die Statuszeile nennt den Grund. Der Modus bleibt bis <kbd>Esc</kbd>.
+
+„Zapfen automatisch“ in der Gruppe „Taschen“ setzt je Einlage zwei Zapfen möglichst weit auseinander und ersetzt die vorhandenen. Bei sehr kleinen Einlagen kommt einer in die Mitte oder keiner.
+
+Erlaubt ist ein Zapfen, wenn seine Bohrung ganz in einem farbigen Bereich innerhalb der Stapellippe liegt. Er entfällt, wenn sie ein Magnet- oder Schraubloch, den sparenden Boden oder vertiefte bzw. ausgesparte Schrift trifft oder zu wenig Boden darunter bleibt. Unter zweifarbig gefüllter Schrift darf er sitzen. Die Draufsicht zeigt ihn dann rot gestrichelt, ein Klick darauf nennt den Grund. Sitzt er knapp am Rand der Einlage, kommt ein Hinweis.
+
+Zapfen verschiebst du wie andere Elemente, <kbd>Entf</kbd> entfernt sie. Bei einer anderen Stufe des farbigen Bodens sind sie ausgeblendet, nicht gelöscht.
+
+## Raster und Ausrichten {#einsatz_rastung}
+
+Werkzeuge, Formen, Texte, Codes, Griffmulden und Zapfen rasten beim Verschieben und Anlegen ein, mit gedrückter <kbd>Alt</kbd>-Taste nicht. Bezug ist das Hüllrechteck des Elements, beim Werkzeug die Tasche mit Offset.
+
+Die Leiste unter der Draufsicht hat vier Schalter mit Symbolen. Beim Ziehen zeigt eine grüne gestrichelte Linie, woran das Element gerade einrastet: ein Kreis an einer Mitte, ein Quadrat an einer Kante. Sind alle Schalter aus, ist alles frei. Die Einstellungen gelten je Rechner. Im Bin mit Fächern rastet die Mitte zusätzlich an der Fachmitte (mit „Mittellinien“), die Kanten am Fachrand (mit „Fluchten“).
+
+Sind mehrere Werkzeuge gewählt, hat das Rechtsklickmenü ein Untermenü „Ausrichten“ mit „Links bündig“, „Rechts bündig“, „Oben bündig“, „Unten bündig“, „Mitten auf gleiche Höhe“, „Mitten übereinander“ sowie ab drei Werkzeugen „Waagrecht gleichmäßig verteilen“ und „Senkrecht gleichmäßig verteilen“. Jedes ist ein Schritt für <kbd>Strg</kbd>+<kbd>Z</kbd>.
+
+### Raster {#rast_raster}
+
+{{karte:rast_raster}}
+
+Zur Wahl stehen 1, 2, 2,5, 5 und 10 mm sowie 42/2, 42/3, 42/4 und 42/6, Standard 5 mm. Bei Raster an zeigt die Draufsicht es als feine Punkte, und die Mitte springt immer auf den nächsten Punkt. Fluchten, Mittellinien und Abstände gehen vor, wenn sie höchstens einen halben Rasterschritt entfernt sind. x und y rasten unabhängig.
+
+Der Größengriff einer Form legt die Kante auf eine Rasterlinie, solange die Form um ein Vielfaches von 90° gedreht ist. Beim Kreis und Sechskant gehen Durchmesser und Schlüsselweite in Rasterschritten, mit <kbd>Umschalt</kbd> in 0,5 mm.
+
+### Fluchten {#rast_fluchten}
+
+{{karte:rast_fluchten}}
+
+Eine Flucht greift, sobald die Kante oder Mitte höchstens 8 Pixel auf dem Bildschirm entfernt ist. Zwei Taschen halten dabei den Mindeststeg. Der Rand des Bins ist keine Einrastart. Fluchten bleiben auch bei „Größe automatisch“ frei.
+
+### Mittellinien {#rast_mitte}
+
+{{karte:rast_mitte}}
+
+Nützlich, um ein einzelnes Werkzeug oder einen Text genau mittig zu setzen. Bei Überstand liegen die Mittellinien in der Mitte der Grundfläche, nicht des ganzen Bins.
+
+### Gleiche Abstände {#rast_abstaende}
+
+{{karte:rast_abstaende}}
+
+Gut für eine Reihe Schraubendreher: Den ersten Abstand legst du von Hand fest, die nächsten rasten auf denselben Wert. Für eine fertige Reihe ist „Waagrecht gleichmäßig verteilen“ im Rechtsklickmenü schneller. Gleiche Abstände bleiben auch bei „Größe automatisch“ frei.
+
+## 3D-Vorschau {#einsatz_vorschau}
+
+Die 3D-Vorschau zeigt den fertigen Bin und folgt einer Änderung nach etwa 0,1 bis 0,5 s; beim ersten Start dauert es einige Sekunden länger. Ein Einsatz mit Überstand braucht nach einer neuen Größe länger.
+
+![3D-Vorschau](bild:einsatz_3d)
+
+Linke Maustaste dreht, das Mausrad zoomt, die rechte Maustaste verschiebt. Doppelklick oder „Zurücksetzen“ im Kopf zeigt wieder die Startansicht. Ein Klick auf eine Kante wählt die Öffnung, etwa für eine eigene Fase. Der Schalter „3D-Vorschau anzeigen“ in der Aktionsleiste blendet die Vorschau aus; die Draufsicht bekommt dann die ganze Breite, und es wird nicht gerechnet.
+
+Taschenböden sind nach Tiefe gefärbt, Einlagen und Labels in der zweiten Farbe. Die Hohlräume des sparenden Bodens zeigt die Vorschau nicht.
+
+## Speichern, öffnen, importieren {#einsatz_speichern}
+
+„Speichern“ (<kbd>Strg</kbd>+<kbd>S</kbd>) legt den Einsatz als JSON im Ordner `Einsätze` des Hauptordners ab, mit Vorschaubild und einer STEP-Datei daneben. „Öffnen …“ holt einen Einsatz von dort. „Importieren …“ kopiert eine Einsatz-Datei von außerhalb in den Ordner und öffnet sie.
+
+Schließt du das Programm mit einem ungespeicherten Einsatz, fragt es „Speichern“, „Verwerfen“ oder „Abbrechen“. <kbd>Strg</kbd>+<kbd>Z</kbd> nimmt jeden Schritt im Einsatz zurück.
+
+Drucken und Exportieren stehen in [Export und Drucken](15_export_drucken.md).

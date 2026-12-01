@@ -1,0 +1,19 @@
+# Français. Vorlage: ../de/pdf.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Hinweis neben dem Lineal, drei Zeilen; {laenge}: Länge der Lineale in mm
+pruef_zeile1 = "Échelle 1:1, imprimer à 100 %,"
+pruef_zeile2 = "sans ajuster à la page."
+pruef_zeile3 = "Les deux règles font {laenge} mm."
+# Vorgabe für den Titel, wenn der Einsatz keinen Namen hat
+titel = "Insert"
+# Kopfzeile jeder Seite; {seite}: „A1“
+kopf = "{titel} · Page {seite} ({nummer} sur {anzahl})"
+nicht_anlegbar = "Impossible de créer le PDF {datei}"
+
+# Nachbarseiten in der Kopfzeile: „rechts A2“, „unten B1“; {seite}: Name der Nachbarseite
+[nachbar]
+links = "à gauche {seite}"
+rechts = "à droite {seite}"
+oben = "en haut {seite}"
+unten = "en bas {seite}"

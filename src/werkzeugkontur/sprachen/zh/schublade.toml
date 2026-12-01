@@ -1,0 +1,443 @@
+# 中文. Vorlage: ../de/schublade.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Schubladenplaner (Block 123, Stufe 2).
+# Bedient gui_schublade.py (Bereich Schublade) und die Modelle dazu: schubladenplan.py (Tabellen seite, plan),
+# kacheln.py (variante, kacheln), gridfinity.py (gridfinity) und gridmass.py (gridmass).
+# „E“ ist die Abkürzung für Einheit (Rastermaß 42 mm), „K“ für Kachel. „Senkrecht“ heißt: die Wand läuft von vorne
+# nach hinten, „waagrecht“: von links nach rechts (Draufsicht, vorne ist unten). Inspektor rechts 380 px breit.
+# zh: „E“ → 单元, „K“ → 块 (Kachel = 分块).
+
+# Maße eines Rechtecks: „296,5 × 272 mm“
+mass = "{breite} × {tiefe} mm"
+# Name einer Schublade, deren Platz (Ort, Schrank, Nummer) nicht bekannt ist
+name_ohne_platz = "抽屉"
+
+# Überschriften im Inspektor (Großbuchstaben wie im Entwurf); {feld} und {wand} sind Kennungen wie F1, W2
+[titel]
+schublade = "抽屉"
+wand_werkzeug = "隔板"
+feld = "区块 {feld}"
+wand = "隔板 {wand}"
+
+# Mitte, solange nichts zu planen ist
+[leer]
+keine_schublade = "未打开抽屉。\n\n在“库 › 抽屉”标签页中双击一个抽屉，或在上方选择一个。"
+ohne_mass = "此抽屉还没有内部尺寸。\n\n在右侧输入宽度和深度后即可规划。"
+
+# Aktionsleiste oben
+[leiste]
+wahl_zugang = "抽屉"
+wahl_tipp = "选择要规划的抽屉"
+keine_schubladen = "没有抽屉"
+schublade_waehlen = "选择抽屉…"
+speichern = "保存"
+speichern_tipp = "保存抽屉的内部尺寸和规划（Ctrl+S）"
+exportieren = "导出…"
+exportieren_tipp = "按分块将底板导出为 STL、3MF 或 STEP，附打印清单（S44）"
+druckauftrag = "创建打印任务…"
+druckauftrag_tipp = "将分块、内衬和物料清单写入一个文件夹（S53、S54）"
+# Name der Schublade neben den Knöpfen, mit ungespeicherten Änderungen
+geaendert = "{schublade} · 已修改"
+
+# Schwebende Modusleiste über der Draufsicht (Knöpfe, kurz halten)
+[modus]
+auswahl = "选择"
+auswahl_tipp = "选择和移动（V）"
+wand = "隔板"
+wand_tipp = "添加隔板（W）"
+umschalten = "切换区块"
+umschalten_tipp = "在 Gridfinity 和空闲之间切换区块（F）"
+
+[modus_status]
+auswahl = "选择：点击区块或隔板，拖动隔板手柄（Alt：不吸附），双击：精确尺寸，在区块边缘附近点击：网格对齐。"
+wand = "隔板：在右侧选择纵向或横向，点击区块；吸附到整数单元，之后返回选择。Esc 取消。"
+umschalten = "切换区块：点击区块，在 Gridfinity 和空闲之间切换。Esc：返回选择。"
+
+# Liste der Einsätze links (232 px breit)
+[liste]
+titel = "内衬"
+suchen = "搜索"
+suchen_zugang = "在内衬中搜索"
+zugang = "内衬"
+platzieren_hinweis = "拖入俯视图，吸附到整格；按 R 或右键旋转，按 Delete 腾出位置"
+# Eintrag mit Zählung: „Ratschen  ·  1 von 2 platziert“
+eintrag = "{name}  ·  {zaehlung}"
+
+# Beschriftung in der Draufsicht (kurz, steht mitten im Feld)
+[zeichnung]
+frei = "空闲 · {breite} × {tiefe} mm"
+einheiten = "{nx} × {ny} 单元"
+einheiten_frei = "{nx} × {ny} 单元 · {frei} 单元空闲"
+# Nummer einer Kachel der Grundplatte
+kachel = "块{nummer}"
+
+[zugang]
+draufsicht = "抽屉俯视图"
+
+# Arten eines Felds
+[art]
+gridfinity = "Gridfinity"
+frei = "空闲"
+
+# Lage des Rasters im Feld (Auswahl im Inspektor)
+[ausrichtung.x]
+anfang = "靠左对齐"
+mittig = "居中"
+ende = "靠右对齐"
+
+[ausrichtung.y]
+anfang = "靠前对齐"
+mittig = "居中"
+ende = "靠后对齐"
+
+# Inspektor: Schublade
+[schublade]
+ort = "位置"
+schrank = "柜子"
+nummer = "编号"
+platz_tipp = "位置、柜子和编号在“库 › 抽屉”标签页中修改。"
+innenmass = "内部尺寸 mm（0 = 空）"
+# drei Felder nebeneinander, Beschriftung darüber (je ~100 px)
+breite = "宽度"
+breite_zugang = "内部宽度"
+breite_tipp = "内部宽度（mm），0 表示空"
+tiefe = "深度"
+tiefe_zugang = "内部深度"
+tiefe_tipp = "内部深度（mm），0 表示空"
+hoehe = "高度"
+hoehe_zugang = "内部可用高度"
+hoehe_tipp = "内部可用高度（mm），0 表示空"
+# steht im Eingabefeld, wenn der Wert 0 ist
+leer = "空"
+info_ohne_mass = "输入宽度和深度后，会生成一个覆盖整个抽屉的 Gridfinity 区块。"
+# {felder} und {waende} sind die Einträge anzahl_felder und anzahl_waende, {zaehlung} etwa „1 von 2 platziert“
+info = "{felder}，{waende}，内衬 {zaehlung}。点击区块、隔板或内衬可查看其属性。"
+anzahl_felder = { other = "{n} 个区块" }
+anzahl_waende = { other = "{n} 块隔板" }
+
+# Inspektor: Gruppe Grundplatte (Beschriftung links 110 px)
+[grundplatte]
+titel = "底板"
+variante = "类型"
+variante_zugang = "底板类型"
+variante_tipp = "精简、带磁铁孔或带沉头螺丝孔（S43）"
+spiel = "与侧壁间隙"
+spiel_tipp = "底板每侧与抽屉侧壁的间隙（S40）"
+magnet_d = "磁铁直径"
+magnet_d_tipp = "磁铁孔直径"
+magnet_t = "磁铁深度"
+magnet_t_tipp = "磁铁孔深度"
+schraube_d = "螺丝直径"
+schraube_d_tipp = "钻孔直径"
+senkung_d = "沉头直径"
+senkung_d_tipp = "顶部沉头孔直径（90°）"
+magnet = "磁铁 Ø、深度"
+schraube = "螺丝 Ø、沉头"
+# {kacheln} etwa „4 Kacheln“, {bett} etwa „325 × 320 mm“
+zusammenfassung = "{kacheln}，高 {hoehe} mm，打印平台 {bett}"
+kachel_zeile = "块{nummer}：{einheiten} 单元，{mass}"
+bett_tipp = "{drucker}。在选项中设置（右上角齿轮）。"
+
+# Inspektor: Gruppe Stückliste
+[stueckliste]
+titel = "物料清单"
+anzeigen = "显示物料清单…"
+anzeigen_tipp = "抽屉的物料清单：分块、内衬、磁铁、螺丝（S53）"
+
+# Inspektor: Feld
+[feld]
+art = "类型"
+art_zugang = "区块类型"
+raster_x = "网格左右"
+raster_y = "网格前后"
+groesse = "尺寸"
+einheiten = "单元"
+teilzellen = "不完整格"
+frei = "空闲面积"
+frei_ohne_raster = "空闲区块，无网格"
+keine_einsaetze = "不放置内衬"
+ganze_einheiten = "{nx} × {ny} 个整单元"
+tipp = "分隔：在上方选择“隔板”，在右侧选择“纵向”或“横向”并点击区块，或在区块中右键；之后可拖动手柄移动隔板。在区块边缘附近点击，网格与该边对齐，再点一次恢复居中。不完整格显示为蓝色，每格的凹槽在边缘处被截断。"
+
+# Wände: Werkzeug, Inspektor, Gründe
+[wand]
+hinweis = "选择纵向或横向，然后点击要放隔板的区块。"
+unterteilen_tipp = "分隔：在上方选择“隔板”（W），在右侧选择“纵向”或“横向”并点击区块（或在区块中右键：“在此添加纵向隔板”或“在此添加横向隔板”）。"
+verlauf = "走向"
+verlauf_x = "从前到后"
+verlauf_y = "从左到右"
+abstand = "距离"
+abstand_x = "距左侧"
+abstand_y = "距前侧"
+lage_zugang = "隔板位置"
+felder = "区块"
+entfernen = "删除隔板"
+entfernen_tipp = "删除隔板（Delete）；仅当两侧各只有一个区块时可用"
+# Dialog zum genauen Maß (Doppelklick auf eine Wand)
+lage_titel = "隔板位置"
+abfrage_x = "隔板距左侧的距离（mm，{von} 至 {bis}）："
+abfrage_y = "隔板距前侧的距离（mm，{von} 至 {bis}）："
+
+# Symbolknöpfe des Werkzeugs Wand (Text unter dem Symbol, ~80 px)
+[wand.kurz]
+x = "纵向"
+y = "横向"
+
+[wand.tipp]
+x = "纵向隔板（从前到后）：随后点击区块中要放置的位置。隔板会吸附到某一侧为整数单元的位置（Alt：整毫米）。之后工具自动取消选择"
+y = "横向隔板（从左到右）：随后点击区块中要放置的位置。隔板会吸附到某一侧为整数单元的位置（Alt：整毫米）。之后工具自动取消选择"
+
+[wand.knopf_tipp]
+x = "在区块中放置纵向隔板（从前到后）"
+y = "在区块中放置横向隔板（从左到右）"
+
+# Warum eine Wand im Feld nicht geht
+[wand.grund]
+kein_feld = "此处没有区块。"
+nur_lesen = "此规划来自更新版本的程序，无法修改。"
+zu_schmal_x = "区块太窄。隔板两侧至少各需 {mm} mm，因此区块宽度至少为 {feld_mm} mm。"
+zu_schmal_y = "区块太窄。隔板两侧至少各需 {mm} mm，因此区块深度至少为 {feld_mm} mm。"
+
+# Inspektor: Einsatz
+[einsatz]
+groesse = "尺寸"
+hoehe = "高度"
+drehung = "旋转"
+lage = "位置"
+anzahl = "抽屉中数量"
+ueberstand = "外伸"
+groesse_wert = "{breite} × {tiefe} 单元（{aussen}）"
+unbekannt = "未知"
+hoehe_nutzbar = "{hoehe}，可用 {mm} mm"
+drehung_getauscht = "{drehung}°（宽度与深度互换）"
+lage_wert = "区块 {feld}，左起第 {i} 格，前起第 {j} 格，{nb} × {nt} 单元"
+ueberstand_wert = "{ueberstand}（在内衬各侧）"
+ueberstand_keiner = "无"
+befund_rot = "红色标记：{befunde}。"
+befund_hinweis = "提示：{befunde}。"
+drehen = "旋转 90°"
+drehen_tipp = "逆时针旋转（R 或右键）"
+designer = "在内衬设计器中打开"
+designer_tipp = "在“内衬”区域编辑内衬"
+ueberstand_vorschlagen = "建议外伸…"
+ueberstand_tipp = "将到隔板、边缘或相邻内衬的空间作为外伸用于内衬"
+raeumen = "腾出位置"
+raeumen_tipp = "腾出位置（Delete）：该内衬仍属于抽屉，只是不再放置"
+heraus = "从抽屉中移除"
+heraus_tipp = "腾出位置，并将抽屉中的数量减一"
+
+# Rechtsklickmenü der Draufsicht und Tastenaktionen
+[menue]
+drehen = "旋转 90°"
+entfernen = "移除"
+abbrechen = "取消"
+drucken = "打印…"
+wand_lage = "隔板位置…"
+# {art} ist ein Eintrag der Tabelle art
+feld_art = "区块：{art}"
+buendig_hier = "与此边对齐"
+grundplatten = "导出底板…"
+
+[menue.raster.x]
+anfang = "网格靠左对齐"
+mittig = "网格居中（左右）"
+ende = "网格靠右对齐"
+
+[menue.raster.y]
+anfang = "网格靠前对齐"
+mittig = "网格居中（前后）"
+ende = "网格靠后对齐"
+
+[menue.wand_hier]
+x = "在此添加纵向隔板"
+y = "在此添加横向隔板"
+
+[menue.wand_hier_tipp]
+x = "在点击处添加纵向隔板"
+y = "在点击处添加横向隔板"
+
+[menue.wand_hier_geht_nicht]
+x = "无法添加纵向隔板：{grund}"
+y = "无法添加横向隔板：{grund}"
+
+# Statuszeile unter der Draufsicht; das Programm hängt die Teile mit „ · “ aneinander
+[status]
+felder = { other = "{n} 个区块" }
+gridfinity_frei = "{gridfinity} 个 Gridfinity，{frei} 个空闲"
+grundplatte = "底板 {kacheln}"
+einheiten = { other = "{n} 个整单元" }
+einheiten_frei = { other = "{n} 个整单元，{frei} 空闲" }
+platziert = { other = "已放置 {n} 个内衬" }
+rot = { other = "{n} 个内衬标为红色" }
+spiel = "与侧壁间隙每侧 {mm} mm"
+# Einsatz beim Ziehen; danach folgt die Drehung („90°“)
+geist = "{name}：区块 {feld}，格 {i}, {j}"
+
+# Namen der Schritte für Rückgängig und Wiederholen („Rückgängig: Wand einziehen.“)
+[schritt]
+innenmass = "内部尺寸"
+grundplatte = "底板"
+wand_einziehen = "添加隔板"
+wand_verschieben = "移动隔板"
+wand_genau = "精确设置隔板"
+wand_entfernen = "删除隔板"
+feld_umschalten = "切换区块"
+ausrichtung = "对齐"
+einsatz_platzieren = "放置内衬"
+einsatz_verschieben = "移动内衬"
+einsatz_verschieben_drehen = "移动并旋转内衬"
+einsatz_drehen = "旋转内衬"
+platz_raeumen = "腾出位置"
+herausnehmen = "从抽屉中移除"
+
+# Meldungen in der Statuszeile des Hauptfensters
+[meldung]
+schublade_fehlt = "此抽屉已不存在。"
+geoeffnet = "已打开 {schublade}。"
+rueckgaengig = "已撤销：{schritt}。"
+nichts_rueckgaengig = "没有可撤销的操作。"
+wiederholt = "已重做：{schritt}。"
+nichts_wiederholen = "没有可重做的操作。"
+nicht_gespeichert_neuer = "未保存：此规划来自更新版本的程序。"
+nicht_gespeichert_fehlt = "未保存：此抽屉已不存在。"
+speichern_fehler = "保存失败：{fehler}"
+gespeichert = "已保存：{schublade}"
+variante_unbekannt = "未知类型 {variante}"
+ohne_mass_keine_grundplatte = "内部尺寸没有宽度和深度，无法生成底板。"
+ohne_mass_nicht_planbar = "内部尺寸没有宽度和深度，无法规划抽屉。"
+keine_offen = "未打开抽屉。"
+# {probleme}: weitere Hinweise der Stückliste, kann leer sein
+nichts_zu_drucken = "没有可打印的内容：没有底板，也没有内衬。{probleme}"
+wand_eingezogen = "已添加隔板：{etikett}。按 Ctrl+Z 撤销。"
+in_feld_klicken = "点击要放隔板的区块。"
+keine_wand_x = "无法添加纵向隔板：{grund}"
+keine_wand_y = "无法添加横向隔板：{grund}"
+richtung_waehlen = "在右侧选择“纵向”或“横向”，然后点击区块。"
+# {art} ist ein Eintrag der Tabelle art
+feld_jetzt = "区块现在为：{art}。按 Ctrl+Z 撤销。"
+# {ausrichtung} ist ein Eintrag der Tabelle ausrichtung („bündig links“)
+raster = "网格：{ausrichtung}。按 Ctrl+Z 撤销。"
+einsatz_fehlt = "此内衬已不存在。"
+nicht_platziert = "未放置：{grund}"
+# {zaehlung} etwa „1 von 2 platziert“
+platziert = "已放置“{name}”，{zaehlung}。按 R 旋转，按 Ctrl+Z 撤销。"
+gedreht = "“{name}”现为 {drehung}°。按 Ctrl+Z 撤销。"
+geraeumt = "已腾出位置，“{name}”{zaehlung}。要彻底移除，请使用“从抽屉中移除”。"
+herausgenommen = "抽屉中现有 {anzahl} 个“{name}”。按 Ctrl+Z 撤销。"
+nicht_verschoben = "未移动：{grund}"
+kann_nicht_liegen = "内衬不能放在这里。"
+nichts_druckbar = "这里没有可打印的内容。"
+drucken_nur_hauptfenster = "只能在主窗口中打印。"
+platz = "“{name}”位于区块 {feld}，格 {i}, {j}，{drehung}°。按 Ctrl+Z 撤销。"
+platz_befund = "“{name}”位于区块 {feld}，格 {i}, {j}，{drehung}°：{befund}。按 Ctrl+Z 撤销。"
+
+# Rückfrage bei ungespeicherten Änderungen
+[rueckfrage]
+ungespeichert_titel = "抽屉未保存"
+ungespeichert = "{schublade} 的规划有未保存的更改。是否保存？"
+speichern = "保存"
+verwerfen = "放弃"
+abbrechen = "取消"
+
+# Grundplatten exportieren (Dialog, Fortschritt, Meldungen)
+[export]
+titel = "导出底板"
+rechnet = "正在计算底板…"
+abbrechen = "取消"
+kachel_rechnet = "正在计算分块 {nummer}/{n}…"
+abgebrochen = { other = "导出已取消，已完成 {fertig}/{n} 个分块。" }
+fehlgeschlagen = "导出失败：{fehler}"
+# {variante} aus der Tabelle variante, {kacheln} etwa „4 Kacheln“, {format} STL, 3MF oder STEP
+fertig = "底板（{variante}）：{kacheln}已导出为 {format}，打印清单位于 {ordner}"
+
+# Überstand vorschlagen (Rückfrage)
+[ueberstand]
+titel = "建议外伸"
+erst_waehlen = "请先选择一个已放置的内衬。"
+nicht_moeglich = "“{name}”无法外伸：整格末端的任何一侧都没有到隔板、边缘或相邻内衬前 0.5 mm 的空间。"
+frage = "“{name}”的建议（到隔板、边缘或相邻内衬前 0.5 mm）：{vorschlag}。\n当前：{bisher}。\n\n是否在内衬设计器中应用？可在那里调整数值，保存也在那里进行。"
+# steht für {bisher}, wenn der Einsatz noch keinen Überstand hat
+kein = "无外伸"
+
+# Varianten der Grundplatte (Auswahl im Inspektor, Druckliste, Stückliste)
+[variante]
+schlank = "精简"
+magnete = "带磁铁孔"
+schrauben = "带沉头螺丝孔"
+
+# Seiten einer Wand oder Enden einer Achse; werden ins Etikett und in die Teilzellen eingesetzt („links 4 E + 0 mm“)
+[seite]
+links = "左侧"
+rechts = "右侧"
+vorne = "前侧"
+hinten = "后侧"
+
+# Meldungen des Plans (schubladenplan.py); erscheinen in der Statuszeile und als Hinweis über der Draufsicht
+[plan]
+knoten_kein_objekt = "规划节点不是对象"
+wand_ohne_achse = "隔板 {wand} 没有有效的轴向"
+wand_ohne_lage = "隔板 {wand} 没有有效的位置"
+knoten_unbekannt = "规划节点既不是区块也不是隔板"
+knoten_ohne_kennung = "规划节点没有标识"
+kennung_doppelt = "标识 {kennung} 在规划中重复"
+kein_objekt = "规划不是对象"
+format_neuer = "规划格式 {format} 比本程序更新（本程序格式 {eigenes}）"
+wand_faellt_weg = "位于 {lage} mm 的隔板超出内部尺寸，已删除。"
+fehlt = "规划中没有 {kennung}。"
+feld_fehlt = "规划中没有区块 {feld}。"
+wand_fehlt = "规划中没有隔板 {wand}。"
+achse_unbekannt = "未知轴向 {achse}"
+art_unbekannt = "未知类型 {art}"
+ausrichtung_unbekannt = "未知对齐方式 {achse}：{ausrichtung}"
+wand_mindestens = "隔板两侧至少各需 {mm} mm。"
+wand_traegt = "此隔板上还连着其他隔板。请先删除其中一侧的隔板。"
+spiel_bereich = "与侧壁间隙应在 0 到 {mm} mm 之间。"
+# Breite eines Felds neben einer Wand: „frei 120 mm“ bzw. „4 E + 17,5 mm“ (E = Einheit)
+breite_frei = "空闲 {mm} mm"
+breite_einheiten = { other = "{n} 单元 + {rest} mm" }
+# Etikett einer Wand, je Seite: „links 4 E + 0 mm“; das Programm hängt beide Seiten mit „ | “ aneinander
+etikett_seite = "{seite} {breite}"
+zelle_ausserhalb = "格 ({i}, {j}) 超出网格 {nx} × {ny}"
+# Teilzellen je Achse: „links 8,8 mm, rechts 8,8 mm“; das Programm hängt beide Achsen mit „ · “ aneinander
+teilzellen = "{seite_a} {rest_a} mm，{seite_b} {rest_b} mm"
+nicht_lesbar = "无法读取规划：{fehler}。保存时将被替换。"
+nicht_lesbar_neuer = "无法读取规划：{fehler}。规划保持不变。"
+neuer_unveraendert = "此规划来自更新版本的程序，保持不变。"
+
+# Grundplatte und Kacheln (kacheln.py)
+[kacheln]
+# Maße einer Kachel: „296,5 × 272 mm“
+mass = "{breite} × {tiefe} mm"
+feld_zu_schmal = "区块 {feld} 窄于一个单元，不生成底板。"
+passt_nicht = { other = "区块 {feld}：{n} 个分块放不下打印平台 {breite} × {tiefe} mm。" }
+# Kurztext für Inspektor und Statuszeile: „4 Kacheln“ bzw. „4 Kacheln in 2 Feldern“ ({kacheln} ist der Eintrag anzahl)
+keine = "无底板"
+anzahl = { other = "{n} 个分块" }
+in_feldern = { other = "{kacheln}，分布在 {n} 个区块" }
+keine_grundplatte = "无底板：抽屉中没有至少一个单元大小的 Gridfinity 区块。"
+format_unbekannt = "未知格式 {format}"
+
+# Spaltenköpfe der Druckliste (CSV)
+[kacheln.spalte]
+kachel = "分块"
+feld = "区块"
+einheiten = "单元"
+breite = "宽度 mm"
+tiefe = "深度 mm"
+lage_links = "距左侧 mm"
+lage_vorne = "距前侧 mm"
+spalte = "列"
+zeile = "行"
+variante = "类型"
+hoehe = "高度 mm"
+datei = "文件"
+
+# Fehler beim Schreiben der 3D-Dateien (gridfinity.py)
+[gridfinity]
+stl_nicht_geschrieben = "无法写入 {datei} 的 STL"
+teil_leer = "部件“{teil}”为空"
+
+# Maße eines Bins (gridmass.py)
+[gridmass]
+mindestens_eine_einheit = "宽度、深度和高度至少为 1 个单元"
+hoeher_als_fuss = "收纳盒必须高于底座"

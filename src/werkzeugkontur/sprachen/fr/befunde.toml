@@ -1,0 +1,319 @@
+# Français. Vorlage: ../de/befunde.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Dateien: einsatzmodell.py, platzierung.py, faecher.py, anordnen.py, sparboden.py, einsatz.py, netzkern.py,
+# netzdatei.py. Die Texte erscheinen in der Liste der Befunde, in Tooltips und in der Statuszeile.
+# {wer} ist immer ein fertiger Name wie „Griffmulde an „Zange““ oder „Text „Fach A““ (Tabelle [namen]).
+# Zahlen kommen fertig formatiert, {fehler} ist eine Meldung des Programms.
+# fr: Sätze mit {wer} meist als „{wer} : …“, damit kein Partizip an das Geschlecht des Namens angeglichen werden muss.
+
+# Trenner in Aufzählungen („Hersteller, Größe und Name fehlen“)
+trenner = ", "
+# Inhalt einer neuen Beschriftung ohne Werkzeug darunter (danach Inhalt des Einsatzes, nicht mehr übersetzt)
+text_standard = "Texte"
+
+[einsatz]
+# Name eines neuen, leeren Einsatzes
+name_vorgabe = "Insert"
+
+[seite]
+# Seiten des Bins (Überstand, Unterseite); klein, stehen mitten im Satz
+vorne = "avant"
+rechts = "droite"
+hinten = "arrière"
+links = "gauche"
+
+[form]
+kreis = "Cercle"
+rechteck = "Rectangle"
+langloch = "Oblong"
+sechskant = "Hexagone"
+form = "Forme"
+# Frei liegende Form (an keinem Werkzeug); die Endung richtet sich nach dem Geschlecht
+frei_kreis = "Cercle libre"
+frei_rechteck = "Rectangle libre"
+frei_langloch = "Oblong libre"
+frei_sechskant = "Hexagone libre"
+frei_form = "Forme libre"
+an_werkzeug = "{form} sur « {name} »"
+
+[datei]
+griffmulde_ohne_achse = "Encoche de préhension sans axe"
+unbekannte_form = "Forme inconnue {art}"
+form_ohne_lage = "Forme sans position"
+schnittlinie_ohne_punkte = "Ligne de coupe sans points"
+schnittlinie_weniger_zwei_punkten = "Ligne de coupe avec moins de deux points"
+zone_ohne_bezugspunkt = "Zone sans point de référence"
+text_ohne_lage = "Texte sans position"
+data_matrix_code_ohne = "Code Data Matrix sans position"
+beschriftung_kein_objekt = "L'étiquette n'est pas un objet"
+unbekannte_beschriftung = "Étiquette inconnue {art}"
+werkzeug_ohne_kennung = "Outil sans identifiant"
+standard_unbrauchbar = "Valeurs par défaut inutilisables ({fehler})"
+format_neuer_programm_kann = "Le format {version} est plus récent que ce programme (qui gère {format})"
+breite_tiefe_hoehe_muessen = "La largeur, la profondeur et la hauteur doivent valoir au moins 1 unité"
+laesst_nicht_lesen = "Impossible de lire {name} : {fehler}"
+
+[stand]
+leer = "vide"
+mm = "{wert} mm"
+kontur_flaeche = "Contour modifié (surface {prozent} %)"
+hand_ja_nein = "Contour manuel : oui → non"
+hand_nein_ja = "Contour manuel : non → oui"
+name = "Nom : {alt} → {neu}"
+hoehe = "Hauteur : {alt} → {neu}"
+kontur_geaendert = "Contour modifié"
+innenkonturen = "Contours intérieurs : {alt} → {neu}"
+innenkonturen_geaendert = "Contours intérieurs modifiés"
+offset_kontur = "Offset dans le contour : {alt} → {neu}"
+standard_entfernt = "Valeurs par défaut supprimées"
+standard_geaendert = "Valeurs par défaut modifiées"
+bild_neu_ausgerichtet = "Image réalignée"
+stand_geaendert = "Version modifiée"
+fehlt_bibliothek_alter_stand = "absent de la bibliothèque – l'ancienne version est utilisée"
+
+[ueberstand]
+seite_mm = "{seite} {u} mm"
+
+[taschen]
+werkzeug_fehlt_bibliothek = "Outil {kennung} absent de la bibliothèque"
+fehlt_bibliothek_alter_stand = "« {name} » absent de la bibliothèque – l'ancienne version est utilisée"
+ueberlappen = "« {name} » et « {name2} » se chevauchent"
+steg_zwischen_mm_mindestens = "Paroi entre « {name} » et « {name2} » de {abstand} mm seulement (minimum {steg} mm)"
+ragt_rand_bins = "« {name} » dépasse du bord du bac"
+wand_mm_mindestens_mm = "Paroi près de « {name} » de {abstand} mm seulement (minimum {steg} mm)"
+
+[formen]
+unbekannte_form = "Forme inconnue {art}"
+spalten_reihen_muessen_zwischen = "Les colonnes et les rangées doivent être comprises entre 1 et {raster_max}"
+formen_brauchen_mindestens_mm = "Les formes doivent mesurer au moins {form_min} mm"
+frei_liegende_formen_wirken = "{wer} : les formes libres ne font que retirer de la matière, sans effet"
+sockel_reicht_oberkante_oberkante = "{wer} : le socle dépasse le bord supérieur, limité au bord supérieur"
+tief_mm_ab_oberkante = "{wer} : trop profond ({tiefe_gewuenscht} mm sous le bord supérieur), limité à {tiefe} mm"
+ragt_rand_bins = "{wer} dépasse du bord du bac"
+wand_mm_mindestens_mm = "Paroi près de {wer} de {abstand} mm seulement (minimum {steg} mm)"
+ueberlappt = "{wer} chevauche « {name} »"
+steg_zwischen_mm_mindestens = "Paroi entre {wer} et « {name} » de {abstand} mm seulement (minimum {steg} mm)"
+
+[schrift]
+tiefe_mm_begrenzt_darunter = "{wer} : profondeur limitée à {tiefe} mm, il reste {rest_unter_schrift} mm au-dessus de la base"
+kein_platz_vertiefung_fuss = "{wer} : pas de place pour le creux au-dessus de la base, omis à l'export"
+schrift_nicht_installiert_gesetzt = "{beschriftung_name} : la police « {name} » n'est pas installée, composé en {schrift_name}"
+
+[code]
+kein_werkzeug = "aucun outil, aucune donnée"
+feld_fehlt = "{feld} manquant"
+felder_fehlen = "{felder} et {letztes} manquants"
+zu_klein = "trop petit (module {modul} mm, minimum {mindestens} mm) : agrandir le code à {kante} mm"
+zu_klein_weglassen = "trop petit (module {modul} mm, minimum {mindestens} mm) : agrandir le code à {kante} mm ou omettre ‹ {feld} ›"
+code_neben_tasche_setzen = "Placez un code dans ou à côté d'un logement : il porte les données de l'outil"
+status_module = "{module} × {module} modules · {modul} mm"
+# Befundliste, ganze Sätze; {wer}: „Code an „Zange““ oder „Code“
+befund_zu_klein = "{wer} : trop petit (module {modul} mm, minimum {mindestens} mm) ; agrandir le code à {kante} mm"
+befund_zu_klein_weglassen = "{wer} : trop petit (module {modul} mm, minimum {mindestens} mm) ; agrandir le code à {kante} mm ou omettre ‹ {feld} ›"
+fehlt = "{wer} : {fehlt_text}"
+liegt_ruhezone = "{beschriftung_name} est dans la zone de silence de {wer}"
+
+[namen]
+leer = "vide"
+keine_ebene_ausserhalb = "aucun niveau (hors du bac)"
+keine_ebene_mulde = "aucun niveau (sur une encoche de préhension)"
+keine_ebene_fach = "aucun niveau (pas entièrement dans un compartiment)"
+keine_ebene_scoop = "aucun niveau (sur un scoop)"
+griffmulde_ohne_name = "Encoche"
+code = "Code"
+code_an = "Code sur « {name} »"
+text = "Texte « {inhalt} »"
+text_an = "{wer} sur « {name} »"
+oberflaeche = "Surface"
+boden_mm_tief = "Fond à {ebene} mm de profondeur"
+zone = "Zone sur « {name} »"
+werkzeug = "« {name} »"
+griffmulde = "Encoche sur « {name} »"
+freie_griffmulde = "encoche libre"
+oeffnung = "Ouverture"
+
+[beschriftung]
+liegt_ausserhalb_bins = "{wer} : hors du bac, omis à l'export"
+liegt_griffmulde = "{wer} : sur une encoche de préhension, omis à l'export"
+liegt_samt_ruhezone_kante = "{wer} : avec sa zone de silence, chevauche une arête ; à l'export, reste entièrement au niveau de son centre"
+liegt_kante_zeichen_fallen = "{wer} : chevauche une arête, {weg} caractères sur {n} sont omis à l'export"
+
+[zonen]
+schnittlinie_durchquert_tasche_nicht = "La ligne de coupe sur « {name} » ne traverse pas le logement, sans effet"
+keine_gueltige_schnittlinie = "aucune ligne de coupe valide"
+bezugspunkt_nicht_mehr_tasche = "point de référence hors du logement"
+selben_teil_spaeter_geaenderte = "dans la même partie qu'une zone modifiée plus tard"
+zone = "Zone sur « {name} »"
+ohne_wirkung = "{wer} : {texte}, sans effet"
+sockel_reicht_oberkante_oberkante = "{wer} : le socle dépasse le bord supérieur, limité au bord supérieur"
+tief_mm_ab_oberkante = "{wer} : trop profond ({tiefe_gewuenscht} mm sous le bord supérieur), limité à {tiefe} mm"
+
+[mulden]
+ragt_rand_bins = "{wer} dépasse du bord du bac"
+wand_mm_mindestens_mm = "Paroi près de {wer} de {abstand} mm seulement (minimum {steg} mm)"
+
+[pruefen]
+# {liste}: z. B. „Werkzeuge, Griffmulden, Überstand“ (Tabelle [faecher])
+faecher_verstoesse = "Un insert à compartiments ne construit pas ces éléments : {liste}"
+hoehe_fehlt_taschentiefe_mm = "Hauteur de « {name} » manquante, profondeur de logement de {tiefe_ohne_hoehe} mm supposée"
+tasche_mm_tief_hoehe = "Le logement « {name} » fait {tiefe} mm de profondeur, la hauteur {hoehe} laisse {platz} mm"
+tief_mm_mm_begrenzt = "{wer} : trop profond ({tiefe_gewuenscht} mm), limité à {tiefe} mm"
+mulde_angehoben = "{wer} : relevé à {tiefe} mm, sinon dans la couche de couleur"
+druckbett_zu_klein = "Le bac de {b} × {t} mm est plus grand que le plateau ({name}, {breite} × {tiefe} mm)"
+
+[code.feld]
+# Felder eines Data-Matrix-Codes (Kästchen im Inspektor)
+hersteller = "Fabricant"
+artikelnummer = "Référence"
+bezeichnung = "Désignation"
+groesse = "Taille"
+name = "Nom"
+
+[platzierung]
+# Platz eines Einsatzes in der Schublade (Planer); Befunde stehen nach dem Namen des Einsatzes
+ueberlappung = "chevauche un autre insert"
+ausserhalb = "dépasse les cellules entières de la zone"
+wand = "touche une cloison ou le bord du tiroir"
+zu_hoch = "est plus haut que la hauteur utile"
+fehlt = "l'insert n'existe plus"
+flach_profil = "débord plat au-dessus d'une cellule partielle (choisir « Base » à cet endroit)"
+ausserhalb_schublade = "Hors du tiroir."
+freie_felder_nehmen_keine = "Les zones libres n'acceptent pas d'inserts."
+diesem_feld_keine_ganze = "Cette zone ne contient aucune cellule de grille entière."
+platziert = "{n} sur {m} placés"
+# E: Einheiten (Rastermaß 42 mm), kurz (fr: U)
+frei = "{frei} U libres sur {gesamt}"
+diesen_platz_gibt_nicht = "Cet emplacement n'existe plus."
+hoehe_mm = "{hoehe} mm"
+
+[faecher]
+neu_gleich_geteilt = "Compartiments redivisés en parts égales : {x} × {y} au lieu de {x_alt} × {y_alt}, pas plus ne tiennent."
+waende_fallen_weg = { one = "{n} cloison ne tient plus dans l'intérieur et disparaît.", other = "{n} cloisons ne tiennent plus dans l'intérieur et disparaissent." }
+# Grund, warum eine gezogene Wand hier einrastet (Schild in der Draufsicht, neben „1/3“)
+flucht = "Alignement"
+# lichte Weiten beiderseits einer Wand: „links 38,8 mm | rechts 38,8 mm“
+etikett = "{seite} {weite} mm | {seite2} {weite2} mm"
+fach_masse = "{x} × {y} mm"
+faecher_je_richtung_zwischen = "Compartiments par direction entre 1 et {max_faecher}, pas {wert}"
+x_faecher_passen_nicht = "{x} × {y} compartiments ne tiennent pas dans l'intérieur de {breite} × {tiefe} mm (au moins {fach_min} mm par compartiment)."
+# Was ein Bin mit Fächern nicht haben darf; Nominativ, stehen als Liste hinter „… baut diese Teile nicht:“
+werkzeuge = "outils"
+griffmulden = "encoches de préhension"
+formen = "formes"
+beschriftungen = "étiquettes"
+sparender_boden = "fond allégé"
+plan_gibt_wand_nicht = "La cloison {wand_id} n'existe pas dans le plan."
+wand_traegt_beiden_seiten = "Cette cloison porte d'autres cloisons des deux côtés. Supprimez d'abord les cloisons d'un côté."
+
+[anordnen]
+nichts_anzuordnen_einsatz_leer = "Rien à disposer : l'insert est vide."
+anordnen_geht_nicht_werkzeug = "Disposition impossible : un outil est absent de la bibliothèque."
+keine_bessere_anordnung_gefunden = "Aucune meilleure disposition trouvée. L'insert reste inchangé."
+keine_anordnung_verfuegbaren_zeit = "Aucune disposition trouvée dans le temps imparti. L'insert reste inchangé."
+keine_anordnung_gefunden_druckbett = "Aucune disposition trouvée qui tienne sur le plateau. L'insert reste inchangé."
+werkzeuge_passen_steg_nicht = "Les outils ne tiennent pas avec leurs parois dans {breite} × {tiefe} unités. Activez « Taille automatique » ou augmentez la taille ; l'insert reste inchangé."
+anordnung_schon_klein_vorschlag = "La disposition est déjà aussi petite que la proposition ({breite} × {tiefe} unités). Rien n'a changé."
+anordnung_schon_klein_ohne_masse = "La disposition est déjà aussi petite que la proposition. Rien n'a changé."
+angeordnet_x_x_einheiten = "Disposé : {breite_vorher} × {tiefe_vorher} → {breite} × {tiefe} unités."
+angeordnet_x_einheiten = "Disposé en {breite} × {tiefe} unités."
+# {text}: eine der Meldungen oben
+zuruecknehmen = "{text} Ctrl+Z annule la proposition."
+
+[sparboden]
+bin_niedrig_sparenden_boden = "Le bac est trop bas pour un fond allégé."
+kein_platz_sparenden_boden = "Pas de place pour un fond allégé : logements, trous ou cloisons trop serrés."
+
+# Warnungen beim Bau des 3D-Körpers (Vorschau, Export); {fehler} ist die Meldung des Geometriekerns
+[koerper]
+griffmulde = "Encoche sur « {name} »"
+freie_griffmulde = "Encoche libre"
+mulde_nicht_erzeugt = "{wer} : création impossible ({fehler}) ; insert sans cette encoche."
+rundung_liess_nicht_erzeugen = "{wer} : arrondi impossible ({fehler}) ; les arêtes restent vives."
+schmaler_steg_liess_nicht = "{wer} : impossible d'enlever la paroi étroite ({fehler})."
+ergebnis_geometrisch_ungueltig = "Résultat géométriquement invalide"
+formen_zonen_liessen_nicht = "Impossible de construire les formes et zones ({fehler}) ; insert sans formes ni zones."
+griffmulden_liessen_nicht_schneiden = "Impossible de découper les encoches de préhension ({fehler}) ; insert sans encoches."
+fase_liess_nicht_erzeugen = "Impossible de créer le chanfrein ({fehler}) ; insert sans chanfrein."
+sparender_boden_liess_nicht = "Impossible de construire le fond allégé ({fehler}) ; le fond reste plein."
+koerper_geometrisch_ungueltig_vor = "Le corps est géométriquement invalide ; vérifiez-le dans le slicer avant l'impression."
+beschriftung_ansetzen = "Impossible d'ajouter l'étiquetage ({fehler}) ; insert sans étiquetage."
+beschriftung_schneiden = "Impossible de découper l'étiquetage ({fehler}) ; insert sans étiquetage."
+# {name}: Name der Öffnung im Nominativ (Tabelle [namen]: „„Zange““, „Griffmulde an „Zange““, „freie Griffmulde“)
+fase_begrenzt = "Chanfrein ({name}) limité à {fase} mm : la paroi n'est pas plus profonde."
+fase_an_liess_nicht = "Impossible de créer le chanfrein ({name}) ({fehler}) ; sans chanfrein."
+farbschicht_liess_nicht_bauen = "{wer} : impossible de construire la couche de couleur ({fehler}) ; fond dans la couleur de base."
+zweite_farbe_liess_nicht = "Impossible de construire la deuxième couleur ({fehler}) ; insert monochrome."
+ohne_standard_gerechnet = "{fehler} ; calculé sans les valeurs par défaut."
+# Farbboden als Einlage und Label separat (Block 131, S99 bis S101)
+einlage_liess_nicht = "Impossible de construire l'incrustation ({fehler}) ; bac sans évidement pour l'incrustation."
+label_liess_nicht = "Impossible de construire les étiquettes ({fehler}) ; bac sans logements d'étiquette."
+einlagen_fehlen = "Incrustations manquantes ({fehler}) ; l'évidement du bac est découpé mais vide."
+
+[dreimf]
+# Namen der Teile in der zweifarbigen 3MF, wie sie im Slicer (Bambu Studio, PrusaSlicer) stehen
+grundkoerper = "Corps de base"
+farbe = "Couleur"
+# Fehler beim Schreiben der 3MF; erscheinen hinter „Export fehlgeschlagen“
+leerer_koerper = "corps vide"
+# {name}: Objekt, {teil}: Teil wie oben, {fehler}: Meldung wie leerer_koerper
+teil_fehler = "{name}, partie « {teil} » : {fehler}"
+auftraege_passen_nicht = "3MF : les travaux d'impression et les objets ne correspondent pas"
+# {ist}: gefundene Teile, {n}: erwartete
+teile_anzahl = { one = "3MF : {name} a {ist} parties au lieu de {n}", other = "3MF : {name} a {ist} parties au lieu de {n}" }
+
+[step]
+# Hinweis rechts in der Statuszeile und im Tooltip von „Exportieren …“ (brep_dienst.py)
+gesperrt_fehler = "STEP bloqué : impossible de construire le modèle exact ({fehler})."
+gesperrt_abweichung = "STEP bloqué : le volume du modèle exact et du maillage diffère de {abweichung} % (autorisé {grenze} %). STL et 3MF ne sont pas concernés."
+
+[zapfen]
+# Zapfen an der Einlage (Block 131, S100); {nummer} zählt die Zapfen des Einsatzes ab 1
+ausserhalb = "L'ergot {nummer} n'est pas entièrement dans une surface colorée à l'intérieur de la lèvre d'empilage et est supprimé."
+schrift = "L'ergot {nummer} se trouve dans un texte évidé ou en creux ou sous un logement d'étiquette et n'y tient pas, il est supprimé."
+loch = "Ergot {nummer} : le trou touche un trou d'aimant ou de vis, l'ergot est supprimé."
+sparboden = "Ergot {nummer} : le trou touche le fond allégé, l'ergot est supprimé."
+boden = "Ergot {nummer} : il reste trop peu de fond sous le trou, l'ergot est supprimé."
+rand = "L'ergot {nummer} est à moins de {rand} mm du bord de l'incrustation. Cela fonctionne, mais tient moins bien."
+scoop = "L'ergot {nummer} se trouve sur un scoop et est supprimé."
+
+[scoop]
+grund_hoehe = "plus haut que le compartiment"
+grund_weite = "plus de la moitié de la largeur du compartiment"
+begrenzt = "Scoop {wand} dans le compartiment {fach} : rayon limité de {gewuenscht} mm à {radius} mm, {grund}."
+entfaellt = "Le scoop {wand} du compartiment {fach} est supprimé : sous {minimum} mm de rayon, il ne reste rien, {grund}."
+liegt_auf = "{wer} se trouve sur un scoop. Déplacez l'élément ou désactivez le scoop."
+fach_fehlt = "Le compartiment {feld_id} n'existe pas dans le plan."
+weg_neu_geteilt = { one = "{n} scoop est supprimé, son compartiment n'existe plus.", other = "{n} scoops sont supprimés, leurs compartiments n'existent plus." }
+wand_unbekannt = "Paroi inconnue pour le scoop : {wand}"
+
+[einlage]
+# Namen der Teile auf dem zweiten Bett (Block 131, S102), wie sie im Slicer stehen; {nummer} ab 1
+einlage = "Incrustation {nummer}"
+label = "Étiquette {nummer}"
+# Teil der Schrift in einer zweifarbigen Einlage (Block 135)
+schrift = "Incrustation {nummer}, texte"
+# Prüfung (Block 131)
+boden_duenn = "Sous l'évidement de l'incrustation, il ne reste que {rest} mm au-dessus de la base au lieu de {minimum} mm. Choisir une couche de couleur plus fine ou un bac plus haut."
+label_rand = "{wer} : le logement d'étiquette empiète sur la lèvre d'empilage ou une paroi."
+# Schrift in der Einlage (Block 135, S99), Hinweise, kein Fehler
+zweifarbig = "L'incrustation est bicolore (texte dans la couleur de base) et demande une imprimante multicolore."
+schrift_duenn = "Avec {dicke} mm, l'incrustation est trop fine pour un texte en creux (à partir de {minimum} mm) ; le texte est évidé dans l'incrustation."
+
+[faecher_elemente]
+fach_ausserhalb = "{wer} n'est dans aucun compartiment et n'est pas construit."
+fach_rand = "{wer} dépasse du compartiment et n'est pas construit."
+form_boden = "{wer} seulement {tiefe} au lieu de {tiefe_gewuenscht} mm de profondeur : pas plus, le fond est trop mince. Il faut pour cela un fond de compartiment de {boden} mm."
+form_wand = "{wer} seulement {hoehe} au lieu de {hoehe_gewuenscht} mm de haut : au plus jusqu'au bord supérieur des cloisons."
+form_null = "{wer} a 0 mm et n'a aucun effet."
+form_kein_platz = "{wer} : pas de place dans le fond du compartiment, non construit. Il faut pour cela un fond de compartiment de {boden} mm."
+schrift_boden = "{wer} : seulement {tiefe} mm de profondeur, pas plus, le fond est trop mince. La profondeur complète demande un fond de compartiment de {boden} mm."
+schrift_kein_platz = "{wer} : pas de place dans le fond du compartiment, non gravé en creux. Il faut pour cela un fond de compartiment de {boden} mm."
+label_boden = "{wer} : le logement d'étiquette demande un fond de compartiment de {boden} mm, l'étiquette est supprimée."
+label_scoop = "{wer} : le logement d'étiquette empiète sur un scoop, l'étiquette est supprimée."
+
+[loecher]
+schrauben_duenn = "Il ne reste que {rest} mm de matière au-dessus des trous de vis. Réglez le fond sur {boden} mm."
+schrauben_offen = "Les trous de vis sont ouverts vers le haut, il n'y a pas de fond au-dessus. Réglez le fond sur {boden} mm."
+magnete_duenn = "Il ne reste que {rest} mm de matière au-dessus des trous d'aimant. Réglez le fond sur {boden} mm."
+magnete_offen = "Les trous d'aimant sont ouverts vers le haut, il n'y a pas de fond au-dessus. Réglez le fond sur {boden} mm."

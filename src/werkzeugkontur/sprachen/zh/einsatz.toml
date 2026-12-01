@@ -1,0 +1,1253 @@
+# 中文. Vorlage: ../de/einsatz.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+automatisch = "自动"
+hoehe_tipp = "相对高度：负值 = 更低（切除），正值 = 更高（加高）"
+hoehe_tipp_zone = "相对主凹槽底面的高度：负值更低，正值更高"
+hoehe_tipp_form = "相对凹槽底面的高度：负值更低，正值更高（底台仅在凹槽内）"
+faecher_gesperrt = "带分格的收纳盒不能有工具、指槽、分割线、倒角或省料底面"
+export_tooltip = "检查并导出内衬：STL、3MF、STEP、DXF、SVG、PDF 1:1 或副本"
+ueberstand_alt_hinweis = "外伸按新规则处理：底座切平代替倒角，不再有箭头。自动高度可能会变小。"
+
+[stand_dialog]
+bibliothek_geaendert = "库已更改"
+erklaerung = "自“{einsatzname}”采用其版本以来，库中的工具已有更改。勾选的工具将采用新版本（一个步骤，可用 Ctrl+Z 撤销）；其余工具继续使用旧版本计算。"
+geaenderte_werkzeuge = "已更改的工具"
+uebernehmen = "采用"
+alten_stand_behalten = "保留旧版本"
+
+[drucker_hinweise]
+druckt_einfarbig_gefuellte_schrift = "{name} 为单色打印：填充文字在打印时改为凹刻。"
+druckt_einfarbig_schrift_oberflaeche = "{name} 为单色打印：{farbwechsel_text} 只有表面上的文字为彩色。"
+druckt_einfarbig_ohne_farbschicht = "{name} 为单色打印：凹槽底面不带颜色层。"
+
+[vorschau_schreiben]
+liess_nicht_schreiben = "无法写入 {name}"
+
+[werkzeugvorrat]
+werkzeuge_bibliothek_ablegen_einsatz = "库中可放入内衬的工具"
+
+[stufen_text]
+ohne_wirkung = "无效果"
+tiefe = "深 {tiefe}"
+
+[groessen_text]
+kante = "{groesse} mm"
+kante_module = "{groesse} mm · {n} × {n} 模块 · {wert} mm"
+
+[legende]
+legende_farben = "颜色图例"
+
+[draufsicht]
+draufsicht_einsatzes = "内衬俯视图"
+
+[wand_einziehen_an]
+wand_senkrecht = "纵向隔板"
+wand_waagrecht = "横向隔板"
+
+[wand_modus_zeigen]
+rastgrund = " · {text}"
+
+[masse_zeigen]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "对边 {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+drehung = " · {drehung}°"
+
+[textgriff_bewegen]
+drehung = "{drehung}°"
+
+[laenge_zeigen]
+winkel_laenge = "{achsenwinkel}° · {laenge} mm"
+
+[wand_zug_bewegen]
+rastgrund = " · {text}"
+
+[wand_neu_bewegen]
+rastgrund = " · {text}"
+
+[legende_setzen]
+werkzeugkontur = "工具轮廓"
+knapp = "过近"
+ausschnitt = "开口（偏移）"
+
+[raster_dialog]
+raster_gleichen_formen = "相同形状阵列"
+form_rasters = "阵列形状"
+mass_form = "形状尺寸"
+laenge_form = "形状长度"
+spiel = "间隙"
+kommt_jedes_mass_dazu_tipp = "加到每个尺寸上：6.35 mm 加 0.2 mm 间隙得 6.55 mm"
+spalten = "列数"
+reihen = "行数"
+steg_zwischen_formen = "形状间壁厚"
+material_zwischen_zwei_formen_tipp = "两个形状之间的材料；中心距 = 外形尺寸 + 壁厚"
+laenge = "长度"
+form = "形状"
+spalten_x_reihen = "列 × 行"
+steg = "壁厚"
+raster_anlegen = "创建阵列"
+abbrechen = "取消"
+schluesselweite = "对边宽度"
+breite = "宽度"
+farbiger_boden_tipp = "网格中所有形状的底面加颜色层（彩色底面）"
+
+[raster_text]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "对边 {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+abstand_x = "{ax} mm"
+abstand_y = "{ay} mm"
+abstand_xy = "{ax} × {ay} mm"
+zusammenfassung = "{spalten} × {reihen} 个{form}，含间隙 {mass}，中心距 {abstand}，总计 {gesamt_x} × {gesamt_y} mm"
+
+[standardbin_name]
+bin_x_x_x = "收纳盒 {breite}×{tiefe}×{hoehe} {faecher_x}×{faecher_y}"
+bin_voll = "收纳盒 {breite}×{tiefe}×{hoehe} 实心"
+
+[standardbin_text]
+innenraum_x_mm_etwa = "内腔 {b} × {t} mm，{anzahl}，每格约 {fx} × {fy} mm（净宽）"
+voll = "实心内衬 {b} × {t} mm：放置无照片的工具、形状和网格"
+
+[standardbin_dialog]
+faecher_gleich_teilen = "均分分格"
+standard_bin = "标准收纳盒"
+art = "类型"
+art_faecher = "分格"
+art_voll = "实心"
+art_faecher_tipp = "空心收纳盒，均分为分格"
+art_voll_tipp = "实心内衬，用于无照片的工具、形状和网格，例如套筒或批头"
+boden_farbig_tipp = "底面中的第二种颜色，带分格时铺满整个格底；适用于所有内衬"
+breite_einheiten = "宽度（单元）"
+tiefe_einheiten = "深度（单元）"
+hoehe_einheiten = "高度（单元）"
+x_7_mm = " × 7 mm"
+faecher_nebeneinander = "横向分格数"
+faecher_nebeneinander_links_rechts_tipp = "并排的分格数，从左到右"
+faecher_hintereinander = "纵向分格数"
+faecher_hintereinander_vorne_hinten_tipp = "前后排列的分格数，从前到后"
+stapellippe = "堆叠唇边"
+magnetloecher = "磁铁孔"
+schraubloecher = "螺丝孔"
+lochmuster = "孔位布局"
+vier_je_einheit = "每单元四个"
+ecken_bins = "仅收纳盒四角"
+groesse = "尺寸"
+hoehe = "高度"
+faecher = "分格"
+loecher = "孔"
+faecher_teilen = "划分分格"
+bin_anlegen = "创建收纳盒"
+abbrechen = "取消"
+
+# Aktionsleiste oben; Knöpfe kurz halten
+[leiste]
+neu = "新建"
+neuen_leeren_einsatz_beginnen_tipp = "新建一个空内衬"
+oeffnen = "打开…"
+einsatz_ordner_einsaetze_oeffnen_tipp = "从 Einsätze 文件夹打开内衬；其他位置的文件会被导入"
+speichern = "保存"
+einsatz_ordner_einsaetze_hauptordners_tipp = "将内衬保存到主文件夹的 Einsätze 文件夹（Ctrl+S）"
+importieren = "导入…"
+einsatz_datei_ausserhalb_ordner_tipp = "将外部的内衬文件复制到 Einsätze 文件夹并打开"
+standard_bin = "标准收纳盒…"
+neuen_bin_gleichen_faechern_tipp = "创建带均分分格的新收纳盒"
+drucken = "打印…"
+aktuellen_stand_3mf_unter_tipp = "将当前状态以 3MF 在切片软件中打开，未保存也可（Ctrl+P）"
+exportieren = "导出…"
+
+[vorrat]
+bibliothek = "库"
+suchen = "搜索"
+suche_bibliothek = "在库中搜索"
+draufsicht_ziehen_doppelklicken_werkzeug_tipp = "拖到俯视图或双击即可放入工具"
+hinzufuegen = "添加"
+gewaehltes_werkzeug_mitte_bins_tipp = "将所选工具放到收纳盒中央"
+tags = "标签：{tags}"
+hoehe_mm = "{hoehe} mm"
+hoehe_fehlt = "缺失（将询问）"
+tooltip = "{masse}，高度 {hoehe}"
+nicht_verwenden = "已停用：仍可放入，但会给出提示。"
+
+[draufsicht_feld]
+draufsicht = "俯视图"
+ansicht_zuruecksetzen = "重置视图"
+ganzen_bin_wieder_einpassen_tipp = "缩放或平移后，重新显示整个收纳盒"
+
+# Schwebende Zeichenleiste über der Draufsicht; Knöpfe sehr kurz
+[zeichenleiste]
+zeichenwerkzeuge = "绘图工具"
+auswahl = "选择"
+auswaehlen_verschieben_beendet_laufende_tipp = "选择和移动：结束当前绘图工具（也可按 Esc）"
+griffmulde = "指槽"
+griffmulde_setzen_g_draufsicht_tipp = "添加指槽（G）"
+kreis_aufziehen_k_mitte = "绘制圆形（K）"
+rechteck_aufziehen_ecke_ecke = "绘制矩形（E）"
+langloch_aufziehen_o_ecke = "绘制长圆孔（O）"
+sechskant_aufziehen_h_mitte = "绘制六边形（H）"
+raster = "阵列…"
+raster_gleichen_formen_schritt_tipp = "创建相同形状的阵列，例如 1/4\" 批头孔"
+schnitt = "分割"
+schnittlinie_zeichnen_l_klicks_tipp = "绘制分割线（L）"
+schnittlinie = "分割线"
+text = "文本"
+text_setzen_t_klick_tipp = "添加文本（T）"
+code = "码"
+data_matrix_code_setzen_tipp = "添加 Data Matrix 码（D）"
+zapfen = "定位销"   # Block 131: nur sichtbar bei Farbiger Boden „als Einlage“
+zapfen_setzen_tipp = "在嵌片上放置定位销（Z）"
+
+[modus_status]
+griffmulde = "指槽：从 A 拖到 B，单击放置圆形指槽，Alt+单击指槽可选中其下方的工具。Esc 取消。"
+kreis = "圆形：从中心拖动，单击放置 Ø {durchmesser} mm。中心在工具上：附着于工具，深度从凹槽底面算起。Esc 取消。"
+rechteck = "矩形：从一角拖到对角，单击放置 {breite} × {laenge} mm。中心在工具上：附着于工具，深度从凹槽底面算起。Esc 取消。"
+langloch = "长圆孔：从一角拖到对角，单击放置 {breite} × {laenge} mm。中心在工具上：附着于工具，深度从凹槽底面算起。Esc 取消。"
+sechskant = "六边形：从中心拖动，单击放置对边 {weite} mm。中心在工具上：附着于工具，深度从凹槽底面算起。Esc 取消。"
+schnitt = "分割线：单击添加点，双击、Enter 或右键完成，Esc 取消，Alt 不吸附。之后单击某一部分：设为区域。"
+text = "文本：单击放置；在凹槽内或旁边时显示工具名称并附着于该工具。Esc 取消。"
+code = "码：在凹槽内或旁边单击，放置含该工具产品数据的 Data Matrix 码。Esc 取消。"
+zapfen = "定位销：在彩色部分单击，为嵌片放置一个 Ø 2 mm 的定位销。Esc 结束。"
+
+# Namen der Schritte im Verlauf (Rückgängig/Wiederholen)
+[schritt]
+scoop = "更改 Scoop"
+ausrichten = "对齐"
+verteilen = "分布"
+griffmulde_verschieben = "移动指槽"
+griffmulde_aendern = "修改指槽"
+griffmulde_drehen = "旋转指槽"
+fase_standard = "倒角恢复默认"
+fase_aendern = "修改倒角"
+anordnen = "摆放"
+unterseite = "底面（{seite}）"
+standard_bin = "标准收纳盒"
+faecher_gleich_teilen = "均分分格"
+wand_einziehen = "添加隔板"
+hinzufuegen = "添加"
+verschieben = "移动"
+form_verschieben = "移动形状"
+code_verschieben = "移动码"
+text_verschieben = "移动文本"
+drehen = "旋转"
+spiegeln = "镜像"
+duplizieren = "复制"
+entfernen = "移除"
+tiefe = "深度"
+offset = "偏移"
+standard = "恢复默认"
+griffmulde = "指槽"
+griffmulde_entfernen = "移除指槽"
+hoehe_form = "形状高度"
+farbiger_boden_form = "形状彩色底面"
+form_entfernen = "移除形状"
+schnittlinie = "分割线"
+schnittlinie_aendern = "修改分割线"
+schnittlinie_entfernen = "移除分割线"
+zone = "区域"
+hoehe_zone = "区域高度"
+text = "文本"
+code = "码"
+wer_entfernen = "移除{wer}"
+zone_entfernen = "移除区域"
+erfassung = "来自采集"
+stand_bibliothek_uebernehmen = "采用库版本"
+ueberstand = "外伸"
+wand_verschieben = "移动隔板"
+waende_verschieben = "移动多个隔板"
+wand_entfernen = "移除隔板"
+waende_entfernen = "移除多个隔板"
+raster = "阵列 {spalten} × {reihen} {form}"
+zapfen = "放置定位销"   # Block 131
+zapfen_verschieben = "移动定位销"
+zapfen_entfernen = "删除定位销"
+zapfen_automatisch = "自动定位销"
+
+# Kopfzeile der 3D-Vorschau; Platz knapp (bestimmt die Mindestbreite des Fensters mit)
+[vorschau_feld]
+titel = "3D 预览"
+anzeigen_zugang = "显示 3D 预览"
+anzeigen_tipp = "显示 3D 预览；关闭时俯视图占满整个宽度，不进行计算"
+zuruecksetzen = "重置"
+zuruecksetzen_zugang = "重置 3D 视图"
+ansicht_zuruecksetzen_startansicht_schraeg_tipp = "重置视图：斜上方初始视角，显示整个收纳盒（也可双击）"
+
+# Inspektor, Reiter „Einsatz“ (Gruppen, Felder, Tooltips)
+[eigenschaften]
+einsatz = "内衬"
+auswahl_nichts_gewaehlt = "选择 · 未选中"
+reiter_inspektors = "检查器选项卡"
+groesse_hoehe = "尺寸和高度"
+name_einsatzes = "内衬名称"
+name = "名称"
+breite_einheiten = "宽度（单元）"
+tiefe_einheiten = "深度（单元）"
+groesse = "尺寸"
+groesse_automatisch = "自动尺寸"
+jeder_aenderung_werkzeugen_kleinste_tipp = "每次修改后按最小壁厚设为最小尺寸；手动设尺寸则关闭"
+anordnen = "摆放"
+werkzeuge_platzsparend_anordnen_s21b_tipp = "节省空间地摆放工具（S21b）"
+einsatz_standard = "设为默认…"
+einsatz_standard_tipp = "将这些设置用作新内衬的默认值"
+hoehe_einheiten = "高度（单元）"
+x_7_mm = " × 7 mm"
+hoehe_7_mm_einheiten_tipp = "以 7 mm 为单元的高度。“自动”：满足最深凹槽的最小高度"
+hoehe = "高度"
+stapellippe = "堆叠唇边"
+fuss = "底座"
+magnete = "磁铁"
+magnetloecher = "磁铁孔"
+magnetloecher_fuss_durchmesser_tiefe_tipp = "底座中的磁铁孔：直径和深度"
+magnetloch_durchmesser = "磁铁孔直径"
+magnetloch_tiefe = "磁铁孔深度"
+schrauben = "螺丝"
+schraubloecher = "螺丝孔"
+schraubloecher_fuss_durchmesser_tiefe_tipp = "底座中的螺丝孔：直径和深度"
+schraubloch_durchmesser = "螺丝孔直径"
+schraubloch_tiefe = "螺丝孔深度"
+lochmuster = "孔位布局"
+vier_je_einheit = "每单元四个"
+ecken_bins = "仅收纳盒四角"
+loecher = "孔"
+taschen = "凹槽"
+boden = "底厚"
+boden_unter_taschen_fussprofil_tipp = "凹槽下方、底座轮廓上方的底厚"
+boden_sparen = "省料底面"
+materialsparender_boden_s31_je_tipp = "在无凹槽区域下方从底部挖空，仅作用于实体（S31）"
+taschentiefe = "凹槽深度"
+hoehe_1_mm = "高度 + 1 mm"
+tiefe_alle_taschen_hoehe_tipp = "所有凹槽的深度；“高度 + 1 mm”：工具高度加 1 mm。可按工具单独覆盖"
+offset = "偏移"
+abstand_tasche_werkzeug_alle_tipp = "所有凹槽与工具的间距；可按工具单独覆盖"
+fase = "倒角"
+standard_45grad_fase_oberkante_tipp = "每个开口顶边 45° 倒角的默认值（S24）"
+mindeststeg = "最小壁厚"
+mindeststeg_zwischen_taschen_aussenwand_tipp = "凹槽之间以及凹槽与外壁之间的最小壁厚"
+dicke_farbschicht = "颜色层厚度"
+ueberstand_unterseite = "外伸和底面"
+ueberstand = "外伸 {seite}"
+ueberstand_praefix = "{seite} "
+ueberstand_mm_ragt_bin_tipp = "外伸 {seite}：超出收纳盒的毫米数；0：无外伸"
+ueberstand_kopf = "外伸"
+unterseite = "底面"
+unterseite_seite = "底面 {seite}"
+unterseite_fuss = "{seite}：底座"
+unterseite_flach = "{seite}：平底"
+unterseite_ueberstands_fuss_fussmuster_tipp = "外伸 {seite} 的底面：网格中的底座或平底（需要支撑）"
+faecher = "分格"
+einsatz_keine_faecher_bin = "此内衬没有分格。顶部工具栏的“标准收纳盒…”可创建带均分分格的收纳盒。"
+anzeige = "显示"
+druckbett = "打印平台"
+fotos = "照片"
+fotos_werkzeuge_zeigen = "显示工具照片"
+fotos_werkzeuge_halbtransparent_unter_tipp = "在轮廓下方半透明显示工具照片（B）"
+deckkraft_fotos = "照片不透明度"
+deckkraft_fotos_unter_konturen_tipp = "轮廓下方照片的不透明度"
+deckkraft = "{deckkraft} %"
+beschriftung = "文本"
+werkzeuge_einsatz = "内衬中的工具"
+werkzeug = "工具"
+tiefe = "深度"
+fett_blau_eigener_wert_tipp = "粗体蓝色：自定义值而非默认值。黄色：缺少高度或条目缺失。"
+sparen = "省料"
+
+[werkzeugseite]
+kein_werkzeug_gewaehlt = "未选择工具"
+werkzeug = "工具"
+lage_x = "位置 x"
+lage_y = "位置 y"
+drehung = "旋转"
+links_90 = "↺ 90°"
+links_90_tipp = "逆时针旋转 90°（R）"
+rechts_90 = "↻ 90°"
+rechts_90_tipp = "顺时针旋转 90°（Shift+R）"
+spiegeln = "镜像"
+werkzeug_spiegeln_werkzeuge_umgedreht_tipp = "镜像工具，用于需要翻面放置的工具（S）"
+tasche_werkzeugs = "此工具的凹槽"
+taschentiefe_werkzeugs = "工具凹槽深度"
+offset_werkzeugs = "工具偏移"
+tiefe = "深度"
+offset = "偏移"
+standard = "恢复默认"
+eigene_tiefe_eigenen_offset_tipp = "放弃工具的自定义深度和偏移"
+standard_werkzeugs_speichern = "保存为工具默认值"
+formen_schnittlinien_zonen_texte_tipp = "将形状、分割线、区域和文本保存为工具的默认设置（S38）"
+duplizieren = "复制"
+kopie_daneben_legen_strg_tipp = "在旁边放置副本（Ctrl+D）"
+entfernen = "移除"
+werkzeug_einsatz_nehmen_entf_tipp = "从内衬中移除工具（Delete）"
+waehlst_du_griffmulde_form = "选中指槽、形状、区域、文本、码、隔板或开口边缘时，此选项卡只显示其属性。"
+
+[faecherbereich]
+gleich_teilen = "均分…"
+faecher_gleich_teilen = "均分分格…"
+innenraum_neu_x_x_tipp = "将内腔重新均分为 x × y 个分格；替换所有隔板"
+wand_fach_draufsicht_anklicken = "在俯视图中单击隔板或分格。Ctrl+单击只选中连续隔板中的一段。"
+
+[wandbereich]
+wand = "隔板"
+lage_wand = "隔板位置…"
+lichte_weite_fachs_links_tipp = "输入左侧或前方分格的净宽（也可双击隔板）"
+wand_entfernen = "移除隔板"
+gewaehlte_wand_samt_fluchtenden_tipp = "移除所选隔板及与其对齐的各段（Delete）"
+
+[fasenbereich]
+keine_oeffnung_gewaehlt = "未选择开口"
+kante_tasche_mulde_form_tipp = "在俯视图或 3D 预览中单击边缘，按住 Ctrl 可多选"
+oeffnung = "开口"
+fase_oeffnung = "开口倒角"
+z45grad_fase_ganzen_oberkante_tipp = "所选开口整个顶边的 45° 倒角，0：无倒角"
+standard = "恢复默认"
+eigene_fase_verwerfen_wieder_tipp = "放弃自定义倒角：恢复内衬默认值"
+fase = "倒角"
+
+[muldenbereich]
+keine_griffmulde_gewaehlt = "未选择指槽"
+griffmulde = "指槽"
+breite_griffmulde = "指槽宽度"
+breite = "宽度"
+laenge_griffmulde = "指槽长度"
+laenge_achse_mitte_bleibt_tipp = "轴线长度，中心不变；0：圆形指槽"
+laenge = "长度"
+winkel_griffmulde = "指槽角度"
+richtung_achse_bin_0grad_tipp = "轴线在收纳盒中的方向，0° 为水平，逆时针；绕中心旋转"
+winkel = "角度"
+tiefe_griffmulde = "指槽深度"
+tasche = "同凹槽"
+tasche_taschentiefe_werkzeugs_frei_tipp = "“同凹槽”：凹槽深度，独立：最深凹槽；最多到底面稍上方"
+zuruecksetzen = "重置"
+eigene_tiefe_verwerfen_wieder_tipp = "放弃自定义深度：恢复为凹槽深度"
+tiefe = "深度"
+rundung_griffmulde = "指槽圆角"
+radius_senkrechten_kanten_wo_tipp = "指槽与凹槽相交处竖直边的半径"
+rundung = "圆角"
+griffmulde_entfernen = "移除指槽"
+gewaehlte_griffmulde_entfernen_entf_tipp = "移除所选指槽（Delete）"
+
+[formbereich]
+keine_form_gewaehlt = "未选择形状"
+form = "形状"
+breite_form = "形状宽度"
+laenge_form = "形状长度"
+breite = "宽度"
+laenge = "长度"
+eckenradius_form = "形状圆角半径"
+radius_ecken_hoechstens_halbe_tipp = "角的半径；最大为短边的一半"
+seiten_gleich = "边长相等"
+quadrat_laenge_folgt_breite_tipp = "正方形：长度跟随宽度"
+ecken = "圆角"
+drehung_form = "形状旋转"
+drehung_bin_gegen_uhrzeigersinn_tipp = "在收纳盒中的旋转，逆时针；附着于工具时随工具一起旋转"
+drehung = "旋转"
+hoehe_form = "形状高度"
+hoehe_relativ = "相对高度"
+form_entfernen = "移除形状"
+gewaehlte_form_entfernen_entf_tipp = "移除所选形状（Delete）"
+farbiger_boden = "彩色底面"
+farbiger_boden_tipp = "此形状凹陷时在其底面加颜色层；适用于所有选中的形状"
+farbiger_boden_global_aus_tipp = "彩色底面已关闭；请在“凹槽”组中开启"
+farbiger_boden_sockel_tipp = "底台没有颜色层，只有凹陷的形状才有"
+
+[zonenbereich]
+keine_zone_gewaehlt = "未选择区域"
+zone = "区域"
+hoehe_zone = "区域高度"
+hoehe_relativ = "相对高度"
+zone_entfernen = "移除区域"
+gewaehlte_zone_entfernen_teil_tipp = "移除所选区域，该部分恢复凹槽深度（Delete）"
+linie_entfernen = "移除线"
+gewaehlte_schnittlinie_entfernen_entf_tipp = "移除所选分割线（Delete）"
+
+[textbereich]
+kein_text_gewaehlt = "未选择文本"
+text = "文本"
+inhalt_texts = "文本内容"
+hoechstens_zwei_zeilen_uebernommen_tipp = "最多两行。离开输入框或按 Ctrl+Enter 时生效"
+grossbuchstabenhoehe = "大写字母高度"
+hoehe_grossbuchstaben_4_bis_tipp = "大写字母高度，4 到 20 mm"
+groesse = "尺寸"
+drehung_texts = "文本旋转"
+drehung_bin_gegen_uhrzeigersinn_tipp = "在收纳盒中的旋转，逆时针；附着于工具时随工具一起旋转"
+drehung = "旋转"
+schrift = "字体"
+text_entfernen = "移除文本"
+gewaehlten_text_entfernen_entf_tipp = "移除所选文本（Delete）"
+
+[schriftverweis]
+ausfuehrung_schrift = "文字样式…"
+ausfuehrung_vertieft_zweifarbig_gefuellt_tipp = "样式、深度和高度适用于全部：选项卡“内衬”，“文本”组"
+
+[schriftbereich]
+ausfuehrung_schrift = "文字样式"
+zweifarbig_gefuellt_buendig = "双色填充（齐平）"
+gilt_alle_texte_codes_tipp = "内衬所有文本和码的样式；STL 和 STEP 始终为单色"
+ausfuehrung = "样式"
+tiefe_schrift = "文字深度"
+tiefe_vertiefung_fuellung_0_tipp = "凹刻和填充的深度，0.2 到 3 mm"
+hoehe_schrift = "文字高度"
+hoehe_erhabenen_schrift_0_tipp = "凸起文字的高度，0.2 到 2 mm；计入总高度"
+zweiter_farbe = "第二种颜色"
+erhabene_schrift_zweiter_farbe = "凸起文字使用第二种颜色"
+erhabene_schrift_codes_eigener_tipp = "凸起的文字和码在 3MF 中作为独立实体“颜色”"
+# Block 131 (S101): Kästchen neben „in zweiter Farbe“, gilt für alle Texte und Codes
+label_separat = "独立铭牌"
+label_separat_zugang = "文本和码作为独立铭牌"
+label_separat_tipp = "文本和码作为独立铭牌打印，放入浅凹槽"
+tiefe = "深度"
+hinweis_schrift = "文字提示"
+vertieft = "凹刻"
+erhaben = "凸起"
+
+[schriftfelder_fuellen]
+hoehe = "高度"
+tiefe = "深度"
+druckt_einfarbig_gefuellte_schrift_tipp = "{name} 为单色打印：不支持填充文字"
+# Block 135: bei „Einlage separat“ trotzdem wählbar, die Schrift im farbigen Boden kommt zweifarbig in die Einlage
+druckt_einfarbig_gefuellt_einlage_tipp = "{name} 为单色打印：嵌片需要多色打印"
+
+[codebereich]
+code = "码"
+feld_code = "码中的字段 {feld}"
+inhalt = "内容"
+kantenlaenge_codes = "码边长"
+kantenlaenge_ohne_ruhezone_ruhezone_tipp = "不含静区的边长；四周另加一个模块宽的静区"
+kante_codes_automatisch = "自动码边长"
+kleinste_kante_modul_mindestmodul_tipp = "达到打印机最小模块的最小边长；手动修改则关闭自动"
+kante = "边长"
+drehung_codes = "码旋转"
+drehung_bin_gegen_uhrzeigersinn_tipp = "在收纳盒中的旋转，逆时针；附着于工具时随工具一起旋转"
+drehung = "旋转"
+code_entfernen = "移除码"
+gewaehlten_code_entfernen_entf_tipp = "移除所选码（Delete）"
+
+# Rechtsklickmenüs und Tastenkürzel
+
+[vorgaben]
+titel = "设为默认"
+erklaerung = "新内衬和标准收纳盒采用勾选的设置，其余默认值不变。"
+schrift = "文本"
+label_separat = "独立铭牌"   # eigene Zeile (Block 131)
+an = "开"
+aus = "关"
+mm = "{wert} mm"
+ohne_loecher = "无孔"
+magnete = "磁铁 Ø {durchmesser} × {tiefe} mm"
+schrauben = "螺丝 Ø {durchmesser} × {tiefe} mm"
+schrift_tief = "{art}，深 {tiefe} mm"
+schrift_hoch = "{art}，高 {hoehe} mm"
+schrift_hoch_farbig = "{art}，高 {hoehe} mm，第二种颜色"
+bisher = "原为 {wert}"
+gesperrt_faecher_tipp = "带分格的收纳盒不传递此项；保留原默认值"
+schrift_einfarbig_tipp = "仅针对单色打印机调整；不勾选则保留默认值"
+alle = "全选"
+keine = "全不选"
+abbrechen = "取消"
+uebernehmen = "采用"
+gesetzt = "已将设置用作新内衬的默认值。"
+[aktionen]
+raster = "阵列…"
+raster_tipp = "由相同形状组成的阵列，位于分格中央"
+fach_waehlen = "选择分格"
+fach_waehlen_tipp = "选择形状或文本下方的分格"
+ausrichten = "对齐"
+links_buendig = "左对齐"
+rechts_buendig = "右对齐"
+oben_buendig = "顶端对齐"
+unten_buendig = "底端对齐"
+mitten_gleiche_hoehe = "中心在同一水平线"
+mitten_uebereinander = "中心在同一垂直线"
+waagrecht_verteilen = "水平等距分布"
+senkrecht_verteilen = "垂直等距分布"
+verteilen_tipp = "使工具之间的间距相等，至少选中三个"
+entfernen = "移除"
+schnittlinie_zeichnen = "绘制分割线"
+text_setzen = "添加文本"
+data_matrix_code_setzen = "添加 Data Matrix 码"
+griffmulde_setzen = "添加指槽"
+kreis_aufziehen = "绘制圆形"
+rechteck_aufziehen = "绘制矩形"
+langloch_aufziehen = "绘制长圆孔"
+sechskant_aufziehen = "绘制六边形"
+duplizieren = "复制"
+drehen_90grad_links = "向左旋转 90°"
+drehen_90grad_rechts = "向右旋转 90°"
+spiegeln = "镜像"
+fotos_zeigen = "显示照片"
+speichern = "保存"
+drucken = "打印…"
+standard = "恢复默认"
+eigene_tiefe_eigenen_offset_tipp = "放弃工具的自定义深度和偏移"
+standard_werkzeugs_speichern = "保存为工具默认值"
+stand_bibliothek_uebernehmen = "采用库版本"
+werkzeug_alter_stand_aktuellen_tipp = "标有“（旧版本）”的工具：采用库中的当前版本（Block 109）"
+fase = "倒角…"
+feld_fase_gewaehlten_oeffnungen_tipp = "属性栏中所选开口的倒角字段"
+fase_standard = "倒角恢复默认"
+eigene_fase_verwerfen_wieder_tipp = "放弃自定义倒角：恢复内衬默认值"
+tiefe_zuruecksetzen = "重置深度"
+eigene_tiefe_griffmulde_verwerfen_tipp = "放弃指槽的自定义深度：恢复为凹槽深度"
+anordnen = "摆放"
+exportieren = "导出…"
+pdf_1_1 = "PDF 1:1…"
+kopie_exportieren = "导出副本…"
+hinzufuegen = "添加"
+gewaehltes_werkzeug_mitte_bins_tipp = "将所选工具放到收纳盒中央"
+standard_bin = "标准收纳盒…"
+neuen_bin_gleichen_faechern_tipp = "创建带均分分格的新收纳盒"
+einsatz_standard = "设为默认…"
+einsatz_standard_tipp = "将此内衬的设置用作新内衬的默认值"
+faecher_gleich_teilen = "均分分格…"
+innenraum_neu_x_x_tipp = "将内腔重新均分为 x × y 个分格"
+hier = "在此添加{wand}"
+klickstelle_ins_fach_setzen_tipp = "在单击处向分格中添加{wand}"
+lage_wand = "隔板位置…"
+lichte_weite_fachs_links_tipp = "输入隔板左侧或前方分格的净宽"
+ganze_flucht_waehlen = "选择整条隔板"
+wand_samt_fluchtenden_stuecken_tipp = "选择隔板及与其对齐的各段（单击）"
+stueck_waehlen = "只选此段"
+angeklickte_stueck_waehlen_strg_tipp = "只选单击的这一段（Ctrl+单击）"
+# Block 131: Zapfen an den Einlagen
+zapfen_setzen = "放置定位销"
+zapfen_automatisch = "自动定位销"
+zapfen_automatisch_tipp = "每个嵌片放置两个定位销；替换现有的定位销"
+
+[farbboden_sperren]
+oberste_schicht_taschenboeden_eigener = "凹槽底面的颜色层：一体打印或作为嵌片；适用于所有内衬"
+druckt_einfarbig_kurz = "{name} 为单色打印：无颜色层"
+dicke_zweiten_farbe_taschenboden_tipp = "凹槽底面中第二种颜色的厚度"
+
+[vorrat_fuellen]
+hoehe_fehlt = "缺少高度"
+
+[hinweis_zeigen]
+vorschau_exakten_modell_netzkern = "预览来自精确模型：网格内核失败。"
+
+[step_warten_dialog]
+exaktes_modell_step_gerechnet = "正在计算 STEP 精确模型…"
+step_ueberspringen = "跳过 STEP"
+einsatz_exportieren = "导出内衬"
+fortschritt_sekunden = "正在计算 STEP 精确模型… {wert} s"
+# STEP der Einlagen und Labels (Block 131)
+einlagen_step = "正在计算嵌片和铭牌的 STEP…"
+
+[deckkraft_setzen]
+deckkraft = "{deckkraft} %"
+
+[text_tooltip]
+code = "{beschriftung_name}：{kante} mm，{status}，层 {ebene_text}"
+inhalt = "内容："
+text = "{beschriftung_name}：{hoehe} mm，层 {ebene_text}"
+
+[zonen_zeichnen]
+schnittlinie_tipp = "“{name}”上的分割线"
+durchquert_tasche_nicht_ohne_tipp = "：未穿过凹槽，无效果"
+
+[zone_tiefe_text]
+ohne_wirkung_keine_gueltige = "无效果：没有有效的分割线"
+ohne_wirkung_bezugspunkt_nicht = "无效果：参考点已不在凹槽内"
+ohne_wirkung_selben_teil = "无效果：与之后修改的区域位于同一部分"
+stufe_mm_taschenboden_mm = "相对凹槽底面 {stufen_text} mm · 距顶面 {tiefe} mm"
+oberkante_begrenzt = " · 限制在顶面"
+begrenzt_gewuenscht_mm = " · 已限制（设定 {tiefe_gewuenscht} mm）"
+
+[zone_text]
+zone = "{zone_name}：{zone_tiefe_text}"
+
+[form_masse_text]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "对边 {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+ecken_mm = "，圆角 {eckenradius} mm"
+
+[form_tiefe_text]
+fach = "相对分格底面 {stufen_text} mm"
+ohne_wirkung_frei_liegende = "无效果（独立放置的形状只能切除）"
+mm_ab_oberkante_oben = "距顶面 {tiefe} mm，顶部带倒角"
+stufe_mm_taschenboden_mm = "相对凹槽底面 {stufen_text} mm · 距顶面 {tiefe} mm"
+oberkante_begrenzt = " · 限制在顶面"
+begrenzt_gewuenscht_mm = " · 已限制（设定 {tiefe_gewuenscht} mm）"
+
+[form_text]
+form = "{form_name}：{form_masse_text}，{form_tiefe_text}"
+
+[mulde_text]
+an_werkzeug = "位于“{name}”"
+achse_mm = "轴线 {achslaenge} mm"
+griffmulde_mm_breit_mm = "指槽（{wo}）：宽 {breite} mm，深 {tiefe} mm，{laenge}"
+frei = "独立"
+
+[tabelle_fuellen]
+fehlt_bibliothek = "{kennung}（库中缺失）"
+hoehe_fehlt = "{name}（缺少高度）"
+alter_stand = "（旧版本）"
+tiefe = "{tiefe} mm"
+offset = "{offset} mm"
+fehlt_bibliothek_einsatz_rechnet_tipp = "库中缺失：内衬使用自身的副本计算。"
+bibliothek_geaendert_nicht_uebernommen_tipp = "库已更改，内衬仍按旧版本计算（右键：采用）"
+hoehe_fehlt_taschentiefe_mm_tipp = "缺少高度：假定 {tiefe_ohne_hoehe} mm，请在库中填写"
+eigener_wert_standard_setzt_tipp = "自定义值；“恢复默认”可将其重置"
+
+[felder_fuellen]
+druckbett = "{breite} × {tiefe} mm"
+einstellen_optionen_zahnrad_oben_tipp = "{name}。在选项中设置（右上角齿轮）。"
+kein_werkzeug_gewaehlt = "未选择工具"
+fehlt = "{kennung}（缺失）"
+
+[auswahl_seite_setzen]
+auswahl = "选择 · {auswahl}"
+
+[auswahl_seite_zeigen]
+wand = "隔板"
+fach = "分格"
+
+[kurzfassungen_setzen]
+hoehe_automatisch = "自动高度"
+hoehe = "高度 {hoehe}"
+groesse = "{breite} × {tiefe} · {hoehe}"
+offset_fase_steg = "偏移 {offset} · 倒角 {fase} · 壁厚 {steg}"
+kein_ueberstand = "无外伸"
+keine_faecher = "无分格"
+druckbett_x_mm = "打印平台 {breite} × {tiefe} mm · {fotos}"
+
+[fasenfelder_fuellen]
+keine_oeffnung_gewaehlt = "未选择开口"
+oeffnung = "开口 {name}"
+
+[muldenfelder_fuellen]
+keine_griffmulde_gewaehlt = "未选择指槽"
+griffmulde = "指槽位于“{name}”"
+griffmulde_frei = "独立指槽"
+wirksam_mm_tief = "有效深度 {tiefe} mm"
+begrenzt_gewuenscht_mm = "，已限制（设定 {tiefe_gewuenscht} mm）"
+rund = " · 圆形"
+achse_mm = " · 轴线 {achslaenge} mm"
+
+[formfelder_fuellen]
+fach_hoehe_tipp = "自分格底面起的高度：负值下凹，正值凸起（底台最高到隔板上沿）"
+keine_form_gewaehlt = "未选择形状"
+sw = "对边"
+frei_liegende_formen_wirken_tipp = "独立放置的形状只能切除：为负值，深度从顶面算起"
+
+[textfelder_fuellen]
+kein_text_gewaehlt = "未选择文本"
+ebene = "层：{ebene_text}"
+
+[codefelder_fuellen]
+ebene = "层：{ebene_text}"
+inhalt = "内容："
+
+[zonenfelder_fuellen]
+schnittlinie = "分割线"
+teilt_tasche_punkte_griffen = "分割凹槽。拖动控制点移动各点，拖动线本身或其中间控制点可整体移动（Shift：仅 x 或 y，Alt：不吸附）"
+erreicht_tasche_nicht_ohne = "未到达凹槽，无效果：将线延伸到凹槽边缘或越过边缘"
+keine_zone_gewaehlt = "未选择区域"
+
+[befunde_zeigen]
+ueberstand = " · 外伸 {ueberstand_text}"
+
+[live_pruefen]
+ueberlappt = "与“{namen}”重叠"
+steg_mm_mindestens_mm = "与“{namen}”的壁厚仅 {wert} mm（至少 {steg} mm）"
+wand_mm_mindestens_mm = "外壁仅 {wert} mm（至少 {steg} mm）"
+ragt_rand = "超出边缘"
+griffmulde = "指槽：{text}"
+werkzeug_befund = "“{namen}”：{text}"
+
+[spartext]
+sparen_kein_platz = "省料（无空间）"
+sparen_etwa_cm = "省料（约 {wert} cm³）"
+
+[anordnen]
+bibliothek_nicht_geladen = "库未加载。"
+nichts_angeordnet = "未摆放任何内容。"
+
+[rueckgaengig]
+rueckgaengig = "撤销"
+nichts_rueckgaengig_machen = "没有可撤销的操作。"
+
+[wiederholen]
+wiederholt = "已重做"
+nichts_wiederholen = "没有可重做的操作。"
+
+[faecherfelder_fuellen]
+fach_lichte_weite = "分格 {fach_text}（净宽）"
+gleich_geteilt = "，{x} × {y} 均分"
+stuecke = "（{n} 段）"
+wand = "{richtung}隔板{stuecke}：{etikett}"
+
+[standardbin_neu]
+kein_standard_bin_angelegt = "未创建标准收纳盒：{text}"
+neuer_standard_bin_waende = "新标准收纳盒“{name}”：{text}。单击并拖动隔板，Delete 删除。尚未保存（Ctrl+S）。"
+neuer_voller_bin = "新标准收纳盒“{name}”。{text}。尚未保存（Ctrl+S）。"
+
+[faecher_gleich_teilen]
+bin_faechern_laesst_faecher = "只有带分格的收纳盒才能划分分格（标准收纳盒…）。"
+faecher_gleich_teilen = "均分分格"
+waende_wurden_hand_geaendert = "隔板已被手动修改。是否将所有隔板替换为 {x} × {y} 个均分分格？"
+scoops_zusatz = "Scoop 将被移除。"
+scoops_fallen_weg = "重新划分为 {x} × {y} 个相同分格？Scoop 将被移除。"
+faecher_sind_schon_x = "分格已是 {x} × {y} 均分。"
+faecher_gleich_geteilt_x = "已均分分格：{x} × {y}，每格 {fach_text}。"
+
+[waende_verschieben]
+meldung = "{name}：{etikett}。"
+
+[wand_entfernen]
+wand_nicht_entfernt = "未移除隔板：{grund}"
+entfernt = "已移除隔板，{faecher}。可用 Ctrl+Z 撤销。"
+
+[wand_lage_dialog]
+erst_wand_anklicken = "请先单击一个隔板。"
+lage_wand = "隔板位置"
+lichte_weite_fachs_mm = "{seite}分格净宽（mm，{von} 到 {bis}）："
+
+[hinzufuegen_geklickt]
+erst_links_werkzeug_waehlen = "请先在左侧选择工具。"
+
+[hinzufuegen]
+bin_faechern_nimmt_keine = "带分格的收纳盒不能放入工具。如需放工具，请新建内衬（新建）。"
+werkzeug_gibt_bibliothek_nicht = "库中没有工具 {kennung}。"
+alter_stand_anderen_einsatz = "（旧版本，与内衬中其他工具一致）"
+# „nicht mehr verwenden“ ist der reservierte Tag (bibliothek.TAG_NICHT_VERWENDEN), wie er in der Bibliothek heißt
+achtung_markiert = "注意：“{name}”带有标签“nicht mehr verwenden”。"
+hoehe_fehlt_taschentiefe_mm = "缺少高度：假定凹槽深度为 {tiefe_ohne_hoehe} mm。"
+standard_formen_schnittlinien_zonen = "已带入默认设置（形状、分割线、区域）。"
+ohne_standard_abgelegt = "{fehler}；未带默认设置。"
+abgelegt = "“{name}”已放入。{hinweis}"
+
+[als_standard_speichern]
+keine_formen_schnittlinien_zonen = "此工具上没有形状、分割线、区域或文本。"
+werkzeug_gibt_bibliothek_nicht = "库中没有工具 {kennung}。"
+standard_ersetzen = "替换默认设置"
+schon_standard_durch_formen = "“{name}”已有默认设置。是否用此工具的形状、分割线和区域替换？"
+
+[bibliothek]
+nicht_geladen = "库未加载"
+
+[standard_setzen]
+ging_nicht = "无法设置默认值：{fehler}"
+standard_liess_nicht_speichern = "无法保存默认设置：{fehler}"
+standard = "“{name}”的默认设置"
+gespeichert = "已保存“{name}”的默认设置：{inhalt}。下次放置时一并带入；已有内衬保持不变。"
+
+[hoehe_eintragen]
+ging_nicht = "无法设置高度：{fehler}"
+hoehe_liess_nicht_speichern = "无法保存高度：{fehler}"
+hoehe = "“{name}”的高度"
+
+[entfernen]
+entfernt_rueckgaengig_strg_z = "已移除。可用 Ctrl+Z 撤销。"
+
+[mulde_anlegen]
+griffmulde_gesetzt = "已在“{name}”上添加指槽。"
+freie_griffmulde_gesetzt = "已添加独立指槽。"
+
+[mulde_ausrichten]
+winkel_griffmulde = "指槽角度"
+laenge_griffmulde = "指槽长度"
+
+[mulde_setzen]
+breite_griffmulde = "指槽宽度"
+tiefe_griffmulde = "指槽深度"
+rundung_griffmulde = "指槽圆角"
+
+[mulde_entfernen]
+griffmulde_entfernt_rueckgaengig_strg = "已移除指槽。可用 Ctrl+Z 撤销。"
+
+[form_anlegen]
+form = "形状"
+gesetzt = "已添加{form_name}。"
+form_gesetzt = "已添加形状。"
+
+[form_griff]
+form_verschieben = "移动形状"
+groesse_form = "形状尺寸"
+form_drehen = "旋转形状"
+form = "形状"
+
+[form_setzen]
+frei_liegende_formen_wirken = "独立放置的形状只能切除。"
+breite_form = "形状宽度"
+laenge_form = "形状长度"
+eckenradius = "圆角半径"
+seiten_gleich = "边长相等"
+drehung_form = "形状旋转"
+wirkung_form = "形状作用"
+tiefe_form = "形状深度"
+
+[form_hoehe_setzen]
+frei_liegende_formen_wirken = "独立放置的形状只能切除。"
+
+[form_entfernen]
+form_entfernt_rueckgaengig_strg = "已移除形状。可用 Ctrl+Z 撤销。"
+
+[raster_anlegen]
+bibliothek_nicht_geladen = "库未加载。"
+raster_nicht_angelegt = "未创建阵列：{fehler}"
+raster_angelegt_schritt_strg = "已创建阵列：{raster_text}。这是一个步骤，Ctrl+Z 可全部撤销。"
+
+[linie_anlegen]
+schnittlinie_liegt_keinem_werkzeug = "分割线不在任何工具上。"
+schnittlinie_gesetzt_klick_teil = "已在“{name}”上添加分割线。单击凹槽的某一部分可将其选为区域。"
+schnittlinie_durchquert_tasche_nicht = "“{name}”上的分割线未穿过凹槽。无效果。"
+
+[linie_setzen]
+schnittlinie_haengt_jetzt = "分割线现在附着于“{name}”。"
+
+[linie_entfernen]
+schnittlinie_entfernt_rueckgaengig_strg = "已移除分割线。可用 Ctrl+Z 撤销。"
+
+[teil_waehlen]
+zone_gewaehlt_stufe_0 = "已选择“{name}”上的区域，高差 0。请在右侧“区域”下设置高差。"
+
+[zone_setzen]
+wirkung_zone = "区域作用"
+stufe_zone = "区域高差"
+
+[text_anlegen]
+gesetzt_ebene = "已添加{beschriftung_name}，层 {ebene_text}。"
+text_gesetzt = "已添加文本。"
+
+[code_anlegen]
+code_nicht_gesetzt = "未添加码。"
+gesetzt = "已添加{beschriftung_name}，{status}。"
+
+[text_griff]
+code = "码"
+text = "文本"
+verschieben = "移动{wer}"
+groesse_codes = "码尺寸"
+groesse_texts = "文本尺寸"
+drehen = "旋转{wer}"
+
+[text_setzen]
+text_aendern = "修改文本"
+groesse_texts = "文本尺寸"
+text_drehen = "旋转文本"
+schrift_texts = "文本字体"
+inhalt_codes = "码内容"
+groesse_codes = "码尺寸"
+groesse_codes_automatisch = "自动码尺寸"
+code_drehen = "旋转码"
+
+[text_entfernen]
+code = "码"
+text = "文本"
+entfernt_rueckgaengig_strg_z = "已移除{wer}。可用 Ctrl+Z 撤销。"
+
+[zone_entfernen]
+zone_entfernt_rueckgaengig_strg = "已移除区域。可用 Ctrl+Z 撤销。"
+
+[verwerfen_ok]
+einsatz_nicht_gespeichert = "内衬未保存"
+ungespeicherte_aenderungen_verwerfen = "“{name}”有未保存的更改。是否放弃？"
+
+[schliessen_antwort]
+einsatz_nicht_gespeichert = "内衬未保存"
+ungespeicherte_aenderungen_speichern = "“{name}”有未保存的更改。是否保存？"
+
+[schliessen_ausfuehren]
+speichern_fehlgeschlagen = "保存失败"
+einsatz_wurde_nicht_gespeichert = "内衬未保存：{fehler}"
+speichern_unvollstaendig = "保存不完整"
+gespeichert = "已保存：{pfad}\n"
+
+[schliessen_dialog]
+speichern = "保存"
+verwerfen = "放弃"
+abbrechen = "取消"
+
+[neu]
+neuer_einsatz = "新内衬。"
+
+[neu_aus_werkzeugen]
+bibliothek_nicht_geladen = "库未加载。"
+keines_werkzeuge_bibliothek = "这些工具都不在库中。"
+hoehe_fehlt_taschentiefe_mm = "{namen} 缺少高度：假定凹槽深度为 {tiefe_ohne_hoehe} mm。"
+neu = { other = "已从采集创建新内衬，含 {n} 个工具：{namen}。尚未保存（Ctrl+S）。" }
+
+[speichern]
+nicht_gespeichert = "未保存：{fehler}"
+speichern_fehlgeschlagen = "保存失败：{fehler}"
+gespeichert = "已保存：{pfad}"
+ohne_vorschaubild = "无预览图：{fehler}"
+ohne_vorschaubild_anhang = "（无预览图：{fehler}）"
+ohne_step = "无 STEP：{fehler}"
+ohne_step_anhang = "（无 STEP：{fehler}）"
+
+[kopie_exportieren]
+kopie_ordner_einsaetze_haette = "Einsätze 文件夹中的副本会有相同的标识。请选择该文件夹以外的位置。"
+exportieren_fehlgeschlagen = "导出失败：{fehler}"
+kopie_geschrieben = "已写入副本：{ziel}"
+
+[oeffnen_oder_importieren]
+geoeffnet = "已打开"
+importieren_fehlgeschlagen = "导入失败：{fehler}"
+importiert = "已导入为 {name}"
+hinweis = "（{hinweis}）"
+
+[stand_uebernehmen]
+neuer_stand_bibliothek_uebernommen = "已采用库的新版本：{namen}。可用 Ctrl+Z 撤销。"
+
+[stand_pruefen]
+alter_stand_behalten_einsatz = "已保留旧版本。内衬按采用时的工具状态计算。"
+neuer_stand_bibliothek_uebernommen = "已采用库的新版本：{namen}。可用 Ctrl+Z 撤销。"
+
+[exportieren]
+bibliothek_nicht_geladen = "库未加载。"
+einsatz_exportieren = "导出内衬"
+einsatz_datei_im_ordner = "内衬文件不能放在 Einsätze 文件夹中：那里的副本会有相同的标识。请选择其他文件夹，或取消勾选内衬文件。"
+
+[befunde_ok]
+einsatz_exportieren = "导出内衬"
+nicht_exportiert = "未导出。"
+frage = "检查发现：\n\n{befunde}\n\n仍要导出吗？"
+
+[export_schreiben]
+pdf_nicht_geschrieben = "未写入 PDF：{fehler}。"
+einsatz_datei_kopie_gehoert = "内衬文件是副本，不属于主文件夹中的内衬。"
+einsatz_datei_nicht_geschrieben = "未写入内衬文件：{fehler}。"
+export_fehlgeschlagen = "导出失败：{fehler}"
+einsatz_exportiert = "已导出内衬：{dateien}"
+nichts_exportiert = "未导出任何内容。"
+ueberstand = "。外伸 {ueberstand_text}"
+einsatz = "内衬 {breite} × {tiefe} × {hoehe}（高 {gesamthoehe} mm），{taschen}：{dateien}"
+zweifarbig = "。双色 3MF：部件“{grund}”和“{farbe}”"
+# Einlagen und Labels als zweite STEP (Block 131)
+einlagen_step_fehler = "未写入嵌片的 STEP：{fehler}。"
+einlagen_step_fehlt = "嵌片和铭牌暂时没有 STEP。"
+einlagen_step_uebersprungen = "已跳过嵌片的 STEP。"
+# Einlagen und Labels (Block 131); der Bin ist trotzdem geschrieben
+einlagen_fehler = "未写入嵌片和铭牌：{fehler}。"
+
+[step_exportieren]
+step_uebersprungen_exakte_modell = "已跳过 STEP：精确模型尚未完成。"
+step_nicht_geschrieben = "未写入 STEP：{fehler}。"
+
+[drucken]
+bibliothek_nicht_geladen = "库未加载。"
+drucken_geht_hauptfenster = "只能在主窗口中打印。"
+
+[pdf_exportieren]
+bibliothek_nicht_geladen = "库未加载。"
+pdf_nicht_geschrieben = "未写入 PDF：{fehler}"
+
+[hoehe_dialog]
+hoehe_werkzeugs = "工具高度"
+hoch_dicksten_stelle_mm = "“{name}”最厚处有多高（mm，用卡尺测量）？\n该值将保存到库中。取消：凹槽深度 15 mm。"
+
+[name_dialog]
+einsatz_speichern = "保存内衬"
+name_einsatzes = "内衬名称："
+
+[import_dialog]
+einsatz_importieren = "导入内衬"
+einsatz_json = "内衬 (*.json)"
+
+[oeffnen_dialog]
+einsatz_oeffnen = "打开内衬"
+einsatz_json = "内衬 (*.json)"
+
+[meldung]
+schritt = "{wort}：{name}。"
+
+# Reiter „Auswahl · …“ im Inspektor und Chips; kurz halten
+[auswahl]
+hinweis = "未选中任何对象。单击工具、指槽、形状、区域、分割线、文本、码、隔板或开口边缘，即可在此显示其属性。"
+nichts = "未选中"
+werkzeug = "工具"
+oeffnung = "开口"
+mulde = "指槽"
+form = "形状"
+zone = "区域"
+linie = "线"
+text = "文本"
+code = "码"
+wand = "隔板"
+fach = "分格"
+zapfen = "定位销"
+
+# Wand-Werkzeuge (Bin mit Fächern)
+[wand]
+senkrecht = "纵向隔板"
+waagrecht = "横向隔板"
+senkrecht_tipp = "在分格中放置纵向隔板（从前到后）"
+waagrecht_tipp = "在分格中放置横向隔板（从左到右）"
+tooltip = "隔板：单击选择，拖动移动；从内壁拖动可绘制新隔板"
+etikett_schritte = "{text} · {schritte}"
+in_fach_klicken = "{wand}：在分格中单击（Alt：自由），之后取消选择此工具。"
+zu_schmal_senkrecht = "无法添加纵向隔板：分格太窄，宽度至少需要 {mm} mm。"
+zu_schmal_waagrecht = "无法添加横向隔板：分格太浅，深度至少需要 {mm} mm。"
+
+# Namen der Schritte, wenn ein Feld des Einsatzes geändert wird
+[feld]
+name = "名称"
+breite = "宽度"
+tiefe = "深度"
+hoehe = "高度"
+lippe = "唇边"
+boden = "底厚"
+taschentiefe = "凹槽深度"
+offset = "偏移"
+fase = "倒角"
+steg = "壁厚"
+groesse_automatisch = "自动尺寸"
+magnete = "磁铁孔"
+schrauben = "螺丝孔"
+magnet_durchmesser = "磁铁孔 Ø"
+magnet_tiefe = "磁铁孔深度"
+schraube_durchmesser = "螺丝孔 Ø"
+schraube_tiefe = "螺丝孔深度"
+muster = "孔位布局"
+schrift = "文字样式"
+schrift_tiefe = "文字深度"
+schrift_hoehe = "文字高度"
+schrift_farbig = "文字使用第二种颜色"
+boden_sparen = "省料底面"
+label_separat = "独立铭牌"
+
+# Richtung einer Wand oder eines Stücks einer Schnittlinie; klein, mitten im Satz
+[richtung]
+waagrecht = "横向"
+senkrecht = "纵向"
+
+[linie]
+stueck = "{richtung} · {laenge} mm"
+ausrichtung = "方向：{teile}"
+
+[mulde]
+rund = "圆形"
+
+# Mehrzahl (one/other), {n} ist die Anzahl
+[anzahl]
+faecher = { other = "{n} 个分格" }
+oeffnungen = { other = "{n} 个开口" }
+werkzeuge = { other = "{n} 个工具" }
+taschen = { other = "{n} 个凹槽" }
+formen = { other = "{n} 个形状" }
+schnittlinien = { other = "{n} 条分割线" }
+zonen = { other = "{n} 个区域" }
+texte = { other = "{n} 个文本" }
+codes = { other = "{n} 个码" }
+
+[einsaetze_pruefen]
+hinweise = "内衬：{hinweise}"
+
+[szene]
+ueberstand = "外伸：{werte}"
+
+# Kurzfassung rechts im Kopf einer Gruppe des Inspektors; sehr knapp
+[kurz]
+an = "开"
+aus = "关"
+loecher = "磁铁 {magnete} · 螺丝 {schrauben}"
+fotos = "照片 {deckkraft} %"
+fotos_aus = "照片关"
+
+[befunde]
+hoehe = "高度 {hoehe}"
+hoehe_automatisch = "高度 {hoehe}（自动）"
+masse = "收纳盒 {breite} × {tiefe}，{b} × {t} mm，{hoehe}，高 {gesamthoehe} mm · {inhalt}"
+ladefehler = { other = "加载时跳过了库中的 {n} 个文件" }
+nicht_gespeichert = "未保存"
+datei = "{name} · {datei}"
+datei_geaendert = "{name} · {datei} · 已更改"
+
+[wand_status]
+# Statuszeile zur gewählten Trennwand; {richtung}: senkrecht oder waagrecht, {etikett}: lichte Weiten beiderseits
+meldung = "{richtung}隔板：{etikett}。拖动可移动（Alt：自由），Shift+拖动：新隔板，Delete 删除，双击：位置。"
+# mehrere fluchtende Stücke gewählt ({n} ist mindestens 2)
+fluchtend = { other = "{richtung}隔板，{n} 段对齐（Ctrl+单击：单段）：{etikett}。拖动（Alt：自由），Shift：新隔板，Delete，双击：位置。" }
+# ein Stück einer Wand aus {teile} Stücken gewählt
+einzeln = "{richtung}隔板，{teile} 段中的一段（不按 Ctrl 单击：全部）：{etikett}。拖动（Alt：自由），Shift+拖动：新隔板，Delete。"
+
+[oeffnen]
+geoeffnet = "{wie}：{datei}，{werkzeuge}。"
+fehlen = "库中缺失：{namen}。"
+geloescht = "已删除，使用旧版本：{namen}。"
+
+[pdf]
+hochkant = "纵向"
+quer = "横向"
+# {lage}: hochkant oder quer
+seiten = { other = "{n} 页 A4 {lage}" }
+# bei mehr als einer Seite; {seiten}: Text von seiten
+mehrere_seiten = "{seiten}（{reihen} × {spalten}，沿对位十字拼贴）"
+geschrieben = "已写入 PDF 1:1：{datei}，{aufteilung}。请以 100 % 比例打印，并测量标尺（100 mm）进行核对。"
+
+[ausrichten]
+schon = "工具已经是这样排列的。"
+
+[rastung]
+raster = "网格"
+raster_tipp = "元素以中心吸附到网格"
+groesse = "网格大小"
+groesse_tipp = "网格大小；42/n 将 42 mm 的 Gridfinity 单元分为 n 份"
+mm = "{wert} mm"
+fluchten = "对齐参考线"
+fluchten_tipp = "边缘和中心吸附到其他元素的边缘和中心"
+mittellinien = "中心线"
+mittellinien_tipp = "中心吸附到收纳盒的中心线"
+abstaende = "等间距"
+abstaende_tipp = "与相邻元素的间距吸附到另一对的间距"
+abstand = "{wert} mm"
+gesperrt_automatik = "“自动尺寸”时锁定：收纳盒随内容变大，网格没有固定基准"
+
+# Farbiger Boden in drei Stufen (Block 131, S99): Zeile in der Gruppe „Taschen“ und im Standard-Bin-Dialog
+[farbboden]
+titel = "彩色底面"   # Beschriftung der Zeile
+zugang = "凹槽的彩色底面"
+aus = "关"
+zweifarbig = "一体打印"   # zweite Farbe im Bin, braucht zwei Düsen
+einlage = "作为嵌片"      # eigenes Teil zum Einlegen, auf jedem Drucker
+dicke = "颜色层"   # Beschriftung vor dem Feld der Dicke
+spiel = "间隙"
+spiel_zugang = "嵌片每边间隙"
+# Grund der Sperre am Knopf „Zapfen automatisch“ (höchstens 90 Zeichen)
+nur_einlage_tipp = "仅当彩色底面为“作为嵌片”时可用"
+# Grund der Sperre am Feld „Spiel“ (höchstens 90 Zeichen)
+spiel_sperre_tipp = "仅当“作为嵌片”或“独立铭牌”时可用"
+
+# Zapfen (Block 131, S100): Seite „Auswahl · Zapfen“ und Meldungen in der Statuszeile
+[zapfen]
+titel = "定位销 {nummer}"
+info = "Ø 2 mm，高 1 mm；收纳盒中销孔 Ø {bohrung} mm"
+entfernen = "删除定位销"
+entfernen_tipp = "删除所选定位销（Delete）"
+ausserhalb = "未放置定位销：销孔必须完全位于堆叠唇边以内的彩色部分。"
+# Block 135: Klick im Zapfenmodus an eine Stelle, an der der Zapfen nicht wirken würde (Statuszeile)
+kein_schrift = "未放置定位销：在镂空或凹刻文字中以及铭牌下方无法固定。"
+kein_loch = "未放置定位销：销孔会与磁铁孔或螺丝孔重叠。"
+kein_sparboden = "未放置定位销：销孔会触及省料底面。"
+kein_boden = "未放置定位销：销孔下方底厚不足。"
+kein_scoop = "未放置定位销：Scoop 的坡道上没有嵌片。"
+gesetzt = "已放置定位销 {nummer}。"
+entfernt = "已删除定位销。按 Ctrl+Z 撤销。"
+keine_stelle = "找不到放置定位销的位置：嵌片太小或有孔挡住。"
+automatisch = "已放置 {n} 个定位销，每个嵌片最多两个。"
+fehler = "自动定位销失败：{fehler}"
+tooltip = "定位销 {nummer}，Ø 2 mm"
+# kurz am Zapfen in der Draufsicht, der ganze Befund steht auf der Seite des Zapfens
+tooltip_entfaellt = "定位销 {nummer} 已舍弃，单击查看原因"
+tooltip_rand = "定位销 {nummer} 靠近嵌片边缘"
+automatisch_schon = "定位销已在这些位置。"
+
+[scoop]
+scoop = "Scoop"
+aus = "无 Scoop"
+kein = "无"
+aus_tipp = "关闭此分格的 Scoop"
+wand_vorne = "前侧 Scoop"
+wand_hinten = "后侧 Scoop"
+wand_links = "左侧 Scoop"
+wand_rechts = "右侧 Scoop"
+wand_tipp = "在此分格侧壁处的坡道，小零件可沿其滑出"
+radius = "半径"
+radius_menue = "半径 …"
+radius_tipp = "坡道半径，默认 10 mm；最大为分格高度和分格宽度的一半"
+radius_titel = "Scoop 半径"
+radius_frage = "半径（mm，{von} 至 {bis}；分格可能进一步限制）："
+erst_fach = "请先点击一个分格。"
+erst_scoop = "该分格没有 Scoop。"
+gesetzt = "{wand} Scoop，半径 {radius} mm。"
+entfernt = "已移除 Scoop。按 Ctrl+Z 撤销。"
+weg_mit_wand = { other = "同时移除 {n} 个 Scoop。" }

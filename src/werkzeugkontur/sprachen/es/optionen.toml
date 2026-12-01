@@ -1,0 +1,208 @@
+# Español. Vorlage: ../de/optionen.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Platz: zwei Spalten in 1000 px; Beschriftungen links („Hauptordner“, „Ziel 1“ …) werden gleich breit.
+
+titel = "Opciones"
+navigation_zugang = "Secciones de las opciones"
+version = "{name} {version}"
+# Datum und Uhrzeit, z. B. 27/11/2026 14:05; {tag}, {monat}, {stunde}, {minute} zweistellig, {jahr} vierstellig
+datum_zeit = "{tag}/{monat}/{jahr} {stunde}:{minute}"
+
+[knopf]
+uebernehmen = "Aplicar"
+abbrechen = "Cancelar"
+ordner_waehlen = "Elegir carpeta…"
+
+[groesse]
+kb = "{n} KB"
+mb = "{wert} MB"
+
+[ablage]
+titel = "Almacenamiento"   # Überschrift, wird in Großbuchstaben gezeigt
+hauptordner = "Carpeta principal"
+erklaerung = "Contiene las carpetas {bibliothek}, {einsaetze} y {schubladen}. Al cambiarla se carga la carpeta nueva y no se mueve nada."
+ordner_dialog = "Elegir carpeta principal"
+
+[fotos]
+knopf = "Limpiar fotos sin usar…"
+knopf_tipp = "Mover a la Papelera, tras confirmar, las fotos sin usar de {ordner}"
+titel = "Limpiar fotos"
+erklaerung = "Fotos que ya no necesita ninguna herramienta, inserto ni paso del historial. Antes se pide confirmación."
+unlesbar = "No se ha limpiado: estos archivos no se pudieron leer y sus fotos podrían seguir en uso."
+weitere = { one = "… y {n} más", other = "… y {n} más" }
+keine = "No se encontraron fotos sin usar."
+anzahl_fotos = { one = "{n} foto", other = "{n} fotos" }
+anzahl_korrekturen = { one = "{n} corrección", other = "{n} correcciones" }
+# {fotos} ist „3 Fotos“, {korrekturen} „2 Korrekturen“ (siehe oben)
+fotos_und_korrekturen = "{fotos} y {korrekturen}"
+# {was}: „3 Fotos“ oder „3 Fotos und 2 Korrekturen“, {groesse}: „12,4 MB“
+frage = "Ninguna herramienta usa ya {was} ({groesse}) en {ordner}. ¿Mover a la Papelera?\n\nSe pueden restaurar desde la Papelera. Los equipos que usan la misma biblioteca no deberían tener nada abierto mientras tanto."
+unlesbar_zweiter = "No se ha limpiado: al buscar de nuevo, algunos archivos no se pudieron leer."
+verschoben = { one = "{n} archivo movido a la Papelera.", other = "{n} archivos movidos a la Papelera." }
+nicht_verschoben = "No movidos:"
+
+[sicherung]
+titel = "Copia de seguridad"
+karte_ziele = "Destinos"
+karte_automatik = "Automático"
+automatisch = "Copia automática al cerrar"
+entfernen = "Quitar"
+ziel = "Destino {nummer}"
+ziel_optional = "Destino {nummer} (opcional)"
+anzahl_zugang = "Número de copias de seguridad que se conservan"
+je_ziel = " por destino"   # Endung im Zahlenfeld, mit Leerzeichen vorne: „5 je Ziel“
+aufbewahren = "Conservar"
+jetzt = "Copiar ahora"
+jetzt_tipp = "Copiar toda la carpeta principal como ZIP en todos los destinos indicados"
+wiederherstellen = "Restaurar…"
+automatik_hinweis = "Como mucho una vez al día y solo tras cambios. Las copias que sobran se borran; otros archivos, nunca."
+wiederherstellen_hinweis = "Restaurar descomprime en una carpeta nueva y vacía y no sobrescribe nada."
+nicht_gesetzt = "sin definir"
+noch_nicht = "Aún sin copia"
+letzte = "Última copia: {datum}"
+mit_fehler = "{text}. {fehler}"
+ziel_dialog = "Elegir destino {nummer}"
+kein_ziel = "No hay ningún destino definido."
+geschrieben = "Destino {nummer}: {datei} guardado"
+fehlgeschlagen = "Destino {nummer}: error, {fehler}"
+
+[wiederherstellen]
+titel = "Restaurar"
+entpackt = "Descomprimido en\n{ziel}\n\nCon «Aplicar», esta carpeta pasa a ser la carpeta principal."
+zip_dialog = "Elegir copia de seguridad"
+zip_filter = "Copias de seguridad (*.zip);;Todos los archivos (*)"
+ordner_dialog = "Elige o crea una carpeta nueva y vacía para descomprimir"
+
+[bibliotheken]
+titel = "Bibliotecas"
+exportieren = "Exportar…"
+importieren = "Importar…"
+erklaerung = "Un ZIP por área, también para otro equipo. La importación añade, pregunta una vez si coincide el identificador y no borra nada."
+einzeln = "Las herramientas e insertos sueltos se exportan con el menú contextual de las bibliotecas."
+export_titel = "Exportar"
+import_titel = "Importar"
+zip_filter = "Archivos ZIP (*.zip);;Todos los archivos (*)"
+konflikt = { one = "{n} entrada ya existe. ¿Qué hacer con ella?", other = "{n} entradas ya existen. ¿Qué hacer con ellas?" }
+ersetzen = "Sustituir"
+ueberspringen = "Omitir"
+
+# Je Bereich ein ganzer Satz: Name des Knopfs für Screenreader und Titel der Dateiauswahl
+[bibliotheken.exportieren_zugang]
+werkzeuge = "Exportar herramientas"
+einsaetze = "Exportar insertos"
+schubladen = "Exportar cajones"
+
+[bibliotheken.importieren_zugang]
+werkzeuge = "Importar herramientas"
+einsaetze = "Importar insertos"
+schubladen = "Importar cajones"
+
+[bibliotheken.exportiert]   # Meldung nach dem Export
+werkzeuge = "Herramientas exportadas a\n{pfad}"
+einsaetze = "Insertos exportados a\n{pfad}"
+schubladen = "Cajones exportados a\n{pfad}"
+
+[drucker]
+titel = "Impresora"
+liste_zugang = "Impresoras"
+hinzufuegen = "Añadir…"
+bearbeiten = "Editar…"
+loeschen = "Eliminar"
+als_standard = "Predeterminar"
+als_standard_tipp = "Inserto, cajón y etiquetas calculan con esta impresora"
+erklaerung = "La impresora predeterminada define la cama de impresión y el módulo mínimo del código Data Matrix y viene preseleccionada al imprimir. Monocolor: sin capa de color en el fondo del hueco."
+standard = "{text}  (predeterminada)"   # Zeile des Standarddruckers in der Liste
+zweitzeile = "{breite} × {tiefe} mm · {slicer} · {farbe}"
+standard_marke = "Predeterminada"
+slicer_pfad = "{slicer}: {pfad}"
+slicer_fehlt = "{slicer}: {pfad} no existe. Elige otro en «Editar…»."
+slicer_nicht_gefunden = "No se encontró {slicer}. Elige el ejecutable en «Editar…»."
+slicer_gefunden = "{slicer}: {pfad} (encontrado automáticamente)"
+
+[einsatz]
+titel = "Inserto"
+boden_farbig = "Fondo de color"
+boden_farbig_tipp = "Capa superior del fondo de los huecos en el segundo color, integrada o como incrustación"
+boden_farbig_hinweis = "Vale para todos los insertos, bajo huecos de herramienta con sus zonas y bajo formas con «Fondo de color». «integrado» necesita una impresora predeterminada bicolor, «como incrustación» funciona con cualquiera: la capa pasa a ser una pieza aparte y el bin recibe un rebaje para ella."
+farbschicht = "Capa de color"
+farbschicht_zugang = "Grosor de la capa de color"
+farbschicht_tipp = "Grosor del segundo color en el fondo del hueco"
+spiel = "Holgura"   # Block 131: Beschriftung vor dem Zahlenfeld, nur bei „als Einlage“
+spiel_zugang = "Holgura de la incrustación por lado"
+spiel_tipp = "Lo que incrustación y etiqueta son más pequeñas que su rebaje por cada lado"
+mm = " mm"   # Endung im Zahlenfeld
+vorgaben = "Plantilla para insertos nuevos"
+vorgaben_erklaerung = "«Usar como plantilla…» en el inserto define con qué empiezan los insertos nuevos. Los insertos guardados no cambian. El fondo de color se ajusta con la selección de arriba."
+vorgaben_eigene = "Plantilla propia definida."
+vorgaben_eingebaut = "Plantilla integrada."
+zuruecksetzen = "Restablecer plantilla…"
+zuruecksetzen_tipp = "Restablecer la plantilla integrada para insertos nuevos"
+zuruecksetzen_titel = "Restablecer plantilla"
+zuruecksetzen_frage = "¿Restablecer la plantilla integrada para insertos nuevos? Se aplica tras «Aplicar»."
+
+[allgemein]
+titel = "General"
+
+[darstellung]
+farbmodus = "Modo de color"
+farbmodus_tipp = "Oscuro, claro o según la configuración de Windows"
+farbmodus_hinweis = "Cambia con «Aplicar», sin reiniciar. «Como Windows» sigue también un cambio posterior en Windows."
+sprache = "Idioma"
+sprache_tipp = "Idioma de la interfaz; «Como Windows» sigue el idioma de visualización de Windows"
+sprache_hinweis = "Se aplica tras reiniciar. Sin traducción adecuada, «Como Windows» usa inglés."
+
+[darstellung.modus]   # Einträge der Auswahl Farbmodus
+dunkel = "Oscuro"
+hell = "Claro"
+system = "Como Windows"
+
+# Karte auf der Seite Allgemein (Block 138): Versionssuche und Spendenhinweis
+[internet]
+titel = "Internet y avisos"
+versionssuche = "Buscar nueva versión una vez al día"
+versionssuche_tipp = "Al iniciar, pregunta a GitHub por la última versión publicada de PasstScho"
+versionssuche_hinweis = "Solo se envía la consulta, ningún dato sobre ti. Es la única conexión a Internet de PasstScho. PasstScho nunca descarga una actualización por sí solo."
+spende_aus = "No volver a mostrar el aviso de donación"
+spende_aus_tipp = "El aviso de Ko-fi tras la décima exportación no volverá a aparecer"
+
+[unterstuetzen]
+titel = "Apoyar PasstScho"
+text = "PasstScho se ha creado con mucha dedicación y todavía más tokens. Si quieres, puedes apoyar este trabajo en Ko-fi."
+
+[druckerdialog]
+titel = "Impresora"
+name = "Nombre"
+name_zugang = "Nombre de la impresora"
+druckbett = "Cama"
+breite_zugang = "Ancho de la cama de impresión"
+tiefe_zugang = "Fondo de la cama de impresión"
+slicer = "Slicer"
+zweifarbig = "bicolor (dos boquillas, AMS o MMU)"
+zweifarbig_tipp = "Sin marcar: sin capa de color en el fondo, texto en relieve con cambio de color M600"
+zweifarbig_hinweis = "Monocolor: el texto relleno se imprime hundido."
+programmdatei = "Ejecutable"
+programmdatei_zugang = "Ejecutable del slicer"
+waehlen = "Elegir…"
+automatisch = "Automático"
+automatisch_tipp = "Vacía la ruta: el slicer se busca en Archivos de programa y en el registro"
+mindestmodul = "Módulo mínimo"
+mindestmodul_zugang = "Módulo mínimo del código Data Matrix"
+mindestmodul_tipp = "Cuadradito más pequeño de un código Data Matrix que la impresora imprime limpio"
+mindestmodul_hinweis = "Un código más pequeño se marca en rojo en el diseñador de insertos."
+turm = "Torre de purga"
+turm_frei = "dejar libre"
+turm_tipp = "No poner objetos del 3MF en la posición estándar de la torre en Bambu Studio"
+turm_x_zugang = "Torre: x de la esquina delantera izquierda desde el centro de la cama"
+turm_y_zugang = "Torre: y de la esquina delantera izquierda desde el centro de la cama"
+turm_b_zugang = "Ancho del rectángulo de la torre"
+turm_t_zugang = "Fondo del rectángulo de la torre"
+turm_hinweis = "Solo Bambu Studio. x, y: esquina delantera izquierda desde el centro de la cama, luego ancho × fondo."
+datei_fehlt = "El archivo {pfad} no existe."
+platzhalter_gefunden = "automático: {pfad}"
+platzhalter_suchen = "buscar automáticamente"
+gefunden = "Encontrado automáticamente: {pfad}"
+nicht_gefunden = "No se encontró {slicer} en Archivos de programa ni en el registro."
+name_fehlt = "La impresora necesita un nombre."
+name_doppelt = "Otra impresora ya tiene este nombre."
+datei_dialog = "Elegir el ejecutable del slicer"
+datei_filter = "Programas (*.exe);;Todos los archivos (*)"

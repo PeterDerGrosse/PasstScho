@@ -1,0 +1,200 @@
+# Reiter Schubladen im Bereich Bibliotheken (gui_schubladen.py) und Meldungen des Schubladen-Modells
+# (schubladen.py, ohne Qt). Quelle Deutsch.
+# Ort, Schrank und Schublade sind die drei Ebenen des Baums (Ort › Schrank › Schublade); „Innenmaß“ ist das
+# nutzbare Innenmaß der Schublade in mm.
+
+# Schubladen-Modell (schubladen.py): Sätze für den Nutzer, auch Hinweise beim Einlesen der Dateien
+[fehler]
+# {feld}: Name des Felds aus [feld], {wert}: der falsche Wert so, wie er in der Datei steht
+ganzzahl = "{feld} muss eine ganze Zahl ab 1 sein, nicht {wert}"
+innenmass_zahl = "Innenmaß {feld} muss eine Zahl ab 0 sein, nicht {wert}"
+eintrag_kein_objekt = "Listeneintrag ist kein Objekt"
+eintrag_ohne_kennung = "Listeneintrag ohne Kennung"
+innenmass_kein_objekt = "Innenmaß ist kein Objekt"
+schublade_kein_objekt = "Schublade ist kein Objekt"
+format_neuer = "Schublade im Format {format} ist neuer als dieses Programm (Format {programm})"
+ohne_ort = "Schublade ohne Ort"
+# {name}: Schlüssel in der Datei (einsaetze, werkzeuge)
+keine_liste = "{name} ist keine Liste"
+ort_leer = "Der Ort darf nicht leer sein."
+# {schublade}: „Werkstatt › Schrank 2 › Schublade 3“
+gibt_es_schon = "{schublade} gibt es schon."
+gibt_es_nicht_mehr = "Diese Schublade gibt es nicht mehr."
+ort_fehlt = "Den Ort „{ort}“ gibt es nicht."
+schrank_fehlt = "Schrank {schrank} in „{ort}“ gibt es nicht."
+
+# Feldnamen in den Fehlermeldungen oben
+[feld]
+anzahl = "Anzahl"
+schrank = "Schrank"
+nummer = "Nummer"
+breite = "Breite"
+tiefe = "Tiefe"
+hoehe = "Höhe"
+
+[hinweis]
+# {datei}, {andere}: Dateinamen
+gleicher_platz = "{datei} und {andere} haben denselben Platz ({ort}, Schrank {schrank}, Schublade {nummer}). Bitte eine umnummerieren."
+# {hoehe}, {grenze}: Zahlen in mm
+zu_hoch = "Einsatz „{name}“ ist {hoehe} mm hoch, nutzbar sind {grenze} mm."
+
+# Teile von „Werkstatt › Schrank 2 (Rollwagen) › Schublade 3“
+[anzeige]
+schrank = "Schrank {nr}"
+schrank_bemerkung = "Schrank {nr} ({bemerkung})"
+schublade = "Schublade {nr}"
+schublade_bemerkung = "Schublade {nr} ({bemerkung})"
+# Fundort mit Anzahl, z. B. „Werkstatt › Schrank 2 › Schublade 3 (2×)“; nur bei mehr als einem
+fundort_anzahl = "{fundort} ({anzahl}×)"
+
+# Innenmaß kurz, z. B. „B 400 × T 300 × H 50 mm“ (B = Breite, T = Tiefe, H = Höhe)
+[innenmass]
+breite = "B {wert}"
+tiefe = "T {wert}"
+hoehe = "H {wert}"
+masse = "{masse} mm"
+
+# Reiter Schubladen (gui_schubladen.py)
+[vorgabe]
+# Ort einer neuen Schublade, wenn es noch keinen gibt (danach Inhalt des Nutzers)
+ort = "Werkstatt"
+
+[aktion]
+# Knöpfe der Leiste und Einträge im Rechtsklickmenü
+neu = "Neue Schublade"
+neu_tipp = "Neue Schublade unter der nächsten freien Nummer anlegen"
+# Knopf oben rechts in der Zeile der Unterreiter
+neu_knopf = "+ Neue Schublade"
+duplizieren = "Duplizieren"
+duplizieren_tipp = "Schublade mit gleichem Inhalt unter der nächsten freien Nummer anlegen"
+stueckliste = "Stückliste …"
+stueckliste_tipp = "Stückliste der Schublade, des Schranks oder des Orts (S53)"
+planen = "Planen"
+planen_tipp = "Schublade im Bereich Schublade planen (auch Doppelklick)"
+drucken = "Drucken …"
+drucken_tipp = "Grundplatte als 3MF im Slicer öffnen, je Kachel ein Objekt (Schnelldruck)"
+drucken_gesperrt = "Die Schublade hat kein Innenmaß, also keine Grundplatte: Breite und Tiefe eintragen"
+loeschen = "Löschen …"
+loeschen_tipp = "Schublade löschen; Einsätze und Werkzeuge bleiben. Rückgängig mit Strg+Z."
+# Rechtsklick auf eine Zeile der Inhaltsliste
+einsatz_zeigen = "Einsatz zeigen"
+
+[suche]
+platzhalter = "Suchen: Ort, Schrank, Bemerkung, Einsätze und ihre Werkzeuge"
+tipp = "Mehrere Wörter, alle müssen passen: Schublade, Schrank, Einsatz oder Werkzeug"
+zugang = "Suche in den Schubladen"
+
+[liste]
+zugang = "Schubladen"
+leer = "Noch keine Schubladen.\n\n„Neue Schublade“ legt die erste an. Ort, Schrank und Nummer lassen sich danach rechts ändern."
+kein_treffer = "Keine Schublade passt zur Suche."
+# Hinweis über dem Baum zu Dateien im Ordner Einsätze
+einsaetze_hinweis = "Einsätze: {hinweis}"
+# Statuszeile rechts
+anzahl = { one = "{n} Schublade", other = "{n} Schubladen" }
+# {gezeigt} von {gesamt}: „2 von 5 Schubladen“, {gesamt} ist der Text aus `anzahl`
+gefiltert = "{gezeigt} von {gesamt}"
+# {anzahl}: Text oben, {ordner}: Name des Ordners
+mit_ordner = "{anzahl} · Ordner {ordner}"
+
+# Zeile einer Schublade im Baum: „Schublade 3 (Bemerkung)  ·  2 Einsätze  ·  Tags: rot, blau“
+[baum]
+einsaetze = { one = "{n} Einsatz", other = "{n} Einsätze" }
+tags = "Tags: {tags}"
+
+[detail]
+titel = "Schubladen"
+leer = "Links einen Ort, Schrank oder eine Schublade anklicken."
+ort = "Ort"
+ort_zugang = "Name des Orts"
+ort_tipp = "Umbenennen gilt für alle Schubladen am Ort; gibt es ihn schon, kommen die Schränke dazu"
+# {schraenke}, {schubladen}: Texte aus [detail.zahl]
+ortsinfo = "{schraenke}, {schubladen}. Ein neuer Name gilt für alle Schubladen an diesem Ort."
+schrank_ort_zugang = "Ort des Schranks"
+schrank_ort_tipp = "Schrank samt Schubladen an einen anderen Ort stellen"
+schrank_nummer_zugang = "Nummer des Schranks"
+schrank_nummer_tipp = "Umnummerieren ändert alle Schubladen des Schranks in einem Schritt"
+schrank_bemerkung_zugang = "Bemerkung zum Schrank"
+schrank_bemerkung_platzhalter = "zum Beispiel Rollwagen"
+nummer = "Nummer"
+bemerkung = "Bemerkung"
+schrankinfo = { one = "{n} Schublade. Ort und Nummer ändern alle Schubladen des Schranks in einem Schritt.", other = "{n} Schubladen. Ort und Nummer ändern alle Schubladen des Schranks in einem Schritt." }
+# Titel eines Schranks: „Werkstatt › Schrank 2“
+schrank_titel = "{ort} › {schrank}"
+feld_ort_tipp = "Ort wählen oder einen neuen eintippen, zum Beispiel Werkstatt oder Keller"
+schrank = "Schrank"
+nummer_tipp = "Schubladen von oben nach unten zählen, die oberste ist 1"
+# kurze Zeile unter Schrank und Nummer
+nummer_hinweis = "von oben nach unten zählen"
+nummer_hinweis_tipp = "Nummer: Schubladen von oben nach unten zählen, die oberste ist 1"
+innenmass = "Innenmaß in mm (0 = leer)"
+breite = "Breite"
+tiefe = "Tiefe"
+# lang im Tooltip, kurz („Höhe“) als Beschriftung über dem Feld
+hoehe_lang = "nutzbare Höhe"
+hoehe = "Höhe"
+# Text im Zahlenfeld bei 0
+mass_leer = "leer"
+mass_zugang = "Innenmaß {mass}"
+mass_tipp = "Innenmaß {mass} in mm, 0 heißt leer"
+hoehe_tipp = "Innenmaß {mass} in mm, 0 heißt leer; warnt bei höheren Einsätzen"
+plan_zugang = "Vorschau des Plans"
+plan_tipp = "Plan der Schublade; „Planen“ oder Doppelklick auf die Schublade öffnet ihn"
+plan_ohne_mass = "Ohne Innenmaß keine Vorschau. Breite und Tiefe eintragen, dann „Planen“."
+bemerkung_platzhalter = "Freitext zur Schublade"
+tags = "Tags"
+tags_tipp = "Freie Schlagwörter zum Filtern und Suchen. Rückgängig mit Strg+Z."
+tag_feld_tipp = "Tag wählen oder einen neuen eintippen, Enter fügt ihn hinzu."
+inhalt = "Inhalt (aus dem Planer)"
+inhalt_zugang = "Inhalt der Schublade"
+inhalt_tipp = "Nur lesbar. Klick auf einen Einsatz zeigt ihn im Reiter Einsätze."
+inhalt_leer = "Inhalt im Planer festlegen („Planen“ oben rechts)."
+# Zeile der Inhaltsliste: „2 × Bin 2×1“
+inhalt_zeile = "{anzahl} × {text}"
+# Einsatz, den es im Ordner nicht mehr gibt: „<Kennung> – fehlt“
+inhalt_fehlt = "{kennung} – fehlt"
+inhalt_nicht_platziert = "{text} · nicht platziert"
+einsatz_fehlt = "Einsatz {kennung} fehlt"
+
+[detail.zahl]
+schraenke = { one = "{n} Schrank", other = "{n} Schränke" }
+schubladen = { one = "{n} Schublade", other = "{n} Schubladen" }
+
+[meldung]
+einsatz_weg = "Einsatz {kennung} gibt es nicht mehr."
+auswahl_fehlt = "Links eine Schublade, einen Schrank oder einen Ort wählen."
+# {probleme}: weitere Gründe aus der Stückliste (darf leer sein)
+nichts_zu_drucken = "Nichts zu drucken: keine Grundplatte und keine Einsätze. {probleme}"
+schublade_waehlen = "Links eine Schublade wählen."
+kein_innenmass = "Die Schublade hat kein Innenmaß und damit keine Grundplatte."
+drucken_nur_hauptfenster = "Drucken geht nur im Hauptfenster."
+# {name}: Name des Schritts aus [schritt]
+ging_nicht = "{name} ging nicht: {fehler}"
+rueckgaengig = "Rückgängig: {name}."
+wiederholt = "Wiederholt: {name}."
+nichts_rueckgaengig = "Nichts rückgängig zu machen."
+nichts_wiederholen = "Nichts zu wiederholen."
+angelegt = "{schublade} angelegt. Rückgängig mit Strg+Z."
+geloescht = "{schublade} gelöscht. Rückgängig mit Strg+Z."
+platz = "Jetzt {schublade}. Rückgängig mit Strg+Z."
+tags = "Tags: {tags}. Rückgängig mit Strg+Z."
+tags_keine = "Tags: keine. Rückgängig mit Strg+Z."
+ort_umbenannt = { one = "Ort heißt jetzt „{ort}“ ({n} Schublade). Rückgängig mit Strg+Z.", other = "Ort heißt jetzt „{ort}“ ({n} Schubladen). Rückgängig mit Strg+Z." }
+schrank_verschoben = "Jetzt {ort} › Schrank {nr}. Rückgängig mit Strg+Z."
+
+# Namen der Schritte im Verlauf (erscheinen in „Rückgängig: …“)
+[schritt]
+neu = "Neue Schublade"
+duplizieren = "Duplizieren"
+loeschen = "Löschen"
+platz = "Platz"
+bemerkung = "Bemerkung"
+tags = "Tags"
+innenmass = "Innenmaß"
+ort_umbenennen = "Ort umbenennen"
+schrank_umnummerieren = "Schrank umnummerieren"
+schrankbemerkung = "Schrankbemerkung"
+
+# Objekt im 3MF für „Drucken …“ (auch Name im Slicer): „Werkstatt-2-3 Grundplatte“
+[druckteil]
+grundplatte = "{praefix} Grundplatte"

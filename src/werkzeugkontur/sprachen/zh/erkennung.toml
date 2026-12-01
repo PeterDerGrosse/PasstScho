@@ -1,0 +1,28 @@
+# 中文. Vorlage: ../de/erkennung.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+[warnung]
+quadrat_nicht_wiedergefunden = "在缩放后的图像中未能重新找到校准方块。"
+kein_blatt = "未找到 A4 纸。已通过校准方块校正，仅校正旋转和比例，不做透视校正。"
+blattrand = "工具 {nr} 碰到纸张边缘，该处轮廓被截断。"
+quadrat_beruehrt = "工具 {nr} 碰到校准方块，该处轮廓不可靠。"
+kein_werkzeug = "未识别到工具。请提高灵敏度或用画笔涂画工具。"
+# {abweichung} mit Vorzeichen, z. B. „+2,3“
+quadrat_misst = "校准方块测得 {ist} mm，应为 {soll} mm（{abweichung} %）。请检查纸张角点或方块。"
+
+# Zeile „Entzerrung“ in der Erfassung
+[info]
+quadrat = "校准方块 {soll} mm，仅比例，不做透视校正"
+blatt = "A4 纸 {breite} × {hoehe} mm"
+rueckfall = "回退：旋转和比例取自校准方块"
+# Eigener Maßstab (F60); {laenge} in mm, {px_pro_mm} Pixel des Fotos je mm, z. B. „13,52“
+strecke = "自定义比例：线段 {laenge} mm，照片中 {px_pro_mm} px/mm，不做透视校正"
+ohne_massstab = "自定义比例：尚无比例，照片未改动"
+
+# Fehler beim Laden eines Bilds (Meldung „Bild nicht verwendbar“)
+[fehler]
+weder_blatt_noch_quadrat = "既未找到纸张，也未找到校准方块：{fehler}"
+kein_quadrat = "图像中未找到校准方块。"
+kein_viereck = "无法将校准方块近似为四边形。"
+transformation = "通过校准方块变换失败。"
+massstab_unplausibel = "比例不合理：图片会过大或过小。请检查线段长度。"

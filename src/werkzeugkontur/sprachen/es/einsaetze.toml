@@ -1,0 +1,135 @@
+# Español. Vorlage: ../de/einsaetze.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Bibliotheken › Einsätze, standardbins_umwandeln.py.
+# „Bin“ und „Standard-Bin“ bleiben als Fachbegriff.
+
+[aktion]
+# Knöpfe der Leiste und Einträge im Rechtsklickmenü
+oeffnen = "Abrir"
+oeffnen_tipp = "Editar el inserto en el área Inserto (también con doble clic)"
+drucken = "Imprimir…"
+drucken_tipp = "Guardar los insertos marcados como 3MF y abrirlos en el slicer (impresión rápida)"
+loeschen = "Eliminar…"
+loeschen_tipp = "Eliminar el archivo junto con su miniatura. Se deshace con Ctrl+Z."
+duplizieren = "Duplicar"
+duplizieren_tipp = "Crear una copia con un nuevo identificador en la carpeta Einsätze. Se deshace con Ctrl+Z."
+kopie_exportieren = "Exportar copia…"
+kopie_exportieren_tipp = "Guardar el inserto como copia JSON en otro lugar"
+# Rechtsklick auf eine Zeile unter „Werkzeuge“ bzw. „Liegt in“
+werkzeug_zeigen = "Mostrar herramienta"
+schublade_zeigen = "Mostrar cajón"
+
+[suche]
+platzhalter = "Buscar: nombre, nota y herramientas incluidas"
+tipp = "Varias palabras, todas deben coincidir: el inserto o una herramienta suya"
+zugang = "Búsqueda en los insertos"
+
+[liste]
+zugang = "Insertos"
+leer = "Aún no hay insertos.\n\nEn el área Inserto, coloca herramientas en un bin y guarda, o empieza aquí con «Nuevo».\n«Importar…» trae a la carpeta insertos de otros lugares."
+kein_treffer = "Ningún inserto coincide con la búsqueda."
+# Zahl der Werkzeuge in einem Einsatz
+werkzeuge = { one = "{n} herramienta", other = "{n} herramientas" }
+# Zeile unter dem Namen: „Tags: rot, blau“
+tags = "Tags: {tags}"
+# Statuszeile rechts
+anzahl = { one = "{n} inserto", other = "{n} insertos" }
+# „2 von 5 Einsätzen“: {gesamt} ist der Text aus `anzahl`
+gefiltert = "{gezeigt} de {gesamt}"
+mit_ordner = "{anzahl} · Carpeta {ordner}"
+
+[ueberstand]
+# Abzeichen eines Einsatzes, der über seine Grundfläche hinausragt (kurz)
+abzeichen = "Voladizo"
+# mit Maß, z. B. „Überstand: rechts 17,5 mm“
+mit_mass = "Voladizo: {mass}"
+tipp = "El inserto sobresale de su base; se cambia en el área Inserto"
+
+[detail]
+titel = "Inserto"
+name = "Nombre"
+name_tipp = "Nombre del inserto. El nombre del archivo no cambia. Se deshace con Ctrl+Z."
+bemerkung = "Nota"
+bemerkung_platzhalter = "Texto libre, por ejemplo para qué sirve el inserto"
+tags = "Tags"
+tags_tipp = "Palabras clave libres para filtrar y buscar. Se deshace con Ctrl+Z."
+tag_feld_tipp = "Elige un tag o escribe uno nuevo; Enter lo añade."
+werkzeuge = "Herramientas"
+werkzeuge_zugang = "Herramientas incluidas"
+werkzeuge_tipp = "Un clic muestra la herramienta en la pestaña Herramientas"
+liegt_in = "Está en"
+liegt_in_tipp = "Un clic muestra el cajón en la pestaña Cajones"
+anklicken = "Haz clic en un inserto."
+kein_bild = "Sin miniatura"
+# „2 × 1 × 3 Einheiten  ·  4 Werkzeuge“; {masse}: Bin-Größe in Einheiten, {werkzeuge}: Text aus liste.werkzeuge
+masse = "{masse} unidades  ·  {werkzeuge}"
+werkzeug_weg_tipp = "La herramienta {kennung} ya no existe en la biblioteca"
+keine_werkzeuge = "Sin herramientas"
+keine_schublade = "En ningún cajón."
+# Zeile unter „Werkzeuge“; {menge} ist leer oder „2 × “
+werkzeug = "{menge}{name}"
+werkzeug_menge = "{anzahl} × "
+werkzeug_fehlt = "{menge}{name} – falta en la biblioteca"
+werkzeug_fehlt_alt = "{menge}{name} – falta en la biblioteca (versión antigua)"
+
+[meldung]
+name_leer = "El nombre no puede estar vacío."
+werkzeug_fehlt = "La herramienta {kennung} falta en la biblioteca."
+# {name}: Name des Schritts aus [schritt]
+ging_nicht = "{name} no se pudo hacer: {fehler}"
+rueckgaengig = "Deshecho: {name}."
+wiederholt = "Rehecho: {name}."
+nichts_rueckgaengig = "Nada que deshacer."
+nichts_wiederholen = "Nada que rehacer."
+gibt_es_nicht_mehr = "el inserto {kennung} ya no existe"
+umbenannt = "Renombrado como «{name}». Se deshace con Ctrl+Z."
+bemerkung = "Nota guardada. Se deshace con Ctrl+Z."
+tags = "Tags de «{name}»: {tags}. Se deshace con Ctrl+Z."
+tags_keine = "Tags de «{name}»: ninguno. Se deshace con Ctrl+Z."
+nicht_geloescht = "No se ha eliminado."
+geloescht = "«{name}» eliminado. Se deshace con Ctrl+Z."
+angelegt = "«{name}» creado ({datei}). Se deshace con Ctrl+Z."
+gleiche_kennung = "Una copia en la carpeta Einsätze tendría el mismo identificador. Elige un lugar fuera de ella."
+export_fehler = "Error al exportar: {fehler}"
+kopie_geschrieben = "Copia guardada: {ziel}"
+drucken_nur_hauptfenster = "Solo se puede imprimir desde la ventana principal."
+
+# Rückfrage beim Löschen; die Teile werden mit Leerzeilen verbunden
+[loeschen]
+titel = "Eliminar inserto"
+frage = "¿Eliminar el inserto «{name}»?"
+# darunter je Schublade eine Zeile „• Werkstatt › Schrank 2 › Schublade 3“
+liegt_in = "Está en:"
+dateien = "Se eliminarán el archivo {datei} y su miniatura. Puedes deshacerlo con Ctrl+Z mientras el programa esté abierto."
+
+# Namen der Schritte im Verlauf (erscheinen in „Rückgängig: …“ und „… ging nicht“)
+[schritt]
+umbenennen = "Renombrar"
+bemerkung = "Nota"
+tags = "Tags"
+loeschen = "Eliminar"
+duplizieren = "Duplicar"
+
+# „Kopie exportieren …“ über den Export-Dialog
+[kopie]
+titel = "Exportar copia"
+format = "Archivo de inserto"
+format_hinweis = "Copia con miniatura, fuera de la carpeta Einsätze"
+
+# Umwandeln alter Standard-Bins (standardbins_umwandeln.py)
+[standardbins]
+# Name des neuen Einsatzes: „Bin 2×1×3 2×1“ (Breite×Tiefe×Höhe in Einheiten, dann Fächer), danach Abweichungen
+name = "Bin {breite}×{tiefe}×{hoehe} {faecher_x}×{faecher_y}"
+name_merkmale = "{name}, {merkmale}"
+ohne_lippe = "sin labio"
+umgewandelt = { one = "{n} bin estándar convertido en inserto.", other = "{n} bins estándar convertidos en insertos." }
+unlesbar = "El bin estándar {kennung} no se puede leer y queda sin cambios en el cajón."
+fehler = "No se pudo convertir el bin estándar {kennung}: {fehler}"
+schreiben = "No se pudieron guardar los cajones: {fehler}"
+
+# Löcher im Fuß, als Abweichung im Namen (Magnetlöcher sind Standard und erscheinen dort nicht)
+[standardbins.loecher]
+magnete = "orificios para imán"
+schrauben = "orificios para tornillo"
+beides = "orificios para imán y tornillo"
+ohne = "sin orificios"

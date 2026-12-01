@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.dxf
+*.svg
+!tests/daten/*.dxf
+!src/werkzeugkontur/bilder/*.svg
+!src/werkzeugkontur/hilfe/bilder/*.svg
+einstellungen.json
+Beispielbild/*.korrektur.png
+.venv_ki/
+pruefung/
+testdrucke/
+protokoll/
+Beispielbild/Messschieber_DINA4.jpg
+
+# Installer-Build (auch build/hilfe_bilder: Bildschirmfotos der Hilfe, erzeugt von werkzeugkontur.hilfe_bilder)
+.venv_build/
+build/
+dist/
+
+# Worktrees der parallelen Spuren
+.claude/worktrees/
+
+# Arbeitsliste des Übersetzungslaufs (werkzeug/sprachabgleich.py, Block 125)
+/arbeit*.json

@@ -1,0 +1,69 @@
+# English. Vorlage: ../de/katalog.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Tool catalog: window (gui_katalog.py) and messages when loading the catalog CSV (katalog.py, without Qt).
+# The columns of the catalog CSV are called Hersteller;Artikelnummer;Bezeichnung;Größe in every language
+# (file format). Where these names appear in a text, the file columns are meant: do not translate.
+
+# messages when loading (katalog.py)
+[laden]
+nicht_lesbar = "Catalog {datei} cannot be read: {fehler}"
+# {spalten}: missing columns of the file, comma-separated (stay German)
+kopfzeile = "Header row of {datei}: column {spalten} missing (expected: Hersteller;Artikelnummer;Bezeichnung;Größe)"
+# {zeile}: line number in the file, {felder}: missing columns as above
+feld_fehlt = "Line {zeile}: {felder} missing"
+doppelt = "Line {zeile}: {hersteller} {artikelnummer} duplicated, the first entry applies"
+leer = "Catalog {datei} is empty, the header row is missing"
+
+# window Tool catalog (gui_katalog.py)
+[tabelle]
+hersteller_zugang = "Filter by manufacturer"
+suche_platzhalter = "Search: part number, description, size"
+alle_hersteller = "All manufacturers"
+
+# column headers of the table in the window
+[tabelle.spalte]
+hersteller = "Manufacturer"
+artikelnummer = "Part number"
+bezeichnung = "Description"
+groesse = "Size"
+katalog = "Catalog"
+
+[dialog]
+titel = "Tool catalog"
+# heading in capitals (page style)
+geladene = "LOADED CATALOGS"
+laden = "Load catalog …"
+laden_tipp = "Load a CSV with Hersteller;Artikelnummer;Bezeichnung;Größe"
+entfernen = "Remove"
+entfernen_tipp = "Remove the catalog from the list; existing links stay"
+speichern = "Save as CSV …"
+speichern_tipp = "Save the catalog data of your own tools; loaded catalogs are not included"
+verknuepfen = "Link to selected tool"
+verknuepfen_tipp = "Apply manufacturer, part number, description and size (double-click)"
+loesen = "Unlink"
+schliessen = "Close"
+# row of the catalog list: “Würth   (120 entries)”
+katalog_zeile = { one = "{name}   ({n} entry)", other = "{name}   ({n} entries)" }
+# message of a catalog: “Würth, Line 4: Bezeichnung missing”
+meldung = "{katalog}, {meldung}"
+weitere = { one = "… and {n} more", other = "… and {n} more" }
+kein_werkzeug = "No tool selected: click one in the library."
+gewaehlt = "Selected: {name} (not linked)"
+gewaehlt_verknuepft = "Selected: {name}, linked to {hersteller} {artikelnummer}"
+
+# file dialogs
+[datei]
+laden_titel = "Load catalog"
+speichern_titel = "Save catalog"
+filter = "Catalog (*.csv);;All files (*)"
+filter_speichern = "Catalog (*.csv)"
+# suggested file name when saving (without extension); never looked up by name again
+eigene = "My tools"
+
+[meldung]
+keine_bibliothek = "The library is not loaded."
+nicht_gespeichert = "Catalog not saved: {fehler}"
+# {datei}: file name, {zeilen}: text from `zeilen`, {fehlend}: empty or text from `fehlend`
+gespeichert = "Catalog saved: {datei}, {zeilen}{fehlend}."
+zeilen = { one = "{n} line", other = "{n} lines" }
+fehlend = { one = "; {n} tool without manufacturer, part number or description left out", other = "; {n} tools without manufacturer, part number or description left out" }

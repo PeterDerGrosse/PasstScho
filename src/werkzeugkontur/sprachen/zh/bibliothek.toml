@@ -1,0 +1,381 @@
+# 中文. Vorlage: ../de/bibliothek.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Seite Bibliotheken › Werkzeuge (gui_bibliothek.py), Meldungen der Bibliothek (bibliothek.py), Chips und
+# Tag-Eingabe (gui_tags.py, auch in Einsätzen und Schubladen) sowie Export und Import ganzer Bibliotheken als ZIP
+# (bibliothek_export.py).
+# {liste} ist der Name einer Liste aus [liste] (Kategorie, Hersteller, Artikelnummer, Bezeichnung, Tag); im Deutschen
+# steht er unverändert im Satz. Sprachen mit Genus oder Kasus brauchen eventuell eine neutrale Satzstellung.
+# Die Tags „neu“ und „nicht mehr verwenden“ sind Kennungen und werden (noch) nicht übersetzt; Texte, die sie nennen,
+# zeigen sie deshalb in Anführungszeichen.
+
+# Anzeige für Werkzeuge ohne Kategorie (gespeichert wird ein fester Schlüssel bzw. leer)
+ohne_kategorie = "未分类"
+# Zugangsname der Werkzeugliste
+liste_zugang = "库中的工具"
+
+# Namen der fünf Listen (Listen-Dialog links, in Meldungen als {liste})
+[liste]
+kategorie = "类别"
+hersteller = "制造商"
+artikelnummer = "货号"
+bezeichnung = "品名"
+tag = "标签"
+
+# Beschriftungen der Detailfelder (Inspektor, rechts neben dem Feld, schmal) und Feldnamen in Meldungen
+[feld]
+name = "名称"
+kategorie = "类别"
+hoehe = "高度"
+hersteller = "制造商"
+artikelnummer = "货号"
+bezeichnung = "品名"
+groesse = "尺寸"
+tags = "标签"
+kategorie_tipp = "选择类别；新类别在确认后创建"
+# im Höhenfeld bei 0
+hoehe_leer = "空"
+hoehe_tipp = "用于凹槽深度的高度；0：首次用于内衬时询问"
+hersteller_tipp = "选择制造商，新制造商需确认；四个产品目录字段均为空：未关联"
+artikelnummer_tipp = "制造商的货号；已知货号会自动填写名称和尺寸"
+
+# Überschriften der Gruppen in der Werkzeugliste (werden in Großbuchstaben gezeichnet)
+[kopf]
+sitzung = "本次会话"
+weitere = "其他工具"
+
+[leer]
+bibliothek = "库中还没有工具。\n\n添加工具的方法：在采集页面打开照片，选择一个工具\n（未选择时为所有选中导出的工具），然后在工具列表下方\n单击“加入库”。"
+nicht_erreichbar = "无法访问库。请检查文件夹；文件夹恢复后视图会自动重新读取。"
+kein_treffer = "没有符合搜索和筛选条件的工具。"
+
+# Statuszeile rechts oben
+[anzahl]
+alle = { other = "{n} 个工具" }
+gefiltert = { other = "{sichtbar}/{n} 个工具" }
+mit_ordner = "{anzahl} · 文件夹 {ordner}"
+
+# Standard eines Werkzeugs (Gruppe Herkunft und Standard); {liste} sind die Anzahlen darunter, mit Komma getrennt
+[standard]
+keiner = "无默认设置。在内衬页面：“保存为工具默认设置”。"
+text = "{liste}。放置时一并带入。"
+formen = { other = "{n} 个形状" }
+schnittlinien = { other = "{n} 条分割线" }
+zonen = { other = "{n} 个区域" }
+beschriftungen = { other = "{n} 个文本" }
+
+[vorschau]
+keine_kontur = "无轮廓"
+
+[listen]
+titel = "列表"
+hinweis = "重命名会同步更新工具，删除会清空工具中的该字段（类别：“未分类”）。"
+hersteller_zugang = "货号所属制造商"
+# in Klammern hinter einem Wert statt der Zahl der Werkzeuge
+reserviert = "保留"
+nur_katalog = "仅在产品目录中"
+
+[listen.knopf]
+neu = "新建…"
+umbenennen = "重命名…"
+loeschen = "删除…"
+schliessen = "关闭"
+
+[listen.anlegen]
+titel = "新建{liste}"
+text = "{liste}的新值："
+
+[listen.umbenennen]
+titel = "重命名{liste}"
+text = "“{wert}”的新名称："
+
+# Knöpfe der Leiste und Rechtsklickmenü (text: Knopf, max. ~22 Zeichen; tipp: Tooltip)
+[aktion.listen]
+text = "列表…"
+tipp = "管理类别、制造商、货号、名称和标签"
+
+[aktion.katalog]
+text = "产品目录…"
+tipp = "加载工具产品目录（CSV），并将条目与所选工具关联"
+
+[aktion.kontur_exportieren]
+text = "导出轮廓…"
+tipp = "将轮廓导出为 DXF 和 SVG，图层为“Kontur”和“Tasche”"
+
+[aktion.loeschen]
+text = "删除…"
+tipp = "删除条目及其文件夹。可用 Ctrl+Z 撤销。"
+
+[aktion.foto]
+text = "在采集页面打开照片"
+tipp = "在采集页面打开来源照片（也可双击）"
+
+[aktion.standard_entfernen]
+text = "移除默认设置"
+tipp = "删除工具的默认设置；现有内衬不变"
+
+[knopf]
+speichern = "保存"
+verwerfen = "放弃"
+abbrechen = "取消"
+
+[suche]
+platzhalter = "搜索：名称、类别、制造商、货号、品名、尺寸、标签"
+tipp = "多个词：必须全部匹配。不区分大小写。"
+zugang = "在库中搜索"
+
+# Umschalter, zwei schmale Segmente
+[ansicht]
+kacheln = "卡片"
+liste = "列表"
+
+# Hinweisrahmen über der Liste; danach folgen die Dateien bzw. Kataloge, je eine Zeile
+[ladefehler]
+uebersprungen = { other = "加载时跳过了 {n} 个文件：" }
+weitere = { other = "… 以及另外 {n} 个" }
+kataloge = "未加载的产品目录："
+
+# Inspektor rechts (380 px)
+[inspektor]
+titel = "工具"
+anklicken = "单击一个工具\n进行编辑。"
+kein_bild = "无图片"
+bild_tipp = "已抠图的工具照片"
+kontur_tipp = "保存的轮廓，按比例显示"
+# hinter den Maßen, mit „ · “ angehängt
+hand_kontur = "手动轮廓（含 {offset} mm 偏移）"
+innenkonturen = { other = "{n} 个内轮廓" }
+# Platzhalter der Katalogfelder und Kurzfassung der Gruppe Katalog
+nicht_verknuepft = "未关联"
+# Kurzfassung der Gruppe Verwendet in
+stellen = { other = "{n} 处" }
+katalog = "产品目录"
+herkunft_standard = "来源和默认设置"
+herkunft = "来源"
+standard = "默认设置"
+verwendet = "使用位置"
+
+[herkunft]
+foto_unbekannt = "照片未知"
+uebernommen = "加入于 {datum}"
+bezug = "参照：{bezug}"
+foto_fehlt = "未找到照片：{pfad}"
+kein_foto = "未记录来源照片"
+
+[verwendet]
+tipp = "单击在对应标签页中显示抽屉或内衬"
+schublade_zeigen = "显示抽屉"
+einsatz_zeigen = "显示内衬"
+leer = "未用于任何内衬或抽屉。"
+
+# Ungespeicherte Detailfelder (Block 108); {felder} sind Feldnamen aus [feld], mit Komma getrennt
+[entwurf]
+verwerfen_tipp = "将已修改的字段恢复为已保存的状态"
+speichern_tipp = "将已修改的字段写入库（Ctrl+S）；一步操作，可用 Ctrl+Z 撤销"
+feld_tipp = "已修改，尚未保存"
+nicht_gespeichert = "未保存"
+verfallen = "该工具已不存在；未保存的更改（{felder}）已失效。"
+
+[frage.nicht_gespeichert]
+titel = "工具未保存"
+text = "“{name}”有未保存的更改（{felder}）。是否保存？"
+
+# Namen der Schritte im Verlauf (erscheinen als „Rückgängig: …“)
+[schritt]
+details_speichern = "保存详细信息"
+umbenennen = "重命名"
+kategorie_anlegen = "新建类别"
+kategorie = "类别"
+hoehe = "高度"
+tags = "标签"
+neu_ausblenden = "隐藏“neu”"
+neu_einblenden = "显示“neu”"
+loeschen = "删除"
+neu_erfassen = "重新采集"
+standard_entfernen = "移除默认设置"
+katalog_verknuepfen = "关联产品目录"
+katalogdaten = "产品数据"
+verknuepfung_loesen = "解除关联"
+liste_anlegen = "新建{liste}"
+liste_umbenennen = "重命名{liste}"
+liste_loeschen = "删除{liste}"
+
+[verlauf]
+rueckgaengig = "已撤销：{schritt}。"
+wiederholt = "已重做：{schritt}。"
+nichts_rueckgaengig = "没有可撤销的操作。"
+nichts_wiederholen = "没有可重做的操作。"
+
+# Statusmeldungen
+[meldung]
+nichts_zu_speichern = "没有需要保存的内容。"
+gespeichert = "已保存“{name}”：{felder}。"
+gespeichert_kategorie = "已保存“{name}”：{felder}。已新建类别“{kategorie}”。"
+verworfen = "已放弃未保存的更改。"
+name_leer = "名称不能为空。"
+erst_hersteller = "新货号需先选择制造商。"
+nicht_geladen = "库尚未加载。"
+# {schritt} ist ein Name aus [schritt]
+schritt_fehler = "{schritt}失败：{fehler}"
+umbenannt = "已重命名为“{name}”。"
+kategorie_angelegt = "已新建类别“{kategorie}”，“{name}”现已归入其中。"
+kategorie_gesetzt = "“{name}”现已归入“{kategorie}”。"
+# {hoehe} ist eine Zahl
+hoehe = "“{name}”的高度：{hoehe} mm。"
+hoehe_leer = "“{name}”的高度：空。"
+tags = "“{name}”的标签：{tags}。"
+tags_keine = "“{name}”的标签：无。"
+neu_ausgeblendet = "已隐藏“{name}”上的“neu”。"
+neu_eingeblendet = "已重新显示“{name}”上的“neu”。"
+nicht_geloescht = "未删除。"
+geloescht = "已删除“{name}”。可用 Ctrl+Z 撤销。"
+nicht_mehr_da = "该条目已不在库中。"
+standard_entfernt = "已移除“{name}”的默认设置。现有内衬保持不变。"
+verknuepft = "“{name}”已关联到 {hersteller} {artikelnummer}。"
+katalog_geloescht = "已删除“{name}”的产品数据。"
+katalog_geaendert = "已修改“{name}”的产品数据。"
+verknuepfung_geloest = "已解除“{name}”的关联。"
+wert_angelegt = "已新建{liste}“{wert}”。"
+nicht_umbenannt = "{liste}未重命名。"
+wert_umbenannt = "{liste}“{alt}”已改名为“{neu}”。"
+wert_umbenannt_werkzeuge = { other = "{liste}“{alt}”已改名为“{neu}”。已更新 {n} 个工具。" }
+nicht_geloescht_liste = "{liste}未删除。"
+wert_geloescht = "已删除{liste}“{wert}”。"
+
+[rueckfrage.umbenennen]
+titel = "重命名{liste}"
+text = { other = "将{liste}“{alt}”重命名为“{neu}”？\n\n{n} 个工具将随之更新。" }
+
+[rueckfrage.loeschen]
+titel = "删除{liste}"
+# {ohne} ist die Anzeige von „Ohne Kategorie“
+text_kategorie = { other = "删除{liste}“{wert}”？\n\n{n} 个工具将移至“{ohne}”。" }
+text_tag = { other = "删除{liste}“{wert}”？\n\n将从 {n} 个工具中移除该标签。" }
+text_feld = { other = "删除{liste}“{wert}”？\n\n{n} 个工具的{liste}字段将被清空。" }
+
+# Rückfrage vor dem Löschen eines Werkzeugs; {verwendet} sind Zeilen „• Einsatz …“, {ordner} der Ordnername
+[loeschen]
+titel = "删除工具"
+text = "从库中删除“{name}”？\n\n文件夹 {ordner} 将被移除。程序运行期间可用 Ctrl+Z 撤销。"
+text_verwendet = "从库中删除“{name}”？\n\n它被用于：\n{verwendet}\n\n之后这些位置会显示“库中缺失”；已采用版本的内衬会继续使用其副本计算。\n\n文件夹 {ordner} 将被移除。程序运行期间可用 Ctrl+Z 撤销。"
+
+# Nur die Kontur als DXF und SVG
+[kontur]
+titel = "导出轮廓"
+fehlgeschlagen = "导出失败：{fehler}"
+exportiert = "已导出轮廓“{name}”：{dateien}（图层：轮廓和凹槽）。"
+exportiert_zwei = "已导出轮廓“{name}”：{datei1} 和 {datei2}（图层：轮廓和凹槽）。"
+
+# Neu erfassen (S13); {hinweis} ist leer oder ein Satz aus dieser Tabelle mit Leerzeichen davor, {grad} eine ganze Zahl
+[neu_erfasst]
+meldung = "已重新采集“{name}”：轮廓和图片已替换。"
+gedreht = "工具旋转了约 {grad}°：请检查内衬中的凹槽和锚定元素。"
+gedreht_standard = "工具旋转了约 {grad}°：请检查内衬中的凹槽、默认设置和锚定元素。"
+standard_pruefen = "请检查默认设置：形状、分割线和区域按重心对齐。"
+
+# Werkzeugkataloge (CSV)
+rueckgaengig = "在库中可用 Ctrl+Z 撤销。"
+[katalog]
+aus_liste = "{fehler}（已从列表中移除）"
+geladen = "产品目录 {name}：{eintraege} 个条目。"
+geladen_zeilen = "产品目录 {name}：{eintraege} 个条目，跳过 {zeilen} 行。"
+entfernt = "已移除产品目录 {name}。现有关联保留。"
+
+# Fehler aus dem Modell (bibliothek.py) und der Ansicht; erscheinen als Meldung oder im Hinweisrahmen
+[fehler]
+nicht_erreichbar = "无法访问库：{ordner}：{fehler}"
+nicht_geladen = "库尚未加载"
+kontur_punkte = "轮廓的点太少"
+format_neuer = "格式 {version} 比本程序新（本程序支持 {format}）"
+name_fehlt = "缺少名称"
+kennung_fehlt = "缺少标识"
+bild_kodieren = "无法为 {pfad} 编码图片"
+fotopfad_relativ = "已拒绝含“..”的相对照片路径：{pfad}"
+foto_fehlt = "未找到照片：{pfad}"
+nicht_in_fotos = "{datei}：不在照片存储中"
+nicht_im_papierkorb = "{datei}：未移至回收站"
+kennung_doppelt = "{datei}：标识 {kennung} 重复，已跳过"
+# listen.json enthält kein JSON-Objekt
+kein_objekt = "不是对象"
+startliste = "{datei}：{fehler}；已使用初始列表"
+kategorie_unbekannt = "未知类别“{kategorie}”"
+kein_eintrag = "没有标识为 {kennung} 的条目"
+name_leer = "名称不能为空"
+nicht_in_bibliothek = "{ordner} 不在库中"
+kategorie_name_leer = "类别名称不能为空"
+kategorie_gibt_es = "类别“{kategorie}”已存在"
+kategorie_gibt_es_nicht = "类别“{kategorie}”不存在"
+kategorie_nicht_moeglich = "不能使用类别“{kategorie}”"
+liste_unbekannt = "未知列表“{liste}”"
+wert_leer = "{liste}的值不能为空"
+keine_eigene_kategorie = "“{kategorie}”不是自定义类别"
+tag_reserviert = "标签“{tag}”为保留标签"
+hersteller_fehlt = "货号缺少制造商"
+wert_gibt_es = "{liste}“{wert}”已存在"
+wert_gibt_es_nicht = "{liste}“{wert}”不存在"
+
+[hinweis]
+bild_beschnitten = "图片区域在照片边缘被裁切，图片位置不准确。“重新采集”可解决此问题。"
+
+# Chips und Tag-Eingabe (gui_tags.py)
+[tags]
+
+[tags.chip]
+entfernen = "移除“{tag}”"
+entfernen_zugang = "移除 {tag}"
+neu_ausblenden = "隐藏“neu”"
+
+[tags.feld]
+zugang = "添加标签"
+platzhalter = "添加标签"
+tipp_anlegen = "选择标签；新标签在确认后创建"
+tipp_nur_liste = "从列表中选择标签；新标签在列表对话框中创建"
+tipp_frei = "选择或输入新标签，按 Enter 添加"
+
+# Export und Import ganzer Bibliotheken als ZIP (bibliothek_export.py, Dialog in den Optionen)
+[export.bereich]
+# auch im Dateinamen-Vorschlag „PasstScho_Werkzeuge_2026-11-23.zip“
+werkzeuge = "工具"
+einsaetze = "内衬"
+schubladen = "抽屉"
+
+[export.bericht]
+# {bereich} ist ein Name aus [export.bereich]
+ergebnis = "{bereich}：导入 {importiert} 个，替换 {ersetzt} 个，跳过 {uebersprungen} 个。"
+ergebnis_fehlerhaft = "{bereich}：导入 {importiert} 个，替换 {ersetzt} 个，跳过 {uebersprungen} 个，出错 {fehlerhaft} 个。"
+umbenannt = { other = "{n} 个条目因名称已被占用而使用了新文件名。" }
+fotos = { other = "已将 {n} 个文件复制到 Fotos。" }
+# danach folgen Zeilen „Name: Zahl“
+verweise_werkzeuge = "引用了此处不存在的工具："
+verweise_einsaetze = "引用了此处不存在的内衬或工具："
+verweise_eintraege = "引用了此处不存在的条目："
+weitere = { other = "… 以及另外 {n} 个" }
+
+[export.fehler]
+bereich_unbekannt = "未知范围 {bereich}"
+exportieren = "导出到 {ziel} 失败：{fehler}"
+oeffnen = "无法打开 {datei}：{fehler}"
+keine_bibliothekszip = "{datei} 不是 PasstScho 的库 ZIP（标识文件缺失或无法读取）。整个主文件夹的备份可在“备份 › 恢复…”中导入。"
+kein_bereich = "{datei} 未指明已知范围。"
+falscher_bereich = "{datei} 包含的是{gefunden}，而不是{bereich}。请在{gefunden}下导入。"
+neuere_version = "{datei} 来自较新的程序版本（格式 {format}）。"
+enthaelt_kein_objekt = "不包含对象"
+keine_json = "不是 JSON 文件"
+ohne_datei = "缺少 {datei}"
+ohne_kennung = "缺少标识"
+kennung_doppelt = "标识 {kennung} 在 ZIP 中也出现在 {stamm}"
+entscheidung_unbekannt = "未知决定 {entscheidung}"
+kein_objekt = "不是对象"
+
+[export.hinweis]
+ignoriert = { other = "ZIP 中有 {n} 个文件不属于{bereich}，已忽略。" }
+fehlerhaft = "有错误，未导入：{fehler}"
+nicht_geschrieben = "未写入：{stamm}：{fehler}"
+datei_nicht_geschrieben = "{datei} 未写入：{fehler}"
+foto_pfad = "已跳过路径无效的照片：{pfad}"
+foto_nicht_geschrieben = "照片未写入：{pfad}：{fehler}"
+nicht_vereinigt = "{datei} 未合并：{fehler}"
+gleicher_platz = "位置相同（地点、柜子、编号）：{dateien}。请为其中一个重新编号。"
+
+# Name einer Schublade in der Vorschau des Imports
+[export]
+schublade = "{ort} › 柜子 {schrank} › 抽屉 {nummer}"

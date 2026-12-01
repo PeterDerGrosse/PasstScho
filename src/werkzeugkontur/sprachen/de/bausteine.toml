@@ -1,0 +1,35 @@
+# Gemeinsame Bausteine der Oberfläche (bausteine.py, gui_auswahl.py, gui_schrift.py, bezuege.py). Quelle Deutsch.
+
+[gruppe]
+zuklappen = "Zuklappen"        # Tooltip am Kopf einer Gruppe
+aufklappen = "Aufklappen"
+aufgeklappt = "aufgeklappt"    # für Bildschirmleser
+zugeklappt = "zugeklappt"
+
+[werkzeugliste]
+zugang = "Erkannte Werkzeuge"
+
+[auswahl]
+neu = "neu"                    # kleines Schild hinter dem Feld, sehr kurz
+neu_tipp = "Dieser Wert ist noch nicht bekannt und kommt neu dazu."
+anlegen_titel = "Neu anlegen"
+
+[auswahl.anlegen]   # Rückfrage beim Anlegen eines neuen Listenwerts je Art, {wert}: Eingabe des Nutzers
+kategorie = "Neue Kategorie „{wert}“ anlegen?"
+hersteller = "Neuen Hersteller „{wert}“ anlegen?"
+artikelnummer = "Neue Artikelnummer „{wert}“ anlegen?"
+bezeichnung = "Neue Bezeichnung „{wert}“ anlegen?"
+tag = "Neuen Tag „{wert}“ anlegen?"
+wert = "Neuen Wert „{wert}“ anlegen?"
+
+[schrift]
+vorgabe = "{name} (Vorgabe)"
+fehlt = " (fehlt)"             # hinter dem Namen einer fehlenden Schrift, mit Leerzeichen vorne
+zugang = "Schrift des Texts"
+tipp = "Schrift des Texts; installierte Schriften, die sich als Umriss drucken lassen"
+
+# Liste „Verwendet in“ der Bibliothek
+[bezuege]
+einsatz = "Einsatz „{name}“{anzahl}"
+im_ort = "{ort} › Einsatz „{name}“{anzahl}"
+anzahl = " ({n}×)"             # hinter dem Namen, nur bei mehr als einem

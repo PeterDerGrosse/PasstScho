@@ -1,0 +1,441 @@
+# Español. Vorlage: ../de/schublade.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Schubladenplaner: gui_schublade.py, schubladenplan.py, kacheln.py, gridfinity.py, gridmass.py.
+# „U“ = unidad (Rastermaß 42 mm), „P“ = pieza (Kachel). Wand im Planer = separador; „vertical“ läuft von vorne
+# nach hinten, „horizontal“ von links nach rechts (Draufsicht, vorne ist unten). Inspektor rechts 380 px breit.
+
+# Maße eines Rechtecks: „296,5 × 272 mm“
+mass = "{breite} × {tiefe} mm"
+# Name einer Schublade, deren Platz (Ort, Schrank, Nummer) nicht bekannt ist
+name_ohne_platz = "Cajón"
+
+# Überschriften im Inspektor (Großbuchstaben wie im Entwurf); {feld} und {wand} sind Kennungen wie F1, W2
+[titel]
+schublade = "CAJÓN"
+wand_werkzeug = "SEPARADOR"
+feld = "CAMPO {feld}"
+wand = "SEPARADOR {wand}"
+
+# Mitte, solange nichts zu planen ist
+[leer]
+keine_schublade = "No hay ningún cajón abierto.\n\nHaz doble clic en un cajón en la pestaña Bibliotecas › Cajones o elige uno arriba."
+ohne_mass = "Este cajón aún no tiene medida interior.\n\nIntroduce el ancho y el fondo a la derecha para poder planificarlo."
+
+# Aktionsleiste oben
+[leiste]
+wahl_zugang = "Cajón"
+wahl_tipp = "Elegir el cajón que se va a planificar"
+keine_schubladen = "No hay cajones"
+schublade_waehlen = "Elegir cajón…"
+speichern = "Guardar"
+speichern_tipp = "Guardar la medida interior y el plan del cajón (Ctrl+S)"
+exportieren = "Exportar…"
+exportieren_tipp = "Exportar baseplates por pieza como STL, 3MF o STEP con lista de impresión (S44)"
+druckauftrag = "Crear trabajo de impresión…"
+druckauftrag_tipp = "Guardar piezas, insertos y lista de materiales en una carpeta (S53, S54)"
+# Name der Schublade neben den Knöpfen, mit ungespeicherten Änderungen
+geaendert = "{schublade} · modificado"
+
+# Schwebende Modusleiste über der Draufsicht (Knöpfe, kurz halten)
+[modus]
+auswahl = "Seleccionar"
+auswahl_tipp = "Seleccionar y mover (V)"
+wand = "Separador"
+wand_tipp = "Poner separador (W)"
+umschalten = "Cambiar campo"
+umschalten_tipp = "Cambiar campo entre Gridfinity y libre (F)"
+
+[modus_status]
+auswahl = "Seleccionar: clic en campo o separador, arrastra el separador por el asa (Alt: sin ajuste), doble clic: medida exacta, clic junto al borde: cuadrícula alineada."
+wand = "Separador: elige Vertical u Horizontal a la derecha, clic en el campo; se ajusta a unidades enteras, luego vuelve a Seleccionar. Esc cancela."
+umschalten = "Cambiar campo: un clic cambia un campo entre Gridfinity y libre. Esc: volver a Seleccionar."
+
+# Liste der Einsätze links (232 px breit)
+[liste]
+titel = "INSERTOS"
+suchen = "Buscar"
+suchen_zugang = "Búsqueda en los insertos"
+zugang = "Insertos"
+platzieren_hinweis = "Arrastra a la vista superior, se ajusta a celdas enteras; R o clic derecho gira, Supr libera"
+# Eintrag mit Zählung: „Ratschen  ·  1 von 2 platziert“
+eintrag = "{name}  ·  {zaehlung}"
+
+# Beschriftung in der Draufsicht (kurz, steht mitten im Feld)
+[zeichnung]
+frei = "libre · {breite} × {tiefe} mm"
+einheiten = "{nx} × {ny} U"
+einheiten_frei = "{nx} × {ny} U · {frei} U libres"
+# Nummer einer Kachel der Grundplatte
+kachel = "P{nummer}"
+
+[zugang]
+draufsicht = "Vista superior del cajón"
+
+# Arten eines Felds
+[art]
+gridfinity = "Gridfinity"
+frei = "libre"
+
+# Lage des Rasters im Feld (Auswahl im Inspektor); auch in „Cuadrícula {ausrichtung}“
+[ausrichtung.x]
+anfang = "a la izquierda"
+mittig = "centrada"
+ende = "a la derecha"
+
+[ausrichtung.y]
+anfang = "delante"
+mittig = "centrada"
+ende = "detrás"
+
+# Inspektor: Schublade
+[schublade]
+ort = "Ubicación"
+schrank = "Armario"
+nummer = "Número"
+platz_tipp = "La ubicación, el armario y el número se cambian en la pestaña Bibliotecas › Cajones."
+innenmass = "Medida interior en mm (0 = vacío)"
+# drei Felder nebeneinander, Beschriftung darüber (je ~100 px)
+breite = "Ancho"
+breite_zugang = "Ancho interior"
+breite_tipp = "Ancho interior en mm; 0 significa vacío"
+tiefe = "Fondo"
+tiefe_zugang = "Fondo interior"
+tiefe_tipp = "Fondo interior en mm; 0 significa vacío"
+hoehe = "Alto"
+hoehe_zugang = "Altura útil interior"
+hoehe_tipp = "Altura útil interior en mm; 0 significa vacío"
+# steht im Eingabefeld, wenn der Wert 0 ist
+leer = "vacío"
+info_ohne_mass = "Introduce el ancho y el fondo; se crea un campo Gridfinity que ocupa todo el cajón."
+# {felder} und {waende} sind die Einträge anzahl_felder und anzahl_waende, {zaehlung} etwa „1 von 2 platziert“
+info = "{felder}, {waende}, insertos {zaehlung}. Un clic en un campo, un separador o un inserto muestra sus propiedades."
+anzahl_felder = { one = "{n} campo", other = "{n} campos" }
+anzahl_waende = { one = "{n} separador", other = "{n} separadores" }
+
+# Inspektor: Gruppe Grundplatte (Beschriftung links 110 px)
+[grundplatte]
+titel = "Baseplate"
+variante = "Variante"
+variante_zugang = "Variante de la baseplate"
+variante_tipp = "Delgada, con orificios para imán o con avellanados para tornillos (S43)"
+spiel = "Holgura a pared"
+spiel_tipp = "Holgura de la baseplate respecto a la pared, por lado (S40)"
+magnet_d = "Diámetro del imán"
+magnet_d_tipp = "Diámetro de los orificios para imán"
+magnet_t = "Profundidad del imán"
+magnet_t_tipp = "Profundidad de los orificios para imán"
+schraube_d = "Diámetro del tornillo"
+schraube_d_tipp = "Diámetro del taladro"
+senkung_d = "Diámetro avellanado"
+senkung_d_tipp = "Diámetro del avellanado superior (90°)"
+magnet = "Imán Ø, prof."
+schraube = "Tornillo Ø, avell."
+# {kacheln} etwa „4 Kacheln“, {bett} etwa „325 × 320 mm“
+zusammenfassung = "{kacheln}, {hoehe} mm de alto, cama de impresión {bett}"
+kachel_zeile = "P{nummer}: {einheiten} U, {mass}"
+bett_tipp = "{drucker}. Se ajusta en las Opciones (rueda dentada arriba a la derecha)."
+
+# Inspektor: Gruppe Stückliste
+[stueckliste]
+titel = "Lista de materiales"
+anzeigen = "Ver lista de materiales…"
+anzeigen_tipp = "Lista de materiales del cajón: piezas, insertos, imanes, tornillos (S53)"
+
+# Inspektor: Feld
+[feld]
+art = "Tipo"
+art_zugang = "Tipo de campo"
+raster_x = "Cuadrícula izq.–der."
+raster_y = "Cuadrícula del.–detrás"
+groesse = "Tamaño"
+einheiten = "Unidades"
+teilzellen = "Celdas parciales"
+frei = "Superficie libre"
+frei_ohne_raster = "campo libre, sin cuadrícula"
+keine_einsaetze = "no admite insertos"
+ganze_einheiten = "{nx} × {ny} unidades enteras"
+tipp = "Dividir: elige «Separador» arriba, «Vertical» u «Horizontal» a la derecha y haz clic en el campo, o haz clic derecho en el campo; después el separador se puede mover por el asa. Un clic cerca de un borde del campo alinea allí la cuadrícula; un segundo clic la vuelve a centrar. Celdas parciales en azul, cada una con un hueco cortado en el borde."
+
+# Wände: Werkzeug, Inspektor, Gründe
+[wand]
+hinweis = "Elige Vertical u Horizontal y haz clic en el campo donde va el separador."
+unterteilen_tipp = "Dividir: elige «Separador» (W) arriba, «Vertical» u «Horizontal» a la derecha y haz clic en el campo (o clic derecho en el campo: «Separador vertical aquí» o «Separador horizontal aquí»)."
+verlauf = "Dirección"
+verlauf_x = "de delante atrás"
+verlauf_y = "de izquierda a derecha"
+abstand = "Distancia"
+abstand_x = "Distancia desde la izquierda"
+abstand_y = "Distancia desde delante"
+lage_zugang = "Posición del separador"
+felder = "Campos"
+entfernen = "Quitar separador"
+entfernen_tipp = "Quitar el separador (Supr); solo es posible con un solo campo a cada lado"
+# Dialog zum genauen Maß (Doppelklick auf eine Wand)
+lage_titel = "Posición del separador"
+abfrage_x = "Distancia del separador desde la izquierda en mm ({von} a {bis}):"
+abfrage_y = "Distancia del separador desde delante en mm ({von} a {bis}):"
+
+# Symbolknöpfe des Werkzeugs Wand (Text unter dem Symbol, ~80 px)
+[wand.kurz]
+x = "Vertical"
+y = "Horizontal"
+
+[wand.tipp]
+x = "Separador vertical (de delante atrás): después haz clic en el campo donde debe ir. Se ajusta donde una parte tiene unidades enteras (Alt: mm enteros). Después la herramienta se deselecciona"
+y = "Separador horizontal (de izquierda a derecha): después haz clic en el campo donde debe ir. Se ajusta donde una parte tiene unidades enteras (Alt: mm enteros). Después la herramienta se deselecciona"
+
+[wand.knopf_tipp]
+x = "Colocar un separador vertical en el campo (de delante atrás)"
+y = "Colocar un separador horizontal en el campo (de izquierda a derecha)"
+
+# Warum eine Wand im Feld nicht geht
+[wand.grund]
+kein_feld = "No hay ningún campo en este punto."
+nur_lesen = "El plan proviene de una versión más nueva del programa y no se puede modificar."
+zu_schmal_x = "El campo es demasiado estrecho. Un separador necesita al menos {mm} mm a cada lado, así que el campo debe medir al menos {feld_mm} mm de ancho."
+zu_schmal_y = "El campo es demasiado estrecho. Un separador necesita al menos {mm} mm a cada lado, así que el campo debe medir al menos {feld_mm} mm de fondo."
+
+# Inspektor: Einsatz
+[einsatz]
+groesse = "Tamaño"
+hoehe = "Alto"
+drehung = "Rotación"
+lage = "Posición"
+anzahl = "En el cajón"
+ueberstand = "Voladizo"
+groesse_wert = "{breite} × {tiefe} U ({aussen})"
+unbekannt = "desconocido"
+hoehe_nutzbar = "{hoehe}, útil {mm} mm"
+drehung_getauscht = "{drehung}° (ancho y fondo intercambiados)"
+lage_wert = "Campo {feld}, celda {i} desde la izq., {j} desde delante, {nb} × {nt} U"
+ueberstand_wert = "{ueberstand} (en los lados del inserto)"
+ueberstand_keiner = "ninguno"
+befund_rot = "Marcado en rojo: {befunde}."
+befund_hinweis = "Aviso: {befunde}."
+drehen = "Girar 90°"
+drehen_tipp = "Girar en sentido antihorario (R o clic derecho)"
+designer = "Abrir en el diseñador de insertos"
+designer_tipp = "Editar el inserto en el área Inserto"
+ueberstand_vorschlagen = "Proponer voladizo…"
+ueberstand_tipp = "Aplicar el espacio hasta separador, borde o vecino como voladizo del inserto"
+raeumen = "Liberar sitio"
+raeumen_tipp = "Liberar sitio (Supr): el ejemplar sigue en el cajón, pero sin colocar"
+heraus = "Sacar del cajón"
+heraus_tipp = "Liberar el sitio y reducir en uno la cantidad en el cajón"
+
+# Rechtsklickmenü der Draufsicht und Tastenaktionen
+[menue]
+drehen = "Girar 90°"
+entfernen = "Quitar"
+abbrechen = "Cancelar"
+drucken = "Imprimir…"
+wand_lage = "Posición del separador…"
+# {art} ist ein Eintrag der Tabelle art
+feld_art = "Campo {art}"
+buendig_hier = "Alinear con este borde"
+grundplatten = "Exportar baseplates…"
+
+[menue.raster.x]
+anfang = "Cuadrícula a la izquierda"
+mittig = "Cuadrícula centrada (izq.–der.)"
+ende = "Cuadrícula a la derecha"
+
+[menue.raster.y]
+anfang = "Cuadrícula delante"
+mittig = "Cuadrícula centrada (delante–detrás)"
+ende = "Cuadrícula detrás"
+
+[menue.wand_hier]
+x = "Separador vertical aquí"
+y = "Separador horizontal aquí"
+
+[menue.wand_hier_tipp]
+x = "Colocar un separador vertical en el punto del clic"
+y = "Colocar un separador horizontal en el punto del clic"
+
+[menue.wand_hier_geht_nicht]
+x = "Separador vertical no posible: {grund}"
+y = "Separador horizontal no posible: {grund}"
+
+# Statuszeile unter der Draufsicht; das Programm hängt die Teile mit „ · “ aneinander
+[status]
+felder = { one = "{n} campo", other = "{n} campos" }
+gridfinity_frei = "{gridfinity} Gridfinity, {frei} libres"
+grundplatte = "Baseplate {kacheln}"
+einheiten = { one = "{n} unidad entera", other = "{n} unidades enteras" }
+einheiten_frei = { one = "{n} unidad entera, {frei} libres", other = "{n} unidades enteras, {frei} libres" }
+platziert = { one = "{n} inserto colocado", other = "{n} insertos colocados" }
+rot = { one = "{n} inserto marcado en rojo", other = "{n} insertos marcados en rojo" }
+spiel = "Holgura a la pared {mm} mm por lado"
+# Einsatz beim Ziehen; danach folgt die Drehung („90°“)
+geist = "{name}: campo {feld}, celda {i}, {j}"
+
+# Namen der Schritte für Rückgängig und Wiederholen („Rückgängig: Wand einziehen.“)
+[schritt]
+innenmass = "Medida interior"
+grundplatte = "Baseplate"
+wand_einziehen = "Colocar separador"
+wand_verschieben = "Mover separador"
+wand_genau = "Posicionar separador"
+wand_entfernen = "Quitar separador"
+feld_umschalten = "Cambiar campo"
+ausrichtung = "Alineación"
+einsatz_platzieren = "Colocar inserto"
+einsatz_verschieben = "Mover inserto"
+einsatz_verschieben_drehen = "Mover y girar inserto"
+einsatz_drehen = "Girar inserto"
+platz_raeumen = "Liberar sitio"
+herausnehmen = "Sacar del cajón"
+
+# Meldungen in der Statuszeile des Hauptfensters
+[meldung]
+schublade_fehlt = "Este cajón ya no existe."
+geoeffnet = "{schublade} abierto."
+rueckgaengig = "Deshecho: {schritt}."
+nichts_rueckgaengig = "Nada que deshacer."
+wiederholt = "Rehecho: {schritt}."
+nichts_wiederholen = "Nada que rehacer."
+nicht_gespeichert_neuer = "No guardado: el plan proviene de una versión más nueva del programa."
+nicht_gespeichert_fehlt = "No guardado: este cajón ya no existe."
+speichern_fehler = "No se pudo guardar: {fehler}"
+gespeichert = "Guardado: {schublade}"
+variante_unbekannt = "variante desconocida {variante}"
+ohne_mass_keine_grundplatte = "Sin ancho y fondo en la medida interior no hay baseplate."
+ohne_mass_nicht_planbar = "Sin ancho y fondo en la medida interior no se puede planificar el cajón."
+keine_offen = "No hay ningún cajón abierto."
+# {probleme}: weitere Hinweise der Stückliste, kann leer sein
+nichts_zu_drucken = "Nada que imprimir: no hay baseplate ni insertos. {probleme}"
+wand_eingezogen = "Separador colocado: {etikett}. Se deshace con Ctrl+Z."
+in_feld_klicken = "Haz clic en el campo donde va el separador."
+# im Deutschen klein geschriebenes „wand“ (Tippfehler der Quelle); hier normal übersetzt
+keine_wand_x = "Sin separador vertical: {grund}"
+keine_wand_y = "Sin separador horizontal: {grund}"
+richtung_waehlen = "Elige «Vertical» u «Horizontal» a la derecha y haz clic en el campo."
+# {art} ist ein Eintrag der Tabelle art
+feld_jetzt = "El campo ahora es {art}. Se deshace con Ctrl+Z."
+# {ausrichtung} ist ein Eintrag der Tabelle ausrichtung („a la izquierda“)
+raster = "Cuadrícula {ausrichtung}. Se deshace con Ctrl+Z."
+einsatz_fehlt = "Este inserto ya no existe."
+nicht_platziert = "No colocado: {grund}"
+# {zaehlung} etwa „1 von 2 platziert“
+platziert = "«{name}» colocado, {zaehlung}. R lo gira; deshacer con Ctrl+Z."
+gedreht = "«{name}» está ahora a {drehung}°. Se deshace con Ctrl+Z."
+geraeumt = "Sitio liberado, «{name}» {zaehlung}. Para quitarlo del todo: «Sacar del cajón»."
+herausgenommen = "«{name}» está ahora {anzahl}× en el cajón. Se deshace con Ctrl+Z."
+nicht_verschoben = "No movido: {grund}"
+kann_nicht_liegen = "el inserto no cabe aquí."
+nichts_druckbar = "Aquí no hay nada que se pueda imprimir."
+drucken_nur_hauptfenster = "Solo se puede imprimir desde la ventana principal."
+platz = "«{name}» en el campo {feld}, celda {i}, {j}, {drehung}°. Se deshace con Ctrl+Z."
+platz_befund = "«{name}» en el campo {feld}, celda {i}, {j}, {drehung}°: {befund}. Se deshace con Ctrl+Z."
+
+# Rückfrage bei ungespeicherten Änderungen
+[rueckfrage]
+ungespeichert_titel = "Cajón sin guardar"
+ungespeichert = "{schublade} tiene cambios sin guardar en el plan. ¿Guardar?"
+speichern = "Guardar"
+verwerfen = "Descartar"
+abbrechen = "Cancelar"
+
+# Grundplatten exportieren (Dialog, Fortschritt, Meldungen)
+[export]
+titel = "Exportar baseplates"
+rechnet = "Calculando baseplates…"
+abbrechen = "Cancelar"
+kachel_rechnet = "Calculando pieza {nummer} de {n}…"
+abgebrochen = { one = "Exportación cancelada tras {fertig} de {n} pieza.", other = "Exportación cancelada tras {fertig} de {n} piezas." }
+fehlgeschlagen = "Error al exportar: {fehler}"
+# {variante} aus der Tabelle variante, {kacheln} etwa „4 Kacheln“, {format} STL, 3MF oder STEP
+fertig = "Baseplate {variante}: {kacheln} como {format} y lista de impresión en {ordner}"
+
+# Überstand vorschlagen (Rückfrage)
+[ueberstand]
+titel = "Proponer voladizo"
+erst_waehlen = "Primero elige un inserto colocado."
+nicht_moeglich = "No es posible un voladizo para «{name}»: en ningún lado, al final de las celdas enteras, hay espacio hasta 0,5 mm antes del separador, el borde o el vecino."
+frage = "Propuesta para «{name}» (hasta 0,5 mm antes del separador, el borde o el vecino): {vorschlag}.\nActual: {bisher}.\n\n¿Aplicarla en el diseñador de insertos? Allí puedes ajustar el valor; solo se guarda allí."
+# steht für {bisher}, wenn der Einsatz noch keinen Überstand hat
+kein = "sin voladizo"
+
+# Varianten der Grundplatte (Auswahl im Inspektor, Druckliste, Stückliste)
+[variante]
+schlank = "delgada"
+magnete = "con orificios para imán"
+schrauben = "con avellanados para tornillo"
+
+# Seiten einer Wand oder Enden einer Achse; werden ins Etikett und in die Teilzellen eingesetzt („izquierda 4 U + 0 mm“)
+[seite]
+links = "izquierda"
+rechts = "derecha"
+vorne = "delante"
+hinten = "detrás"
+
+# Meldungen des Plans (schubladenplan.py); erscheinen in der Statuszeile und als Hinweis über der Draufsicht
+[plan]
+knoten_kein_objekt = "El nodo del plan no es un objeto"
+wand_ohne_achse = "Separador {wand} sin eje válido"
+wand_ohne_lage = "Separador {wand} sin posición válida"
+knoten_unbekannt = "El nodo del plan no es ni campo ni separador"
+knoten_ohne_kennung = "Nodo del plan sin identificador"
+kennung_doppelt = "El identificador {kennung} aparece dos veces en el plan"
+kein_objekt = "El plan no es un objeto"
+format_neuer = "El plan tiene el formato {format}, más nuevo que este programa (formato {eigenes})"
+wand_faellt_weg = "El separador a {lage} mm no cabe en la medida interior y se elimina."
+fehlt = "{kennung} no existe en el plan."
+feld_fehlt = "El campo {feld} no existe en el plan."
+wand_fehlt = "El separador {wand} no existe en el plan."
+achse_unbekannt = "eje desconocido {achse}"
+art_unbekannt = "tipo desconocido {art}"
+ausrichtung_unbekannt = "alineación desconocida {achse}: {ausrichtung}"
+wand_mindestens = "El separador necesita al menos {mm} mm a cada lado."
+wand_traegt = "Este separador sostiene otros separadores. Quita primero los separadores de un lado."
+spiel_bereich = "La holgura a la pared está entre 0 y {mm} mm."
+# Breite eines Felds neben einer Wand: „libre 120 mm“ bzw. „4 U + 17,5 mm“ (U = unidad)
+breite_frei = "libre {mm} mm"
+breite_einheiten = { one = "{n} U + {rest} mm", other = "{n} U + {rest} mm" }
+# Etikett einer Wand, je Seite: „izquierda 4 U + 0 mm“; das Programm hängt beide Seiten mit „ | “ aneinander
+etikett_seite = "{seite} {breite}"
+zelle_ausserhalb = "La celda ({i}, {j}) está fuera de la cuadrícula {nx} × {ny}"
+# Teilzellen je Achse: „izquierda 8,8 mm, derecha 8,8 mm“; das Programm hängt beide Achsen mit „ · “ aneinander
+teilzellen = "{seite_a} {rest_a} mm, {seite_b} {rest_b} mm"
+nicht_lesbar = "No se puede leer el plan: {fehler}. Se sustituirá al guardar."
+nicht_lesbar_neuer = "No se puede leer el plan: {fehler}. Queda sin cambios."
+neuer_unveraendert = "El plan proviene de una versión más nueva del programa y queda sin cambios."
+
+# Grundplatte und Kacheln (kacheln.py)
+[kacheln]
+# Maße einer Kachel: „296,5 × 272 mm“
+mass = "{breite} × {tiefe} mm"
+feld_zu_schmal = "El campo {feld} es más estrecho que una unidad y no lleva baseplate."
+passt_nicht = { one = "Campo {feld}: {n} pieza no cabe en la cama de impresión de {breite} × {tiefe} mm.", other = "Campo {feld}: {n} piezas no caben en la cama de impresión de {breite} × {tiefe} mm." }
+# Kurztext für Inspektor und Statuszeile: „4 piezas“ bzw. „4 piezas en 2 campos“ ({kacheln} ist der Eintrag anzahl)
+keine = "sin baseplate"
+anzahl = { one = "{n} pieza", other = "{n} piezas" }
+in_feldern = { one = "{kacheln} en {n} campo", other = "{kacheln} en {n} campos" }
+keine_grundplatte = "Sin baseplate: el cajón no tiene ningún campo Gridfinity de al menos una unidad."
+format_unbekannt = "formato desconocido {format}"
+
+# Spaltenköpfe der Druckliste (CSV)
+[kacheln.spalte]
+kachel = "Pieza"
+feld = "Campo"
+einheiten = "Unidades"
+breite = "Ancho mm"
+tiefe = "Fondo mm"
+lage_links = "Posición desde la izquierda mm"
+lage_vorne = "Posición desde delante mm"
+spalte = "Columna"
+zeile = "Fila"
+variante = "Variante"
+hoehe = "Alto mm"
+datei = "Archivo"
+
+# Fehler beim Schreiben der 3D-Dateien (gridfinity.py)
+[gridfinity]
+stl_nicht_geschrieben = "No se pudo guardar el STL de {datei}"
+teil_leer = "La parte «{teil}» está vacía"
+
+# Maße eines Bins (gridmass.py)
+[gridmass]
+mindestens_eine_einheit = "El ancho, el fondo y el alto deben ser de al menos 1 unidad"
+hoeher_als_fuss = "El bin debe ser más alto que la base"

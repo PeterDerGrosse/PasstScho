@@ -1,0 +1,380 @@
+# Seite Bibliotheken › Werkzeuge (gui_bibliothek.py), Meldungen der Bibliothek (bibliothek.py), Chips und
+# Tag-Eingabe (gui_tags.py, auch in Einsätzen und Schubladen) sowie Export und Import ganzer Bibliotheken als ZIP
+# (bibliothek_export.py). Quelle Deutsch.
+# {liste} ist der Name einer Liste aus [liste] (Kategorie, Hersteller, Artikelnummer, Bezeichnung, Tag); im Deutschen
+# steht er unverändert im Satz. Sprachen mit Genus oder Kasus brauchen eventuell eine neutrale Satzstellung.
+# Die Tags „neu“ und „nicht mehr verwenden“ sind Kennungen und werden (noch) nicht übersetzt; Texte, die sie nennen,
+# zeigen sie deshalb in Anführungszeichen.
+
+# Anzeige für Werkzeuge ohne Kategorie (gespeichert wird ein fester Schlüssel bzw. leer)
+ohne_kategorie = "Ohne Kategorie"
+# Zugangsname der Werkzeugliste
+liste_zugang = "Werkzeuge der Bibliothek"
+
+# Namen der fünf Listen (Listen-Dialog links, in Meldungen als {liste})
+[liste]
+kategorie = "Kategorie"
+hersteller = "Hersteller"
+artikelnummer = "Artikelnummer"
+bezeichnung = "Bezeichnung"
+tag = "Tag"
+
+# Beschriftungen der Detailfelder (Inspektor, rechts neben dem Feld, schmal) und Feldnamen in Meldungen
+[feld]
+name = "Name"
+kategorie = "Kategorie"
+hoehe = "Höhe"
+hersteller = "Hersteller"
+artikelnummer = "Artikelnummer"
+bezeichnung = "Bezeichnung"
+groesse = "Größe"
+tags = "Tags"
+kategorie_tipp = "Kategorie wählen; eine neue wird nach Rückfrage angelegt"
+# im Höhenfeld bei 0
+hoehe_leer = "leer"
+hoehe_tipp = "Höhe für die Taschentiefe; 0: Abfrage beim ersten Einsatz"
+hersteller_tipp = "Hersteller wählen, neu nach Rückfrage; alle vier Katalogfelder leer: nicht verknüpft"
+artikelnummer_tipp = "Nummern des Herstellers; eine bekannte füllt Bezeichnung und Größe"
+
+# Überschriften der Gruppen in der Werkzeugliste (werden in Großbuchstaben gezeichnet)
+[kopf]
+sitzung = "Diese Sitzung"
+weitere = "Weitere Werkzeuge"
+
+[leer]
+bibliothek = "Die Bibliothek ist noch leer.\n\nSo kommen Werkzeuge hinein: in der Erfassung ein Foto öffnen, ein Werkzeug wählen\n(ohne Auswahl gelten alle für den Export gewählten) und unter der Werkzeugliste\n„In Bibliothek übernehmen“ klicken."
+nicht_erreichbar = "Die Bibliothek ist nicht erreichbar. Ordner prüfen; die Ansicht liest ihn neu, sobald er wieder da ist."
+kein_treffer = "Kein Werkzeug passt zu Suche und Filter."
+
+# Statuszeile rechts oben
+[anzahl]
+alle = { one = "{n} Werkzeug", other = "{n} Werkzeuge" }
+gefiltert = { one = "{sichtbar} von {n} Werkzeug", other = "{sichtbar} von {n} Werkzeuge" }
+mit_ordner = "{anzahl} · Ordner {ordner}"
+
+# Standard eines Werkzeugs (Gruppe Herkunft und Standard); {liste} sind die Anzahlen darunter, mit Komma getrennt
+[standard]
+keiner = "Kein Standard. Im Einsatz: „Als Standard des Werkzeugs speichern“."
+text = "{liste}. Kommt beim Platzieren mit."
+formen = { one = "{n} Form", other = "{n} Formen" }
+schnittlinien = { one = "{n} Schnittlinie", other = "{n} Schnittlinien" }
+zonen = { one = "{n} Zone", other = "{n} Zonen" }
+beschriftungen = { one = "{n} Beschriftung", other = "{n} Beschriftungen" }
+
+[vorschau]
+keine_kontur = "Keine Kontur"
+
+[listen]
+titel = "Listen"
+hinweis = "Umbenennen nimmt die Werkzeuge mit, Löschen leert das Feld bei den Werkzeugen (Kategorie: „Ohne Kategorie“)."
+hersteller_zugang = "Hersteller der Artikelnummern"
+# in Klammern hinter einem Wert statt der Zahl der Werkzeuge
+reserviert = "reserviert"
+nur_katalog = "nur im Katalog"
+
+[listen.knopf]
+neu = "Neu …"
+umbenennen = "Umbenennen …"
+loeschen = "Löschen …"
+schliessen = "Schließen"
+
+[listen.anlegen]
+titel = "{liste} anlegen"
+text = "Neuer Wert für {liste}:"
+
+[listen.umbenennen]
+titel = "{liste} umbenennen"
+text = "Neuer Name für „{wert}“:"
+
+# Knöpfe der Leiste und Rechtsklickmenü (text: Knopf, max. ~22 Zeichen; tipp: Tooltip)
+[aktion.listen]
+text = "Listen …"
+tipp = "Kategorien, Hersteller, Artikelnummern, Bezeichnungen und Tags pflegen"
+
+[aktion.katalog]
+text = "Katalog …"
+tipp = "Werkzeugkataloge (CSV) laden und Einträge mit dem gewählten Werkzeug verknüpfen"
+
+[aktion.kontur_exportieren]
+text = "Kontur exportieren …"
+tipp = "Kontur als DXF und SVG mit den Ebenen „Kontur“ und „Tasche“"
+
+[aktion.loeschen]
+text = "Löschen …"
+tipp = "Eintrag samt Ordner löschen. Rückgängig mit Strg+Z."
+
+[aktion.foto]
+text = "Foto in der Erfassung öffnen"
+tipp = "Herkunftsfoto in der Erfassung öffnen (auch Doppelklick)"
+
+[aktion.standard_entfernen]
+text = "Standard entfernen"
+tipp = "Standard des Werkzeugs löschen; vorhandene Einsätze bleiben"
+
+[knopf]
+speichern = "Speichern"
+verwerfen = "Verwerfen"
+abbrechen = "Abbrechen"
+
+[suche]
+platzhalter = "Suchen: Name, Kategorie, Hersteller, Artikelnummer, Bezeichnung, Größe, Tags"
+tipp = "Mehrere Wörter: alle müssen passen. Groß- und Kleinschreibung egal."
+zugang = "Suche in der Bibliothek"
+
+# Umschalter, zwei schmale Segmente
+[ansicht]
+kacheln = "Kacheln"
+liste = "Liste"
+
+# Hinweisrahmen über der Liste; danach folgen die Dateien bzw. Kataloge, je eine Zeile
+[ladefehler]
+# „weitere“ meint Dateien: im Deutschen Einzahl und Mehrzahl gleich
+uebersprungen = { one = "{n} Datei beim Laden übersprungen:", other = "{n} Dateien beim Laden übersprungen:" }
+weitere = { one = "… und {n} weitere", other = "… und {n} weitere" }
+kataloge = "Kataloge nicht geladen:"
+
+# Inspektor rechts (380 px)
+[inspektor]
+titel = "Werkzeug"
+anklicken = "Ein Werkzeug anklicken,\num es zu bearbeiten."
+kein_bild = "Kein Bild"
+bild_tipp = "Freigestelltes Foto des Werkzeugs"
+kontur_tipp = "Gespeicherte Kontur, maßstäblich"
+# hinter den Maßen, mit „ · “ angehängt
+hand_kontur = "Hand-Kontur (enthält {offset} mm Offset)"
+innenkonturen = { one = "{n} Innenkontur", other = "{n} Innenkonturen" }
+# Platzhalter der Katalogfelder und Kurzfassung der Gruppe Katalog
+nicht_verknuepft = "nicht verknüpft"
+# Kurzfassung der Gruppe Verwendet in
+stellen = { one = "{n} Stelle", other = "{n} Stellen" }
+katalog = "Katalog"
+herkunft_standard = "Herkunft und Standard"
+herkunft = "Herkunft"
+standard = "Standard"
+verwendet = "Verwendet in"
+
+[herkunft]
+foto_unbekannt = "Foto unbekannt"
+uebernommen = "übernommen am {datum}"
+bezug = "Bezug: {bezug}"
+foto_fehlt = "Foto nicht gefunden: {pfad}"
+kein_foto = "Kein Herkunftsfoto vermerkt"
+
+[verwendet]
+tipp = "Klick zeigt die Schublade oder den Einsatz im eigenen Reiter"
+schublade_zeigen = "Schublade zeigen"
+einsatz_zeigen = "Einsatz zeigen"
+leer = "In keinem Einsatz und keiner Schublade."
+
+# Ungespeicherte Detailfelder (Block 108); {felder} sind Feldnamen aus [feld], mit Komma getrennt
+[entwurf]
+verwerfen_tipp = "Geänderte Felder auf den gespeicherten Stand zurücksetzen"
+speichern_tipp = "Geänderte Felder in die Bibliothek schreiben (Strg+S); ein Schritt, Rückgängig mit Strg+Z"
+feld_tipp = "Geändert, noch nicht gespeichert"
+nicht_gespeichert = "Nicht gespeichert"
+verfallen = "Das Werkzeug gibt es nicht mehr; ungespeicherte Änderungen ({felder}) sind verfallen."
+
+[frage.nicht_gespeichert]
+titel = "Werkzeug nicht gespeichert"
+text = "„{name}“ hat ungespeicherte Änderungen ({felder}). Speichern?"
+
+# Namen der Schritte im Verlauf (erscheinen als „Rückgängig: …“)
+[schritt]
+details_speichern = "Details speichern"
+umbenennen = "Umbenennen"
+kategorie_anlegen = "Kategorie anlegen"
+kategorie = "Kategorie"
+hoehe = "Höhe"
+tags = "Tags"
+neu_ausblenden = "„neu“ ausblenden"
+neu_einblenden = "„neu“ einblenden"
+loeschen = "Löschen"
+neu_erfassen = "Neu erfassen"
+standard_entfernen = "Standard entfernen"
+katalog_verknuepfen = "Katalog verknüpfen"
+katalogdaten = "Katalogdaten"
+verknuepfung_loesen = "Verknüpfung lösen"
+liste_anlegen = "{liste} anlegen"
+liste_umbenennen = "{liste} umbenennen"
+liste_loeschen = "{liste} löschen"
+
+[verlauf]
+rueckgaengig = "Rückgängig: {schritt}."
+wiederholt = "Wiederholt: {schritt}."
+nichts_rueckgaengig = "Nichts rückgängig zu machen."
+nichts_wiederholen = "Nichts zu wiederholen."
+
+# Statusmeldungen
+[meldung]
+nichts_zu_speichern = "Nichts zu speichern."
+gespeichert = "„{name}“ gespeichert: {felder}."
+gespeichert_kategorie = "„{name}“ gespeichert: {felder}. Kategorie „{kategorie}“ angelegt."
+verworfen = "Ungespeicherte Änderungen verworfen."
+name_leer = "Der Name darf nicht leer sein."
+erst_hersteller = "Für eine neue Artikelnummer erst einen Hersteller wählen."
+nicht_geladen = "Die Bibliothek ist nicht geladen."
+# {schritt} ist ein Name aus [schritt]
+schritt_fehler = "{schritt} ging nicht: {fehler}"
+umbenannt = "Umbenannt in „{name}“."
+kategorie_angelegt = "Kategorie „{kategorie}“ angelegt, „{name}“ liegt jetzt darin."
+kategorie_gesetzt = "„{name}“ liegt jetzt in „{kategorie}“."
+# {hoehe} ist eine Zahl
+hoehe = "Höhe von „{name}“: {hoehe} mm."
+hoehe_leer = "Höhe von „{name}“: leer."
+tags = "Tags von „{name}“: {tags}."
+tags_keine = "Tags von „{name}“: keine."
+neu_ausgeblendet = "„neu“ an „{name}“ ausgeblendet."
+neu_eingeblendet = "„neu“ an „{name}“ wieder eingeblendet."
+nicht_geloescht = "Nicht gelöscht."
+geloescht = "„{name}“ gelöscht. Rückgängig mit Strg+Z."
+nicht_mehr_da = "Der Eintrag ist nicht mehr in der Bibliothek."
+standard_entfernt = "Standard von „{name}“ entfernt. Vorhandene Einsätze bleiben, wie sie sind."
+verknuepft = "„{name}“ verknüpft mit {hersteller} {artikelnummer}."
+katalog_geloescht = "Katalogdaten von „{name}“ gelöscht."
+katalog_geaendert = "Katalogdaten von „{name}“ geändert."
+verknuepfung_geloest = "Verknüpfung von „{name}“ gelöst."
+wert_angelegt = "{liste} „{wert}“ angelegt."
+nicht_umbenannt = "{liste} nicht umbenannt."
+wert_umbenannt = "{liste} „{alt}“ heißt jetzt „{neu}“."
+wert_umbenannt_werkzeuge = { one = "{liste} „{alt}“ heißt jetzt „{neu}“. {n} Werkzeug angepasst.", other = "{liste} „{alt}“ heißt jetzt „{neu}“. {n} Werkzeuge angepasst." }
+nicht_geloescht_liste = "{liste} nicht gelöscht."
+wert_geloescht = "{liste} „{wert}“ gelöscht."
+
+[rueckfrage.umbenennen]
+titel = "{liste} umbenennen"
+text = { one = "{liste} „{alt}“ in „{neu}“ umbenennen?\n\n{n} Werkzeug folgt.", other = "{liste} „{alt}“ in „{neu}“ umbenennen?\n\n{n} Werkzeuge folgen." }
+
+[rueckfrage.loeschen]
+titel = "{liste} löschen"
+# {ohne} ist die Anzeige von „Ohne Kategorie“
+text_kategorie = { one = "{liste} „{wert}“ löschen?\n\n{n} Werkzeug kommt nach „{ohne}“.", other = "{liste} „{wert}“ löschen?\n\n{n} Werkzeuge kommen nach „{ohne}“." }
+text_tag = { one = "{liste} „{wert}“ löschen?\n\nDer Tag wird bei {n} Werkzeug entfernt.", other = "{liste} „{wert}“ löschen?\n\nDer Tag wird bei {n} Werkzeugen entfernt." }
+text_feld = { one = "{liste} „{wert}“ löschen?\n\nDas Feld {liste} wird bei {n} Werkzeug geleert.", other = "{liste} „{wert}“ löschen?\n\nDas Feld {liste} wird bei {n} Werkzeugen geleert." }
+
+# Rückfrage vor dem Löschen eines Werkzeugs; {verwendet} sind Zeilen „• Einsatz …“, {ordner} der Ordnername
+[loeschen]
+titel = "Werkzeug löschen"
+text = "„{name}“ aus der Bibliothek löschen?\n\nDer Ordner {ordner} wird entfernt. Rückgängig mit Strg+Z, solange das Programm läuft."
+text_verwendet = "„{name}“ aus der Bibliothek löschen?\n\nEs wird verwendet in:\n{verwendet}\n\nDort steht es danach als „fehlt in der Bibliothek“; Einsätze mit übernommenem Stand rechnen mit ihrer Kopie weiter.\n\nDer Ordner {ordner} wird entfernt. Rückgängig mit Strg+Z, solange das Programm läuft."
+
+# Nur die Kontur als DXF und SVG
+[kontur]
+titel = "Kontur exportieren"
+fehlgeschlagen = "Export fehlgeschlagen: {fehler}"
+exportiert = "Kontur „{name}“ exportiert: {dateien} (Ebenen Kontur und Tasche)."
+exportiert_zwei = "Kontur „{name}“ exportiert: {datei1} und {datei2} (Ebenen Kontur und Tasche)."
+
+# Neu erfassen (S13); {grad} ist eine ganze Zahl
+[neu_erfasst]
+meldung = "„{name}“ neu erfasst: Kontur und Bild ersetzt."
+gedreht = "Das Werkzeug liegt um etwa {grad}° gedreht: Taschen in Einsätzen und verankerte Elemente prüfen."
+gedreht_standard = "Das Werkzeug liegt um etwa {grad}° gedreht: Taschen in Einsätzen, Standard und verankerte Elemente prüfen."
+standard_pruefen = "Standard prüfen: Formen, Schnittlinien und Zonen sind nach dem Schwerpunkt ausgerichtet."
+rueckgaengig = "Rückgängig in der Bibliothek mit Strg+Z."
+
+# Werkzeugkataloge (CSV)
+[katalog]
+aus_liste = "{fehler} (aus der Liste genommen)"
+geladen = "Katalog {name}: {eintraege} Einträge."
+geladen_zeilen = "Katalog {name}: {eintraege} Einträge, {zeilen} Zeilen übersprungen."
+entfernt = "Katalog {name} entfernt. Bestehende Verknüpfungen bleiben."
+
+# Fehler aus dem Modell (bibliothek.py) und der Ansicht; erscheinen als Meldung oder im Hinweisrahmen
+[fehler]
+nicht_erreichbar = "Bibliothek nicht erreichbar: {ordner}: {fehler}"
+nicht_geladen = "Die Bibliothek ist nicht geladen"
+kontur_punkte = "Kontur mit zu wenigen Punkten"
+format_neuer = "Format {version} ist neuer als dieses Programm (kann {format})"
+name_fehlt = "Name fehlt"
+kennung_fehlt = "Kennung fehlt"
+bild_kodieren = "Bild für {pfad} ließ sich nicht kodieren"
+fotopfad_relativ = "Relativer Fotopfad mit „..“ abgelehnt: {pfad}"
+foto_fehlt = "Foto nicht gefunden: {pfad}"
+nicht_in_fotos = "{datei}: liegt nicht in der Ablage der Fotos"
+nicht_im_papierkorb = "{datei}: nicht in den Papierkorb verschoben"
+kennung_doppelt = "{datei}: Kennung {kennung} doppelt, übersprungen"
+# listen.json enthält kein JSON-Objekt
+kein_objekt = "kein Objekt"
+startliste = "{datei}: {fehler}; Startliste verwendet"
+kategorie_unbekannt = "Unbekannte Kategorie „{kategorie}“"
+kein_eintrag = "Kein Eintrag mit Kennung {kennung}"
+name_leer = "Der Name darf nicht leer sein"
+nicht_in_bibliothek = "{ordner} liegt nicht in der Bibliothek"
+kategorie_name_leer = "Der Name der Kategorie darf nicht leer sein"
+kategorie_gibt_es = "Kategorie „{kategorie}“ gibt es schon"
+kategorie_gibt_es_nicht = "Kategorie „{kategorie}“ gibt es nicht"
+kategorie_nicht_moeglich = "Kategorie „{kategorie}“ ist nicht möglich"
+liste_unbekannt = "Unbekannte Liste „{liste}“"
+wert_leer = "Der Wert für {liste} darf nicht leer sein"
+keine_eigene_kategorie = "„{kategorie}“ ist keine eigene Kategorie"
+tag_reserviert = "Der Tag „{tag}“ ist reserviert"
+hersteller_fehlt = "Für eine Artikelnummer fehlt der Hersteller"
+wert_gibt_es = "{liste} „{wert}“ gibt es schon"
+wert_gibt_es_nicht = "{liste} „{wert}“ gibt es nicht"
+
+[hinweis]
+bild_beschnitten = "Bildausschnitt am Fotorand beschnitten, das Bild liegt ungenau. „Neu erfassen“ behebt das."
+
+# Chips und Tag-Eingabe (gui_tags.py)
+[tags]
+
+[tags.chip]
+entfernen = "„{tag}“ entfernen"
+entfernen_zugang = "{tag} entfernen"
+neu_ausblenden = "„neu“ ausblenden"
+
+[tags.feld]
+zugang = "Tag hinzufügen"
+platzhalter = "Tag hinzufügen"
+tipp_anlegen = "Tag wählen; ein neuer wird nach Rückfrage angelegt"
+tipp_nur_liste = "Tag aus der Liste wählen; neue Tags im Listen-Dialog"
+tipp_frei = "Tag wählen oder neu eintippen, Enter fügt ihn hinzu"
+
+# Export und Import ganzer Bibliotheken als ZIP (bibliothek_export.py, Dialog in den Optionen)
+[export.bereich]
+# auch im Dateinamen-Vorschlag „PasstScho_Werkzeuge_2026-11-23.zip“
+werkzeuge = "Werkzeuge"
+einsaetze = "Einsätze"
+schubladen = "Schubladen"
+
+[export.bericht]
+# {bereich} ist ein Name aus [export.bereich]
+ergebnis = "{bereich}: {importiert} importiert, {ersetzt} ersetzt, {uebersprungen} übersprungen."
+ergebnis_fehlerhaft = "{bereich}: {importiert} importiert, {ersetzt} ersetzt, {uebersprungen} übersprungen, {fehlerhaft} fehlerhaft."
+umbenannt = { one = "{n} Eintrag unter neuem Dateinamen, weil der Name schon belegt war.", other = "{n} Einträge unter neuem Dateinamen, weil der Name schon belegt war." }
+fotos = { one = "{n} Datei unter Fotos dazukopiert.", other = "{n} Dateien unter Fotos dazukopiert." }
+# danach folgen Zeilen „Name: Zahl“
+verweise_werkzeuge = "Verwiesene Werkzeuge, die es hier nicht gibt:"
+verweise_einsaetze = "Verwiesene Einsätze oder Werkzeuge, die es hier nicht gibt:"
+verweise_eintraege = "Verwiesene Einträge, die es hier nicht gibt:"
+weitere = { one = "… und {n} weiterer Eintrag", other = "… und {n} weitere" }
+
+[export.fehler]
+bereich_unbekannt = "Unbekannter Bereich {bereich}"
+exportieren = "Exportieren nach {ziel} fehlgeschlagen: {fehler}"
+oeffnen = "{datei} lässt sich nicht öffnen: {fehler}"
+keine_bibliothekszip = "{datei} ist keine Bibliotheks-ZIP aus PasstScho (die Kennungsdatei fehlt oder ist unlesbar). Eine Sicherung des ganzen Hauptordners lässt sich unter „Sicherung › Wiederherstellen …“ einspielen."
+kein_bereich = "{datei} nennt keinen bekannten Bereich."
+falscher_bereich = "{datei} enthält {gefunden}, nicht {bereich}. Bitte unter {gefunden} importieren."
+neuere_version = "{datei} stammt aus einer neueren Programmversion (Format {format})."
+enthaelt_kein_objekt = "enthält kein Objekt"
+keine_json = "keine JSON-Datei"
+ohne_datei = "ohne {datei}"
+ohne_kennung = "ohne Kennung"
+kennung_doppelt = "Kennung {kennung} kommt in der ZIP auch bei {stamm} vor"
+entscheidung_unbekannt = "Unbekannte Entscheidung {entscheidung}"
+kein_objekt = "kein Objekt"
+
+[export.hinweis]
+ignoriert = { one = "{n} Datei in der ZIP gehört nicht zu den {bereich} und wurde ignoriert.", other = "{n} Dateien in der ZIP gehören nicht zu den {bereich} und wurden ignoriert." }
+fehlerhaft = "Fehlerhaft, nicht importiert: {fehler}"
+nicht_geschrieben = "Nicht geschrieben: {stamm}: {fehler}"
+datei_nicht_geschrieben = "{datei} nicht geschrieben: {fehler}"
+foto_pfad = "Foto mit unzulässigem Pfad übersprungen: {pfad}"
+foto_nicht_geschrieben = "Foto nicht geschrieben: {pfad}: {fehler}"
+nicht_vereinigt = "{datei} nicht vereinigt: {fehler}"
+gleicher_platz = "Gleicher Platz (Ort, Schrank, Nummer): {dateien}. Bitte eine umnummerieren."
+
+# Name einer Schublade in der Vorschau des Imports
+[export]
+schublade = "{ort} › Schrank {schrank} › Schublade {nummer}"

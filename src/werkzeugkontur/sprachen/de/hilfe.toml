@@ -1,0 +1,38 @@
+# Bedienhilfe (Block 133, gui_hilfe.py): Hilfefenster, „?“-Knopf, F1-Hinweis an den Hilfe-Karten, Links aus leeren
+# Zuständen. Die Kapiteltexte selbst stehen nicht hier, sondern in hilfe/<sprache>/*.md.
+
+[fenster]   # eigenes Fenster mit Inhaltsverzeichnis links, Text rechts
+titel = "Hilfe"                     # Fenstertitel
+zurueck = "Zurück"                  # Zugangsname des Pfeilknopfs
+zurueck_tipp = "Zurück zur vorigen Stelle (Alt+Links)"
+vor = "Vor"
+vor_tipp = "Wieder vor zur nächsten Stelle (Alt+Rechts)"
+suche_platzhalter = "In der Hilfe suchen"     # Suchfeld oben, etwa 500 px breit
+suche_tipp = "Sucht in allen Kapiteln, die Treffer stehen links (Eingabe: ersten öffnen)"
+inhalt_zugang = "Inhaltsverzeichnis"
+treffer_zugang = "Suchtreffer"
+kein_treffer = "Nichts gefunden."
+ueber = "Über PasstScho"                 # Knopf rechts im Kopf (Block 138)
+ueber_tipp = "Version, Lizenz, Lizenzen der Bibliotheken und Suche nach neuer Version"
+# Hinweis oben im Text, wenn ein Kapitel in der gewählten Sprache fehlt und Deutsch einspringt
+rueckfall = "Diese Seite gibt es noch nicht in deiner Sprache. Du siehst die deutsche Fassung."
+# Platzhalter an Stelle eines Bildschirmfotos, das noch nicht erzeugt wurde
+bild_fehlt = "Bild wird beim Installer-Bau erzeugt"
+bild_titel = "Bild in Originalgröße"          # Titel des Fensters, das ein angeklicktes Bild groß zeigt
+# Block 137: Kopf der Hilfe-Karte im Text, klein in Großbuchstaben über Titel und Satz der Karte
+karte_marke = "Hilfe-Karte"
+# Gruppen im Inhaltsverzeichnis links, klein in Großbuchstaben, nicht anklickbar
+gruppe_start = "Start"
+gruppe_grundlagen = "Grundlagen"
+gruppe_bereiche = "Bereiche"
+gruppe_nachschlagen = "Nachschlagen"
+
+[knopf]   # „?“-Knopf rechts im Kopf, nur Symbol
+name = "Hilfe"
+tipp = "Hilfe öffnen (F1)"
+
+[karte]   # unten in jeder Hilfe-Karte, klein und gedämpft, 272 px breit
+f1 = "F1: mehr dazu"
+
+[leer]   # Link in leeren Zuständen (leere Bibliothek, Erfassung ohne Foto)
+erste_schritte = "Erste Schritte in der Hilfe"

@@ -1,0 +1,378 @@
+# Español. Vorlage: ../de/bibliothek.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Seite Bibliotheken › Werkzeuge, Meldungen der Bibliothek, Chips und Tag-Eingabe, Export/Import als ZIP.
+# {liste} ist der Name einer Liste aus [liste]; wegen des Genus stehen die Sätze so, dass {liste} ohne Artikel passt
+# („{liste}: …“ oder „… en {liste}“).
+# Die Tags „neu“ und „nicht mehr verwenden“ sind Kennungen und bleiben deutsch (in «…»).
+
+# Anzeige für Werkzeuge ohne Kategorie
+ohne_kategorie = "Sin categoría"
+# Zugangsname der Werkzeugliste
+liste_zugang = "Herramientas de la biblioteca"
+
+# Namen der fünf Listen
+[liste]
+kategorie = "Categoría"
+hersteller = "Fabricante"
+artikelnummer = "Referencia"
+bezeichnung = "Descripción"
+tag = "Tag"
+
+# Beschriftungen der Detailfelder (Inspektor, schmal) und Feldnamen in Meldungen
+[feld]
+name = "Nombre"
+kategorie = "Categoría"
+hoehe = "Altura"
+hersteller = "Fabricante"
+artikelnummer = "Referencia"
+bezeichnung = "Descripción"
+groesse = "Tamaño"
+tags = "Tags"
+kategorie_tipp = "Elige una categoría; una nueva se crea tras confirmar"
+# im Höhenfeld bei 0
+hoehe_leer = "vacía"
+hoehe_tipp = "Altura para la profundidad del hueco; 0: se pregunta en el primer inserto"
+hersteller_tipp = "Elige un fabricante, nuevo tras confirmar; los cuatro campos de catálogo vacíos: sin vincular"
+artikelnummer_tipp = "Referencias del fabricante; una conocida rellena descripción y tamaño"
+
+# Überschriften der Gruppen in der Werkzeugliste (in Großbuchstaben gezeichnet)
+[kopf]
+sitzung = "Esta sesión"
+weitere = "Otras herramientas"
+
+[leer]
+bibliothek = "La biblioteca aún está vacía.\n\nAsí se añaden herramientas: en Captura, abre una foto, elige una herramienta\n(sin selección cuentan todas las marcadas para exportar) y, bajo la lista de herramientas,\nhaz clic en «Añadir a la biblioteca»."
+nicht_erreichbar = "No se puede acceder a la biblioteca. Revisa la carpeta; la vista la vuelve a leer en cuanto esté disponible."
+kein_treffer = "Ninguna herramienta coincide con la búsqueda y el filtro."
+
+# Statuszeile rechts oben
+[anzahl]
+alle = { one = "{n} herramienta", other = "{n} herramientas" }
+gefiltert = { one = "{sichtbar} de {n} herramienta", other = "{sichtbar} de {n} herramientas" }
+mit_ordner = "{anzahl} · Carpeta {ordner}"
+
+# Standard eines Werkzeugs (Gruppe Origen y plantilla); {liste} sind die Anzahlen darunter, mit Komma getrennt
+[standard]
+keiner = "Sin plantilla. En el inserto: «Guardar como plantilla de la herramienta»."
+text = "{liste}. Se añade al colocarla."
+formen = { one = "{n} forma", other = "{n} formas" }
+schnittlinien = { one = "{n} línea de corte", other = "{n} líneas de corte" }
+zonen = { one = "{n} zona", other = "{n} zonas" }
+beschriftungen = { one = "{n} etiqueta", other = "{n} etiquetas" }
+
+[vorschau]
+keine_kontur = "Sin contorno"
+
+[listen]
+titel = "Listas"
+hinweis = "Cambiar el nombre actualiza las herramientas; eliminar vacía el campo en las herramientas (categoría: «Sin categoría»)."
+hersteller_zugang = "Fabricante de las referencias"
+# in Klammern hinter einem Wert statt der Zahl der Werkzeuge
+reserviert = "reservado"
+nur_katalog = "solo en el catálogo"
+
+[listen.knopf]
+neu = "Nuevo…"
+umbenennen = "Renombrar…"
+loeschen = "Eliminar…"
+schliessen = "Cerrar"
+
+[listen.anlegen]
+titel = "Nuevo valor en {liste}"
+text = "Nuevo valor para {liste}:"
+
+[listen.umbenennen]
+titel = "Renombrar en {liste}"
+text = "Nuevo nombre para «{wert}»:"
+
+# Knöpfe der Leiste und Rechtsklickmenü (text: Knopf, max. ~22 Zeichen; tipp: Tooltip)
+[aktion.listen]
+text = "Listas…"
+tipp = "Gestionar categorías, fabricantes, referencias, descripciones y tags"
+
+[aktion.katalog]
+text = "Catálogo…"
+tipp = "Cargar catálogos de herramientas (CSV) y vincular entradas con la herramienta seleccionada"
+
+[aktion.kontur_exportieren]
+text = "Exportar contorno…"
+tipp = "Contorno como DXF y SVG con las capas «Kontur» y «Tasche»"
+
+[aktion.loeschen]
+text = "Eliminar…"
+tipp = "Eliminar la entrada con su carpeta. Se deshace con Ctrl+Z."
+
+[aktion.foto]
+text = "Abrir foto en Captura"
+tipp = "Abrir la foto de origen en Captura (también con doble clic)"
+
+[aktion.standard_entfernen]
+text = "Quitar plantilla"
+tipp = "Eliminar la plantilla de la herramienta; los insertos existentes no cambian"
+
+[knopf]
+speichern = "Guardar"
+verwerfen = "Descartar"
+abbrechen = "Cancelar"
+
+[suche]
+platzhalter = "Buscar: nombre, categoría, fabricante, referencia, descripción, tamaño, tags"
+tipp = "Varias palabras: deben coincidir todas. No distingue mayúsculas y minúsculas."
+zugang = "Buscar en la biblioteca"
+
+# Umschalter, zwei schmale Segmente
+[ansicht]
+kacheln = "Mosaico"
+liste = "Lista"
+
+# Hinweisrahmen über der Liste; danach folgen die Dateien bzw. Kataloge, je eine Zeile
+[ladefehler]
+uebersprungen = { one = "{n} archivo omitido al cargar:", other = "{n} archivos omitidos al cargar:" }
+weitere = { one = "… y {n} más", other = "… y {n} más" }
+kataloge = "Catálogos no cargados:"
+
+# Inspektor rechts (380 px)
+[inspektor]
+titel = "Herramienta"
+anklicken = "Haz clic en una herramienta\npara editarla."
+kein_bild = "Sin imagen"
+bild_tipp = "Foto recortada de la herramienta"
+kontur_tipp = "Contorno guardado, a escala"
+# hinter den Maßen, mit „ · “ angehängt
+hand_kontur = "Contorno a mano (incluye {offset} mm de offset)"
+innenkonturen = { one = "{n} contorno interior", other = "{n} contornos interiores" }
+# Platzhalter der Katalogfelder und Kurzfassung der Gruppe Katalog
+nicht_verknuepft = "sin vincular"
+# Kurzfassung der Gruppe Verwendet in
+stellen = { one = "{n} lugar", other = "{n} lugares" }
+katalog = "Catálogo"
+herkunft_standard = "Origen y plantilla"
+herkunft = "Origen"
+standard = "Plantilla"
+verwendet = "Se usa en"
+
+[herkunft]
+foto_unbekannt = "Foto desconocida"
+uebernommen = "añadida el {datum}"
+bezug = "Patrón: {bezug}"
+foto_fehlt = "No se encontró la foto: {pfad}"
+kein_foto = "Sin foto de origen registrada"
+
+[verwendet]
+tipp = "Un clic muestra el cajón o el inserto en su pestaña"
+schublade_zeigen = "Mostrar cajón"
+einsatz_zeigen = "Mostrar inserto"
+leer = "En ningún inserto ni cajón."
+
+# Ungespeicherte Detailfelder; {felder} sind Feldnamen aus [feld], mit Komma getrennt
+[entwurf]
+verwerfen_tipp = "Restablecer los campos modificados a la versión guardada"
+speichern_tipp = "Escribir los campos modificados en la biblioteca (Ctrl+S); un solo paso, se deshace con Ctrl+Z"
+feld_tipp = "Modificado, aún sin guardar"
+nicht_gespeichert = "Sin guardar"
+verfallen = "La herramienta ya no existe; los cambios sin guardar ({felder}) se han perdido."
+
+[frage.nicht_gespeichert]
+titel = "Herramienta sin guardar"
+text = "«{name}» tiene cambios sin guardar ({felder}). ¿Guardar?"
+
+# Namen der Schritte im Verlauf (erscheinen als „Deshacer: …“)
+[schritt]
+details_speichern = "Guardar detalles"
+umbenennen = "Renombrar"
+kategorie_anlegen = "Crear categoría"
+kategorie = "Categoría"
+hoehe = "Altura"
+tags = "Tags"
+neu_ausblenden = "Ocultar «neu»"
+neu_einblenden = "Mostrar «neu»"
+loeschen = "Eliminar"
+neu_erfassen = "Volver a capturar"
+standard_entfernen = "Quitar plantilla"
+katalog_verknuepfen = "Vincular catálogo"
+katalogdaten = "Datos de catálogo"
+verknuepfung_loesen = "Desvincular"
+liste_anlegen = "Nuevo valor en {liste}"
+liste_umbenennen = "Renombrar en {liste}"
+liste_loeschen = "Eliminar de {liste}"
+
+[verlauf]
+rueckgaengig = "Deshecho: {schritt}."
+wiederholt = "Rehecho: {schritt}."
+nichts_rueckgaengig = "Nada que deshacer."
+nichts_wiederholen = "Nada que rehacer."
+
+# Statusmeldungen
+[meldung]
+nichts_zu_speichern = "Nada que guardar."
+gespeichert = "«{name}» guardada: {felder}."
+gespeichert_kategorie = "«{name}» guardada: {felder}. Categoría «{kategorie}» creada."
+verworfen = "Cambios sin guardar descartados."
+name_leer = "El nombre no puede estar vacío."
+erst_hersteller = "Para una referencia nueva, elige primero un fabricante."
+nicht_geladen = "La biblioteca no está cargada."
+# {schritt} ist ein Name aus [schritt]
+schritt_fehler = "No se pudo completar «{schritt}»: {fehler}"
+umbenannt = "Renombrada a «{name}»."
+kategorie_angelegt = "Categoría «{kategorie}» creada; «{name}» está ahora en ella."
+kategorie_gesetzt = "«{name}» está ahora en «{kategorie}»."
+# {hoehe} ist eine Zahl
+hoehe = "Altura de «{name}»: {hoehe} mm."
+hoehe_leer = "Altura de «{name}»: vacía."
+tags = "Tags de «{name}»: {tags}."
+tags_keine = "Tags de «{name}»: ninguno."
+neu_ausgeblendet = "«neu» oculto en «{name}»."
+neu_eingeblendet = "«neu» visible de nuevo en «{name}»."
+nicht_geloescht = "No se ha eliminado."
+geloescht = "«{name}» eliminada. Se deshace con Ctrl+Z."
+nicht_mehr_da = "La entrada ya no está en la biblioteca."
+standard_entfernt = "Plantilla de «{name}» quitada. Los insertos existentes quedan como están."
+verknuepft = "«{name}» vinculada con {hersteller} {artikelnummer}."
+katalog_geloescht = "Datos de catálogo de «{name}» borrados."
+katalog_geaendert = "Datos de catálogo de «{name}» modificados."
+verknuepfung_geloest = "«{name}» desvinculada."
+wert_angelegt = "{liste}: valor «{wert}» creado."
+nicht_umbenannt = "{liste}: no se ha renombrado."
+wert_umbenannt = "{liste}: «{alt}» se llama ahora «{neu}»."
+wert_umbenannt_werkzeuge = { one = "{liste}: «{alt}» se llama ahora «{neu}». {n} herramienta actualizada.", other = "{liste}: «{alt}» se llama ahora «{neu}». {n} herramientas actualizadas." }
+nicht_geloescht_liste = "{liste}: no se ha eliminado."
+wert_geloescht = "{liste}: valor «{wert}» eliminado."
+
+[rueckfrage.umbenennen]
+titel = "Renombrar en {liste}"
+text = { one = "{liste}: ¿renombrar «{alt}» a «{neu}»?\n\nSe actualiza {n} herramienta.", other = "{liste}: ¿renombrar «{alt}» a «{neu}»?\n\nSe actualizan {n} herramientas." }
+
+[rueckfrage.loeschen]
+titel = "Eliminar de {liste}"
+# {ohne} ist die Anzeige von „Ohne Kategorie“
+text_kategorie = { one = "{liste}: ¿eliminar «{wert}»?\n\n{n} herramienta pasa a «{ohne}».", other = "{liste}: ¿eliminar «{wert}»?\n\n{n} herramientas pasan a «{ohne}»." }
+text_tag = { one = "{liste}: ¿eliminar «{wert}»?\n\nEl tag se quita de {n} herramienta.", other = "{liste}: ¿eliminar «{wert}»?\n\nEl tag se quita de {n} herramientas." }
+text_feld = { one = "{liste}: ¿eliminar «{wert}»?\n\nEl campo {liste} se vacía en {n} herramienta.", other = "{liste}: ¿eliminar «{wert}»?\n\nEl campo {liste} se vacía en {n} herramientas." }
+
+# Rückfrage vor dem Löschen eines Werkzeugs; {verwendet} sind Zeilen „• Inserto …“, {ordner} der Ordnername
+[loeschen]
+titel = "Eliminar herramienta"
+text = "¿Eliminar «{name}» de la biblioteca?\n\nSe quita la carpeta {ordner}. Se puede deshacer con Ctrl+Z mientras el programa esté abierto."
+text_verwendet = "¿Eliminar «{name}» de la biblioteca?\n\nSe usa en:\n{verwendet}\n\nAllí aparecerá como «falta en la biblioteca»; los insertos con la versión incorporada siguen calculando con su copia.\n\nSe quita la carpeta {ordner}. Se puede deshacer con Ctrl+Z mientras el programa esté abierto."
+
+# Nur die Kontur als DXF und SVG
+[kontur]
+titel = "Exportar contorno"
+fehlgeschlagen = "Error al exportar: {fehler}"
+exportiert = "Contorno «{name}» exportado: {dateien} (capas Contorno y Hueco)."
+exportiert_zwei = "Contorno «{name}» exportado: {datei1} y {datei2} (capas Contorno y Hueco)."
+
+# Neu erfassen; {hinweis} ist leer oder ein Satz aus dieser Tabelle mit Leerzeichen davor, {grad} eine ganze Zahl
+[neu_erfasst]
+meldung = "«{name}» capturada de nuevo: contorno e imagen sustituidos."
+gedreht = "La herramienta está girada unos {grad}°: revisa los huecos en los insertos y los elementos anclados."
+gedreht_standard = "La herramienta está girada unos {grad}°: revisa los huecos en los insertos, la plantilla y los elementos anclados."
+standard_pruefen = "Revisa la plantilla: formas, líneas de corte y zonas se alinean con el centro de gravedad."
+
+# Werkzeugkataloge (CSV)
+rueckgaengig = "Se deshace en la biblioteca con Ctrl+Z."
+[katalog]
+aus_liste = "{fehler} (quitado de la lista)"
+geladen = "Catálogo {name}: {eintraege} entradas."
+geladen_zeilen = "Catálogo {name}: {eintraege} entradas, {zeilen} líneas omitidas."
+entfernt = "Catálogo {name} quitado. Los vínculos existentes se mantienen."
+
+# Fehler aus dem Modell und der Ansicht
+[fehler]
+nicht_erreichbar = "No se puede acceder a la biblioteca: {ordner}: {fehler}"
+nicht_geladen = "La biblioteca no está cargada"
+kontur_punkte = "Contorno con muy pocos puntos"
+format_neuer = "El formato {version} es más reciente que este programa (admite {format})"
+name_fehlt = "Falta el nombre"
+kennung_fehlt = "Falta el identificador"
+bild_kodieren = "No se pudo codificar la imagen para {pfad}"
+fotopfad_relativ = "Ruta de foto relativa con «..» rechazada: {pfad}"
+foto_fehlt = "No se encontró la foto: {pfad}"
+nicht_in_fotos = "{datei}: no está en el almacenamiento de fotos"
+nicht_im_papierkorb = "{datei}: no se movió a la Papelera"
+kennung_doppelt = "{datei}: identificador {kennung} duplicado, omitido"
+# listen.json enthält kein JSON-Objekt
+kein_objekt = "no es un objeto"
+startliste = "{datei}: {fehler}; se usa la lista inicial"
+kategorie_unbekannt = "Categoría desconocida «{kategorie}»"
+kein_eintrag = "No hay ninguna entrada con el identificador {kennung}"
+name_leer = "El nombre no puede estar vacío"
+nicht_in_bibliothek = "{ordner} no está en la biblioteca"
+kategorie_name_leer = "El nombre de la categoría no puede estar vacío"
+kategorie_gibt_es = "La categoría «{kategorie}» ya existe"
+kategorie_gibt_es_nicht = "La categoría «{kategorie}» no existe"
+kategorie_nicht_moeglich = "La categoría «{kategorie}» no es posible"
+liste_unbekannt = "Lista desconocida «{liste}»"
+wert_leer = "El valor de {liste} no puede estar vacío"
+keine_eigene_kategorie = "«{kategorie}» no es una categoría propia"
+tag_reserviert = "El tag «{tag}» está reservado"
+hersteller_fehlt = "Falta el fabricante para una referencia"
+wert_gibt_es = "{liste}: «{wert}» ya existe"
+wert_gibt_es_nicht = "{liste}: «{wert}» no existe"
+
+[hinweis]
+bild_beschnitten = "Recorte de imagen cortado en el borde de la foto; la imagen no es exacta. «Volver a capturar» lo corrige."
+
+# Chips und Tag-Eingabe (gui_tags.py)
+[tags]
+
+[tags.chip]
+entfernen = "Quitar «{tag}»"
+entfernen_zugang = "Quitar {tag}"
+neu_ausblenden = "Ocultar «neu»"
+
+[tags.feld]
+zugang = "Añadir tag"
+platzhalter = "Añadir tag"
+tipp_anlegen = "Elige un tag; uno nuevo se crea tras confirmar"
+tipp_nur_liste = "Elige un tag de la lista; los nuevos, en el diálogo Listas"
+tipp_frei = "Elige un tag o escribe uno nuevo; Intro lo añade"
+
+# Export und Import ganzer Bibliotheken als ZIP (Dialog in den Optionen)
+[export.bereich]
+# auch im Dateinamen-Vorschlag „PasstScho_Herramientas_2026-11-23.zip“
+werkzeuge = "Herramientas"
+einsaetze = "Insertos"
+schubladen = "Cajones"
+
+[export.bericht]
+# {bereich} ist ein Name aus [export.bereich]
+ergebnis = "{bereich}: {importiert} importados, {ersetzt} sustituidos, {uebersprungen} omitidos."
+ergebnis_fehlerhaft = "{bereich}: {importiert} importados, {ersetzt} sustituidos, {uebersprungen} omitidos, {fehlerhaft} con errores."
+umbenannt = { one = "{n} entrada con un nombre de archivo nuevo porque el nombre ya estaba ocupado.", other = "{n} entradas con nombres de archivo nuevos porque los nombres ya estaban ocupados." }
+fotos = { one = "{n} archivo copiado en Fotos.", other = "{n} archivos copiados en Fotos." }
+# danach folgen Zeilen „Name: Zahl“
+verweise_werkzeuge = "Herramientas referenciadas que no existen aquí:"
+verweise_einsaetze = "Insertos o herramientas referenciados que no existen aquí:"
+verweise_eintraege = "Entradas referenciadas que no existen aquí:"
+weitere = { one = "… y {n} más", other = "… y {n} más" }
+
+[export.fehler]
+bereich_unbekannt = "Área desconocida {bereich}"
+exportieren = "Error al exportar a {ziel}: {fehler}"
+oeffnen = "No se puede abrir {datei}: {fehler}"
+keine_bibliothekszip = "{datei} no es un ZIP de biblioteca de PasstScho (falta el archivo de identificación o no se puede leer). Una copia de seguridad de toda la carpeta principal se restaura en «Copia de seguridad › Restaurar…»."
+kein_bereich = "{datei} no indica ningún área conocida."
+falscher_bereich = "{datei} contiene {gefunden}, no {bereich}. Impórtalo en {gefunden}."
+neuere_version = "{datei} procede de una versión más reciente del programa (formato {format})."
+enthaelt_kein_objekt = "no contiene ningún objeto"
+keine_json = "no es un archivo JSON"
+ohne_datei = "sin {datei}"
+ohne_kennung = "sin identificador"
+kennung_doppelt = "El identificador {kennung} también aparece en el ZIP en {stamm}"
+entscheidung_unbekannt = "Decisión desconocida {entscheidung}"
+kein_objekt = "no es un objeto"
+
+[export.hinweis]
+ignoriert = { one = "{n} archivo del ZIP no pertenece a {bereich} y se ha ignorado.", other = "{n} archivos del ZIP no pertenecen a {bereich} y se han ignorado." }
+fehlerhaft = "Con errores, no importado: {fehler}"
+nicht_geschrieben = "No escrito: {stamm}: {fehler}"
+datei_nicht_geschrieben = "{datei} no escrito: {fehler}"
+foto_pfad = "Foto con ruta no permitida omitida: {pfad}"
+foto_nicht_geschrieben = "Foto no escrita: {pfad}: {fehler}"
+nicht_vereinigt = "{datei} no combinado: {fehler}"
+gleicher_platz = "Mismo lugar (ubicación, armario, número): {dateien}. Cambia el número de uno."
+
+# Name einer Schublade in der Vorschau des Imports
+[export]
+schublade = "{ort} › Armario {schrank} › Cajón {nummer}"

@@ -1,0 +1,19 @@
+# 中文. Vorlage: ../de/pdf.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Hinweis neben dem Lineal, drei Zeilen; {laenge}: Länge der Lineale in mm
+pruef_zeile1 = "比例 1:1，请按 100% 打印，"
+pruef_zeile2 = "不要缩放以适合页面。"
+pruef_zeile3 = "两把尺长度均为 {laenge} mm。"
+# Vorgabe für den Titel, wenn der Einsatz keinen Namen hat
+titel = "内衬"
+# Kopfzeile jeder Seite; {seite}: „A1“
+kopf = "{titel} · 第 {seite} 页（{nummer} / {anzahl}）"
+nicht_anlegbar = "无法创建 PDF {datei}"
+
+# Nachbarseiten in der Kopfzeile: „rechts A2“, „unten B1“; {seite}: Name der Nachbarseite
+[nachbar]
+links = "左 {seite}"
+rechts = "右 {seite}"
+oben = "上 {seite}"
+unten = "下 {seite}"

@@ -1,0 +1,134 @@
+# 中文. Vorlage: ../de/druckauftrag.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Hinweise zum Drucker (drucken.py)
+[hinweis]
+einfarbig_boden = "{drucker} 为单色打印：凹槽底面不打印颜色层。"
+einfarbig_schrift = "{drucker} 为单色打印：填充文字改为凹刻打印。"
+# Wo der Farbwechsel liegt, eingesetzt als {wo} in farbwechsel_m600 und farbwechsel_bambu
+wo_oberkante = "在顶面高度"
+wo_hoehe = "在 {hoehe} mm 处（顶面以上第一层）"
+farbwechsel_m600 = "{wo}以 M600 换色。"
+farbwechsel_bambu = "请在 Bambu Studio 中{wo}手动添加换料。"
+keine_schrift_oben = "表面没有凸起文字：不换色。"
+lippe_zweite_farbe = "换色后，堆叠唇边也以第二种颜色打印。"
+schrift_grundfarbe = "凹槽内或形状上的凸起文字保持基础色。"
+# {hoehen}: „21,2, 25,4“ (mm)
+hoehen_verschieden = "这些内衬需要在不同高度换色（{hoehen} mm），已按不换色写出。请分别打印，每个内衬各有自己的换色高度。"
+# {objekte}: Namen der Objekte mit „, “
+ab_hoehe = "从 {hoehe} mm 起全部以第二种颜色打印，包括 {objekte}。"
+# Farbwechsel im Dialog: „„Name“: <Hinweis>“
+farbwechsel_teil = "“{name}”：{hinweis}"
+turm_verschieben = "在 Bambu Studio 中，收纳盒位于擦料塔的位置。请在那里移动收纳盒或擦料塔，或重新摆放（按 A 键）。"
+turm_verschieben_teile = "在 Bambu Studio 中，这些部件位于擦料塔的位置。请在那里移动部件或擦料塔，或重新摆放（按 A 键）。"
+turm_kein_platz = "收纳盒旁没有放擦料塔的空间。请在 Bambu Studio 中把擦料塔调窄，或拆分收纳盒。"
+turm_kein_platz_teile = "部件旁没有放擦料塔的空间。请在 Bambu Studio 中把擦料塔调窄，或把部件分到多个盘上。"
+
+# Druckbett (drucken.py)
+[bett]
+# {drucker}: Name mit Druckbett, aus bett.drucker
+drucker = "{name}（{breite} × {tiefe} mm）"
+teilen_links = "沿从左数第 {k} 个单元后的网格线分割（共 {n} 个单元，{k} + {rest}）"
+teilen_vorne = "沿从前数第 {k} 个单元后的网格线分割（共 {n} 个单元，{k} + {rest}）"
+passt_nicht = "“{name}”（{breite} × {tiefe} mm）超出打印平台 {drucker}。"
+# {vorschlag}: teilen_links oder teilen_vorne; wird an passt_nicht angehängt
+vorschlag = "建议：在切片软件中{vorschlag}，该处没有凹槽。"
+kein_vorschlag = "没有不经过凹槽、且分割后两部分都能放上打印平台的网格线，请在切片软件中手动分割。"
+trotzdem = "文件仍会写出。"
+# K1, K2 …: Nummern der Kacheln
+kachel_passt_nicht = "分块 {kachel} 超出打印平台 {drucker}。"
+kacheln_passen_nicht = "分块 {kacheln} 超出打印平台 {drucker}。"
+
+# Schnelldruck (drucken.py)
+[schnelldruck]
+keine_kachel_hier = "此处没有底板分块。"
+keine_grundplatte = "该抽屉没有底板。"
+gedruckt_wird = "打印块{nummer}"
+alle = "全部打印"
+# {welche}: gedruckt_wird oder alle
+geschnitten = { other = "已为 {drucker} 分割底板：{n} 个分块，{welche}。" }
+# Name eines Objekts in der 3MF (im Slicer sichtbar); {einheiten}: „2 × 3“ (wird im ganzen Namen zu „2x3“)
+objekt_kachel = "{name} 块{nummer} {einheiten}"
+# Name aus mehreren Teilen: „Ratsche und 2 weitere“ (auch im Dateinamen)
+und_weitere = { other = "{name} 等 {n} 个" }
+nichts = "没有可打印的内容。"
+
+# Slicer (drucken.py)
+[slicer]
+fehlt = "未找到“{drucker}”的 {slicer}{wo}。请在 选项 › 打印机 中填写路径（右上角齿轮）。"
+startet_nicht = "无法启动 {slicer}：{fehler}"
+ordner_fehler = "无法打开文件夹：{fehler}"
+geoeffnet = "已在 {slicer} 中打开。"
+
+# Einlagen und Labels in eigener Datei <name>_einlagen.<format> (drucken.py, S102, Block 131)
+[einlagen]
+# {teile}: teile; {dateien}: Dateinamen mit „, “
+geschrieben = "嵌片和铭牌（{teile}）在单独文件中：{dateien}"
+teile = { other = "{n} 个零件" }
+# einfarbiger Drucker; {hinweis}: druckauftrag.hinweis.farbwechsel_m600 bzw. farbwechsel_bambu
+labels_farbwechsel = "铭牌：{hinweis}"
+# einfarbiger Drucker, Einlagen und Labels in einer Datei: ein Farbwechsel gilt für die ganze Platte
+einfarbig_gemischt = "嵌片在换色之前打印，因此与铭牌底板同色。如需嵌片使用文字颜色，请将嵌片和铭牌分开打印。"
+# zweifarbiger Drucker mit PrusaSlicer: das Filament je Teil steht nur für Bambu Studio in der Datei
+prusa_extruder = "在 PrusaSlicer 中将嵌片和铭牌上的文字分配给第二个挤出机。"
+# Block 135: zweifarbige Einlage (Schrift in der Grundfarbe, Einlage in der zweiten)
+prusa_extruder_schrift = "在 PrusaSlicer 中将嵌片和铭牌上的文字分配给第二个挤出机，嵌片中的文字分配给第一个挤出机。"
+prusa_extruder_schrift_ohne_label = "在 PrusaSlicer 中将嵌片分配给第二个挤出机，嵌片中的文字分配给第一个挤出机。"
+prusa_extruder_ohne_label = "在 PrusaSlicer 中将嵌片分配给第二个挤出机。"
+zweifarbig_einfarbig = "嵌片为双色，需要多色打印机，{drucker} 为单色打印。请在多色打印机上打印嵌片文件，或选择“凹刻”。"
+# {breite}, {tiefe}: Rahmen aller Teile in mm; {drucker}: druckauftrag.bett.drucker
+zu_gross = "嵌片和铭牌占用 {breite} × {tiefe} mm，{drucker} 放不下。请在切片软件中分到多个盘。"
+# {name}: Einsatz oder Datei; der Bin ist trotzdem geschrieben
+fehler = "{name}：未写入嵌片和铭牌：{fehler}"
+
+# Dialog „Drucken“ (gui_drucken.py)
+[dialog]
+titel = "打印"
+eins = "将“{name}”写为 3MF 并在切片软件中打开"
+mehrere = { other = "将 {n} 个部件写入一个 3MF（各为独立对象）并在切片软件中打开" }
+drucker_zugang = "打印机"
+hinweise_zugang = "打印提示"
+ablage = "存储：{pfad}"
+# Knöpfe
+drucken = "打印"
+abbrechen = "取消"
+
+# Meldungen in der Statuszeile (gui_drucken.py)
+[meldung]
+nichts_gewaehlt = "未选择要打印的内容。"
+nicht_gedruckt = "未打印：{fehler}"
+objekte = { other = "{n} 个对象" }
+geschrieben = "已写出 {datei}（{objekte}，{drucker}）。"
+
+# Stückliste und Druckauftrag (gui_druckauftrag.py)
+[stueckliste]
+titel = "物料清单 {titel}"
+zugang = "物料清单"
+# Knopf
+auftrag = "创建打印任务…"
+auftrag_tipp = "将分块、内衬和物料清单写入一个文件夹（S54）"
+schliessen = "关闭"
+
+[auftrag]
+titel = "创建打印任务"
+drucker_frage = "打印机（决定分块的打印平台和内衬的颜色）："
+format_frage = "分块和内衬的格式（3MF：双色内衬含两个实体）："
+ordner_titel = "打印任务文件夹"
+gerechnet = "正在计算打印任务…"
+abbrechen = "取消"
+# {was}: Teil aus der Stückliste („Werkstatt-S1-2: Kachel 1 von 4“)
+schritt = "{was}（{i} / {n}）…"
+stueckliste = "正在写出物料清单…"
+fehlgeschlagen = "打印任务失败：{fehler}"
+
+[ergebnis]
+titel = "打印任务已写出"
+dateien_zugang = "打印任务的文件"
+# Knopf je Datei
+slicer = "在切片软件中打开"
+slicer_tipp = "在 {slicer} 中打开 {datei}（{drucker}）"
+ordner = "打开文件夹"
+ordner_tipp = "在资源管理器中打开 {ordner}"
+schliessen = "关闭"
+kein_drucker = "未选择打印机。"
+ordner_geoeffnet = "已打开 {ordner}。"

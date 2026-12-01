@@ -1,0 +1,136 @@
+# Français. Vorlage: ../de/einsaetze.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# „Einsatz“ ist ein gedruckter Gridfinity-Bin mit Taschen für Werkzeuge; „Bin“ und „Standard-Bin“ bleiben als
+# Fachbegriff stehen (siehe Glossar). Französisch: Insert, Bac, Bac standard.
+
+[aktion]
+# Knöpfe der Leiste und Einträge im Rechtsklickmenü
+oeffnen = "Ouvrir"
+oeffnen_tipp = "Modifier l'insert dans la section Insert (ou double-clic)"
+drucken = "Imprimer…"
+drucken_tipp = "Écrire les inserts sélectionnés en 3MF et les ouvrir dans le slicer (impression rapide)"
+loeschen = "Supprimer…"
+loeschen_tipp = "Supprimer le fichier et sa vignette. Annuler avec Ctrl+Z."
+duplizieren = "Dupliquer"
+duplizieren_tipp = "Créer une copie avec un nouvel identifiant dans le dossier Einsätze. Annuler avec Ctrl+Z."
+kopie_exportieren = "Exporter une copie…"
+kopie_exportieren_tipp = "Écrire l'insert en copie JSON à un autre endroit"
+# Rechtsklick auf eine Zeile unter „Werkzeuge“ bzw. „Liegt in“
+werkzeug_zeigen = "Afficher l'outil"
+schublade_zeigen = "Afficher le tiroir"
+
+[suche]
+platzhalter = "Rechercher : nom, remarque et outils contenus"
+tipp = "Plusieurs mots, tous doivent correspondre : l'insert ou un de ses outils"
+zugang = "Recherche dans les inserts"
+
+[liste]
+zugang = "Inserts"
+leer = "Aucun insert pour l'instant.\n\nDans la section Insert, placez des outils dans un bac et enregistrez, ou commencez ici avec « Nouveau ».\n« Importer… » copie dans le dossier des inserts venant d'ailleurs."
+kein_treffer = "Aucun insert ne correspond à la recherche."
+# Zahl der Werkzeuge in einem Einsatz
+werkzeuge = { one = "{n} outil", other = "{n} outils" }
+# Zeile unter dem Namen: „Tags: rot, blau“
+tags = "Tags : {tags}"
+# Statuszeile rechts
+anzahl = { one = "{n} insert", other = "{n} inserts" }
+# „2 von 5 Einsätzen“: {gesamt} ist der Text aus `anzahl`
+gefiltert = "{gezeigt} sur {gesamt}"
+mit_ordner = "{anzahl} · Dossier {ordner}"
+
+[ueberstand]
+# Abzeichen eines Einsatzes, der über seine Grundfläche hinausragt (kurz)
+abzeichen = "Débord"
+# mit Maß, z. B. „Überstand: rechts 17,5 mm“
+mit_mass = "Débord : {mass}"
+tipp = "L'insert dépasse de son emprise ; à modifier dans la section Insert"
+
+[detail]
+titel = "Insert"
+name = "Nom"
+name_tipp = "Nom de l'insert. Le nom de fichier reste inchangé. Annuler avec Ctrl+Z."
+bemerkung = "Remarque"
+bemerkung_platzhalter = "Texte libre, par exemple l'usage prévu de l'insert"
+tags = "Tags"
+tags_tipp = "Mots-clés libres pour filtrer et rechercher. Annuler avec Ctrl+Z."
+tag_feld_tipp = "Choisissez un tag ou saisissez-en un nouveau, Entrée l'ajoute."
+werkzeuge = "Outils"
+werkzeuge_zugang = "Outils contenus"
+werkzeuge_tipp = "Un clic affiche l'outil dans l'onglet Outils"
+liegt_in = "Rangé dans"
+liegt_in_tipp = "Un clic affiche le tiroir dans l'onglet Tiroirs"
+anklicken = "Cliquez sur un insert."
+kein_bild = "Pas de vignette"
+# „2 × 1 × 3 Einheiten  ·  4 Werkzeuge“; {masse}: Bin-Größe in Einheiten, {werkzeuge}: Text aus liste.werkzeuge
+masse = "{masse} unités  ·  {werkzeuge}"
+werkzeug_weg_tipp = "L'outil {kennung} n'existe plus dans la bibliothèque"
+keine_werkzeuge = "Aucun outil"
+keine_schublade = "Dans aucun tiroir."
+# Zeile unter „Werkzeuge“; {menge} ist leer oder „2 × “
+werkzeug = "{menge}{name}"
+werkzeug_menge = "{anzahl} × "
+werkzeug_fehlt = "{menge}{name} – absent de la bibliothèque"
+werkzeug_fehlt_alt = "{menge}{name} – absent de la bibliothèque (ancienne version)"
+
+[meldung]
+name_leer = "Le nom ne peut pas être vide."
+werkzeug_fehlt = "L'outil {kennung} est absent de la bibliothèque."
+# {name}: Name des Schritts aus [schritt]
+ging_nicht = "{name} impossible : {fehler}"
+rueckgaengig = "Annulé : {name}."
+wiederholt = "Rétabli : {name}."
+nichts_rueckgaengig = "Rien à annuler."
+nichts_wiederholen = "Rien à rétablir."
+gibt_es_nicht_mehr = "l'insert {kennung} n'existe plus"
+umbenannt = "Renommé en « {name} ». Annuler avec Ctrl+Z."
+bemerkung = "Remarque enregistrée. Annuler avec Ctrl+Z."
+tags = "Tags de « {name} » : {tags}. Annuler avec Ctrl+Z."
+tags_keine = "Tags de « {name} » : aucun. Annuler avec Ctrl+Z."
+nicht_geloescht = "Non supprimé."
+geloescht = "« {name} » supprimé. Annuler avec Ctrl+Z."
+angelegt = "« {name} » créé ({datei}). Annuler avec Ctrl+Z."
+gleiche_kennung = "Une copie dans le dossier Einsätze aurait le même identifiant. Choisissez un emplacement en dehors."
+export_fehler = "Échec de l'export : {fehler}"
+kopie_geschrieben = "Copie écrite : {ziel}"
+drucken_nur_hauptfenster = "L'impression n'est possible que dans la fenêtre principale."
+
+# Rückfrage beim Löschen; die Teile werden mit Leerzeilen verbunden
+[loeschen]
+titel = "Supprimer l'insert"
+frage = "Supprimer l'insert « {name} » ?"
+# darunter je Schublade eine Zeile „• Werkstatt › Schrank 2 › Schublade 3“
+liegt_in = "Il est rangé dans :"
+dateien = "Le fichier {datei} et sa vignette seront supprimés. Annulable avec Ctrl+Z tant que le programme est ouvert."
+
+# Namen der Schritte im Verlauf (erscheinen in „Rückgängig: …“ und „… ging nicht“)
+[schritt]
+umbenennen = "Renommer"
+bemerkung = "Remarque"
+tags = "Tags"
+loeschen = "Supprimer"
+duplizieren = "Dupliquer"
+
+# „Kopie exportieren …“ über den Export-Dialog
+[kopie]
+titel = "Exporter une copie"
+format = "Fichier d'insert"
+format_hinweis = "Copie avec vignette, hors du dossier Einsätze"
+
+# Umwandeln alter Standard-Bins (standardbins_umwandeln.py)
+[standardbins]
+# Name des neuen Einsatzes: „Bin 2×1×3 2×1“ (Breite×Tiefe×Höhe in Einheiten, dann Fächer), danach Abweichungen
+name = "Bac {breite}×{tiefe}×{hoehe} {faecher_x}×{faecher_y}"
+name_merkmale = "{name}, {merkmale}"
+ohne_lippe = "sans lèvre"
+umgewandelt = { one = "{n} bac standard converti en insert.", other = "{n} bacs standard convertis en inserts." }
+unlesbar = "Le bac standard {kennung} est illisible et reste inchangé dans le tiroir."
+fehler = "Impossible de convertir le bac standard {kennung} : {fehler}"
+schreiben = "Impossible d'écrire les tiroirs : {fehler}"
+
+# Löcher im Fuß, als Abweichung im Namen (Magnetlöcher sind Standard und erscheinen dort nicht)
+[standardbins.loecher]
+magnete = "trous d'aimant"
+schrauben = "trous de vis"
+beides = "trous d'aimant et de vis"
+ohne = "sans trous"

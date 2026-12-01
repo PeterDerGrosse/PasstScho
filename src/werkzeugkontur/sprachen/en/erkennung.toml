@@ -1,0 +1,28 @@
+# English. Vorlage: ../de/erkennung.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Detection messages (pipeline.py, erkennung.py, entzerrung.py), shown in Capture.
+
+[warnung]
+quadrat_nicht_wiedergefunden = "Calibration square not found again in the scaled image."
+kein_blatt = "No A4 sheet found. Corrected using the calibration square: rotation and scale only, no perspective."
+blattrand = "Tool {nr} touches the sheet edge; the outline is cut off there."
+quadrat_beruehrt = "Tool {nr} touches the calibration square; the outline is uncertain there."
+kein_werkzeug = "No tool detected. Increase sensitivity or paint the tool with the brush."
+# {abweichung} with sign, e.g. "+2.3"
+quadrat_misst = "Calibration square measures {ist} mm instead of {soll} mm ({abweichung}%). Check the sheet corners or the square."
+
+# Line “Perspective correction” in Capture
+[info]
+quadrat = "Calibration square {soll} mm, scale only, no perspective correction"
+blatt = "A4 sheet {breite} × {hoehe} mm"
+rueckfall = "Fallback: rotation and scale from the calibration square"
+strecke = "Custom scale: line {laenge} mm, {px_pro_mm} px/mm in the photo, no perspective correction"
+ohne_massstab = "Custom scale: no scale yet, photo unchanged"
+
+# Errors when loading an image (message “Image not usable”)
+[fehler]
+weder_blatt_noch_quadrat = "Neither sheet nor calibration square found: {fehler}"
+kein_quadrat = "No calibration square found in the image."
+kein_viereck = "The calibration square cannot be approximated as a quadrilateral."
+transformation = "Transformation using the calibration square failed."
+massstab_unplausibel = "Implausible scale: the image would be too large or too small. Check the line length."

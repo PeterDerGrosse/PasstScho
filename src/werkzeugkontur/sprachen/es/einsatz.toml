@@ -1,0 +1,1255 @@
+# Español. Vorlage: ../de/einsatz.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Inspektor fest 380 px breit: Beschriftungen und Knöpfe kurz halten.
+# Texte, die mit Leerzeichen, „, “ oder „ · “ beginnen, hängt der Code an einen anderen Text an: Anfang so lassen.
+
+automatisch = "automático"
+hoehe_tipp = "Altura relativa: negativa = más bajo (resta), positiva = más alto (suma)"
+hoehe_tipp_zone = "Altura relativa al fondo del hueco base: negativa más bajo, positiva más alto"
+hoehe_tipp_form = "Altura relativa al fondo del hueco: negativa más bajo, positiva más alto (pedestal solo en el hueco)"
+faecher_gesperrt = "Un bin con compartimentos no lleva herramientas, muescas para dedos, líneas de corte, chaflán ni fondo aligerado"
+export_tooltip = "Comprobar y exportar el inserto: STL, 3MF, STEP, DXF, SVG, PDF 1:1 o copia"
+ueberstand_alt_hinweis = "Voladizo con las reglas nuevas: base recortada en lugar de chaflán, sin flecha. Una altura automática puede reducirse."
+
+[stand_dialog]
+bibliothek_geaendert = "Biblioteca modificada"
+erklaerung = "Desde que «{einsatzname}» tomó su versión, han cambiado herramientas en la biblioteca. Las herramientas marcadas toman la versión nueva (un paso, se deshace con Ctrl+Z); las demás siguen calculándose con la versión anterior."
+geaenderte_werkzeuge = "Herramientas modificadas"
+uebernehmen = "Aplicar"
+alten_stand_behalten = "Mantener versión anterior"
+
+[drucker_hinweise]
+druckt_einfarbig_gefuellte_schrift = "{name} imprime en un color: el texto relleno se imprime hundido."
+druckt_einfarbig_schrift_oberflaeche = "{name} imprime en un color: {farbwechsel_text} Solo el texto en la superficie sale en color."
+druckt_einfarbig_ohne_farbschicht = "{name} imprime en un color: sin capa de color en el fondo del hueco."
+
+[vorschau_schreiben]
+liess_nicht_schreiben = "No se pudo escribir {name}"
+
+[werkzeugvorrat]
+werkzeuge_bibliothek_ablegen_einsatz = "Herramientas de la biblioteca para colocar en el inserto"
+
+[stufen_text]
+ohne_wirkung = "sin efecto"
+tiefe = "prof. {tiefe}"
+
+[groessen_text]
+kante = "{groesse} mm"
+kante_module = "{groesse} mm · {n} × {n} módulos · {wert} mm"
+
+[legende]
+legende_farben = "Leyenda de colores"
+
+[draufsicht]
+draufsicht_einsatzes = "Vista superior del inserto"
+
+[wand_einziehen_an]
+wand_senkrecht = "Separador vertical"
+wand_waagrecht = "Separador horizontal"
+
+[wand_modus_zeigen]
+rastgrund = " · {text}"
+
+[masse_zeigen]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "EC {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+drehung = " · {drehung}°"
+
+[textgriff_bewegen]
+drehung = "{drehung}°"
+
+[laenge_zeigen]
+winkel_laenge = "{achsenwinkel}° · {laenge} mm"
+
+[wand_zug_bewegen]
+rastgrund = " · {text}"
+
+[wand_neu_bewegen]
+rastgrund = " · {text}"
+
+[legende_setzen]
+werkzeugkontur = "Contorno de herramienta"
+knapp = "Muy justo"
+ausschnitt = "Recorte (offset)"
+
+[raster_dialog]
+raster_gleichen_formen = "Cuadrícula de formas iguales"
+form_rasters = "Forma de la cuadrícula"
+mass_form = "Medida de la forma"
+laenge_form = "Longitud de la forma"
+spiel = "Holgura"
+kommt_jedes_mass_dazu_tipp = "Se suma a cada medida: 6,35 mm con 0,2 mm de holgura dan 6,55 mm"
+spalten = "Columnas"
+reihen = "Filas"
+steg_zwischen_formen = "Pared entre formas"
+material_zwischen_zwei_formen_tipp = "Material entre dos formas; la distancia entre centros es el tamaño más la pared"
+laenge = "Longitud"
+form = "Forma"
+spalten_x_reihen = "Columnas × filas"
+steg = "Pared"
+raster_anlegen = "Crear cuadrícula"
+abbrechen = "Cancelar"
+schluesselweite = "Entrecaras"
+breite = "Ancho"
+farbiger_boden_tipp = "Capa de color en el fondo de todas las formas de la cuadrícula (fondo de color)"
+
+[raster_text]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "Entrecaras {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+abstand_x = "{ax} mm"
+abstand_y = "{ay} mm"
+abstand_xy = "{ax} × {ay} mm"
+zusammenfassung = "{spalten} × {reihen} {form}, {mass} con holgura, distancia entre centros {abstand}, total {gesamt_x} × {gesamt_y} mm"
+
+[standardbin_name]
+bin_x_x_x = "Bin {breite}×{tiefe}×{hoehe} {faecher_x}×{faecher_y}"
+bin_voll = "Bin {breite}×{tiefe}×{hoehe} macizo"
+
+[standardbin_text]
+innenraum_x_mm_etwa = "Interior {b} × {t} mm, {anzahl} de aprox. {fx} × {fy} mm (luz libre)"
+voll = "Inserto macizo de {b} × {t} mm: coloca herramientas, formas y cuadrículas sin foto"
+
+[standardbin_dialog]
+faecher_gleich_teilen = "Dividir en compartimentos iguales"
+standard_bin = "Bin estándar"
+art = "Tipo"
+art_faecher = "Compartimentos"
+art_voll = "macizo"
+art_faecher_tipp = "Bin hueco dividido en compartimentos iguales"
+art_voll_tipp = "Inserto macizo para herramientas, formas y cuadrículas sin foto, p. ej. vasos o puntas"
+boden_farbig_tipp = "Segundo color en el fondo, con compartimentos bajo todo el fondo; para todos los insertos"
+breite_einheiten = "Ancho en unidades"
+tiefe_einheiten = "Fondo en unidades"
+hoehe_einheiten = "Altura en unidades"
+x_7_mm = " × 7 mm"
+faecher_nebeneinander = "Compartimentos a lo ancho"
+faecher_nebeneinander_links_rechts_tipp = "Compartimentos uno al lado del otro, de izquierda a derecha"
+faecher_hintereinander = "Compartimentos a lo largo"
+faecher_hintereinander_vorne_hinten_tipp = "Compartimentos uno detrás de otro, de delante hacia atrás"
+stapellippe = "Labio de apilado"
+magnetloecher = "Orificios para imán"
+schraubloecher = "Orificios para tornillo"
+lochmuster = "Patrón de orificios"
+vier_je_einheit = "cuatro por unidad"
+ecken_bins = "solo esquinas del bin"
+groesse = "Tamaño"
+hoehe = "Altura"
+faecher = "Compartimentos"
+loecher = "Orificios"
+faecher_teilen = "Dividir compartimentos"
+bin_anlegen = "Crear bin"
+abbrechen = "Cancelar"
+
+# Aktionsleiste oben; Knöpfe kurz halten
+[leiste]
+neu = "Nuevo"
+neuen_leeren_einsatz_beginnen_tipp = "Empezar un inserto nuevo y vacío"
+oeffnen = "Abrir…"
+einsatz_ordner_einsaetze_oeffnen_tipp = "Abrir un inserto de la carpeta Einsätze; un archivo de otra ubicación se importa"
+speichern = "Guardar"
+einsatz_ordner_einsaetze_hauptordners_tipp = "Guardar el inserto en la carpeta Einsätze de la carpeta principal (Ctrl+S)"
+importieren = "Importar…"
+einsatz_datei_ausserhalb_ordner_tipp = "Copiar un archivo de inserto externo a la carpeta Einsätze y abrirlo"
+standard_bin = "Bin estándar…"
+neuen_bin_gleichen_faechern_tipp = "Crear un bin nuevo con compartimentos iguales"
+drucken = "Imprimir…"
+aktuellen_stand_3mf_unter_tipp = "Abrir el estado actual como 3MF en el slicer, aunque no esté guardado (Ctrl+P)"
+exportieren = "Exportar…"
+
+[vorrat]
+bibliothek = "BIBLIOTECA"
+suchen = "Buscar"
+suche_bibliothek = "Buscar en la biblioteca"
+draufsicht_ziehen_doppelklicken_werkzeug_tipp = "Arrastra a la vista superior o haz doble clic para colocar la herramienta"
+hinzufuegen = "Añadir"
+gewaehltes_werkzeug_mitte_bins_tipp = "Colocar la herramienta elegida en el centro del bin"
+tags = "Tags: {tags}"
+hoehe_mm = "{hoehe} mm"
+hoehe_fehlt = "falta (se preguntará)"
+tooltip = "{masse}, altura {hoehe}"
+nicht_verwenden = "No usar más: se puede colocar, pero con aviso."
+
+[draufsicht_feld]
+draufsicht = "Vista superior"
+ansicht_zuruecksetzen = "Restablecer vista"
+ganzen_bin_wieder_einpassen_tipp = "Volver a encajar el bin entero tras hacer zoom o desplazar"
+
+# Schwebende Zeichenleiste über der Draufsicht; Knöpfe sehr kurz
+[zeichenleiste]
+zeichenwerkzeuge = "Herramientas de dibujo"
+auswahl = "Selección"
+auswaehlen_verschieben_beendet_laufende_tipp = "Seleccionar y mover: termina la herramienta de dibujo activa (también Esc)"
+griffmulde = "Muesca"
+griffmulde_setzen_g_draufsicht_tipp = "Colocar muesca para dedos (G)"
+kreis_aufziehen_k_mitte = "Dibujar círculo (K)"
+rechteck_aufziehen_ecke_ecke = "Dibujar rectángulo (E)"
+langloch_aufziehen_o_ecke = "Dibujar ranura (O)"
+sechskant_aufziehen_h_mitte = "Dibujar hexágono (H)"
+raster = "Cuadrícula"
+raster_gleichen_formen_schritt_tipp = "Crear una cuadrícula de formas iguales, p. ej. orificios para puntas de 1/4\""
+schnitt = "Corte"
+schnittlinie_zeichnen_l_klicks_tipp = "Dibujar línea de corte (L)"
+schnittlinie = "Línea de corte"
+text = "Texto"
+text_setzen_t_klick_tipp = "Colocar texto (T)"
+code = "Código"
+data_matrix_code_setzen_tipp = "Colocar código Data Matrix (D)"
+zapfen = "Espiga"   # Block 131: nur sichtbar bei Farbiger Boden „als Einlage“
+zapfen_setzen_tipp = "Colocar espigas en la incrustación (Z)"
+
+[modus_status]
+griffmulde = "Muesca para dedos: arrastra de A a B, un clic coloca una muesca redonda, Alt+clic sobre una muesca agarra la herramienta de debajo. Esc cancela."
+kreis = "Círculo: arrastra desde el centro, un clic coloca Ø {durchmesser} mm. Centro sobre una herramienta: unido, profundidad desde el fondo. Esc cancela."
+rechteck = "Rectángulo: arrastra de esquina a esquina, un clic coloca {breite} × {laenge} mm. Centro sobre una herramienta: unido, profundidad desde el fondo. Esc cancela."
+langloch = "Ranura: arrastra de esquina a esquina, un clic coloca {breite} × {laenge} mm. Centro sobre una herramienta: unida, profundidad desde el fondo. Esc cancela."
+sechskant = "Hexágono: arrastra desde el centro, un clic coloca EC {weite} mm. Centro sobre una herramienta: unido, profundidad desde el fondo. Esc cancela."
+schnitt = "Línea de corte: clic añade puntos, doble clic, Intro o clic derecho termina, Esc cancela, Alt sin ajuste. Luego clic en una parte: zona."
+text = "Texto: un clic lo coloca; dentro o junto a un hueco lleva el nombre de la herramienta y queda unido a ella. Esc cancela."
+code = "Código: un clic dentro o junto a un hueco coloca un código Data Matrix con los datos de catálogo de la herramienta. Esc cancela."
+zapfen = "Espiga: un clic en un área de color coloca una espiga de Ø 2 mm en la incrustación. Esc termina."
+
+# Namen der Schritte im Verlauf (Rückgängig/Wiederholen)
+[schritt]
+scoop = "Cambiar scoop"
+ausrichten = "Alinear"
+verteilen = "Distribuir"
+griffmulde_verschieben = "Mover muesca"
+griffmulde_aendern = "Cambiar muesca"
+griffmulde_drehen = "Girar muesca"
+fase_standard = "Chaflán por defecto"
+fase_aendern = "Cambiar chaflán"
+anordnen = "Organizar"
+unterseite = "Parte inferior {seite}"
+standard_bin = "Bin estándar"
+faecher_gleich_teilen = "Dividir en compartimentos iguales"
+wand_einziehen = "Añadir separador"
+hinzufuegen = "Añadir"
+verschieben = "Mover"
+form_verschieben = "Mover forma"
+code_verschieben = "Mover código"
+text_verschieben = "Mover texto"
+drehen = "Girar"
+spiegeln = "Reflejar"
+duplizieren = "Duplicar"
+entfernen = "Quitar"
+tiefe = "Profundidad"
+offset = "Offset"
+standard = "Por defecto"
+griffmulde = "Muesca para dedos"
+griffmulde_entfernen = "Quitar muesca"
+hoehe_form = "Altura de la forma"
+farbiger_boden_form = "Fondo de color de la forma"
+form_entfernen = "Quitar forma"
+schnittlinie = "Línea de corte"
+schnittlinie_aendern = "Cambiar línea de corte"
+schnittlinie_entfernen = "Quitar línea de corte"
+zone = "Zona"
+hoehe_zone = "Altura de la zona"
+text = "Texto"
+code = "Código"
+wer_entfernen = "Quitar {wer}"
+zone_entfernen = "Quitar zona"
+erfassung = "Desde la captura"
+stand_bibliothek_uebernehmen = "Tomar versión de la biblioteca"
+ueberstand = "Voladizo"
+wand_verschieben = "Mover separador"
+waende_verschieben = "Mover separadores"
+wand_entfernen = "Quitar separador"
+waende_entfernen = "Quitar separadores"
+raster = "Cuadrícula {spalten} × {reihen} {form}"
+zapfen = "Colocar espiga"   # Block 131
+zapfen_verschieben = "Mover espiga"
+zapfen_entfernen = "Quitar espiga"
+zapfen_automatisch = "Espigas automáticas"
+
+# Kopfzeile der 3D-Vorschau; Platz knapp (bestimmt die Mindestbreite des Fensters mit)
+[vorschau_feld]
+titel = "VISTA 3D"
+anzeigen_zugang = "Mostrar vista previa 3D"
+anzeigen_tipp = "Mostrar la vista previa 3D; si no, la vista superior usa todo el ancho y no se calcula"
+zuruecksetzen = "Restablecer"
+zuruecksetzen_zugang = "Restablecer vista 3D"
+ansicht_zuruecksetzen_startansicht_schraeg_tipp = "Restablecer vista: vista inicial oblicua desde arriba, bin entero en pantalla (también doble clic)"
+
+# Inspektor, Reiter „Einsatz“ (Gruppen, Felder, Tooltips)
+[eigenschaften]
+einsatz = "Inserto"
+auswahl_nichts_gewaehlt = "Selección · nada"
+reiter_inspektors = "Pestañas del inspector"
+groesse_hoehe = "Tamaño y altura"
+name_einsatzes = "Nombre del inserto"
+name = "Nombre"
+breite_einheiten = "Ancho en unidades"
+tiefe_einheiten = "Fondo en unidades"
+groesse = "Tamaño"
+groesse_automatisch = "Tamaño automático"
+jeder_aenderung_werkzeugen_kleinste_tipp = "Tamaño mínimo con pared mínima tras cada cambio; una medida a mano lo desactiva"
+anordnen = "Organizar"
+werkzeuge_platzsparend_anordnen_s21b_tipp = "Organizar las herramientas ahorrando espacio (S21b)"
+einsatz_standard = "Usar como plantilla…"
+einsatz_standard_tipp = "Usar estos ajustes como plantilla para insertos nuevos"
+hoehe_einheiten = "Altura en unidades"
+x_7_mm = " × 7 mm"
+hoehe_7_mm_einheiten_tipp = "Altura en unidades de 7 mm. «automático»: altura mínima para el hueco más profundo"
+hoehe = "Altura"
+stapellippe = "Labio de apilado"
+fuss = "Base"
+magnete = "Imanes"
+magnetloecher = "Orificios para imán"
+magnetloecher_fuss_durchmesser_tiefe_tipp = "Orificios para imán en la base: diámetro y profundidad"
+magnetloch_durchmesser = "Diámetro orificio imán"
+magnetloch_tiefe = "Profundidad orificio imán"
+schrauben = "Tornillos"
+schraubloecher = "Orificios para tornillo"
+schraubloecher_fuss_durchmesser_tiefe_tipp = "Orificios para tornillo en la base: diámetro y profundidad"
+schraubloch_durchmesser = "Diámetro orificio tornillo"
+schraubloch_tiefe = "Profundidad orificio tornillo"
+lochmuster = "Patrón de orificios"
+vier_je_einheit = "cuatro por unidad"
+ecken_bins = "solo esquinas del bin"
+loecher = "Orificios"
+taschen = "Huecos"
+boden = "Fondo"
+boden_unter_taschen_fussprofil_tipp = "Fondo bajo los huecos, sobre el perfil de la base"
+boden_sparen = "Aligerar fondo"
+materialsparender_boden_s31_je_tipp = "Cavidades por debajo bajo zonas sin hueco, solo en el cuerpo (S31)"
+taschentiefe = "Profundidad del hueco"
+hoehe_1_mm = "Altura + 1 mm"
+tiefe_alle_taschen_hoehe_tipp = "Profundidad para todos los huecos; «Altura + 1 mm»: altura de la herramienta más 1 mm. Se puede cambiar por herramienta"
+offset = "Offset"
+abstand_tasche_werkzeug_alle_tipp = "Distancia del hueco a la herramienta para todas; se puede cambiar por herramienta"
+fase = "Chaflán"
+standard_45grad_fase_oberkante_tipp = "Chaflán de 45° por defecto en el borde superior de cada abertura (S24)"
+mindeststeg = "Pared mínima"
+mindeststeg_zwischen_taschen_aussenwand_tipp = "Pared mínima entre los huecos y hasta la pared exterior"
+dicke_farbschicht = "Grosor de la capa de color"
+ueberstand_unterseite = "Voladizo y parte inferior"
+ueberstand = "Voladizo {seite}"
+ueberstand_praefix = "{seite} "
+ueberstand_mm_ragt_bin_tipp = "Voladizo {seite} en mm más allá del bin; 0: sin voladizo"
+ueberstand_kopf = "Voladizo"
+unterseite = "Parte inferior"
+unterseite_seite = "Parte inferior {seite}"
+unterseite_fuss = "{seite}: base"
+unterseite_flach = "{seite}: plana"
+unterseite_ueberstands_fuss_fussmuster_tipp = "Parte inferior del voladizo {seite}: base en la cuadrícula o plana (necesita soportes)"
+faecher = "Compartimentos"
+einsatz_keine_faecher_bin = "Este inserto no tiene compartimentos. «Bin estándar…» en la barra superior crea un bin con compartimentos iguales."
+anzeige = "Visualización"
+druckbett = "Cama de impresión"
+fotos = "Fotos"
+fotos_werkzeuge_zeigen = "Mostrar fotos de las herramientas"
+fotos_werkzeuge_halbtransparent_unter_tipp = "Mostrar las fotos de las herramientas semitransparentes bajo los contornos (B)"
+deckkraft_fotos = "Opacidad de las fotos"
+deckkraft_fotos_unter_konturen_tipp = "Opacidad de las fotos bajo los contornos"
+deckkraft = "{deckkraft} %"
+beschriftung = "Etiquetas"
+werkzeuge_einsatz = "Herramientas en el inserto"
+werkzeug = "Herramienta"
+tiefe = "Profundidad"
+fett_blau_eigener_wert_tipp = "Negrita y azul: valor propio en lugar del valor por defecto. Amarillo: falta la altura o falta la entrada."
+sparen = "aligerar"
+
+[werkzeugseite]
+kein_werkzeug_gewaehlt = "Ninguna herramienta elegida"
+werkzeug = "Herramienta"
+lage_x = "Posición x"
+lage_y = "Posición y"
+drehung = "Rotación"
+links_90 = "↺ 90°"
+links_90_tipp = "Girar 90° en sentido antihorario (R)"
+rechts_90 = "↻ 90°"
+rechts_90_tipp = "Girar 90° en sentido horario (Mayús+R)"
+spiegeln = "Reflejar"
+werkzeug_spiegeln_werkzeuge_umgedreht_tipp = "Reflejar la herramienta, para herramientas que deben ir boca abajo (S)"
+tasche_werkzeugs = "Hueco de esta herramienta"
+taschentiefe_werkzeugs = "Profundidad del hueco de la herramienta"
+offset_werkzeugs = "Offset de la herramienta"
+tiefe = "Profundidad"
+offset = "Offset"
+standard = "Por defecto"
+eigene_tiefe_eigenen_offset_tipp = "Descartar la profundidad y el offset propios de la herramienta"
+standard_werkzeugs_speichern = "Guardar como plantilla de la herramienta"
+formen_schnittlinien_zonen_texte_tipp = "Guardar formas, líneas de corte, zonas y textos como plantilla de la herramienta (S38)"
+duplizieren = "Duplicar"
+kopie_daneben_legen_strg_tipp = "Colocar una copia al lado (Ctrl+D)"
+entfernen = "Quitar"
+werkzeug_einsatz_nehmen_entf_tipp = "Quitar la herramienta del inserto (Supr)"
+waehlst_du_griffmulde_form = "Si eliges una muesca, forma, zona, texto, código, separador o el borde de una abertura, esta pestaña muestra solo sus propiedades."
+
+[faecherbereich]
+gleich_teilen = "Dividir por igual…"
+faecher_gleich_teilen = "Dividir en compartimentos iguales…"
+innenraum_neu_x_x_tipp = "Dividir de nuevo el interior en x × y compartimentos iguales; sustituye todos los separadores"
+wand_fach_draufsicht_anklicken = "Haz clic en un separador o compartimento en la vista superior. Ctrl+clic elige solo un tramo de un separador continuo."
+
+[wandbereich]
+wand = "Separador"
+lage_wand = "Posición…"
+lichte_weite_fachs_links_tipp = "Introduce la luz libre del compartimento izquierdo o delantero (también doble clic en el separador)"
+wand_entfernen = "Quitar separador"
+gewaehlte_wand_samt_fluchtenden_tipp = "Quitar el separador elegido junto con los tramos alineados (Supr)"
+
+[fasenbereich]
+keine_oeffnung_gewaehlt = "Ninguna abertura elegida"
+kante_tasche_mulde_form_tipp = "Haz clic en el borde en la vista superior o la vista previa 3D; Ctrl elige varios"
+oeffnung = "Abertura"
+fase_oeffnung = "Chaflán de la abertura"
+z45grad_fase_ganzen_oberkante_tipp = "Chaflán de 45° en todo el borde superior de las aberturas elegidas, 0: sin chaflán"
+standard = "Por defecto"
+eigene_fase_verwerfen_wieder_tipp = "Descartar el chaflán propio: vuelve al valor por defecto del inserto"
+fase = "Chaflán"
+
+[muldenbereich]
+keine_griffmulde_gewaehlt = "Ninguna muesca elegida"
+griffmulde = "Muesca para dedos"
+breite_griffmulde = "Ancho de la muesca"
+breite = "Ancho"
+laenge_griffmulde = "Longitud de la muesca"
+laenge_achse_mitte_bleibt_tipp = "Longitud del eje, el centro se mantiene; 0: muesca redonda"
+laenge = "Longitud"
+winkel_griffmulde = "Ángulo de la muesca"
+richtung_achse_bin_0grad_tipp = "Dirección del eje en el bin, 0° horizontal, en sentido antihorario; gira alrededor del centro"
+winkel = "Ángulo"
+tiefe_griffmulde = "Profundidad de la muesca"
+tasche = "como el hueco"
+tasche_taschentiefe_werkzeugs_frei_tipp = "«como el hueco»: su profundidad; suelta: el más profundo; como máximo justo encima del fondo"
+zuruecksetzen = "Restablecer"
+eigene_tiefe_verwerfen_wieder_tipp = "Descartar la profundidad propia: vuelve a ser como el hueco"
+tiefe = "Profundidad"
+rundung_griffmulde = "Redondeo de la muesca"
+radius_senkrechten_kanten_wo_tipp = "Radio de los bordes verticales donde se juntan la muesca y el hueco"
+rundung = "Redondeo"
+griffmulde_entfernen = "Quitar muesca"
+gewaehlte_griffmulde_entfernen_entf_tipp = "Quitar la muesca elegida (Supr)"
+
+[formbereich]
+keine_form_gewaehlt = "Ninguna forma elegida"
+form = "Forma"
+breite_form = "Ancho de la forma"
+laenge_form = "Longitud de la forma"
+breite = "Ancho"
+laenge = "Largo"
+eckenradius_form = "Radio de esquina de la forma"
+radius_ecken_hoechstens_halbe_tipp = "Radio de las esquinas; como máximo la mitad del lado más corto"
+seiten_gleich = "Lados iguales"
+quadrat_laenge_folgt_breite_tipp = "Cuadrado: la longitud sigue al ancho"
+ecken = "Esquinas"
+drehung_form = "Rotación de la forma"
+drehung_bin_gegen_uhrzeigersinn_tipp = "Rotación en el bin, en sentido antihorario; unida a una herramienta, la forma gira con ella"
+drehung = "Rotación"
+hoehe_form = "Altura de la forma"
+hoehe_relativ = "Altura relativa"
+form_entfernen = "Quitar forma"
+gewaehlte_form_entfernen_entf_tipp = "Quitar la forma elegida (Supr)"
+farbiger_boden = "Fondo de color"
+farbiger_boden_tipp = "Capa de color en el fondo de esta forma si está hundida; vale para todas las elegidas"
+farbiger_boden_global_aus_tipp = "El fondo de color está desactivado; actívalo en el grupo «Huecos»"
+farbiger_boden_sockel_tipp = "Un pedestal no lleva capa de color, solo las formas hundidas"
+
+[zonenbereich]
+keine_zone_gewaehlt = "Ninguna zona elegida"
+zone = "Zona"
+hoehe_zone = "Altura de la zona"
+hoehe_relativ = "Altura relativa"
+zone_entfernen = "Quitar zona"
+gewaehlte_zone_entfernen_teil_tipp = "Quitar la zona elegida; esa parte vuelve a tener la profundidad del hueco (Supr)"
+linie_entfernen = "Quitar línea"
+gewaehlte_schnittlinie_entfernen_entf_tipp = "Quitar la línea de corte elegida (Supr)"
+
+[textbereich]
+kein_text_gewaehlt = "Ningún texto elegido"
+text = "Texto"
+inhalt_texts = "Contenido del texto"
+hoechstens_zwei_zeilen_uebernommen_tipp = "Dos líneas como máximo. Se aplica al salir del campo o con Ctrl+Intro"
+grossbuchstabenhoehe = "Altura de mayúsculas"
+hoehe_grossbuchstaben_4_bis_tipp = "Altura de las mayúsculas, de 4 a 20 mm"
+groesse = "Tamaño"
+drehung_texts = "Rotación del texto"
+drehung_bin_gegen_uhrzeigersinn_tipp = "Rotación en el bin, en sentido antihorario; unido a una herramienta, el texto gira con ella"
+drehung = "Rotación"
+schrift = "Fuente"
+text_entfernen = "Quitar texto"
+gewaehlten_text_entfernen_entf_tipp = "Quitar el texto elegido (Supr)"
+
+[schriftverweis]
+ausfuehrung_schrift = "Acabado del texto…"
+ausfuehrung_vertieft_zweifarbig_gefuellt_tipp = "Acabado, profundidad y altura valen para todos: pestaña «Inserto», grupo Etiquetas"
+
+[schriftbereich]
+ausfuehrung_schrift = "Acabado del texto"
+zweifarbig_gefuellt_buendig = "relleno bicolor (a ras)"
+gilt_alle_texte_codes_tipp = "Acabado de todos los textos y códigos del inserto; STL y STEP siempre de un color"
+ausfuehrung = "Acabado"
+tiefe_schrift = "Profundidad del texto"
+tiefe_vertiefung_fuellung_0_tipp = "Profundidad del grabado y del relleno, de 0,2 a 3 mm"
+hoehe_schrift = "Altura del texto"
+hoehe_erhabenen_schrift_0_tipp = "Altura del texto en relieve, de 0,2 a 2 mm; cuenta para la altura total"
+zweiter_farbe = "en segundo color"
+erhabene_schrift_zweiter_farbe = "Texto en relieve en segundo color"
+erhabene_schrift_codes_eigener_tipp = "Texto y códigos en relieve como cuerpo propio «Color» en el 3MF"
+# Block 131 (S101): Kästchen neben „in zweiter Farbe“, gilt für alle Texte und Codes
+label_separat = "Etiqueta aparte"
+label_separat_zugang = "Textos y códigos como etiquetas aparte"
+label_separat_tipp = "Imprime textos y códigos como etiquetas aparte en huecos planos"
+tiefe = "Profundidad"
+hinweis_schrift = "Aviso sobre el texto"
+vertieft = "hundido"
+erhaben = "en relieve"
+
+[schriftfelder_fuellen]
+hoehe = "Altura"
+tiefe = "Profundidad"
+druckt_einfarbig_gefuellte_schrift_tipp = "{name} imprime en un color: ahí no es posible el texto relleno"
+# Block 135: bei „Einlage separat“ trotzdem wählbar, die Schrift im farbigen Boden kommt zweifarbig in die Einlage
+druckt_einfarbig_gefuellt_einlage_tipp = "{name} imprime en un color: la incrustación necesita impresión multicolor"
+
+[codebereich]
+code = "Código"
+feld_code = "Campo {feld} del código"
+inhalt = "Contenido"
+kantenlaenge_codes = "Longitud de lado del código"
+kantenlaenge_ohne_ruhezone_ruhezone_tipp = "Longitud de lado sin zona de silencio; la zona de silencio de un módulo se añade alrededor"
+kante_codes_automatisch = "Lado del código automático"
+kleinste_kante_modul_mindestmodul_tipp = "Lado mínimo para el módulo mínimo de la impresora; a mano: automático desactivado"
+kante = "Lado"
+drehung_codes = "Rotación del código"
+drehung_bin_gegen_uhrzeigersinn_tipp = "Rotación en el bin, en sentido antihorario; unido a una herramienta, el código gira con ella"
+drehung = "Rotación"
+code_entfernen = "Quitar código"
+gewaehlten_code_entfernen_entf_tipp = "Quitar el código elegido (Supr)"
+
+# Rechtsklickmenüs und Tastenkürzel
+
+[vorgaben]
+titel = "Usar como plantilla"
+erklaerung = "Los insertos y bins estándar nuevos empiezan con los ajustes marcados. El resto de la plantilla se mantiene."
+schrift = "Texto"
+label_separat = "Etiqueta aparte"   # eigene Zeile (Block 131)
+an = "sí"
+aus = "no"
+mm = "{wert} mm"
+ohne_loecher = "sin orificios"
+magnete = "Imanes Ø {durchmesser} × {tiefe} mm"
+schrauben = "Tornillos Ø {durchmesser} × {tiefe} mm"
+schrift_tief = "{art}, {tiefe} mm de profundidad"
+schrift_hoch = "{art}, {hoehe} mm de alto"
+schrift_hoch_farbig = "{art}, {hoehe} mm de alto, en segundo color"
+bisher = "antes {wert}"
+gesperrt_faecher_tipp = "Un bin con compartimentos no transmite esto; la plantilla actual se mantiene"
+schrift_einfarbig_tipp = "Solo adaptado a la impresora de un color; sin marcar, se mantiene la plantilla"
+alle = "Todos"
+keine = "Ninguno"
+abbrechen = "Cancelar"
+uebernehmen = "Aplicar"
+gesetzt = "Ajustes guardados como plantilla para insertos nuevos."
+[aktionen]
+raster = "Cuadrícula…"
+raster_tipp = "Cuadrícula de formas iguales, centrada en el compartimento"
+fach_waehlen = "Seleccionar compartimento"
+fach_waehlen_tipp = "Selecciona el compartimento bajo la forma o el texto"
+ausrichten = "Alinear"
+links_buendig = "Alinear a la izquierda"
+rechts_buendig = "Alinear a la derecha"
+oben_buendig = "Alinear arriba"
+unten_buendig = "Alinear abajo"
+mitten_gleiche_hoehe = "Centros en una misma horizontal"
+mitten_uebereinander = "Centros en una misma vertical"
+waagrecht_verteilen = "Distribuir en horizontal"
+senkrecht_verteilen = "Distribuir en vertical"
+verteilen_tipp = "Iguala las distancias entre las herramientas, con tres o más elegidas"
+entfernen = "Quitar"
+schnittlinie_zeichnen = "Dibujar línea de corte"
+text_setzen = "Colocar texto"
+data_matrix_code_setzen = "Colocar código Data Matrix"
+griffmulde_setzen = "Colocar muesca para dedos"
+kreis_aufziehen = "Dibujar círculo"
+rechteck_aufziehen = "Dibujar rectángulo"
+langloch_aufziehen = "Dibujar ranura"
+sechskant_aufziehen = "Dibujar hexágono"
+duplizieren = "Duplicar"
+drehen_90grad_links = "Girar 90° a la izquierda"
+drehen_90grad_rechts = "Girar 90° a la derecha"
+spiegeln = "Reflejar"
+fotos_zeigen = "Mostrar fotos"
+speichern = "Guardar"
+drucken = "Imprimir…"
+standard = "Por defecto"
+eigene_tiefe_eigenen_offset_tipp = "Descartar la profundidad y el offset propios de la herramienta"
+standard_werkzeugs_speichern = "Guardar como plantilla de la herramienta"
+stand_bibliothek_uebernehmen = "Tomar versión de la biblioteca"
+werkzeug_alter_stand_aktuellen_tipp = "Herramienta con «(versión anterior)»: tomar la versión actual de la biblioteca (bloque 109)"
+fase = "Chaflán…"
+feld_fase_gewaehlten_oeffnungen_tipp = "Campo Chaflán de las aberturas elegidas en el panel de propiedades"
+fase_standard = "Chaflán por defecto"
+eigene_fase_verwerfen_wieder_tipp = "Descartar el chaflán propio: vuelve al valor por defecto del inserto"
+tiefe_zuruecksetzen = "Restablecer profundidad"
+eigene_tiefe_griffmulde_verwerfen_tipp = "Descartar la profundidad propia de la muesca: vuelve a ser como el hueco"
+anordnen = "Organizar"
+exportieren = "Exportar…"
+pdf_1_1 = "PDF 1:1…"
+kopie_exportieren = "Exportar copia…"
+hinzufuegen = "Añadir"
+gewaehltes_werkzeug_mitte_bins_tipp = "Colocar la herramienta elegida en el centro del bin"
+standard_bin = "Bin estándar…"
+neuen_bin_gleichen_faechern_tipp = "Crear un bin nuevo con compartimentos iguales"
+einsatz_standard = "Usar como plantilla…"
+einsatz_standard_tipp = "Usar los ajustes del inserto como plantilla para insertos nuevos"
+faecher_gleich_teilen = "Dividir en compartimentos iguales…"
+innenraum_neu_x_x_tipp = "Dividir de nuevo el interior en x × y compartimentos iguales"
+hier = "{wand} aquí"
+klickstelle_ins_fach_setzen_tipp = "Colocar {wand} en el compartimento, donde hiciste clic"
+lage_wand = "Posición del separador…"
+lichte_weite_fachs_links_tipp = "Introduce la luz libre del compartimento a la izquierda o delante del separador"
+ganze_flucht_waehlen = "Elegir toda la línea"
+wand_samt_fluchtenden_stuecken_tipp = "Elegir el separador junto con los tramos alineados (clic)"
+stueck_waehlen = "Elegir solo este tramo"
+angeklickte_stueck_waehlen_strg_tipp = "Elegir solo el tramo en el que hiciste clic (Ctrl+clic)"
+# Block 131: Zapfen an den Einlagen
+zapfen_setzen = "Colocar espiga"
+zapfen_automatisch = "Espigas automáticas"
+zapfen_automatisch_tipp = "Coloca dos espigas por incrustación; sustituye las existentes"
+
+[farbboden_sperren]
+oberste_schicht_taschenboeden_eigener = "Capa de color en el fondo del hueco: integrada o como incrustación; para todos los insertos"
+druckt_einfarbig_kurz = "{name} imprime en un color: sin capa de color"
+dicke_zweiten_farbe_taschenboden_tipp = "Grosor del segundo color en el fondo del hueco"
+
+[vorrat_fuellen]
+hoehe_fehlt = "Falta la altura"
+
+[hinweis_zeigen]
+vorschau_exakten_modell_netzkern = "Vista previa del modelo exacto: falló el núcleo de malla."
+
+[step_warten_dialog]
+exaktes_modell_step_gerechnet = "Calculando el modelo exacto para STEP…"
+step_ueberspringen = "Omitir STEP"
+einsatz_exportieren = "Exportar inserto"
+fortschritt_sekunden = "Calculando el modelo exacto para STEP… {wert} s"
+# STEP der Einlagen und Labels (Block 131)
+einlagen_step = "Calculando el STEP de las incrustaciones y etiquetas…"
+
+[deckkraft_setzen]
+deckkraft = "{deckkraft} %"
+
+[text_tooltip]
+code = "{beschriftung_name}: {kante} mm, {status}, nivel {ebene_text}"
+inhalt = "Contenido: "
+text = "{beschriftung_name}: {hoehe} mm, nivel {ebene_text}"
+
+[zonen_zeichnen]
+schnittlinie_tipp = "Línea de corte en «{name}»"
+durchquert_tasche_nicht_ohne_tipp = ": no atraviesa el hueco, sin efecto"
+
+[zone_tiefe_text]
+ohne_wirkung_keine_gueltige = "sin efecto: no hay línea de corte válida"
+ohne_wirkung_bezugspunkt_nicht = "sin efecto: el punto de referencia ya no está en el hueco"
+ohne_wirkung_selben_teil = "sin efecto: en la misma parte que una zona modificada después"
+stufe_mm_taschenboden_mm = "Escalón {stufen_text} mm respecto al fondo del hueco · {tiefe} mm desde el borde superior"
+oberkante_begrenzt = " · limitado al borde superior"
+begrenzt_gewuenscht_mm = " · limitado (deseado {tiefe_gewuenscht} mm)"
+
+[zone_text]
+zone = "{zone_name}: {zone_tiefe_text}"
+
+[form_masse_text]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "Entrecaras {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+ecken_mm = ", esquinas {eckenradius} mm"
+
+[form_tiefe_text]
+fach = "{stufen_text} mm respecto al fondo del compartimento"
+ohne_wirkung_frei_liegende = "sin efecto (las formas sueltas solo restan)"
+mm_ab_oberkante_oben = "{tiefe} mm desde el borde superior, con chaflán arriba"
+stufe_mm_taschenboden_mm = "Escalón {stufen_text} mm respecto al fondo del hueco · {tiefe} mm desde el borde superior"
+oberkante_begrenzt = " · limitado al borde superior"
+begrenzt_gewuenscht_mm = " · limitado (deseado {tiefe_gewuenscht} mm)"
+
+[form_text]
+form = "{form_name}: {form_masse_text}, {form_tiefe_text}"
+
+[mulde_text]
+an_werkzeug = "en «{name}»"
+achse_mm = "eje {achslaenge} mm"
+griffmulde_mm_breit_mm = "Muesca {wo}: {breite} mm de ancho, {tiefe} mm de profundidad, {laenge}"
+frei = "suelta"
+
+[tabelle_fuellen]
+fehlt_bibliothek = "{kennung} (falta en la biblioteca)"
+hoehe_fehlt = "{name} (falta la altura)"
+alter_stand = " (versión anterior)"
+tiefe = "{tiefe} mm"
+offset = "{offset} mm"
+fehlt_bibliothek_einsatz_rechnet_tipp = "Falta en la biblioteca: el inserto calcula con su copia."
+bibliothek_geaendert_nicht_uebernommen_tipp = "Biblioteca modificada; el inserto calcula con la versión anterior (clic derecho: tomar)"
+hoehe_fehlt_taschentiefe_mm_tipp = "Falta la altura: se asumen {tiefe_ohne_hoehe} mm; introdúcela en la biblioteca"
+eigener_wert_standard_setzt_tipp = "Valor propio; «Por defecto» lo restablece"
+
+[felder_fuellen]
+druckbett = "{breite} × {tiefe} mm"
+einstellen_optionen_zahnrad_oben_tipp = "{name}. Se ajusta en las opciones (rueda dentada arriba a la derecha)."
+kein_werkzeug_gewaehlt = "Ninguna herramienta elegida"
+fehlt = "{kennung} (falta)"
+
+[auswahl_seite_setzen]
+auswahl = "Sel. · {auswahl}"
+
+[auswahl_seite_zeigen]
+wand = "Separador"
+fach = "Compartimento"
+
+[kurzfassungen_setzen]
+hoehe_automatisch = "Altura automática"
+hoehe = "Altura {hoehe}"
+groesse = "{breite} × {tiefe} · {hoehe}"
+offset_fase_steg = "Offset {offset} · Chaflán {fase} · Pared {steg}"
+kein_ueberstand = "sin voladizo"
+keine_faecher = "sin compartimentos"
+druckbett_x_mm = "Cama {breite} × {tiefe} mm · {fotos}"
+
+[fasenfelder_fuellen]
+keine_oeffnung_gewaehlt = "Ninguna abertura elegida"
+oeffnung = "Abertura {name}"
+
+[muldenfelder_fuellen]
+keine_griffmulde_gewaehlt = "Ninguna muesca elegida"
+griffmulde = "Muesca en «{name}»"
+griffmulde_frei = "Muesca suelta"
+wirksam_mm_tief = "Profundidad efectiva {tiefe} mm"
+begrenzt_gewuenscht_mm = ", limitada (deseada {tiefe_gewuenscht} mm)"
+rund = " · redonda"
+achse_mm = " · eje {achslaenge} mm"
+
+[formfelder_fuellen]
+fach_hoehe_tipp = "Altura desde el fondo: negativa rebajada, positiva elevada (pedestal hasta el separador)"
+keine_form_gewaehlt = "Ninguna forma elegida"
+sw = "EC"
+frei_liegende_formen_wirken_tipp = "Las formas sueltas solo restan: negativo, la profundidad se mide desde el borde superior"
+
+[textfelder_fuellen]
+kein_text_gewaehlt = "Ningún texto elegido"
+ebene = "Nivel: {ebene_text}"
+
+[codefelder_fuellen]
+ebene = "Nivel: {ebene_text}"
+inhalt = "Contenido: "
+
+[zonenfelder_fuellen]
+schnittlinie = "Línea de corte"
+teilt_tasche_punkte_griffen = "Divide el hueco. Arrastra los puntos con los tiradores, y la línea o su tirador central para moverla (Mayús: solo x o y, Alt: sin ajuste)"
+erreicht_tasche_nicht_ohne = "No llega al hueco, sin efecto: lleva la línea hasta el borde del hueco o más allá"
+keine_zone_gewaehlt = "Ninguna zona elegida"
+
+[befunde_zeigen]
+ueberstand = " · Voladizo {ueberstand_text}"
+
+[live_pruefen]
+ueberlappt = "se solapa con «{namen}»"
+steg_mm_mindestens_mm = "Pared hasta «{namen}» de solo {wert} mm (mínimo {steg} mm)"
+wand_mm_mindestens_mm = "Pared de solo {wert} mm (mínimo {steg} mm)"
+ragt_rand = "sobresale del borde"
+griffmulde = "Muesca: {text}"
+werkzeug_befund = "«{namen}»: {text}"
+
+[spartext]
+sparen_kein_platz = "aligerar (sin espacio)"
+sparen_etwa_cm = "aligerar (aprox. {wert} cm³)"
+
+[anordnen]
+bibliothek_nicht_geladen = "La biblioteca no está cargada."
+nichts_angeordnet = "No se organizó nada."
+
+[rueckgaengig]
+rueckgaengig = "Deshecho"
+nichts_rueckgaengig_machen = "Nada que deshacer."
+
+[wiederholen]
+wiederholt = "Rehecho"
+nichts_wiederholen = "Nada que rehacer."
+
+[faecherfelder_fuellen]
+fach_lichte_weite = "Compartimento {fach_text} (luz libre)"
+gleich_geteilt = ", {x} × {y} iguales"
+stuecke = " ({n} tramos)"
+wand = "Separador {richtung}{stuecke}: {etikett}"
+
+[standardbin_neu]
+kein_standard_bin_angelegt = "No se creó ningún bin estándar: {text}"
+neuer_standard_bin_waende = "Nuevo bin estándar «{name}»: {text}. Haz clic en los separadores y arrástralos; Supr los quita. Aún sin guardar (Ctrl+S)."
+neuer_voller_bin = "Nuevo bin estándar «{name}». {text}. Aún sin guardar (Ctrl+S)."
+
+[faecher_gleich_teilen]
+bin_faechern_laesst_faecher = "Solo un bin con compartimentos se puede dividir en compartimentos (Bin estándar…)."
+faecher_gleich_teilen = "Dividir en compartimentos iguales"
+waende_wurden_hand_geaendert = "Los separadores se cambiaron a mano. ¿Sustituir todos los separadores por {x} × {y} compartimentos iguales?"
+scoops_zusatz = " Los scoops se eliminarán."
+scoops_fallen_weg = "¿Dividir de nuevo en {x} × {y} compartimentos iguales? Los scoops se eliminarán."
+faecher_sind_schon_x = "Los compartimentos ya están divididos en {x} × {y} iguales."
+faecher_gleich_geteilt_x = "Compartimentos divididos por igual: {x} × {y}, cada uno {fach_text}."
+
+[waende_verschieben]
+meldung = "{name}: {etikett}."
+
+[wand_entfernen]
+wand_nicht_entfernt = "Separador no quitado: {grund}"
+entfernt = "Separador quitado, {faecher}. Se deshace con Ctrl+Z."
+
+[wand_lage_dialog]
+erst_wand_anklicken = "Primero haz clic en un separador."
+lage_wand = "Posición del separador"
+lichte_weite_fachs_mm = "Luz libre del compartimento {seite} en mm ({von} a {bis}):"
+
+[hinzufuegen_geklickt]
+erst_links_werkzeug_waehlen = "Primero elige una herramienta a la izquierda."
+
+[hinzufuegen]
+bin_faechern_nimmt_keine = "Un bin con compartimentos no admite herramientas. Para herramientas, empieza un inserto nuevo (Nuevo)."
+werkzeug_gibt_bibliothek_nicht = "La herramienta {kennung} no existe en la biblioteca."
+alter_stand_anderen_einsatz = " (versión anterior, como las demás del inserto)"
+# „nicht mehr verwenden“ ist der reservierte Tag (bibliothek.TAG_NICHT_VERWENDEN), wie er in der Bibliothek heißt
+achtung_markiert = " Atención: «{name}» está marcada como «no usar más»."
+hoehe_fehlt_taschentiefe_mm = " Falta la altura: se asume una profundidad de hueco de {tiefe_ohne_hoehe} mm."
+standard_formen_schnittlinien_zonen = " Con plantilla (formas, líneas de corte, zonas)."
+ohne_standard_abgelegt = " {fehler}; colocada sin plantilla."
+abgelegt = "«{name}» colocada.{hinweis}"
+
+[als_standard_speichern]
+keine_formen_schnittlinien_zonen = "Esta herramienta no tiene formas, líneas de corte, zonas ni textos."
+werkzeug_gibt_bibliothek_nicht = "La herramienta {kennung} no existe en la biblioteca."
+standard_ersetzen = "Sustituir plantilla"
+schon_standard_durch_formen = "«{name}» ya tiene plantilla. ¿Sustituirla por las formas, líneas de corte y zonas de esta herramienta?"
+
+[bibliothek]
+nicht_geladen = "La biblioteca no está cargada"
+
+[standard_setzen]
+ging_nicht = "No se pudo fijar la plantilla: {fehler}"
+standard_liess_nicht_speichern = "No se pudo guardar la plantilla: {fehler}"
+standard = "Plantilla de «{name}»"
+gespeichert = "Plantilla de «{name}» guardada: {inhalt}. Vendrán con ella la próxima vez que la coloques; los insertos existentes quedan como están."
+
+[hoehe_eintragen]
+ging_nicht = "No se pudo fijar la altura: {fehler}"
+hoehe_liess_nicht_speichern = "No se pudo guardar la altura: {fehler}"
+hoehe = "Altura de «{name}»"
+
+[entfernen]
+entfernt_rueckgaengig_strg_z = "Quitado. Se deshace con Ctrl+Z."
+
+[mulde_anlegen]
+griffmulde_gesetzt = "Muesca colocada en «{name}»."
+freie_griffmulde_gesetzt = "Muesca suelta colocada."
+
+[mulde_ausrichten]
+winkel_griffmulde = "Ángulo de la muesca"
+laenge_griffmulde = "Longitud de la muesca"
+
+[mulde_setzen]
+breite_griffmulde = "Ancho de la muesca"
+tiefe_griffmulde = "Profundidad de la muesca"
+rundung_griffmulde = "Redondeo de la muesca"
+
+[mulde_entfernen]
+griffmulde_entfernt_rueckgaengig_strg = "Muesca quitada. Se deshace con Ctrl+Z."
+
+[form_anlegen]
+form = "Forma"
+gesetzt = "Colocado: {form_name}."
+form_gesetzt = "Forma colocada."
+
+[form_griff]
+form_verschieben = "Mover forma"
+groesse_form = "Tamaño de la forma"
+form_drehen = "Girar forma"
+form = "Forma"
+
+[form_setzen]
+frei_liegende_formen_wirken = "Las formas sueltas solo restan."
+breite_form = "Ancho de la forma"
+laenge_form = "Longitud de la forma"
+eckenradius = "Radio de esquina"
+seiten_gleich = "Lados iguales"
+drehung_form = "Rotación de la forma"
+wirkung_form = "Efecto de la forma"
+tiefe_form = "Profundidad de la forma"
+
+[form_hoehe_setzen]
+frei_liegende_formen_wirken = "Las formas sueltas solo restan."
+
+[form_entfernen]
+form_entfernt_rueckgaengig_strg = "Forma quitada. Se deshace con Ctrl+Z."
+
+[raster_anlegen]
+bibliothek_nicht_geladen = "La biblioteca no está cargada."
+raster_nicht_angelegt = "Cuadrícula no creada: {fehler}"
+raster_angelegt_schritt_strg = "Cuadrícula creada: {raster_text}. Un solo paso; Ctrl+Z la deshace entera."
+
+[linie_anlegen]
+schnittlinie_liegt_keinem_werkzeug = "La línea de corte no está sobre ninguna herramienta."
+schnittlinie_gesetzt_klick_teil = "Línea de corte colocada en «{name}». Un clic en una parte del hueco la elige como zona."
+schnittlinie_durchquert_tasche_nicht = "La línea de corte en «{name}» no atraviesa el hueco. Sin efecto."
+
+[linie_setzen]
+schnittlinie_haengt_jetzt = "La línea de corte ahora está unida a «{name}»."
+
+[linie_entfernen]
+schnittlinie_entfernt_rueckgaengig_strg = "Línea de corte quitada. Se deshace con Ctrl+Z."
+
+[teil_waehlen]
+zone_gewaehlt_stufe_0 = "Zona en «{name}» elegida, escalón 0. Fija el escalón a la derecha, en «Zona»."
+
+[zone_setzen]
+wirkung_zone = "Efecto de la zona"
+stufe_zone = "Escalón de la zona"
+
+[text_anlegen]
+gesetzt_ebene = "Colocado: {beschriftung_name}, nivel {ebene_text}."
+text_gesetzt = "Texto colocado."
+
+[code_anlegen]
+code_nicht_gesetzt = "Código no colocado."
+gesetzt = "Colocado: {beschriftung_name}, {status}."
+
+[text_griff]
+code = "Código"
+text = "Texto"
+verschieben = "Mover {wer}"
+groesse_codes = "Tamaño del código"
+groesse_texts = "Tamaño del texto"
+drehen = "Girar {wer}"
+
+[text_setzen]
+text_aendern = "Cambiar texto"
+groesse_texts = "Tamaño del texto"
+text_drehen = "Girar texto"
+schrift_texts = "Fuente del texto"
+inhalt_codes = "Contenido del código"
+groesse_codes = "Tamaño del código"
+groesse_codes_automatisch = "Tamaño del código automático"
+code_drehen = "Girar código"
+
+[text_entfernen]
+code = "Código"
+text = "Texto"
+entfernt_rueckgaengig_strg_z = "Quitado: {wer}. Se deshace con Ctrl+Z."
+
+[zone_entfernen]
+zone_entfernt_rueckgaengig_strg = "Zona quitada. Se deshace con Ctrl+Z."
+
+[verwerfen_ok]
+einsatz_nicht_gespeichert = "Inserto sin guardar"
+ungespeicherte_aenderungen_verwerfen = "«{name}» tiene cambios sin guardar. ¿Descartarlos?"
+
+[schliessen_antwort]
+einsatz_nicht_gespeichert = "Inserto sin guardar"
+ungespeicherte_aenderungen_speichern = "«{name}» tiene cambios sin guardar. ¿Guardarlos?"
+
+[schliessen_ausfuehren]
+speichern_fehlgeschlagen = "Error al guardar"
+einsatz_wurde_nicht_gespeichert = "El inserto no se guardó: {fehler}"
+speichern_unvollstaendig = "Guardado incompleto"
+gespeichert = "Guardado: {pfad}\n"
+
+[schliessen_dialog]
+speichern = "Guardar"
+verwerfen = "Descartar"
+abbrechen = "Cancelar"
+
+[neu]
+neuer_einsatz = "Inserto nuevo."
+
+[neu_aus_werkzeugen]
+bibliothek_nicht_geladen = "La biblioteca no está cargada."
+keines_werkzeuge_bibliothek = "Ninguna de las herramientas está en la biblioteca."
+hoehe_fehlt_taschentiefe_mm = " Falta la altura en {namen}: se asume una profundidad de hueco de {tiefe_ohne_hoehe} mm."
+neu = { one = "Inserto nuevo desde la captura con {n} herramienta: {namen}. Aún sin guardar (Ctrl+S).", other = "Inserto nuevo desde la captura con {n} herramientas: {namen}. Aún sin guardar (Ctrl+S)." }
+
+[speichern]
+nicht_gespeichert = "No guardado: {fehler}"
+speichern_fehlgeschlagen = "Error al guardar: {fehler}"
+gespeichert = "Guardado: {pfad}"
+ohne_vorschaubild = "Sin miniatura: {fehler}"
+ohne_vorschaubild_anhang = " (sin miniatura: {fehler})"
+ohne_step = "Sin STEP: {fehler}"
+ohne_step_anhang = " (sin STEP: {fehler})"
+
+[kopie_exportieren]
+kopie_ordner_einsaetze_haette = "Una copia en la carpeta Einsätze tendría el mismo identificador. Elige una ubicación fuera de ella."
+exportieren_fehlgeschlagen = "Error al exportar: {fehler}"
+kopie_geschrieben = "Copia escrita: {ziel}"
+
+[oeffnen_oder_importieren]
+geoeffnet = "Abierto"
+importieren_fehlgeschlagen = "Error al importar: {fehler}"
+importiert = "Importado como {name}"
+hinweis = " ({hinweis})"
+
+[stand_uebernehmen]
+neuer_stand_bibliothek_uebernommen = "Versión nueva de la biblioteca aplicada: {namen}. Se deshace con Ctrl+Z."
+
+[stand_pruefen]
+alter_stand_behalten_einsatz = "Versión anterior mantenida. El inserto calcula con las herramientas tal como las tomó."
+neuer_stand_bibliothek_uebernommen = "Versión nueva de la biblioteca aplicada: {namen}. Se deshace con Ctrl+Z."
+
+[exportieren]
+bibliothek_nicht_geladen = "La biblioteca no está cargada."
+einsatz_exportieren = "Exportar inserto"
+einsatz_datei_im_ordner = "El archivo del inserto no puede estar en la carpeta Einsätze: allí la copia tendría el mismo identificador. Elige otra carpeta o desmarca el archivo del inserto."
+
+[befunde_ok]
+einsatz_exportieren = "Exportar inserto"
+nicht_exportiert = "No exportado."
+frage = "La comprobación indica:\n\n{befunde}\n\n¿Exportar de todos modos?"
+
+[export_schreiben]
+pdf_nicht_geschrieben = "PDF no escrito: {fehler}."
+einsatz_datei_kopie_gehoert = "El archivo del inserto es una copia; no forma parte de los insertos de la carpeta principal."
+einsatz_datei_nicht_geschrieben = "Archivo del inserto no escrito: {fehler}."
+export_fehlgeschlagen = "Error en la exportación: {fehler}"
+einsatz_exportiert = "Inserto exportado: {dateien}"
+nichts_exportiert = "No se exportó nada."
+ueberstand = ". Voladizo {ueberstand_text}"
+einsatz = "Inserto {breite} × {tiefe} × {hoehe} ({gesamthoehe} mm de alto), {taschen}: {dateien}"
+zweifarbig = ". 3MF bicolor: piezas «{grund}» y «{farbe}»"
+# Einlagen und Labels als zweite STEP (Block 131)
+einlagen_step_fehler = "STEP de las incrustaciones no escrito: {fehler}."
+einlagen_step_fehlt = "Las incrustaciones y etiquetas aún no existen como STEP."
+einlagen_step_uebersprungen = "STEP de las incrustaciones omitido."
+# Einlagen und Labels (Block 131); der Bin ist trotzdem geschrieben
+einlagen_fehler = "Incrustaciones y etiquetas no escritas: {fehler}."
+
+[step_exportieren]
+step_uebersprungen_exakte_modell = "STEP omitido: el modelo exacto aún no estaba listo."
+step_nicht_geschrieben = "STEP no escrito: {fehler}."
+
+[drucken]
+bibliothek_nicht_geladen = "La biblioteca no está cargada."
+drucken_geht_hauptfenster = "Solo se puede imprimir desde la ventana principal."
+
+[pdf_exportieren]
+bibliothek_nicht_geladen = "La biblioteca no está cargada."
+pdf_nicht_geschrieben = "PDF no escrito: {fehler}"
+
+[hoehe_dialog]
+hoehe_werkzeugs = "Altura de la herramienta"
+hoch_dicksten_stelle_mm = "¿Qué altura tiene «{name}» en su punto más grueso (mm, con el calibre)?\nEl valor se guarda en la biblioteca. Cancelar: 15 mm de profundidad de hueco."
+
+[name_dialog]
+einsatz_speichern = "Guardar inserto"
+name_einsatzes = "Nombre del inserto:"
+
+[import_dialog]
+einsatz_importieren = "Importar inserto"
+einsatz_json = "Inserto (*.json)"
+
+[oeffnen_dialog]
+einsatz_oeffnen = "Abrir inserto"
+einsatz_json = "Inserto (*.json)"
+
+[meldung]
+schritt = "{wort}: {name}."
+
+# Reiter „Auswahl · …“ im Inspektor und Chips; kurz halten
+[auswahl]
+hinweis = "Nada elegido. Un clic en una herramienta, muesca, forma, zona, línea de corte, texto, código, separador o el borde de una abertura muestra aquí sus propiedades."
+nichts = "nada elegido"
+werkzeug = "Herramienta"
+oeffnung = "Abertura"
+mulde = "Muesca"
+form = "Forma"
+zone = "Zona"
+linie = "Línea"
+text = "Texto"
+code = "Código"
+wand = "Separador"
+fach = "Compartimento"
+zapfen = "Espiga"
+
+# Wand-Werkzeuge (Bin mit Fächern)
+[wand]
+senkrecht = "Separador vertical"
+waagrecht = "Separador horizontal"
+senkrecht_tipp = "Colocar un separador vertical en el compartimento (de delante atrás)"
+waagrecht_tipp = "Colocar un separador horizontal en el compartimento (de izquierda a derecha)"
+tooltip = "Separador: clic lo elige, arrastrar lo mueve; arrastrar desde el borde interior dibuja uno nuevo"
+etikett_schritte = "{text} · {schritte}"
+in_fach_klicken = "{wand}: haz clic en un compartimento (Alt: libre); después la herramienta queda deseleccionada."
+zu_schmal_senkrecht = "Sin separador vertical: el compartimento es demasiado estrecho; debe tener al menos {mm} mm de ancho."
+zu_schmal_waagrecht = "Sin separador horizontal: el compartimento es demasiado estrecho; debe tener al menos {mm} mm de fondo."
+
+# Namen der Schritte, wenn ein Feld des Einsatzes geändert wird
+[feld]
+name = "Nombre"
+breite = "Ancho"
+tiefe = "Fondo"
+hoehe = "Altura"
+lippe = "Labio"
+boden = "Fondo"
+taschentiefe = "Profundidad del hueco"
+offset = "Offset"
+fase = "Chaflán"
+steg = "Pared"
+groesse_automatisch = "Tamaño automático"
+magnete = "Orificios para imán"
+schrauben = "Orificios para tornillo"
+magnet_durchmesser = "Orificio imán Ø"
+magnet_tiefe = "Profundidad orificio imán"
+schraube_durchmesser = "Orificio tornillo Ø"
+schraube_tiefe = "Profundidad orificio tornillo"
+muster = "Patrón de orificios"
+schrift = "Acabado del texto"
+schrift_tiefe = "Profundidad del texto"
+schrift_hoehe = "Altura del texto"
+schrift_farbig = "Texto en segundo color"
+boden_sparen = "Aligerar fondo"
+label_separat = "Etiqueta aparte"
+
+# Richtung einer Wand oder eines Stücks einer Schnittlinie; klein, mitten im Satz
+[richtung]
+waagrecht = "horizontal"
+senkrecht = "vertical"
+
+[linie]
+stueck = "{richtung} · {laenge} mm"
+ausrichtung = "Orientación: {teile}"
+
+[mulde]
+rund = "redonda"
+
+# Mehrzahl (one/other), {n} ist die Anzahl
+[anzahl]
+faecher = { one = "{n} compartimento", other = "{n} compartimentos" }
+oeffnungen = { one = "{n} abertura", other = "{n} aberturas" }
+werkzeuge = { one = "{n} herramienta", other = "{n} herramientas" }
+taschen = { one = "{n} hueco", other = "{n} huecos" }
+formen = { one = "{n} forma", other = "{n} formas" }
+schnittlinien = { one = "{n} línea de corte", other = "{n} líneas de corte" }
+zonen = { one = "{n} zona", other = "{n} zonas" }
+texte = { one = "{n} texto", other = "{n} textos" }
+codes = { one = "{n} código", other = "{n} códigos" }
+
+[einsaetze_pruefen]
+hinweise = "Insertos: {hinweise}"
+
+[szene]
+ueberstand = "Voladizo: {werte}"
+
+# Kurzfassung rechts im Kopf einer Gruppe des Inspektors; sehr knapp
+[kurz]
+an = "sí"
+aus = "no"
+loecher = "Imanes {magnete} · Tornillos {schrauben}"
+fotos = "Fotos {deckkraft} %"
+fotos_aus = "Sin fotos"
+
+[befunde]
+hoehe = "Altura {hoehe}"
+hoehe_automatisch = "Altura {hoehe} (automática)"
+masse = "Bin {breite} × {tiefe}, {b} × {t} mm, {hoehe}, {gesamthoehe} mm de alto · {inhalt}"
+ladefehler = { one = "{n} archivo de la biblioteca omitido al cargar", other = "{n} archivos de la biblioteca omitidos al cargar" }
+nicht_gespeichert = "sin guardar"
+datei = "{name} · {datei}"
+datei_geaendert = "{name} · {datei} · modificado"
+
+[wand_status]
+# Statuszeile zur gewählten Trennwand; {richtung}: senkrecht oder waagrecht, {etikett}: lichte Weiten beiderseits
+meldung = "Separador {richtung}: {etikett}. Arrastrar mueve (Alt: libre), Mayús+arrastrar: nuevo separador, Supr lo quita, doble clic: posición."
+# mehrere fluchtende Stücke gewählt ({n} ist mindestens 2)
+fluchtend = { one = "Separador {richtung}, {n} tramo alineado (Ctrl+clic: uno): {etikett}. Arrastrar (Alt: libre), Mayús: nuevo, Supr, doble clic: posición.", other = "Separador {richtung}, {n} tramos alineados (Ctrl+clic: uno): {etikett}. Arrastrar (Alt: libre), Mayús: nuevo, Supr, doble clic: posición." }
+# ein Stück einer Wand aus {teile} Stücken gewählt
+einzeln = "Separador {richtung}, tramo de {teile} (clic sin Ctrl: todos): {etikett}. Arrastrar (Alt: libre), Mayús+arrastrar: nuevo, Supr."
+
+[oeffnen]
+geoeffnet = "{wie}: {datei}, {werkzeuge}."
+fehlen = " Faltan en la biblioteca: {namen}."
+geloescht = " Borradas, con versión anterior: {namen}."
+
+[pdf]
+hochkant = "vertical"
+quer = "horizontal"
+# {lage}: hochkant oder quer
+seiten = { one = "{n} página A4 {lage}", other = "{n} páginas A4 {lage}" }
+# bei mehr als einer Seite; {seiten}: Text von seiten
+mehrere_seiten = "{seiten} ({reihen} × {spalten}, pegar por las marcas de registro)"
+geschrieben = "PDF 1:1 escrito: {datei}, {aufteilung}. Imprime al 100 % y mide las reglas (100 mm)."
+
+[ausrichten]
+schon = "Las herramientas ya están así."
+
+[rastung]
+raster = "Cuadrícula"
+raster_tipp = "Los elementos se ajustan a la cuadrícula por su centro"
+groesse = "Tamaño de cuadrícula"
+groesse_tipp = "Tamaño de cuadrícula; 42/n divide la unidad Gridfinity de 42 mm en n partes"
+mm = "{wert} mm"
+fluchten = "Guías de alineación"
+fluchten_tipp = "Bordes y centros se ajustan a bordes y centros de otros elementos"
+mittellinien = "Líneas centrales"
+mittellinien_tipp = "El centro se ajusta a las líneas centrales del bin"
+abstaende = "Espaciado igual"
+abstaende_tipp = "La distancia al vecino se ajusta a la de otro par"
+abstand = "{wert} mm"
+gesperrt_automatik = "Bloqueado con «Tamaño automático»: el bin crece y la cuadrícula no tendría apoyo"
+
+# Farbiger Boden in drei Stufen (Block 131, S99): Zeile in der Gruppe „Taschen“ und im Standard-Bin-Dialog
+[farbboden]
+titel = "Fondo de color"   # Beschriftung der Zeile
+zugang = "Fondo de color de los huecos"
+aus = "no"
+zweifarbig = "integrado"   # zweite Farbe im Bin, braucht zwei Düsen
+einlage = "como incrustación"      # eigenes Teil zum Einlegen, auf jedem Drucker
+dicke = "Capa de color"   # Beschriftung vor dem Feld der Dicke
+spiel = "Holgura"
+spiel_zugang = "Holgura de la incrustación por lado"
+# Grund der Sperre am Knopf „Zapfen automatisch“ (höchstens 90 Zeichen)
+nur_einlage_tipp = "Solo con Fondo de color «como incrustación»"
+# Grund der Sperre am Feld „Spiel“ (höchstens 90 Zeichen)
+spiel_sperre_tipp = "Solo con «como incrustación» o «Etiqueta aparte»"
+
+# Zapfen (Block 131, S100): Seite „Auswahl · Zapfen“ und Meldungen in der Statuszeile
+[zapfen]
+titel = "Espiga {nummer}"
+info = "Ø 2 mm, 1 mm de alto; orificio en el bin Ø {bohrung} mm"
+entfernen = "Quitar espiga"
+entfernen_tipp = "Quitar la espiga elegida (Supr)"
+ausserhalb = "No se colocó ninguna espiga: el orificio debe quedar del todo en un área de color dentro del labio de apilado."
+# Block 135: Klick im Zapfenmodus an eine Stelle, an der der Zapfen nicht wirken würde (Statuszeile)
+kein_schrift = "No se colocó ninguna espiga: no sujeta en texto recortado o hundido ni bajo una etiqueta."
+kein_loch = "No se colocó ninguna espiga: el orificio chocaría con un orificio para imán o tornillo."
+kein_sparboden = "No se colocó ninguna espiga: el orificio chocaría con el fondo ahorrador."
+kein_boden = "No se colocó ninguna espiga: bajo el orificio quedaría muy poco fondo."
+kein_scoop = "No se ha colocado ninguna espiga: sobre la rampa de un scoop no hay incrustación."
+gesetzt = "Espiga {nummer} colocada."
+entfernt = "Espiga quitada. Deshacer con Ctrl+Z."
+keine_stelle = "No se encontró sitio para espigas: las incrustaciones son demasiado pequeñas o hay orificios en medio."
+automatisch = "{n} espigas colocadas, como máximo dos por incrustación."
+fehler = "No se pudieron colocar las espigas automáticas: {fehler}"
+tooltip = "Espiga {nummer}, Ø 2 mm"
+# kurz am Zapfen in der Draufsicht, der ganze Befund steht auf der Seite des Zapfens
+tooltip_entfaellt = "Espiga {nummer} omitida, haz clic para ver el motivo"
+tooltip_rand = "Espiga {nummer} muy cerca del borde de la incrustación"
+automatisch_schon = "Las espigas ya están en esas posiciones."
+
+[scoop]
+scoop = "Scoop"
+aus = "Sin scoop"
+kein = "ninguno"
+aus_tipp = "Desactivar el scoop de este compartimento"
+wand_vorne = "Scoop delante"
+wand_hinten = "Scoop detrás"
+wand_links = "Scoop izquierda"
+wand_rechts = "Scoop derecha"
+wand_tipp = "Rampa en esta pared del compartimento por la que salen las piezas pequeñas"
+radius = "Radio"
+radius_menue = "Radio …"
+radius_tipp = "Radio de la rampa, 10 mm por defecto; máx. altura y mitad del ancho del compartimento"
+radius_titel = "Radio del scoop"
+radius_frage = "Radio en mm ({von} a {bis}; el compartimento puede limitarlo más):"
+erst_fach = "Primero haz clic en un compartimento."
+erst_scoop = "El compartimento no tiene scoop."
+gesetzt = "Scoop {wand}, radio {radius} mm."
+entfernt = "Scoop eliminado. Deshacer con Ctrl+Z."
+weg_mit_wand = { one = " Con ello se elimina {n} scoop.", other = " Con ello se eliminan {n} scoops." }

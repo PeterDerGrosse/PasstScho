@@ -1,0 +1,138 @@
+# Drucken und Druckauftrag: Dialog „Drucken …“ (gui_drucken.py), Stückliste und Druckauftrag (gui_druckauftrag.py),
+# Hinweise und Meldungen beim Drucken (drucken.py, ohne Qt). Quelle Deutsch.
+
+# Hinweise zum Drucker (drucken.py)
+[hinweis]
+einfarbig_boden = "{drucker} druckt einfarbig: ohne Farbschicht im Taschenboden."
+einfarbig_schrift = "{drucker} druckt einfarbig: gefüllte Schrift wird vertieft gedruckt."
+# Wo der Farbwechsel liegt, eingesetzt als {wo} in farbwechsel_m600 und farbwechsel_bambu
+wo_oberkante = "auf Höhe der Oberkante"
+wo_hoehe = "bei {hoehe} mm (erste Schicht über der Oberkante)"
+farbwechsel_m600 = "Farbwechsel M600 {wo}."
+farbwechsel_bambu = "In Bambu Studio den Filamentwechsel {wo} von Hand setzen."
+keine_schrift_oben = "Keine erhabene Schrift auf der Oberfläche: ohne Farbwechsel."
+lippe_zweite_farbe = "Ab dem Farbwechsel druckt auch die Stapellippe in der zweiten Farbe."
+schrift_grundfarbe = "Erhabene Schrift in Taschen oder auf Formen bleibt in der Grundfarbe."
+# {hoehen}: „21,2, 25,4“ (mm)
+hoehen_verschieden = "Die Einsätze brauchen den Farbwechsel auf verschiedenen Höhen ({hoehen} mm); ohne Farbwechsel geschrieben. Einzeln drucken, dann bekommt jeder seinen Wechsel."
+# {objekte}: Namen der Objekte mit „, “
+ab_hoehe = "Ab {hoehe} mm druckt alles in der zweiten Farbe, auch {objekte}."
+# Farbwechsel im Dialog: „„Name“: <Hinweis>“
+farbwechsel_teil = "„{name}“: {hinweis}"
+# Bambu Studio (S94), Meldung nach Export, Drucken und Druckauftrag. Bambu Studio legt die Objekte in die Plattenmitte
+# und den Reinigungsturm an seine Standardlage. turm_verschieben: Dort überdecken sie sich, daneben wäre aber Platz.
+# „Taste A“ ist das Kürzel für „Anordnen“ in Bambu Studio. *_teile: dasselbe für mehrere Objekte einer Datei.
+turm_verschieben = "Der Bin liegt in Bambu Studio auf dem Platz des Reinigungsturms. Dort Bin oder Turm verschieben oder neu anordnen (Taste A)."
+turm_verschieben_teile = "Die Teile liegen in Bambu Studio auf dem Platz des Reinigungsturms. Dort Teile oder Turm verschieben oder neu anordnen (Taste A)."
+# turm_kein_platz: Bin und Turm passen in keiner Lage nebeneinander auf die Platte
+turm_kein_platz = "Neben dem Bin ist kein Platz für den Reinigungsturm. In Bambu Studio den Turm schmaler stellen oder den Bin teilen."
+turm_kein_platz_teile = "Neben den Teilen ist kein Platz für den Reinigungsturm. In Bambu Studio den Turm schmaler stellen oder die Teile auf mehrere Platten verteilen."
+
+# Druckbett (drucken.py)
+[bett]
+# {drucker}: Name mit Druckbett, aus bett.drucker
+drucker = "{name} ({breite} × {tiefe} mm)"
+teilen_links = "an der Rasterlinie nach {k} von {n} Einheiten von links teilen ({k} + {rest})"
+teilen_vorne = "an der Rasterlinie nach {k} von {n} Einheiten von vorne teilen ({k} + {rest})"
+passt_nicht = "„{name}“ ({breite} × {tiefe} mm) passt nicht aufs Druckbett {drucker}."
+# {vorschlag}: teilen_links oder teilen_vorne
+vorschlag = " Vorschlag: im Slicer {vorschlag}, dort liegt keine Tasche."
+kein_vorschlag = " Keine Rasterlinie ohne Tasche, nach der beide Teile aufs Bett passen; im Slicer von Hand teilen."
+trotzdem = " Die Datei wird trotzdem geschrieben."
+# K1, K2 …: Nummern der Kacheln
+kachel_passt_nicht = "Kachel {kachel} passt nicht aufs Druckbett {drucker}."
+kacheln_passen_nicht = "Kacheln {kacheln} passen nicht aufs Druckbett {drucker}."
+
+# Schnelldruck (drucken.py)
+[schnelldruck]
+keine_kachel_hier = "An dieser Stelle liegt keine Kachel der Grundplatte."
+keine_grundplatte = "Die Schublade hat keine Grundplatte."
+gedruckt_wird = "gedruckt wird K{nummer}"
+alle = "alle werden gedruckt"
+# {welche}: gedruckt_wird oder alle
+geschnitten = { one = "Grundplatte für {drucker} geschnitten: {n} Kachel, {welche}.", other = "Grundplatte für {drucker} geschnitten: {n} Kacheln, {welche}." }
+# Name eines Objekts in der 3MF (im Slicer sichtbar); {einheiten}: „2 × 3“ (wird im ganzen Namen zu „2x3“)
+objekt_kachel = "{name} Kachel K{nummer} {einheiten}"
+# Name aus mehreren Teilen: „Ratsche und 2 weitere“ (auch im Dateinamen)
+und_weitere = { one = "{name} und {n} weiteres", other = "{name} und {n} weitere" }
+nichts = "Nichts zu drucken."
+
+# Slicer (drucken.py)
+[slicer]
+fehlt = "{slicer} für „{drucker}“ nicht gefunden{wo}. Den Pfad unter Optionen › Drucker eintragen (Zahnrad oben rechts)."
+startet_nicht = "{slicer} ließ sich nicht starten: {fehler}"
+ordner_fehler = "Ordner ließ sich nicht öffnen: {fehler}"
+geoeffnet = "Geöffnet in {slicer}."
+
+# Einlagen und Labels in eigener Datei <name>_einlagen.<format> (drucken.py, S102, Block 131)
+[einlagen]
+# {teile}: teile; {dateien}: Dateinamen mit „, “
+geschrieben = "Einlagen und Labels ({teile}) in eigener Datei: {dateien}"
+teile = { one = "{n} Teil", other = "{n} Teile" }
+# einfarbiger Drucker; {hinweis}: druckauftrag.hinweis.farbwechsel_m600 bzw. farbwechsel_bambu
+labels_farbwechsel = "Labels: {hinweis}"
+# einfarbiger Drucker, Einlagen und Labels in einer Datei: ein Farbwechsel gilt für die ganze Platte
+einfarbig_gemischt = "Die Einlagen drucken vor dem Farbwechsel, also in der Farbe der Label-Platten. Für Einlagen in der Schriftfarbe Einlagen und Labels getrennt drucken."
+# zweifarbiger Drucker mit PrusaSlicer: das Filament je Teil steht nur für Bambu Studio in der Datei
+prusa_extruder = "In PrusaSlicer die Einlagen und die Schrift der Labels dem zweiten Extruder zuweisen."
+# Block 135: zweifarbige Einlage (Schrift in der Grundfarbe, Einlage in der zweiten)
+prusa_extruder_schrift = "In PrusaSlicer die Einlagen und die Schrift der Labels dem zweiten Extruder zuweisen, die Schrift in den Einlagen dem ersten."
+prusa_extruder_schrift_ohne_label = "In PrusaSlicer die Einlagen dem zweiten Extruder zuweisen, die Schrift in den Einlagen dem ersten."
+prusa_extruder_ohne_label = "In PrusaSlicer die Einlagen dem zweiten Extruder zuweisen."
+zweifarbig_einfarbig = "Die Einlage ist zweifarbig und braucht einen mehrfarbigen Drucker, {drucker} druckt einfarbig. Die Einlagen-Datei auf einem mehrfarbigen Drucker drucken oder „vertieft“ wählen."
+# {breite}, {tiefe}: Rahmen aller Teile in mm; {drucker}: druckauftrag.bett.drucker
+zu_gross = "Einlagen und Labels belegen {breite} × {tiefe} mm und passen nicht auf {drucker}. Im Slicer auf mehrere Platten verteilen."
+# {name}: Einsatz oder Datei; der Bin ist trotzdem geschrieben
+fehler = "{name}: Einlagen und Labels nicht geschrieben: {fehler}"
+
+# Dialog „Drucken“ (gui_drucken.py)
+[dialog]
+titel = "Drucken"
+eins = "„{name}“ als 3MF schreiben und im Slicer öffnen"
+mehrere = { one = "{n} Teil als 3MF schreiben und im Slicer öffnen", other = "{n} Teile in eine 3MF mit getrennten Objekten schreiben und im Slicer öffnen" }
+drucker_zugang = "Drucker"
+hinweise_zugang = "Hinweise zum Druck"
+ablage = "Ablage: {pfad}"
+# Knöpfe
+drucken = "Drucken"
+abbrechen = "Abbrechen"
+
+# Meldungen in der Statuszeile (gui_drucken.py)
+[meldung]
+nichts_gewaehlt = "Nichts zum Drucken gewählt."
+nicht_gedruckt = "Nicht gedruckt: {fehler}"
+objekte = { one = "{n} Objekt", other = "{n} Objekte" }
+geschrieben = "{datei} geschrieben ({objekte}, {drucker})."
+
+# Stückliste und Druckauftrag (gui_druckauftrag.py)
+[stueckliste]
+titel = "Stückliste {titel}"
+zugang = "Stückliste"
+# Knopf
+auftrag = "Druckauftrag erstellen …"
+auftrag_tipp = "Kacheln, Einsätze und Stückliste in einen Ordner schreiben (S54)"
+schliessen = "Schließen"
+
+[auftrag]
+titel = "Druckauftrag erstellen"
+drucker_frage = "Drucker (Druckbett der Kacheln, Farben der Einsätze):"
+format_frage = "Format der Kacheln und Einsätze (3MF: zweifarbige Einsätze mit zwei Körpern):"
+ordner_titel = "Ordner für den Druckauftrag"
+gerechnet = "Druckauftrag wird gerechnet …"
+abbrechen = "Abbrechen"
+# {was}: Teil aus der Stückliste („Werkstatt-S1-2: Kachel 1 von 4“)
+schritt = "{was} ({i} von {n}) …"
+stueckliste = "Stückliste wird geschrieben …"
+fehlgeschlagen = "Druckauftrag fehlgeschlagen: {fehler}"
+
+[ergebnis]
+titel = "Druckauftrag geschrieben"
+dateien_zugang = "Dateien des Druckauftrags"
+# Knopf je Datei
+slicer = "Im Slicer öffnen"
+slicer_tipp = "{datei} in {slicer} öffnen ({drucker})"
+ordner = "Ordner öffnen"
+ordner_tipp = "{ordner} im Explorer öffnen"
+schliessen = "Schließen"
+kein_drucker = "Kein Drucker gewählt."
+ordner_geoeffnet = "{ordner} geöffnet."

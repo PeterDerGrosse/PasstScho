@@ -1,0 +1,268 @@
+# 中文. Vorlage: ../de/hilfekarten.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Je Karte: titel (14 px, fett), satz (13 px, bricht auf 272 px Breite um) und die Bildtexte der Grafik.
+# Bildtexte (bild…) stehen in der Grafik 280 × 150 px, 11 px, mittig, höchstens 272 px breit (test_sprache.py).
+# bild_name ist ein Beispiel-Werkzeugname in 18 px halbfett.
+
+[magnete]
+titel = "磁铁孔"
+satz = "在收纳盒底座上生成用于放置磁铁的圆形凹槽。直径和深度在旁边设置。"
+bild = "底面仰视，两个单元"
+
+[schrauben]
+titel = "螺丝孔"
+satz = "底座上的细孔，用于把收纳盒拧紧固定。螺丝孔位于磁铁孔中心，两者可同时使用。直径和深度在旁边设置。"
+bild = "底面仰视：螺丝孔位于磁铁孔中心"
+
+[lochmuster]
+titel = "孔位布局"
+satz = "每个单元四个孔，或仅在整个收纳盒的四角各一个。"
+bild_alle = "每单元四个"
+bild_ecken = "仅收纳盒四角"
+
+[ueberstand]
+titel = "外伸"
+satz = "收纳盒超出网格向外延伸，此处为向右。凹槽位置不变。四条边均可设置，0 表示无外伸；每条边下方的底面可单独选择。"
+bild = "虚线：网格 · 凹槽位置不变"
+
+[zweifarbig]
+titel = "彩色底面"
+satz = "凹槽底面加一层第二种颜色的薄层。“一体打印”用第二个喷嘴在收纳盒中打印，“作为嵌片”则打印成单独零件后放入，任何打印机都可以。底面中的文字进入嵌片。选“双色填充”时嵌片需要多色打印机，选“凹刻”则不需要。厚度在旁边设置。此设置对所有内衬生效。"
+bild = "凹槽剖面"
+bild_schicht = "颜色层"
+
+[lippe]
+titel = "堆叠唇边"
+satz = "上边缘的一圈唇边。上面的收纳盒卡在这里，不会滑动。"
+bild = "侧视图，两个收纳盒叠放"
+
+[boden]
+titel = "底厚"
+satz = "最深凹槽下方、底座上方的最小厚度。高度设为自动时，收纳盒会加高到满足此厚度；高度固定时，检查会报告过深的凹槽。“省料”会把无凹槽区域下方的底面内部挖空，节省材料。"
+bild = "凹槽剖面"
+
+[offset]
+titel = "偏移"
+satz = "凹槽四周比工具略大一圈，留出间隙，工具不会卡住。该值适用于所有工具，可按工具单独覆盖。"
+
+[fase]
+titel = "倒角"
+satz = "凹槽边缘被斜切，工具更容易放入和取出。可按开口单独修改：点击边缘即可。"
+bild = "凹槽边缘剖面"
+
+[steg]
+titel = "最小壁厚"
+satz = "两个凹槽之间以及凹槽到外壁的最小距离。凹槽靠得更近时，俯视图将该处标红；不会自动移动。"
+
+[griffmulde]
+titel = "指槽（G）"
+satz = "凹槽边缘的凹口，便于用手指取出工具。在俯视图中跨过边缘拖动；单击放置一个圆形指槽。Alt+单击指槽可选中其下方的工具。"
+
+[schnitt]
+titel = "分割线（L）"
+satz = "这条线把凹槽分开；右键或 Enter 结束绘制。单击其中一部分即可将其设为区域并调整高度，例如抬高作为手柄的支撑。"
+bild = "侧视图：区域较高"
+
+[kreis]
+titel = "圆形（K）"
+satz = "圆形凹槽，例如用于批头或圆棒料。从中心拖出；单击放置标准直径。"
+
+[rechteck]
+titel = "矩形（E）"
+satz = "方形凹槽。之后再设置尺寸、圆角半径和旋转。勾选“边长相等”即为正方形。"
+
+[langloch]
+titel = "长圆孔（O）"
+satz = "两端为圆弧的凹槽，适合钥匙、笔等细长物件。"
+
+[sechskant]
+titel = "六边形（H）"
+satz = "六边形凹槽，例如用于螺母或批头。"
+
+[anordnen]
+titel = "摆放"
+satz = "以节省空间的方式摆放工具，按 90° 步进旋转，从不镜像。选择“自动”时收纳盒尽可能小。Ctrl+Z 可撤销此建议。"
+bild = "按 90° 步进旋转，从不镜像"
+
+[text]
+titel = "文本（T）"
+satz = "单击放置文本。放在凹槽内或旁边时，文本显示工具名称并随工具移动。"
+bild = "旁边显示工具名称"
+bild_name = "钳子"
+
+[code]
+titel = "码（D）"
+satz = "在凹槽内或旁边单击，放置一个含该工具产品数据的 Data Matrix 码。"
+bild = "工具产品数据，Data Matrix 格式"
+
+[faecher]
+titel = "均分分格"
+satz = "将内部空间重新等分为若干分格，例如 3 × 2。这会替换所有隔板。"
+bild = "3 × 2 均分分格，替换所有隔板"
+
+[scoop]   # Seite „Fach“ im Reiter Auswahl und Rechtsklick ins Fach (Block 136)
+titel = "Scoop"
+satz = "分格侧壁处的圆弧坡道：抓取小零件时，它们沿坡道滑出。半径最大为分格高度和分格宽度的一半。"
+bild = "侧壁处的坡道，零件滑出"
+
+[lage]
+titel = "位置"
+satz = "工具中心的位置，单位 mm，从收纳盒中心算起。在俯视图中拖动或用方向键效果相同。"
+bild = "x 向右，y 向上，单位 mm"
+
+[drehung]
+titel = "旋转"
+satz = "绕中心旋转工具。R 逆时针旋转 90°，Shift+R 顺时针旋转。"
+bild = "逆时针，绕中心"
+
+[spiegeln]
+titel = "镜像"
+satz = "工具需要翻面放入凹槽时镜像（S）。"
+bild = "用于翻面放置的工具"
+
+[einsatz_standard]
+titel = "设为默认"
+satz = "新内衬以这些设置开始：唇边、孔、底厚、凹槽和文字。尺寸、高度、外伸和名称属于各个内衬。"
+bild = "新内衬沿用这些设置"
+
+[rast_raster]
+titel = "网格"
+satz = "拖动元素时，其中心跳到最近的网格点，原点为收纳盒中心。旁边的列表设置大小，42/4 将 42 mm 单元分为四份。“自动尺寸”时锁定。Alt：不吸附。"
+bild = "中心吸附到网格点"
+
+[rast_fluchten]
+titel = "对齐参考线"
+satz = "边缘和中心吸附到其他元素的边缘和中心，两个凹槽之间保持最小壁厚。虚线显示当前吸附的位置。Alt：不吸附。"
+bild = "边缘和中心对齐"
+
+[rast_mitte]
+titel = "中心线"
+satz = "拖动元素时，其中心吸附到收纳盒的中心线。“自动尺寸”时锁定。Alt：不吸附。"
+bild = "中心位于收纳盒中心线上"
+
+[rast_abstaende]
+titel = "等间距"
+satz = "元素与相邻元素的间距等于另一对的间距，或位于两个相邻元素正中时吸附。尺寸箭头显示数值。Alt：不吸附。"
+bild = "与相邻一对间距相同"
+
+# Block 131 (S99 bis S101)
+[spiel]
+titel = "间隙"
+satz = "嵌片四周比收纳盒中的嵌槽小这么多，放入时不必用力。铭牌和定位销孔也使用同样的间隙。"
+bild = "剖面：嵌片在嵌槽中"
+bild_spalt = "间隙"
+
+[zapfen]   # Werkzeug in der Zeichenleiste und Knopf „Zapfen automatisch“
+titel = "定位销（Z）"
+satz = "嵌片底部的小销，插入收纳盒中的销孔，防止嵌片移位。在彩色部分单击即可放置一个，带分格的收纳盒也可以。在无法固定的位置单击不会放置，状态栏会说明原因。“自动定位销”为每个嵌片放置两个。"
+bild = "剖面：定位销插入销孔"
+
+[label_separat]
+titel = "独立铭牌"
+satz = "文本和码做成独立铭牌，放入收纳盒中的浅凹槽。铭牌平放打印，文字凸起在上面。适用于该内衬的所有文本和码。"
+bild = "剖面：铭牌在凹槽中"
+
+[form_hoehe]   # Block 136: Feld „Höhe“ der Form, vertieft oder erhöhend
+titel = "形状高度"
+satz = "负值使形状下凹，正值使其凸起成底台，例如挂开口扳手的圆柱。在工具上从凹槽底面算起，在带分格的收纳盒中从分格底面算起。那里底台最高到隔板上沿，下凹处下方保留 0.8 mm 底厚。在实心收纳盒中自由放置的形状只能向下。"
+bild = "分格剖面"
+bild_sockel = "底台"
+bild_tiefe = "下凹"
+
+[eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
+titel = "自定义比例"
+satz = "沿已知尺寸（例如直尺）画一条线，并输入长度。线段越长，比例越准确。"
+bild = "沿直尺画线 · 输入长度"
+bild_laenge = "100 mm"
+
+# Block 135 (UI9): Erfassung, Werkzeugleiste (Karte rechts vom Knopf), Pinselgröße über dem Bild und die Zeilen der
+# Schritte Maßstab, Erkennung und Kontur im Seitenfeld. Bei Reglern sagt der Satz, in welche Richtung man dreht.
+[erfassung_zeiger]   # Knopf „Zeiger“ der Werkzeugleiste
+titel = "指针（V）"
+satz = "单击选中一个工具，滑块随后只对它生效。双击将其从导出中排除或重新加入。"
+bild = "单击选中 · 双击排除"
+
+[erfassung_pinsel]   # Knopf „Pinsel“ der Werkzeugleiste
+titel = "画笔（B）"
+satz = "缺了一块（例如因为反光）时，用鼠标左键把它以绿色涂成工具。鼠标右键擦除画笔笔迹。"
+bild = "补画缺少的部分"
+
+[erfassung_messen]   # Knopf „Messen“ der Werkzeugleiste
+titel = "测量（M）"
+satz = "在图片中拖出一条线段，旁边显示其长度（mm）以及 Δx 和 Δy。右键单击线段打开菜单，Esc 移除全部。"
+bild = "拖出线段 · 长度（mm）"
+bild_wert = "158.0 mm"
+
+[erfassung_feinschliff]   # Knopf „Kontur“ der Werkzeugleiste (Feinschliff)
+titel = "轮廓（F）"
+satz = "手动精修：单击工具，拖动完成轮廓上的点。之后即使调整滑块，轮廓也保持不变。"
+bild = "拖动点 · 轮廓随之变化"
+
+[erfassung_pinselgroesse]   # Regler „Pinselgröße“ über dem Bild (nur beim Pinsel)
+titel = "画笔大小"
+satz = "画笔和橡皮擦的半径。向左适合细小边缘，向右适合较大面积。"
+bild = "向右：笔画更宽"
+
+[erfassung_bezug]   # Auswahl „Bezug“ im Schritt Maßstab
+titel = "参照"
+satz = "比例从哪里来。A4 纸也能把倾斜的照片校正过来；使用校准方块和自定义比例时，照片必须从正上方垂直拍摄。"
+bild = "A4：倾斜的照片被校正"
+
+[erfassung_sollmass]   # Zeile „Quadrat Sollmaß“ mit „Neu wählen“
+titel = "方块标称尺寸"
+satz = "校准方块的实际边长，通常为 50 mm。识别选错了深色区域时，单击“重新选择”，再单击正确的方块。"
+bild = "方块边长"
+bild_mass = "50 mm"
+
+[erfassung_kontrolle]   # Schalter „Kalibrierquadrat als Kontrolle messen“ und Zeile „Kontrollmessung“
+titel = "校准方块作为检查"
+satz = "再测量一次校准方块，并在“检查测量”下显示与标称尺寸的偏差。偏差明显时，PasstScho 会发出警告。"
+bild = "带偏差的检查测量"
+bild_wert = "50.2 mm · +0.4 %"
+
+[erfassung_empfindlichkeit]   # Regler „Empfindlichkeit“ im Schritt Erkennung
+titel = "灵敏度"
+satz = "工具缺了一部分时向右调，较弱的边缘也会计入；阴影或纸张被算进来时向左调。PasstScho 会为每张图片自动设定初始值。"
+bild = "向右：较弱的边缘也计入"
+
+[erfassung_luecken]   # Regler „Lücken schließen“ in „Erweiterte Einstellungen“
+titel = "闭合缝隙"
+satz = "反光打断边缘时，那里会缺一块。向右调，滑块能桥接更宽的缝隙，但也会闭合工具上的窄小切口。"
+bild = "向右：边缘缝隙闭合"
+
+[erfassung_helligkeit]   # Schalter „Helligkeitsbereich als Werkzeug“, Zeile „Bereich“ mit Pipette und die Leiste
+titel = "亮度范围视为工具"
+satz = "亮度落在两个标记之间范围内的部分视为工具，例如镀铬件。拖动标记，或用“取色器”在图片中划过该处。"
+bild = "范围内的镀铬部分视为工具"
+
+[erfassung_innen]   # Schalter „Innenkonturen (Löcher) ausgeben“
+titel = "内轮廓（孔洞）"
+satz = "把工具上的孔也作为单独的轮廓输出，例如梅花扳手的环孔。内衬中的凹槽通常不需要。"
+bild = "孔作为单独的轮廓"
+
+[erfassung_uebertragen]   # Knopf „Einstellungen auf alle Objekte übertragen“
+titel = "应用到所有对象"
+satz = "之后所选工具的滑块对所有工具生效。其他工具的独立参数会被移除。"
+bild = "一个工具的参数用于全部"
+
+[erfassung_umriss]   # Regler „Umriss vereinfachen“ im Schritt Kontur
+titel = "简化外形"
+satz = "向右调，外形会填满这个宽度以内的缝隙和凹口，只会变大。调到最右时像橡皮筋一样包住工具，设为“关”时保持识别结果。"
+bild = "向右：缝隙闭合，直到橡皮筋"
+
+[erfassung_toleranz]   # Regler „Toleranz“ im Schritt Kontur
+titel = "公差"
+satz = "外形与测量边缘之间允许的最大偏差。向左更贴合边缘，需要更多点；向右更粗略，点更少。"
+bild = "向右：点更少"
+
+[erfassung_offset]   # Regler „Offset“ im Schritt Kontur
+titel = "偏移"
+satz = "向右调，向外四周留出更多间隙，用于导出 DXF 或 SVG。加入库时轮廓不含偏移；在内衬中每个凹槽有自己的偏移。"
+bild = "向右：四周间隙更大"
+
+[erfassung_darstellung]   # Umschalter „Darstellung“ mit „Polygon“ und „Geometrie“
+titel = "表示方式"
+satz = "“几何”用直线和圆弧拟合轮廓，圆弧部分保持圆滑。“多边形”在轮廓上铺一条带角点的折线。"
+bild_polygon = "多边形"
+bild_geometrie = "几何"

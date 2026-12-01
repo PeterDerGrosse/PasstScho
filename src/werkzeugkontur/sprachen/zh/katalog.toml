@@ -1,0 +1,69 @@
+# 中文. Vorlage: ../de/katalog.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Die Spalten der Katalog-CSV heißen in jeder Sprache Hersteller;Artikelnummer;Bezeichnung;Größe (Dateiformat).
+# Wo diese Namen in einem Text stehen, sind die Spalten der Datei gemeint: nicht übersetzen.
+
+# Meldungen beim Laden (katalog.py)
+[laden]
+nicht_lesbar = "无法读取产品目录 {datei}：{fehler}"
+# {spalten}: fehlende Spalten der Datei, mit Komma getrennt (bleiben deutsch)
+kopfzeile = "{datei} 的表头缺少列 {spalten}（应为：Hersteller;Artikelnummer;Bezeichnung;Größe）"
+# {zeile}: Zeilennummer der Datei, {felder}: fehlende Spalten wie oben
+feld_fehlt = "第 {zeile} 行：缺少 {felder}"
+doppelt = "第 {zeile} 行：{hersteller} {artikelnummer} 重复，以第一条为准"
+leer = "产品目录 {datei} 为空，缺少表头"
+
+# Fenster Werkzeugkatalog (gui_katalog.py)
+[tabelle]
+hersteller_zugang = "按制造商筛选"
+suche_platzhalter = "搜索：货号、品名、尺寸"
+alle_hersteller = "全部制造商"
+
+# Spaltenköpfe der Tabelle im Fenster
+[tabelle.spalte]
+hersteller = "制造商"
+artikelnummer = "货号"
+bezeichnung = "品名"
+groesse = "尺寸"
+katalog = "产品目录"
+
+[dialog]
+titel = "工具产品目录"
+# Überschrift (im Deutschen in Großbuchstaben)
+geladene = "已加载的产品目录"
+laden = "加载产品目录…"
+laden_tipp = "加载表头为 Hersteller;Artikelnummer;Bezeichnung;Größe 的 CSV"
+entfernen = "移除"
+entfernen_tipp = "从列表中移除产品目录；已有的关联保留"
+speichern = "另存为 CSV…"
+speichern_tipp = "保存自有工具的产品数据；已加载的产品目录不包含在内"
+verknuepfen = "关联到所选工具"
+verknuepfen_tipp = "填入制造商、货号、品名和尺寸（双击）"
+loesen = "解除关联"
+schliessen = "关闭"
+# Zeile der Katalogliste: „Würth   (120 Einträge)“
+katalog_zeile = { other = "{name}   （{n} 条）" }
+# Meldung eines Katalogs: „Würth, Zeile 4: Bezeichnung fehlt“
+meldung = "{katalog}，{meldung}"
+weitere = { other = "… 另有 {n} 条" }
+kein_werkzeug = "未选择工具：请在库中点击一个工具。"
+gewaehlt = "已选择：{name}（未关联）"
+gewaehlt_verknuepft = "已选择：{name}，已关联到 {hersteller} {artikelnummer}"
+
+# Dateidialoge (Filter: Klammern und ;; gehören zum Qt-Format, halbbreit lassen)
+[datei]
+laden_titel = "加载产品目录"
+speichern_titel = "保存产品目录"
+filter = "产品目录 (*.csv);;所有文件 (*)"
+filter_speichern = "产品目录 (*.csv)"
+# vorgeschlagener Dateiname beim Speichern (ohne Endung); wird nirgends über den Namen wieder gesucht
+eigene = "自有工具"
+
+[meldung]
+keine_bibliothek = "库未加载。"
+nicht_gespeichert = "产品目录未保存：{fehler}"
+# {datei}: Dateiname, {zeilen}: Text aus `zeilen`, {fehlend}: leer oder Text aus `fehlend`
+gespeichert = "产品目录已保存：{datei}，{zeilen}{fehlend}。"
+zeilen = { other = "{n} 行" }
+fehlend = { other = "；缺少制造商、货号或品名的 {n} 个工具未写入" }

@@ -1,0 +1,16 @@
+# English. Vorlage: ../de/drucker.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Printers (drucker.py, Options › Printers).
+
+# Printer list in the options, e.g. "Prusa MK3S · 250 × 210 mm · PrusaSlicer · single-color"
+listenzeile = "{name} · {breite} × {tiefe} mm · {slicer} · {farbe}"
+zweifarbig = "two-color"
+einfarbig = "single-color"
+
+# Names of the presets. Internally the German name is always stored (ID), this text is shown.
+# If the user names a printer, that name stays.
+[vorgabe]
+h2d_eine_duese = "Bambu Lab H2D, single nozzle"
+h2d_zwei_duesen = "Bambu Lab H2D, dual nozzle"
+eigener_drucker = "Custom printer"
+eigenes_druckbett = "Custom print bed"

@@ -1,0 +1,47 @@
+# Español. Vorlage: ../de/ueber.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Dialog „Über PasstScho“, Lizenzen der Bibliotheken und schwebende Hinweise (gui_ueber.py, Block 138).
+
+[dialog]
+titel = "Acerca de PasstScho"
+version = "Versión {version}"
+copyright = "© 2026 Peter Roth (PeterDerGrosse)"
+lizenz = "Software libre bajo la GNU General Public License, versión 3 o posterior (GPL-3.0-or-later)."
+lizenz_link = "Texto de la licencia GPLv3"
+github_link = "Código fuente y descargas en GitHub"
+kofi = "PasstScho es gratuito. Si te resulta útil, puedes apoyar su desarrollo en Ko-fi."
+kofi_zugang = "Apoyar en Ko-fi"
+kofi_tipp = "Abre ko-fi.com/U4Y02BCIKA en el navegador"
+suchen = "Buscar nueva versión ahora"
+suchen_tipp = "Pregunta a GitHub por la última versión publicada, sin datos sobre ti"
+sucht = "Buscando…"
+neu = "Ya está disponible PasstScho {version}."
+aktuell = "PasstScho está actualizado."
+nicht_erreichbar = "No se pudo conectar con GitHub. Vuelve a intentarlo más tarde."
+download = "Ir a la página de descarga"
+lizenzen = "Licencias de las bibliotecas…"
+lizenzen_tipp = "Nombre, versión y licencia de todas las bibliotecas y fuentes de PasstScho"
+schliessen = "Cerrar"
+
+[lizenzen]
+titel = "Licencias de las bibliotecas"
+einleitung = "PasstScho usa estas bibliotecas y fuentes libres. Los textos de las licencias están en la carpeta del programa, en «lizenzen»."
+name = "Nombre"
+version = "Versión"
+lizenz = "Licencia"
+link = "Enlace"
+unbekannt = "ver texto de la licencia"
+baustein = "{name} (en {paket})"
+schrift = "{name} (fuente)"
+link_tipp = "Doble clic abre la página en el navegador"
+
+# Schwebende Hinweise unten rechts im Hauptfenster (nicht modal)
+[hinweis]
+netz = "PasstScho consulta GitHub una vez al día por si hay una versión nueva. Solo se envía esta consulta, ningún dato sobre ti. Puedes desactivarlo en Opciones › General."
+netz_ok = "Entendido"
+netz_optionen = "Opciones…"
+neu = "Ya está disponible PasstScho {version}."
+download = "Ir a la página de descarga"
+schliessen = "Cerrar"
+spende = "¿Te gusta PasstScho? Con un café en Ko-fi apoyas su desarrollo."
+spende_aus = "No volver a mostrar"

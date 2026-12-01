@@ -1,0 +1,1256 @@
+# English. Vorlage: ../de/einsatz.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Insert page (gui_einsatz.py, gui_einsatz_stand.py).
+# Inspector is fixed at 380 px: keep labels and buttons short. Texts starting with a space, ", " or " · " are
+# appended to another text by the code: keep the start as is.
+
+automatisch = "auto"
+hoehe_tipp = "Relative height: negative = lower (cut in), positive = higher (raised)"
+hoehe_tipp_zone = "Height relative to the floor of the base pocket: negative lower, positive higher"
+hoehe_tipp_form = "Height relative to the pocket floor: negative lower, positive higher (pedestal only in the pocket)"
+faecher_gesperrt = "A bin with compartments has no tools, finger notches, split lines, chamfer or filament-saving floor"
+export_tooltip = "Check and export the insert: STL, 3MF, STEP, DXF, SVG, PDF 1:1 or copy"
+ueberstand_alt_hinweis = "Overhang uses the new rules: cut base instead of chamfer, no arrow. An automatic height may get smaller."
+
+[stand_dialog]
+bibliothek_geaendert = "Library changed"
+erklaerung = "Tools in the library have changed since “{einsatzname}” took over their version. Checked tools take the new version (one step, undo with Ctrl+Z); the others keep using the old version."
+geaenderte_werkzeuge = "Changed tools"
+uebernehmen = "Apply"
+alten_stand_behalten = "Keep old version"
+
+[drucker_hinweise]
+druckt_einfarbig_gefuellte_schrift = "{name} prints in one color: filled text is recessed when printed."
+druckt_einfarbig_schrift_oberflaeche = "{name} prints in one color: {farbwechsel_text} Only text on the surface gets color."
+druckt_einfarbig_ohne_farbschicht = "{name} prints in one color: no color layer in the pocket floor."
+
+[vorschau_schreiben]
+liess_nicht_schreiben = "Could not write {name}"
+
+[werkzeugvorrat]
+werkzeuge_bibliothek_ablegen_einsatz = "Library tools to place in the insert"
+
+[stufen_text]
+ohne_wirkung = "no effect"
+tiefe = "{tiefe} deep"
+
+[groessen_text]
+kante = "{groesse} mm"
+kante_module = "{groesse} mm · {n} × {n} units · {wert} mm"
+
+[legende]
+legende_farben = "Color legend"
+
+[draufsicht]
+draufsicht_einsatzes = "Top view of the insert"
+
+[wand_einziehen_an]
+wand_senkrecht = "Vertical divider"
+wand_waagrecht = "Horizontal divider"
+
+[wand_modus_zeigen]
+rastgrund = " · {text}"
+
+[masse_zeigen]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "AF {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+drehung = " · {drehung}°"
+
+[textgriff_bewegen]
+drehung = "{drehung}°"
+
+[laenge_zeigen]
+winkel_laenge = "{achsenwinkel}° · {laenge} mm"
+
+[wand_zug_bewegen]
+rastgrund = " · {text}"
+
+[wand_neu_bewegen]
+rastgrund = " · {text}"
+
+[legende_setzen]
+werkzeugkontur = "Tool outline"
+knapp = "Too tight"
+ausschnitt = "Cutout (offset)"
+
+[raster_dialog]
+raster_gleichen_formen = "Grid of identical shapes"
+form_rasters = "Grid shape"
+mass_form = "Shape size"
+laenge_form = "Shape length"
+spiel = "Clearance"
+kommt_jedes_mass_dazu_tipp = "Added to every dimension: 6.35 mm with 0.2 mm clearance gives 6.55 mm"
+spalten = "Columns"
+reihen = "Rows"
+steg_zwischen_formen = "Wall between shapes"
+material_zwischen_zwei_formen_tipp = "Material between two shapes; the center distance is the shape size plus the wall"
+laenge = "Length"
+form = "Shape"
+spalten_x_reihen = "Columns × rows"
+steg = "Wall"
+raster_anlegen = "Create grid"
+abbrechen = "Cancel"
+schluesselweite = "Across flats"
+breite = "Width"
+farbiger_boden_tipp = "Color layer in the floor of all shapes in the grid (colored floor)"
+
+[raster_text]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "AF {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+abstand_x = "{ax} mm"
+abstand_y = "{ay} mm"
+abstand_xy = "{ax} × {ay} mm"
+zusammenfassung = "{spalten} × {reihen} {form}, {mass} with clearance, center distance {abstand}, total {gesamt_x} × {gesamt_y} mm"
+
+[standardbin_name]
+bin_x_x_x = "Bin {breite}×{tiefe}×{hoehe} {faecher_x}×{faecher_y}"
+bin_voll = "Bin {breite}×{tiefe}×{hoehe} solid"
+
+[standardbin_text]
+innenraum_x_mm_etwa = "Interior {b} × {t} mm, {anzahl} of about {fx} × {fy} mm (clear width)"
+voll = "Solid insert {b} × {t} mm: place tools, shapes and grids without a photo"
+
+[standardbin_dialog]
+faecher_gleich_teilen = "Split into equal compartments"
+standard_bin = "Standard bin"
+art = "Type"
+art_faecher = "Compartments"
+art_voll = "solid"
+art_faecher_tipp = "Hollow bin split into equal compartments"
+art_voll_tipp = "Solid insert for tools, shapes and grids without a photo, e.g. sockets or bits"
+boden_farbig_tipp = "Second color in the floor, with compartments under the whole floor; for all inserts"
+breite_einheiten = "Width in units"
+tiefe_einheiten = "Depth in units"
+hoehe_einheiten = "Height in units"
+x_7_mm = " × 7 mm"
+faecher_nebeneinander = "Compartments across"
+faecher_nebeneinander_links_rechts_tipp = "Compartments side by side, from left to right"
+faecher_hintereinander = "Compartments deep"
+faecher_hintereinander_vorne_hinten_tipp = "Compartments one behind the other, from front to back"
+stapellippe = "Stacking lip"
+magnetloecher = "Magnet holes"
+schraubloecher = "Screw holes"
+lochmuster = "Hole pattern"
+vier_je_einheit = "four per unit"
+ecken_bins = "bin corners only"
+groesse = "Size"
+hoehe = "Height"
+faecher = "Compartments"
+loecher = "Holes"
+faecher_teilen = "Split compartments"
+bin_anlegen = "Create bin"
+abbrechen = "Cancel"
+
+# Action bar at the top; keep buttons short
+[leiste]
+neu = "New"
+neuen_leeren_einsatz_beginnen_tipp = "Start a new, empty insert"
+oeffnen = "Open …"
+einsatz_ordner_einsaetze_oeffnen_tipp = "Open an insert from the Einsätze folder; a file from elsewhere is imported"
+speichern = "Save"
+einsatz_ordner_einsaetze_hauptordners_tipp = "Save the insert in the Einsätze folder of the main folder (Ctrl+S)"
+importieren = "Import …"
+einsatz_datei_ausserhalb_ordner_tipp = "Copy an insert file from elsewhere into the Einsätze folder and open it"
+standard_bin = "Standard bin …"
+neuen_bin_gleichen_faechern_tipp = "Create a new bin with equal compartments"
+drucken = "Print …"
+aktuellen_stand_3mf_unter_tipp = "Open the current state as 3MF in the slicer, even unsaved (Ctrl+P)"
+exportieren = "Export …"
+
+[vorrat]
+bibliothek = "LIBRARY"
+suchen = "Search"
+suche_bibliothek = "Search the library"
+draufsicht_ziehen_doppelklicken_werkzeug_tipp = "Drag onto the top view or double-click to place the tool"
+hinzufuegen = "Add"
+gewaehltes_werkzeug_mitte_bins_tipp = "Place the selected tool in the center of the bin"
+tags = "Tags: {tags}"
+hoehe_mm = "{hoehe} mm"
+hoehe_fehlt = "missing (will be asked)"
+tooltip = "{masse}, height {hoehe}"
+nicht_verwenden = "No longer in use: you can still place it, but with a notice."
+
+[draufsicht_feld]
+draufsicht = "Top view"
+ansicht_zuruecksetzen = "Reset view"
+ganzen_bin_wieder_einpassen_tipp = "Fit the whole bin again after zooming or panning"
+
+# Floating drawing toolbar above the top view; buttons very short
+[zeichenleiste]
+zeichenwerkzeuge = "Drawing tools"
+auswahl = "Select"
+auswaehlen_verschieben_beendet_laufende_tipp = "Select and move: ends the active drawing tool (also Esc)"
+griffmulde = "Notch"
+griffmulde_setzen_g_draufsicht_tipp = "Add finger notch (G)"
+kreis_aufziehen_k_mitte = "Draw circle (K)"
+rechteck_aufziehen_ecke_ecke = "Draw rectangle (E)"
+langloch_aufziehen_o_ecke = "Draw slot (O)"
+sechskant_aufziehen_h_mitte = "Draw hexagon (H)"
+raster = "Grid …"
+raster_gleichen_formen_schritt_tipp = "Create a grid of identical shapes, e.g. holes for 1/4\" bits"
+schnitt = "Split"
+schnittlinie_zeichnen_l_klicks_tipp = "Draw split line (L)"
+schnittlinie = "Split line"
+text = "Text"
+text_setzen_t_klick_tipp = "Add text (T)"
+code = "Code"
+data_matrix_code_setzen_tipp = "Add Data Matrix code (D)"
+zapfen = "Peg"   # Block 131: nur sichtbar bei Farbiger Boden „als Einlage“
+zapfen_setzen_tipp = "Place pegs on the inlay (Z)"
+
+[modus_status]
+griffmulde = "Finger notch: drag from A to B, click places a round notch, Alt+click on a notch grabs the tool below. Esc cancels."
+kreis = "Circle: drag from the center, click places Ø {durchmesser} mm. Center over a tool: attached, depth from pocket floor. Esc cancels."
+rechteck = "Rectangle: drag corner to corner, click places {breite} × {laenge} mm. Center over a tool: attached, depth from pocket floor. Esc cancels."
+langloch = "Slot: drag corner to corner, click places {breite} × {laenge} mm. Center over a tool: attached, depth from pocket floor. Esc cancels."
+sechskant = "Hexagon: drag from the center, click places AF {weite} mm. Center over a tool: attached, depth from pocket floor. Esc cancels."
+schnitt = "Split line: click adds points, double-click, Enter or right-click finishes, Esc cancels, Alt no snap. Then click a part: zone."
+text = "Text: click places it; in or next to a pocket it carries the tool name and is attached to the tool. Esc cancels."
+code = "Code: click in or next to a pocket to place a Data Matrix code with the tool's catalog data. Esc cancels."
+zapfen = "Peg: click in a colored area places a peg Ø 2 mm on the inlay. Esc finishes."
+
+# Step names in the history (Undo/Redo)
+[schritt]
+scoop = "Change scoop"
+ausrichten = "Align"
+verteilen = "Distribute"
+griffmulde_verschieben = "Move finger notch"
+griffmulde_aendern = "Change finger notch"
+griffmulde_drehen = "Rotate finger notch"
+fase_standard = "Reset chamfer to default"
+fase_aendern = "Change chamfer"
+anordnen = "Arrange"
+unterseite = "Underside {seite}"
+standard_bin = "Standard bin"
+faecher_gleich_teilen = "Split into equal compartments"
+wand_einziehen = "Add divider"
+hinzufuegen = "Add"
+verschieben = "Move"
+form_verschieben = "Move shape"
+code_verschieben = "Move code"
+text_verschieben = "Move text"
+drehen = "Rotate"
+spiegeln = "Mirror"
+duplizieren = "Duplicate"
+entfernen = "Remove"
+tiefe = "Depth"
+offset = "Offset"
+standard = "Reset to default"
+griffmulde = "Finger notch"
+griffmulde_entfernen = "Remove finger notch"
+hoehe_form = "Shape height"
+farbiger_boden_form = "Colored floor of the shape"
+form_entfernen = "Remove shape"
+schnittlinie = "Split line"
+schnittlinie_aendern = "Change split line"
+schnittlinie_entfernen = "Remove split line"
+zone = "Zone"
+hoehe_zone = "Zone height"
+text = "Text"
+code = "Code"
+wer_entfernen = "Remove {wer}"
+zone_entfernen = "Remove zone"
+erfassung = "From capture"
+stand_bibliothek_uebernehmen = "Apply library version"
+ueberstand = "Overhang"
+wand_verschieben = "Move divider"
+waende_verschieben = "Move dividers"
+wand_entfernen = "Remove divider"
+waende_entfernen = "Remove dividers"
+raster = "Grid {spalten} × {reihen} {form}"
+zapfen = "Place peg"   # Block 131
+zapfen_verschieben = "Move peg"
+zapfen_entfernen = "Remove peg"
+zapfen_automatisch = "Auto pegs"
+
+# Header of the 3D preview; little space (affects the minimum window width)
+[vorschau_feld]
+titel = "3D PREVIEW"
+anzeigen_zugang = "Show 3D preview"
+anzeigen_tipp = "Show the 3D preview; off: the top view uses the full width, nothing is computed"
+zuruecksetzen = "Reset"
+zuruecksetzen_zugang = "Reset 3D view"
+ansicht_zuruecksetzen_startansicht_schraeg_tipp = "Reset view: initial view at an angle from above, whole bin in view (also double-click)"
+
+# Inspector, “Insert” tab (groups, fields, tooltips)
+[eigenschaften]
+einsatz = "Insert"
+auswahl_nichts_gewaehlt = "Selection · nothing selected"
+reiter_inspektors = "Inspector tabs"
+groesse_hoehe = "Size and height"
+name_einsatzes = "Insert name"
+name = "Name"
+breite_einheiten = "Width in units"
+tiefe_einheiten = "Depth in units"
+groesse = "Size"
+groesse_automatisch = "Auto size"
+jeder_aenderung_werkzeugen_kleinste_tipp = "Smallest size with minimum wall after every change; a size set by hand turns it off"
+anordnen = "Arrange"
+werkzeuge_platzsparend_anordnen_s21b_tipp = "Arrange tools to save space (S21b)"
+einsatz_standard = "Set as default …"
+einsatz_standard_tipp = "Use these settings as the default for new inserts"
+hoehe_einheiten = "Height in units"
+x_7_mm = " × 7 mm"
+hoehe_7_mm_einheiten_tipp = "Height in 7 mm units. “auto”: smallest height for the deepest pocket"
+hoehe = "Height"
+stapellippe = "Stacking lip"
+fuss = "Base"
+magnete = "Magnets"
+magnetloecher = "Magnet holes"
+magnetloecher_fuss_durchmesser_tiefe_tipp = "Magnet holes in the base: diameter and depth"
+magnetloch_durchmesser = "Magnet hole diameter"
+magnetloch_tiefe = "Magnet hole depth"
+schrauben = "Screws"
+schraubloecher = "Screw holes"
+schraubloecher_fuss_durchmesser_tiefe_tipp = "Screw holes in the base: diameter and depth"
+schraubloch_durchmesser = "Screw hole diameter"
+schraubloch_tiefe = "Screw hole depth"
+lochmuster = "Hole pattern"
+vier_je_einheit = "four per unit"
+ecken_bins = "bin corners only"
+loecher = "Holes"
+taschen = "Pockets"
+boden = "Floor"
+boden_unter_taschen_fussprofil_tipp = "Floor below the pockets, above the base profile"
+boden_sparen = "Saver floor"
+materialsparender_boden_s31_je_tipp = "Cavities from below under areas without pockets, only in the solid (S31)"
+taschentiefe = "Pocket depth"
+hoehe_1_mm = "Height + 1 mm"
+tiefe_alle_taschen_hoehe_tipp = "Depth for all pockets; “Height + 1 mm”: tool height plus 1 mm. Can be overridden per tool"
+offset = "Offset"
+abstand_tasche_werkzeug_alle_tipp = "Gap between pocket and tool for all tools; can be overridden per tool"
+fase = "Chamfer"
+standard_45grad_fase_oberkante_tipp = "Default 45° chamfer at the top edge of every opening (S24)"
+mindeststeg = "Minimum wall"
+mindeststeg_zwischen_taschen_aussenwand_tipp = "Minimum wall between pockets and to the outer wall"
+dicke_farbschicht = "Color layer thickness"
+ueberstand_unterseite = "Overhang and underside"
+ueberstand = "Overhang {seite}"
+ueberstand_praefix = "{seite} "
+ueberstand_mm_ragt_bin_tipp = "Overhang {seite} in mm beyond the bin; 0: no overhang"
+ueberstand_kopf = "Overhang"
+unterseite = "Underside"
+unterseite_seite = "Underside {seite}"
+unterseite_fuss = "{seite}: base"
+unterseite_flach = "{seite}: flat"
+unterseite_ueberstands_fuss_fussmuster_tipp = "Underside of the overhang {seite}: base in the grid or flat (needs supports)"
+faecher = "Compartments"
+einsatz_keine_faecher_bin = "This insert has no compartments. To create a bin with equal compartments, use “Standard bin …” in the bar at the top."
+anzeige = "Display"
+druckbett = "Print bed"
+fotos = "Photos"
+fotos_werkzeuge_zeigen = "Show tool photos"
+fotos_werkzeuge_halbtransparent_unter_tipp = "Show tool photos semi-transparent below the outlines (B)"
+deckkraft_fotos = "Photo opacity"
+deckkraft_fotos_unter_konturen_tipp = "Opacity of the photos below the outlines"
+deckkraft = "{deckkraft}%"
+beschriftung = "Label"
+werkzeuge_einsatz = "Tools in the insert"
+werkzeug = "Tool"
+tiefe = "Depth"
+fett_blau_eigener_wert_tipp = "Bold and blue: custom value instead of default. Yellow: height or entry missing."
+sparen = "hollow"
+
+[werkzeugseite]
+kein_werkzeug_gewaehlt = "No tool selected"
+werkzeug = "Tool"
+lage_x = "Position x"
+lage_y = "Position y"
+drehung = "Rotation"
+links_90 = "↺ 90°"
+links_90_tipp = "Rotate 90° counterclockwise (R)"
+rechts_90 = "↻ 90°"
+rechts_90_tipp = "Rotate 90° clockwise (Shift+R)"
+spiegeln = "Mirror"
+werkzeug_spiegeln_werkzeuge_umgedreht_tipp = "Mirror the tool, for tools that should lie flipped over (S)"
+tasche_werkzeugs = "Pocket of this tool"
+taschentiefe_werkzeugs = "Pocket depth of the tool"
+offset_werkzeugs = "Offset of the tool"
+tiefe = "Depth"
+offset = "Offset"
+standard = "Reset to default"
+eigene_tiefe_eigenen_offset_tipp = "Discard the tool's custom depth and offset"
+standard_werkzeugs_speichern = "Save as tool default"
+formen_schnittlinien_zonen_texte_tipp = "Save shapes, split lines, zones and texts as the tool's default (S38)"
+duplizieren = "Duplicate"
+kopie_daneben_legen_strg_tipp = "Place a copy next to it (Ctrl+D)"
+entfernen = "Remove"
+werkzeug_einsatz_nehmen_entf_tipp = "Remove the tool from the insert (Del)"
+waehlst_du_griffmulde_form = "If you select a finger notch, shape, zone, text, code, divider or the edge of an opening, this tab shows only its properties."
+
+[faecherbereich]
+gleich_teilen = "Split equally …"
+faecher_gleich_teilen = "Split into equal compartments …"
+innenraum_neu_x_x_tipp = "Split the interior anew into x × y equal compartments; replaces all dividers"
+wand_fach_draufsicht_anklicken = "Click a divider or compartment in the top view. Ctrl+click selects only one segment of a continuous divider."
+
+[wandbereich]
+wand = "Divider"
+lage_wand = "Divider position …"
+lichte_weite_fachs_links_tipp = "Enter the clear width of the compartment left or in front (also double-click the divider)"
+wand_entfernen = "Remove divider"
+gewaehlte_wand_samt_fluchtenden_tipp = "Remove the selected divider with its aligned segments (Del)"
+
+[fasenbereich]
+keine_oeffnung_gewaehlt = "No opening selected"
+kante_tasche_mulde_form_tipp = "Click the edge in the top view or 3D preview, Ctrl selects several"
+oeffnung = "Opening"
+fase_oeffnung = "Chamfer of the opening"
+z45grad_fase_ganzen_oberkante_tipp = "45° chamfer along the whole top edge of the selected openings, 0: no chamfer"
+standard = "Reset to default"
+eigene_fase_verwerfen_wieder_tipp = "Discard custom chamfer: back to the insert default"
+fase = "Chamfer"
+
+[muldenbereich]
+keine_griffmulde_gewaehlt = "No finger notch selected"
+griffmulde = "Finger notch"
+breite_griffmulde = "Finger notch width"
+breite = "Width"
+laenge_griffmulde = "Finger notch length"
+laenge_achse_mitte_bleibt_tipp = "Length of the axis, the center stays; 0: round notch"
+laenge = "Length"
+winkel_griffmulde = "Finger notch angle"
+richtung_achse_bin_0grad_tipp = "Direction of the axis in the bin, 0° horizontal, counterclockwise; rotates around the center"
+winkel = "Angle"
+tiefe_griffmulde = "Finger notch depth"
+tasche = "as pocket"
+tasche_taschentiefe_werkzeugs_frei_tipp = "“as pocket”: pocket depth, free: deepest pocket; at most to just above the floor"
+zuruecksetzen = "Reset"
+eigene_tiefe_verwerfen_wieder_tipp = "Discard custom depth: same as the pocket again"
+tiefe = "Depth"
+rundung_griffmulde = "Finger notch rounding"
+radius_senkrechten_kanten_wo_tipp = "Radius of the vertical edges where notch and pocket meet"
+rundung = "Rounding"
+griffmulde_entfernen = "Remove finger notch"
+gewaehlte_griffmulde_entfernen_entf_tipp = "Remove the selected finger notch (Del)"
+
+[formbereich]
+keine_form_gewaehlt = "No shape selected"
+form = "Shape"
+breite_form = "Shape width"
+laenge_form = "Shape length"
+breite = "Width"
+laenge = "Length"
+eckenradius_form = "Corner radius of the shape"
+radius_ecken_hoechstens_halbe_tipp = "Corner radius; at most half the shorter side"
+seiten_gleich = "Equal sides"
+quadrat_laenge_folgt_breite_tipp = "Square: length follows width"
+ecken = "Corners"
+drehung_form = "Shape rotation"
+drehung_bin_gegen_uhrzeigersinn_tipp = "Rotation in the bin, counterclockwise; on a tool the shape rotates with it"
+drehung = "Rotation"
+hoehe_form = "Shape height"
+hoehe_relativ = "Relative height"
+form_entfernen = "Remove shape"
+gewaehlte_form_entfernen_entf_tipp = "Remove the selected shape (Del)"
+farbiger_boden = "Colored floor"
+farbiger_boden_tipp = "Color layer in the floor of this shape if recessed; applies to all selected shapes"
+farbiger_boden_global_aus_tipp = "Colored floor is off; turn it on in the “Pockets” group"
+farbiger_boden_sockel_tipp = "A pedestal gets no color layer, only recessed shapes do"
+
+[zonenbereich]
+keine_zone_gewaehlt = "No zone selected"
+zone = "Zone"
+hoehe_zone = "Zone height"
+hoehe_relativ = "Relative height"
+zone_entfernen = "Remove zone"
+gewaehlte_zone_entfernen_teil_tipp = "Remove the selected zone; the part gets the pocket depth again (Del)"
+linie_entfernen = "Remove line"
+gewaehlte_schnittlinie_entfernen_entf_tipp = "Remove the selected split line (Del)"
+
+[textbereich]
+kein_text_gewaehlt = "No text selected"
+text = "Text"
+inhalt_texts = "Text content"
+hoechstens_zwei_zeilen_uebernommen_tipp = "Two lines at most. Applied when leaving the field or with Ctrl+Enter"
+grossbuchstabenhoehe = "Cap height"
+hoehe_grossbuchstaben_4_bis_tipp = "Height of capital letters, 4 to 20 mm"
+groesse = "Size"
+drehung_texts = "Text rotation"
+drehung_bin_gegen_uhrzeigersinn_tipp = "Rotation in the bin, counterclockwise; on a tool the text rotates with it"
+drehung = "Rotation"
+schrift = "Font"
+text_entfernen = "Remove text"
+gewaehlten_text_entfernen_entf_tipp = "Remove the selected text (Del)"
+
+[schriftverweis]
+ausfuehrung_schrift = "Text style …"
+ausfuehrung_vertieft_zweifarbig_gefuellt_tipp = "Style, depth and height apply to all: “Insert” tab, Label group"
+
+[schriftbereich]
+ausfuehrung_schrift = "Text style"
+zweifarbig_gefuellt_buendig = "two-color filled (flush)"
+gilt_alle_texte_codes_tipp = "Style of all texts and codes of the insert; STL and STEP are always single-color"
+ausfuehrung = "Style"
+tiefe_schrift = "Text depth"
+tiefe_vertiefung_fuellung_0_tipp = "Depth of the recess and the fill, 0.2 to 3 mm"
+hoehe_schrift = "Text height"
+hoehe_erhabenen_schrift_0_tipp = "Height of raised text, 0.2 to 2 mm; adds to the total height"
+zweiter_farbe = "in second color"
+erhabene_schrift_zweiter_farbe = "Raised text in second color"
+erhabene_schrift_codes_eigener_tipp = "Raised text and codes as a separate body “Color” in the 3MF"
+# Block 131 (S101): Kästchen neben „in zweiter Farbe“, gilt für alle Texte und Codes
+label_separat = "Separate label"
+label_separat_zugang = "Texts and codes as separate labels"
+label_separat_tipp = "Print texts and codes as separate labels in flat pockets"
+tiefe = "Depth"
+hinweis_schrift = "Note on text"
+vertieft = "recessed"
+erhaben = "raised"
+
+[schriftfelder_fuellen]
+hoehe = "Height"
+tiefe = "Depth"
+druckt_einfarbig_gefuellte_schrift_tipp = "{name} prints in one color: filled text is not possible there"
+# Block 135: bei „Einlage separat“ trotzdem wählbar, die Schrift im farbigen Boden kommt zweifarbig in die Einlage
+druckt_einfarbig_gefuellt_einlage_tipp = "{name} prints in one color: the inlay needs multicolor printing"
+
+[codebereich]
+code = "Code"
+feld_code = "Field {feld} in the code"
+inhalt = "Content"
+kantenlaenge_codes = "Code edge length"
+kantenlaenge_ohne_ruhezone_ruhezone_tipp = "Edge length without quiet zone; a quiet zone of one module is added all around"
+kante_codes_automatisch = "Auto code edge"
+kleinste_kante_modul_mindestmodul_tipp = "Smallest edge for the printer's minimum module; by hand: automatic off"
+kante = "Edge"
+drehung_codes = "Code rotation"
+drehung_bin_gegen_uhrzeigersinn_tipp = "Rotation in the bin, counterclockwise; on a tool the code rotates with it"
+drehung = "Rotation"
+code_entfernen = "Remove code"
+gewaehlten_code_entfernen_entf_tipp = "Remove the selected code (Del)"
+
+# Context menus and shortcuts
+
+[vorgaben]
+titel = "Set as default"
+erklaerung = "New inserts and standard bins start with the checked settings. The rest of the default stays."
+schrift = "Text"
+label_separat = "Separate label"   # eigene Zeile (Block 131)
+an = "on"
+aus = "off"
+mm = "{wert} mm"
+ohne_loecher = "no holes"
+magnete = "Magnets Ø {durchmesser} × {tiefe} mm"
+schrauben = "Screws Ø {durchmesser} × {tiefe} mm"
+schrift_tief = "{art}, {tiefe} mm deep"
+schrift_hoch = "{art}, {hoehe} mm high"
+schrift_hoch_farbig = "{art}, {hoehe} mm high, in second color"
+bisher = "previously {wert}"
+gesperrt_faecher_tipp = "A bin with compartments does not pass this on; the previous default stays"
+schrift_einfarbig_tipp = "Only adjusted to the one-color printer; unchecked, the default stays"
+alle = "All"
+keine = "None"
+abbrechen = "Cancel"
+uebernehmen = "Apply"
+gesetzt = "Settings applied as the default for new inserts."
+[aktionen]
+raster = "Grid …"
+raster_tipp = "Grid of identical shapes, centered in the compartment"
+fach_waehlen = "Select compartment"
+fach_waehlen_tipp = "Selects the compartment under the shape or text"
+ausrichten = "Align"
+links_buendig = "Align left"
+rechts_buendig = "Align right"
+oben_buendig = "Align top"
+unten_buendig = "Align bottom"
+mitten_gleiche_hoehe = "Centers on one horizontal line"
+mitten_uebereinander = "Centers on one vertical line"
+waagrecht_verteilen = "Distribute horizontally"
+senkrecht_verteilen = "Distribute vertically"
+verteilen_tipp = "Makes the gaps between the tools equal, with three or more selected"
+entfernen = "Remove"
+schnittlinie_zeichnen = "Draw split line"
+text_setzen = "Add text"
+data_matrix_code_setzen = "Add Data Matrix code"
+griffmulde_setzen = "Add finger notch"
+kreis_aufziehen = "Draw circle"
+rechteck_aufziehen = "Draw rectangle"
+langloch_aufziehen = "Draw slot"
+sechskant_aufziehen = "Draw hexagon"
+duplizieren = "Duplicate"
+drehen_90grad_links = "Rotate 90° left"
+drehen_90grad_rechts = "Rotate 90° right"
+spiegeln = "Mirror"
+fotos_zeigen = "Show photos"
+speichern = "Save"
+drucken = "Print …"
+standard = "Reset to default"
+eigene_tiefe_eigenen_offset_tipp = "Discard the tool's custom depth and offset"
+standard_werkzeugs_speichern = "Save as tool default"
+stand_bibliothek_uebernehmen = "Apply library version"
+werkzeug_alter_stand_aktuellen_tipp = "Tool marked “(old version)”: apply the current library version (Block 109)"
+fase = "Chamfer …"
+feld_fase_gewaehlten_oeffnungen_tipp = "Chamfer field of the selected openings in the properties panel"
+fase_standard = "Reset chamfer to default"
+eigene_fase_verwerfen_wieder_tipp = "Discard custom chamfer: back to the insert default"
+tiefe_zuruecksetzen = "Reset depth"
+eigene_tiefe_griffmulde_verwerfen_tipp = "Discard custom finger notch depth: same as the pocket again"
+anordnen = "Arrange"
+exportieren = "Export …"
+pdf_1_1 = "PDF 1:1 …"
+kopie_exportieren = "Export copy …"
+hinzufuegen = "Add"
+gewaehltes_werkzeug_mitte_bins_tipp = "Place the selected tool in the center of the bin"
+standard_bin = "Standard bin …"
+neuen_bin_gleichen_faechern_tipp = "Create a new bin with equal compartments"
+einsatz_standard = "Set as default …"
+einsatz_standard_tipp = "Use the settings of this insert as the default for new inserts"
+faecher_gleich_teilen = "Split into equal compartments …"
+innenraum_neu_x_x_tipp = "Split the interior anew into x × y equal compartments"
+hier = "{wand} here"
+klickstelle_ins_fach_setzen_tipp = "{wand}: add it to the compartment at the clicked point"
+lage_wand = "Divider position …"
+lichte_weite_fachs_links_tipp = "Enter the clear width of the compartment to the left of or in front of the divider"
+ganze_flucht_waehlen = "Select whole line"
+wand_samt_fluchtenden_stuecken_tipp = "Select the divider with its aligned segments (click)"
+stueck_waehlen = "Select only this segment"
+angeklickte_stueck_waehlen_strg_tipp = "Select only the clicked segment (Ctrl+click)"
+# Block 131: Zapfen an den Einlagen
+zapfen_setzen = "Place peg"
+zapfen_automatisch = "Auto pegs"
+zapfen_automatisch_tipp = "Place two pegs per inlay; replaces the existing ones"
+
+[farbboden_sperren]
+oberste_schicht_taschenboeden_eigener = "Color layer in the pocket floor: integrated or as inlay; for all inserts"
+druckt_einfarbig_kurz = "{name} prints in one color: no color layer"
+dicke_zweiten_farbe_taschenboden_tipp = "Thickness of the second color in the pocket floor"
+
+[vorrat_fuellen]
+hoehe_fehlt = "height missing"
+
+[hinweis_zeigen]
+vorschau_exakten_modell_netzkern = "Preview from the exact model: mesh kernel failed."
+
+[step_warten_dialog]
+exaktes_modell_step_gerechnet = "Computing exact model for STEP …"
+step_ueberspringen = "Skip STEP"
+einsatz_exportieren = "Export insert"
+fortschritt_sekunden = "Computing exact model for STEP … {wert} s"
+# STEP der Einlagen und Labels (Block 131)
+einlagen_step = "Computing STEP of the inlays and labels …"
+
+[deckkraft_setzen]
+deckkraft = "{deckkraft}%"
+
+[text_tooltip]
+code = "{beschriftung_name}: {kante} mm, {status}, level {ebene_text}"
+inhalt = "Content: "
+text = "{beschriftung_name}: {hoehe} mm, level {ebene_text}"
+
+[zonen_zeichnen]
+schnittlinie_tipp = "Split line on “{name}”"
+durchquert_tasche_nicht_ohne_tipp = ": does not cross the pocket, no effect"
+
+[zone_tiefe_text]
+ohne_wirkung_keine_gueltige = "no effect: no valid split line"
+ohne_wirkung_bezugspunkt_nicht = "no effect: reference point no longer in the pocket"
+ohne_wirkung_selben_teil = "no effect: in the same part as a zone changed later"
+stufe_mm_taschenboden_mm = "Step {stufen_text} mm to the pocket floor · {tiefe} mm from top edge"
+oberkante_begrenzt = " · limited to the top edge"
+begrenzt_gewuenscht_mm = " · limited (requested {tiefe_gewuenscht} mm)"
+
+[zone_text]
+zone = "{zone_name}: {zone_tiefe_text}"
+
+[form_masse_text]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "AF {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+ecken_mm = ", corners {eckenradius} mm"
+
+[form_tiefe_text]
+fach = "{stufen_text} mm to the compartment floor"
+ohne_wirkung_frei_liegende = "no effect (free shapes only cut in)"
+mm_ab_oberkante_oben = "{tiefe} mm from top edge, chamfered at the top"
+stufe_mm_taschenboden_mm = "Step {stufen_text} mm to the pocket floor · {tiefe} mm from top edge"
+oberkante_begrenzt = " · limited to the top edge"
+begrenzt_gewuenscht_mm = " · limited (requested {tiefe_gewuenscht} mm)"
+
+[form_text]
+form = "{form_name}: {form_masse_text}, {form_tiefe_text}"
+
+[mulde_text]
+an_werkzeug = "on “{name}”"
+achse_mm = "axis {achslaenge} mm"
+griffmulde_mm_breit_mm = "Finger notch {wo}: {breite} mm wide, {tiefe} mm deep, {laenge}"
+frei = "(free)"
+
+[tabelle_fuellen]
+fehlt_bibliothek = "{kennung} (missing from library)"
+hoehe_fehlt = "{name} (height missing)"
+alter_stand = " (old version)"
+tiefe = "{tiefe} mm"
+offset = "{offset} mm"
+fehlt_bibliothek_einsatz_rechnet_tipp = "Missing from the library: the insert uses its own copy."
+bibliothek_geaendert_nicht_uebernommen_tipp = "Library changed, the insert uses the old version (right-click: apply)"
+hoehe_fehlt_taschentiefe_mm_tipp = "Height missing: {tiefe_ohne_hoehe} mm assumed, enter it in the library"
+eigener_wert_standard_setzt_tipp = "Custom value; “Reset to default” restores it"
+
+[felder_fuellen]
+druckbett = "{breite} × {tiefe} mm"
+einstellen_optionen_zahnrad_oben_tipp = "{name}. Change it in Options (gear icon at the top right)."
+kein_werkzeug_gewaehlt = "No tool selected"
+fehlt = "{kennung} (missing)"
+
+[auswahl_seite_setzen]
+auswahl = "Selection · {auswahl}"
+
+[auswahl_seite_zeigen]
+wand = "Divider"
+fach = "Compartment"
+
+[kurzfassungen_setzen]
+hoehe_automatisch = "Auto height"
+hoehe = "Height {hoehe}"
+groesse = "{breite} × {tiefe} · {hoehe}"
+offset_fase_steg = "Offset {offset} · Chamfer {fase} · Wall {steg}"
+kein_ueberstand = "no overhang"
+keine_faecher = "no compartments"
+druckbett_x_mm = "Print bed {breite} × {tiefe} mm · {fotos}"
+
+[fasenfelder_fuellen]
+keine_oeffnung_gewaehlt = "No opening selected"
+oeffnung = "Opening {name}"
+
+[muldenfelder_fuellen]
+keine_griffmulde_gewaehlt = "No finger notch selected"
+griffmulde = "Finger notch on “{name}”"
+griffmulde_frei = "Free finger notch"
+wirksam_mm_tief = "Effective depth {tiefe} mm"
+begrenzt_gewuenscht_mm = ", limited (requested {tiefe_gewuenscht} mm)"
+rund = " · round"
+achse_mm = " · axis {achslaenge} mm"
+
+[formfelder_fuellen]
+fach_hoehe_tipp = "Height from compartment floor: negative recessed, positive raised (pedestal to dividers)"
+keine_form_gewaehlt = "No shape selected"
+sw = "AF"
+frei_liegende_formen_wirken_tipp = "Free shapes only cut in: negative, the depth counts from the top edge"
+
+[textfelder_fuellen]
+kein_text_gewaehlt = "No text selected"
+ebene = "Level: {ebene_text}"
+
+[codefelder_fuellen]
+ebene = "Level: {ebene_text}"
+inhalt = "Content: "
+
+[zonenfelder_fuellen]
+schnittlinie = "Split line"
+teilt_tasche_punkte_griffen = "Splits the pocket. Drag points by their handles; drag the line itself or its center handle to move it (Shift: x or y only, Alt: no snapping)"
+erreicht_tasche_nicht_ohne = "Does not reach the pocket, no effect: extend the line to or across the pocket edge"
+keine_zone_gewaehlt = "No zone selected"
+
+[befunde_zeigen]
+ueberstand = " · Overhang {ueberstand_text}"
+
+[live_pruefen]
+ueberlappt = "overlaps “{namen}”"
+steg_mm_mindestens_mm = "Wall to “{namen}” only {wert} mm (minimum {steg} mm)"
+wand_mm_mindestens_mm = "Wall only {wert} mm (minimum {steg} mm)"
+ragt_rand = "extends beyond the edge"
+griffmulde = "Finger notch: {text}"
+werkzeug_befund = "“{namen}”: {text}"
+
+[spartext]
+sparen_kein_platz = "hollow (no room)"
+sparen_etwa_cm = "hollow (saves about {wert} cm³)"
+
+[anordnen]
+bibliothek_nicht_geladen = "The library is not loaded."
+nichts_angeordnet = "Nothing arranged."
+
+[rueckgaengig]
+rueckgaengig = "Undo"
+nichts_rueckgaengig_machen = "Nothing to undo."
+
+[wiederholen]
+wiederholt = "Redone"
+nichts_wiederholen = "Nothing to redo."
+
+[faecherfelder_fuellen]
+fach_lichte_weite = "Compartment {fach_text} (clear width)"
+gleich_geteilt = ", {x} × {y} split equally"
+stuecke = " ({n} segments)"
+wand = "Divider, {richtung}{stuecke}: {etikett}"
+
+[standardbin_neu]
+kein_standard_bin_angelegt = "No standard bin created: {text}"
+neuer_standard_bin_waende = "New standard bin “{name}”: {text}. Click and drag dividers, Del removes them. Not saved yet (Ctrl+S)."
+neuer_voller_bin = "New standard bin “{name}”. {text}. Not saved yet (Ctrl+S)."
+
+[faecher_gleich_teilen]
+bin_faechern_laesst_faecher = "Only a bin with compartments can be split into compartments (Standard bin …)."
+faecher_gleich_teilen = "Split into equal compartments"
+waende_wurden_hand_geaendert = "The dividers were changed by hand. Replace all dividers with {x} × {y} equal compartments?"
+scoops_zusatz = " The scoops will be removed."
+scoops_fallen_weg = "Split anew into {x} × {y} equal compartments? The scoops will be removed."
+faecher_sind_schon_x = "The compartments are already split equally {x} × {y}."
+faecher_gleich_geteilt_x = "Compartments split equally: {x} × {y}, each {fach_text}."
+
+[waende_verschieben]
+meldung = "{name}: {etikett}."
+
+[wand_entfernen]
+wand_nicht_entfernt = "Divider not removed: {grund}"
+entfernt = "Divider removed, {faecher}. Undo with Ctrl+Z."
+
+[wand_lage_dialog]
+erst_wand_anklicken = "Click a divider first."
+lage_wand = "Divider position"
+lichte_weite_fachs_mm = "Clear width of the {seite} compartment in mm ({von} to {bis}):"
+
+[hinzufuegen_geklickt]
+erst_links_werkzeug_waehlen = "Select a tool on the left first."
+
+[hinzufuegen]
+bin_faechern_nimmt_keine = "A bin with compartments takes no tools. Start a new insert for tools (New)."
+werkzeug_gibt_bibliothek_nicht = "Tool {kennung} does not exist in the library."
+alter_stand_anderen_einsatz = " (old version, like the others in the insert)"
+# “no longer in use” is the reserved tag (bibliothek.TAG_NICHT_VERWENDEN) as named in the library
+achtung_markiert = " Note: “{name}” is marked as “no longer in use”."
+hoehe_fehlt_taschentiefe_mm = " Height missing: pocket depth of {tiefe_ohne_hoehe} mm assumed."
+standard_formen_schnittlinien_zonen = " With default (shapes, split lines, zones)."
+ohne_standard_abgelegt = " {fehler}; placed without default."
+abgelegt = "“{name}” placed.{hinweis}"
+
+[als_standard_speichern]
+keine_formen_schnittlinien_zonen = "No shapes, split lines, zones or texts on this tool."
+werkzeug_gibt_bibliothek_nicht = "Tool {kennung} does not exist in the library."
+standard_ersetzen = "Replace default"
+schon_standard_durch_formen = "“{name}” already has a default. Replace it with the shapes, split lines and zones of this tool?"
+
+[bibliothek]
+nicht_geladen = "The library is not loaded"
+
+[standard_setzen]
+ging_nicht = "Default failed: {fehler}"
+standard_liess_nicht_speichern = "Could not save default: {fehler}"
+standard = "Default of “{name}”"
+gespeichert = "Default of “{name}” saved: {inhalt}. Comes along the next time you place it; existing inserts stay as they are."
+
+[hoehe_eintragen]
+ging_nicht = "Height failed: {fehler}"
+hoehe_liess_nicht_speichern = "Could not save height: {fehler}"
+hoehe = "Height of “{name}”"
+
+[entfernen]
+entfernt_rueckgaengig_strg_z = "Removed. Undo with Ctrl+Z."
+
+[mulde_anlegen]
+griffmulde_gesetzt = "Finger notch added on “{name}”."
+freie_griffmulde_gesetzt = "Free finger notch added."
+
+[mulde_ausrichten]
+winkel_griffmulde = "Finger notch angle"
+laenge_griffmulde = "Finger notch length"
+
+[mulde_setzen]
+breite_griffmulde = "Finger notch width"
+tiefe_griffmulde = "Finger notch depth"
+rundung_griffmulde = "Finger notch rounding"
+
+[mulde_entfernen]
+griffmulde_entfernt_rueckgaengig_strg = "Finger notch removed. Undo with Ctrl+Z."
+
+[form_anlegen]
+form = "Shape"
+gesetzt = "{form_name} added."
+form_gesetzt = "Shape added."
+
+[form_griff]
+form_verschieben = "Move shape"
+groesse_form = "Shape size"
+form_drehen = "Rotate shape"
+form = "Shape"
+
+[form_setzen]
+frei_liegende_formen_wirken = "Free shapes only cut in."
+breite_form = "Shape width"
+laenge_form = "Shape length"
+eckenradius = "Corner radius"
+seiten_gleich = "Equal sides"
+drehung_form = "Shape rotation"
+wirkung_form = "Shape effect"
+tiefe_form = "Shape depth"
+
+[form_hoehe_setzen]
+frei_liegende_formen_wirken = "Free shapes only cut in."
+
+[form_entfernen]
+form_entfernt_rueckgaengig_strg = "Shape removed. Undo with Ctrl+Z."
+
+[raster_anlegen]
+bibliothek_nicht_geladen = "The library is not loaded."
+raster_nicht_angelegt = "Grid not created: {fehler}"
+raster_angelegt_schritt_strg = "Grid created: {raster_text}. One step, Ctrl+Z undoes all of it."
+
+[linie_anlegen]
+schnittlinie_liegt_keinem_werkzeug = "The split line is not over any tool."
+schnittlinie_gesetzt_klick_teil = "Split line added on “{name}”. Click a part of the pocket to select it as a zone."
+schnittlinie_durchquert_tasche_nicht = "Split line on “{name}” does not cross the pocket. No effect."
+
+[linie_setzen]
+schnittlinie_haengt_jetzt = "Split line is now attached to “{name}”."
+
+[linie_entfernen]
+schnittlinie_entfernt_rueckgaengig_strg = "Split line removed. Undo with Ctrl+Z."
+
+[teil_waehlen]
+zone_gewaehlt_stufe_0 = "Zone on “{name}” selected, step 0. Set the step on the right under “Zone”."
+
+[zone_setzen]
+wirkung_zone = "Zone effect"
+stufe_zone = "Zone step"
+
+[text_anlegen]
+gesetzt_ebene = "{beschriftung_name} added, level {ebene_text}."
+text_gesetzt = "Text added."
+
+[code_anlegen]
+code_nicht_gesetzt = "Code not added."
+gesetzt = "{beschriftung_name} added, {status}."
+
+[text_griff]
+code = "code"
+text = "text"
+verschieben = "Move {wer}"
+groesse_codes = "Code size"
+groesse_texts = "Text size"
+drehen = "Rotate {wer}"
+
+[text_setzen]
+text_aendern = "Change text"
+groesse_texts = "Text size"
+text_drehen = "Rotate text"
+schrift_texts = "Text font"
+inhalt_codes = "Code content"
+groesse_codes = "Code size"
+groesse_codes_automatisch = "Auto code size"
+code_drehen = "Rotate code"
+
+[text_entfernen]
+code = "Code"
+text = "Text"
+entfernt_rueckgaengig_strg_z = "{wer} removed. Undo with Ctrl+Z."
+
+[zone_entfernen]
+zone_entfernt_rueckgaengig_strg = "Zone removed. Undo with Ctrl+Z."
+
+[verwerfen_ok]
+einsatz_nicht_gespeichert = "Insert not saved"
+ungespeicherte_aenderungen_verwerfen = "“{name}” has unsaved changes. Discard them?"
+
+[schliessen_antwort]
+einsatz_nicht_gespeichert = "Insert not saved"
+ungespeicherte_aenderungen_speichern = "“{name}” has unsaved changes. Save them?"
+
+[schliessen_ausfuehren]
+speichern_fehlgeschlagen = "Save failed"
+einsatz_wurde_nicht_gespeichert = "The insert was not saved: {fehler}"
+speichern_unvollstaendig = "Save incomplete"
+gespeichert = "Saved: {pfad}\n"
+
+[schliessen_dialog]
+speichern = "Save"
+verwerfen = "Discard"
+abbrechen = "Cancel"
+
+[neu]
+neuer_einsatz = "New insert."
+
+[neu_aus_werkzeugen]
+bibliothek_nicht_geladen = "The library is not loaded."
+keines_werkzeuge_bibliothek = "None of the tools is in the library."
+hoehe_fehlt_taschentiefe_mm = " Height missing for {namen}: pocket depth of {tiefe_ohne_hoehe} mm assumed."
+neu = { one = "New insert from capture with {n} tool: {namen}. Not saved yet (Ctrl+S).", other = "New insert from capture with {n} tools: {namen}. Not saved yet (Ctrl+S)." }
+
+[speichern]
+nicht_gespeichert = "Not saved: {fehler}"
+speichern_fehlgeschlagen = "Save failed: {fehler}"
+gespeichert = "Saved: {pfad}"
+ohne_vorschaubild = "No preview image: {fehler}"
+ohne_vorschaubild_anhang = " (no preview image: {fehler})"
+ohne_step = "No STEP: {fehler}"
+ohne_step_anhang = " (no STEP: {fehler})"
+
+[kopie_exportieren]
+kopie_ordner_einsaetze_haette = "A copy in the Einsätze folder would have the same ID. Please choose a location outside it."
+exportieren_fehlgeschlagen = "Export failed: {fehler}"
+kopie_geschrieben = "Copy written: {ziel}"
+
+[oeffnen_oder_importieren]
+geoeffnet = "Opened"
+importieren_fehlgeschlagen = "Import failed: {fehler}"
+importiert = "Imported as {name}"
+hinweis = " ({hinweis})"
+
+[stand_uebernehmen]
+neuer_stand_bibliothek_uebernommen = "New library version applied: {namen}. Undo with Ctrl+Z."
+
+[stand_pruefen]
+alter_stand_behalten_einsatz = "Old version kept. The insert uses the tools as it took them over."
+neuer_stand_bibliothek_uebernommen = "New library version applied: {namen}. Undo with Ctrl+Z."
+
+[exportieren]
+bibliothek_nicht_geladen = "The library is not loaded."
+einsatz_exportieren = "Export insert"
+einsatz_datei_im_ordner = "The insert file must not be in the Einsätze folder: the copy would have the same ID there. Choose another folder or deselect the insert file."
+
+[befunde_ok]
+einsatz_exportieren = "Export insert"
+nicht_exportiert = "Not exported."
+frage = "The check reports:\n\n{befunde}\n\nExport anyway?"
+
+[export_schreiben]
+pdf_nicht_geschrieben = "PDF not written: {fehler}."
+einsatz_datei_kopie_gehoert = "The insert file is a copy; it does not belong to the inserts in the main folder."
+einsatz_datei_nicht_geschrieben = "Insert file not written: {fehler}."
+export_fehlgeschlagen = "Export failed: {fehler}"
+einsatz_exportiert = "Insert exported: {dateien}"
+nichts_exportiert = "Nothing exported."
+ueberstand = ". Overhang {ueberstand_text}"
+einsatz = "Insert {breite} × {tiefe} × {hoehe} ({gesamthoehe} mm high), {taschen}: {dateien}"
+zweifarbig = ". Two-color 3MF: parts “{grund}” and “{farbe}”"
+# Einlagen und Labels als zweite STEP (Block 131)
+einlagen_step_fehler = "STEP of the inlays not written: {fehler}."
+einlagen_step_fehlt = "Inlays and labels are not yet available as STEP."
+einlagen_step_uebersprungen = "STEP of the inlays skipped."
+# Einlagen und Labels (Block 131); der Bin ist trotzdem geschrieben
+einlagen_fehler = "Inlays and labels not written: {fehler}."
+
+[step_exportieren]
+step_uebersprungen_exakte_modell = "STEP skipped: the exact model was not ready yet."
+step_nicht_geschrieben = "STEP not written: {fehler}."
+
+[drucken]
+bibliothek_nicht_geladen = "The library is not loaded."
+drucken_geht_hauptfenster = "Printing only works in the main window."
+
+[pdf_exportieren]
+bibliothek_nicht_geladen = "The library is not loaded."
+pdf_nicht_geschrieben = "PDF not written: {fehler}"
+
+[hoehe_dialog]
+hoehe_werkzeugs = "Tool height"
+hoch_dicksten_stelle_mm = "How tall is “{name}” at its thickest point (mm, measured with calipers)?\nThe value is saved in the library. Cancel: 15 mm pocket depth."
+
+[name_dialog]
+einsatz_speichern = "Save insert"
+name_einsatzes = "Insert name:"
+
+[import_dialog]
+einsatz_importieren = "Import insert"
+einsatz_json = "Insert (*.json)"
+
+[oeffnen_dialog]
+einsatz_oeffnen = "Open insert"
+einsatz_json = "Insert (*.json)"
+
+[meldung]
+schritt = "{wort}: {name}."
+
+# “Selection · …” tab in the inspector and chips; keep short
+[auswahl]
+hinweis = "Nothing selected. Click a tool, finger notch, shape, zone, split line, text, code, divider or the edge of an opening to see its properties here."
+nichts = "nothing selected"
+werkzeug = "Tool"
+oeffnung = "Opening"
+mulde = "Notch"
+form = "Shape"
+zone = "Zone"
+linie = "Line"
+text = "Text"
+code = "Code"
+wand = "Divider"
+fach = "Compartment"
+zapfen = "Peg"
+
+# Divider tools (bin with compartments)
+[wand]
+senkrecht = "Vertical divider"
+waagrecht = "Horizontal divider"
+senkrecht_tipp = "Place a vertical divider in the compartment (front to back)"
+waagrecht_tipp = "Place a horizontal divider in the compartment (left to right)"
+tooltip = "Divider: click selects, drag moves; dragging from the inner edge draws a new one"
+etikett_schritte = "{text} · {schritte}"
+in_fach_klicken = "{wand}: click in a compartment (Alt: free), then the tool is deselected again."
+zu_schmal_senkrecht = "No vertical divider: the compartment is too narrow, it must be at least {mm} mm wide."
+zu_schmal_waagrecht = "No horizontal divider: the compartment is too narrow, it must be at least {mm} mm deep."
+
+# Step names when a field of the insert is changed
+[feld]
+name = "Name"
+breite = "Width"
+tiefe = "Depth"
+hoehe = "Height"
+lippe = "Lip"
+boden = "Floor"
+taschentiefe = "Pocket depth"
+offset = "Offset"
+fase = "Chamfer"
+steg = "Wall"
+groesse_automatisch = "Auto size"
+magnete = "Magnet holes"
+schrauben = "Screw holes"
+magnet_durchmesser = "Magnet hole Ø"
+magnet_tiefe = "Magnet hole depth"
+schraube_durchmesser = "Screw hole Ø"
+schraube_tiefe = "Screw hole depth"
+muster = "Hole pattern"
+schrift = "Text style"
+schrift_tiefe = "Text depth"
+schrift_hoehe = "Text height"
+schrift_farbig = "Text in second color"
+boden_sparen = "Saver floor"
+label_separat = "Separate label"
+
+# Direction of a divider or a split line segment; lowercase, mid-sentence
+[richtung]
+waagrecht = "horizontal"
+senkrecht = "vertical"
+
+[linie]
+stueck = "{richtung} · {laenge} mm"
+ausrichtung = "Alignment: {teile}"
+
+[mulde]
+rund = "round"
+
+# Plural (one/other), {n} is the count
+[anzahl]
+faecher = { one = "{n} compartment", other = "{n} compartments" }
+oeffnungen = { one = "{n} opening", other = "{n} openings" }
+werkzeuge = { one = "{n} tool", other = "{n} tools" }
+taschen = { one = "{n} pocket", other = "{n} pockets" }
+formen = { one = "{n} shape", other = "{n} shapes" }
+schnittlinien = { one = "{n} split line", other = "{n} split lines" }
+zonen = { one = "{n} zone", other = "{n} zones" }
+texte = { one = "{n} text", other = "{n} texts" }
+codes = { one = "{n} code", other = "{n} codes" }
+
+[einsaetze_pruefen]
+hinweise = "Inserts: {hinweise}"
+
+[szene]
+ueberstand = "Overhang: {werte}"
+
+# Summary on the right in an inspector group header; very short
+[kurz]
+an = "on"
+aus = "off"
+loecher = "Magnets {magnete} · Screws {schrauben}"
+fotos = "Photos {deckkraft}%"
+fotos_aus = "Photos off"
+
+[befunde]
+hoehe = "Height {hoehe}"
+hoehe_automatisch = "Height {hoehe} (auto)"
+masse = "Bin {breite} × {tiefe}, {b} × {t} mm, {hoehe}, {gesamthoehe} mm high · {inhalt}"
+ladefehler = { one = "{n} library file skipped while loading", other = "{n} library files skipped while loading" }
+nicht_gespeichert = "not saved"
+datei = "{name} · {datei}"
+datei_geaendert = "{name} · {datei} · modified"
+
+[wand_status]
+# Status bar for the selected divider; {richtung}: vertical or horizontal, {etikett}: clear widths on both sides
+meldung = "Divider {richtung}: {etikett}. Drag moves (Alt: free), Shift+drag: new divider, Del removes, double-click: position."
+# several aligned segments selected ({n} is at least 2)
+fluchtend = { one = "Divider {richtung}, {n} aligned segment (Ctrl+click: one): {etikett}. Drag (Alt: free), Shift: new divider, Del, double-click: position.", other = "Divider {richtung}, {n} aligned segments (Ctrl+click: one): {etikett}. Drag (Alt: free), Shift: new divider, Del, double-click: position." }
+# one segment of a divider with {teile} segments selected
+einzeln = "Divider {richtung}, segment of {teile} (click without Ctrl: all): {etikett}. Drag (Alt: free), Shift+drag: new divider, Del."
+
+[oeffnen]
+geoeffnet = "{wie}: {datei}, {werkzeuge}."
+fehlen = " Missing from the library: {namen}."
+geloescht = " Deleted, using old version: {namen}."
+
+[pdf]
+hochkant = "portrait"
+quer = "landscape"
+# {lage}: portrait or landscape
+seiten = { one = "{n} A4 page, {lage}", other = "{n} A4 pages, {lage}" }
+# more than one page; {seiten}: text of seiten
+mehrere_seiten = "{seiten} ({reihen} × {spalten}, glue together at the registration marks)"
+geschrieben = "PDF 1:1 written: {datei}, {aufteilung}. Print at 100% and measure the rulers (100 mm)."
+
+[ausrichten]
+schon = "The tools are already placed that way."
+
+[rastung]
+raster = "Grid"
+raster_tipp = "Elements snap to the grid by their center"
+groesse = "Grid size"
+groesse_tipp = "Grid size; 42/n divides the 42 mm Gridfinity unit into n parts"
+mm = "{wert} mm"
+fluchten = "Alignment guides"
+fluchten_tipp = "Edges and centers snap to edges and centers of other elements"
+mittellinien = "Center lines"
+mittellinien_tipp = "The center snaps to the center lines of the bin"
+abstaende = "Equal spacing"
+abstaende_tipp = "The gap to the neighbor snaps to the gap of another pair"
+abstand = "{wert} mm"
+gesperrt_automatik = "Locked with “Auto size”: the bin grows with its content, so the grid has no anchor"
+
+# Farbiger Boden in drei Stufen (Block 131, S99): Zeile in der Gruppe „Taschen“ und im Standard-Bin-Dialog
+[farbboden]
+titel = "Colored floor"   # Beschriftung der Zeile
+zugang = "Colored floor of the pockets"
+aus = "off"
+zweifarbig = "integrated"   # zweite Farbe im Bin, braucht zwei Düsen
+einlage = "as inlay"      # eigenes Teil zum Einlegen, auf jedem Drucker
+dicke = "Color layer"   # Beschriftung vor dem Feld der Dicke
+spiel = "Clearance"
+spiel_zugang = "Inlay clearance per side"
+# Grund der Sperre am Knopf „Zapfen automatisch“ (höchstens 90 Zeichen)
+nur_einlage_tipp = "Only with Colored floor “as inlay”"
+# Grund der Sperre am Feld „Spiel“ (höchstens 90 Zeichen)
+spiel_sperre_tipp = "Only with “as inlay” or “Separate label”"
+
+# Zapfen (Block 131, S100): Seite „Auswahl · Zapfen“ und Meldungen in der Statuszeile
+[zapfen]
+titel = "Peg {nummer}"
+info = "Ø 2 mm, 1 mm high; hole in the bin Ø {bohrung} mm"
+entfernen = "Remove peg"
+entfernen_tipp = "Remove the selected peg (Del)"
+ausserhalb = "No peg placed: the hole must lie fully in a colored area within the stacking lip."
+# Block 135: Klick im Zapfenmodus an eine Stelle, an der der Zapfen nicht wirken würde (Statuszeile)
+kein_schrift = "No peg placed: it cannot hold in cut-out or recessed text or under a label."
+kein_loch = "No peg placed: the hole would hit a magnet or screw hole."
+kein_sparboden = "No peg placed: the hole would hit the filament-saving floor."
+kein_boden = "No peg placed: too little floor would remain under the hole."
+kein_scoop = "No peg placed: there is no inlay on the ramp of a scoop."
+gesetzt = "Peg {nummer} placed."
+entfernt = "Peg removed. Undo with Ctrl+Z."
+keine_stelle = "No spot found for pegs: the inlays are too small or holes are in the way."
+automatisch = "{n} pegs placed, at most two per inlay."
+fehler = "Auto pegs failed: {fehler}"
+tooltip = "Peg {nummer}, Ø 2 mm"
+# kurz am Zapfen in der Draufsicht, der ganze Befund steht auf der Seite des Zapfens
+tooltip_entfaellt = "Peg {nummer} is dropped, click to see why"
+tooltip_rand = "Peg {nummer} is close to the edge of the inlay"
+automatisch_schon = "The pegs are already in these positions."
+
+[scoop]
+scoop = "Scoop"
+aus = "No scoop"
+kein = "none"
+aus_tipp = "Turn off the scoop in this compartment"
+wand_vorne = "Scoop front"
+wand_hinten = "Scoop back"
+wand_links = "Scoop left"
+wand_rechts = "Scoop right"
+wand_tipp = "Ramp at this compartment wall that small parts slide out over"
+radius = "Radius"
+radius_menue = "Radius …"
+radius_tipp = "Radius of the ramp, default 10 mm; at most compartment height and half its width"
+radius_titel = "Scoop radius"
+radius_frage = "Radius in mm ({von} to {bis}; the compartment may limit it further):"
+erst_fach = "Click a compartment first."
+erst_scoop = "The compartment has no scoop."
+gesetzt = "Scoop {wand}, radius {radius} mm."
+entfernt = "Scoop removed. Undo with Ctrl+Z."
+weg_mit_wand = { one = " {n} scoop is removed with it.", other = " {n} scoops are removed with it." }

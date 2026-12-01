@@ -1,0 +1,269 @@
+# Español. Vorlage: ../de/hilfekarten.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+#
+# Je Karte: titel (14 px, fett), satz (13 px, bricht auf 272 px Breite um) und die Bildtexte der Grafik.
+# Bildtexte (bild…) stehen in der Grafik 280 × 150 px, 11 px Inter, mittig. Sie dürfen höchstens 272 px breit sein,
+# der Test test_sprache.py misst das je Sprache. Lieber kürzen als quetschen.
+# bild_name ist ein Beispiel-Werkzeugname in 18 px halbfett.
+
+[magnete]
+titel = "Orificios para imán"
+satz = "En la base del bin se crean huecos redondos para imanes. El diámetro y la profundidad se ajustan al lado."
+bild = "Fondo visto desde abajo, dos unidades"
+
+[schrauben]
+titel = "Orificios para tornillo"
+satz = "Taladros estrechos en la base para que puedas atornillar el bin. Quedan centrados en los orificios para imán; ambos se pueden combinar. El diámetro y la profundidad se ajustan al lado."
+bild = "Desde abajo: tornillo centrado en el imán"
+
+[lochmuster]
+titel = "Patrón de orificios"
+satz = "Cada unidad recibe cuatro orificios, o solo las cuatro esquinas del bin completo."
+bild_alle = "cuatro por unidad"
+bild_ecken = "solo esquinas del bin"
+
+[ueberstand]
+titel = "Voladizo"
+satz = "El bin sobresale de la cuadrícula, aquí hacia la derecha. El hueco se queda en su sitio. Funciona en cualquiera de los cuatro lados, 0 es sin voladizo; la parte inferior se elige por lado."
+bild = "discontinua: cuadrícula · el hueco se queda"
+
+[zweifarbig]
+titel = "Fondo de color"
+satz = "El fondo del hueco recibe una capa fina en un segundo color. «integrado» la imprime con la segunda boquilla en el bin, «como incrustación» como pieza aparte para colocar, lo que funciona con cualquier impresora. El texto del fondo pasa a la incrustación. Con «relleno bicolor», la incrustación necesita una impresora multicolor; con «hundido», no. El grosor se ajusta al lado. Se aplica a todos los insertos."
+bild = "Corte por el hueco"
+bild_schicht = "Capa de color"
+
+[lippe]
+titel = "Labio de apilado"
+satz = "Un labio en el borde superior. El siguiente bin encaja ahí y no se desliza."
+bild = "Vista lateral, dos bins apilados"
+
+[boden]
+titel = "Fondo"
+satz = "Grosor mínimo bajo el hueco más profundo, sobre la base. Con altura automática, el bin crece hasta que alcanza; con altura fija, la comprobación avisa de los huecos demasiado profundos. «aligerar» vacía por dentro el fondo bajo zonas sin hueco y ahorra material."
+bild = "Corte por el hueco"
+
+[offset]
+titel = "Offset"
+satz = "El hueco queda algo más grande que la herramienta por todos lados. Así tiene holgura y no se atasca. El valor vale para todas y se puede cambiar por herramienta."
+
+[fase]
+titel = "Chaflán"
+satz = "El borde del hueco se bisela. La herramienta entra y sale con más facilidad. Se puede cambiar por abertura: haz clic en el borde."
+bild = "Corte por el borde del hueco"
+
+[steg]
+titel = "Pared mínima"
+satz = "Distancia mínima entre dos huecos y hasta la pared exterior. Si los huecos están más cerca, la vista superior marca el punto en rojo; no se mueve nada."
+
+[griffmulde]
+titel = "Muesca para dedos (G)"
+satz = "Una muesca en el borde del hueco para coger la herramienta con los dedos. Arrastra sobre el borde en la vista superior; un clic coloca una muesca redonda. Alt+clic sobre una muesca agarra la herramienta de debajo."
+
+[schnitt]
+titel = "Línea de corte (L)"
+satz = "La línea divide el hueco; clic derecho o Intro la termina. Un clic en una parte la convierte en zona, que puedes subir o bajar, por ejemplo más alta como apoyo para un mango."
+bild = "Vista lateral: la zona queda más alta"
+
+[kreis]
+titel = "Círculo (K)"
+satz = "Un hueco redondo, por ejemplo para puntas o material redondo. Arrastra desde el centro; un clic coloca el diámetro estándar."
+
+[rechteck]
+titel = "Rectángulo (E)"
+satz = "Un hueco rectangular. El tamaño, el radio de esquina y la rotación se ajustan después. «Lados iguales» lo convierte en un cuadrado."
+
+[langloch]
+titel = "Ranura (O)"
+satz = "Un hueco con extremos redondeados, ideal para piezas largas y estrechas como llaves o lápices."
+
+[sechskant]
+titel = "Hexágono (H)"
+satz = "Un hueco hexagonal, por ejemplo para tuercas o puntas."
+
+[anordnen]
+titel = "Organizar"
+satz = "Coloca las herramientas ahorrando espacio, gira en pasos de 90° y nunca refleja. Con «automático», el bin queda lo más pequeño posible. Ctrl+Z deshace la propuesta."
+bild = "girar en pasos de 90°, nunca reflejar"
+
+[text]
+titel = "Texto (T)"
+satz = "Un clic coloca un texto. Dentro o junto a un hueco, lleva el nombre de la herramienta y se mueve con ella."
+bild = "lleva al lado el nombre de la herramienta"
+bild_name = "Alicates"
+
+[code]
+titel = "Código (D)"
+satz = "Un clic dentro o junto a un hueco coloca un código Data Matrix con los datos de catálogo de esa herramienta."
+bild = "Datos de catálogo como Data Matrix"
+
+[faecher]
+titel = "Compartimentos iguales"
+satz = "Divide de nuevo el interior en compartimentos iguales, por ejemplo 3 × 2. Sustituye todos los separadores."
+bild = "3 × 2 iguales, sustituye los separadores"
+
+[scoop]   # Seite „Fach“ im Reiter Auswahl und Rechtsklick ins Fach (Block 136)
+titel = "Scoop"
+satz = "Rampa redondeada en una pared del compartimento: al cogerlas, las piezas pequeñas salen deslizándose por ella. Radio hasta la altura y la mitad del ancho del compartimento."
+bild = "Rampa en la pared, las piezas salen"
+
+[lage]
+titel = "Posición"
+satz = "Dónde queda el centro de la herramienta, en mm desde el centro del bin. Arrastrar en la vista superior o usar las flechas hace lo mismo."
+bild = "x hacia la derecha, y hacia arriba, en mm"
+
+[drehung]
+titel = "Rotación"
+satz = "Gira la herramienta alrededor de su centro. R gira 90° en sentido antihorario, Mayús+R en sentido horario."
+bild = "sentido antihorario, alrededor del centro"
+
+[spiegeln]
+titel = "Reflejar"
+satz = "Refleja la herramienta si debe quedar boca abajo en el hueco (S)."
+bild = "para herramientas que van boca abajo"
+
+[einsatz_standard]
+titel = "Usar como plantilla"
+satz = "Los insertos nuevos empiezan con estos ajustes: labio, orificios, fondo, huecos y texto. Tamaño, altura, voladizo y nombre son propios de cada inserto."
+bild = "los insertos nuevos toman estos ajustes"
+
+[rast_raster]
+titel = "Cuadrícula"
+satz = "El centro de un elemento arrastrado salta al punto de cuadrícula más cercano; el origen es el centro del bin. La lista de al lado fija el tamaño: 42/4 divide la unidad de 42 mm en cuatro. Bloqueado con «Tamaño automático». Alt: sin ajuste."
+bild = "Centro ajustado a los puntos de cuadrícula"
+
+[rast_fluchten]
+titel = "Guías de alineación"
+satz = "Bordes y centros se ajustan a bordes y centros de los demás elementos; dos huecos mantienen la pared mínima. Una línea discontinua muestra a qué se ajusta. Alt: sin ajuste."
+bild = "Bordes y centros alineados"
+
+[rast_mitte]
+titel = "Líneas centrales"
+satz = "El centro de un elemento arrastrado se ajusta a las líneas centrales del bin. Bloqueado con «Tamaño automático». Alt: sin ajuste."
+bild = "Centro sobre la línea central del bin"
+
+[rast_abstaende]
+titel = "Espaciado igual"
+satz = "Un elemento se ajusta cuando su distancia al vecino iguala la de otro par o cuando queda centrado entre dos vecinos. Las flechas de cota muestran el valor. Alt: sin ajuste."
+bild = "misma distancia que el par vecino"
+
+# Block 131 (S99 bis S101)
+[spiel]
+titel = "Holgura"
+satz = "Es lo que la incrustación es más pequeña en todo el contorno que su rebaje en el bin, para que entre sin forzar. La misma holgura vale para las etiquetas y los orificios de las espigas."
+bild = "Corte: incrustación en su rebaje"
+bild_spalt = "Holgura"
+
+[zapfen]   # Werkzeug in der Zeichenleiste und Knopf „Zapfen automatisch“
+titel = "Espiga (Z)"
+satz = "Pequeños pasadores bajo la incrustación que entran en orificios del bin para que no se desplace. Un clic en un área de color coloca una, también en un bin con compartimentos. Donde no puede sujetar, el clic no coloca nada y la barra de estado dice por qué. «Espigas automáticas» coloca dos por incrustación."
+bild = "Corte: las espigas entran en los orificios"
+
+[label_separat]
+titel = "Etiqueta aparte"
+satz = "Los textos y códigos van en una etiqueta aparte dentro de un hueco plano del bin. La etiqueta la imprimes tumbada, con el texto en relieve encima. Se aplica a todos los textos y códigos del inserto."
+bild = "Corte: etiqueta en su hueco"
+
+[form_hoehe]   # Block 136: Feld „Höhe“ der Form, vertieft oder erhöhend
+titel = "Altura de la forma"
+satz = "En negativo la forma queda rebajada, en positivo se eleva como pedestal, por ejemplo un cilindro para colgar una llave fija. En una herramienta cuenta desde el fondo del hueco, en un bin con compartimentos desde el fondo del compartimento. Allí un pedestal llega hasta el borde superior de los separadores y bajo un rebaje quedan 0,8 mm de fondo. Suelta en un bin macizo, una forma solo va hacia abajo."
+bild = "Corte de un compartimento"
+bild_sockel = "Pedestal"
+bild_tiefe = "rebajada"
+
+[eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
+titel = "Escala propia"
+satz = "Traza una línea sobre una medida conocida, p. ej., una regla, e introduce la longitud. Cuanto más largo el tramo, más precisa la escala."
+bild = "Línea sobre la regla · Introducir longitud"
+bild_laenge = "100 mm"
+
+# Block 135 (UI9): Erfassung, Werkzeugleiste (Karte rechts vom Knopf), Pinselgröße über dem Bild und die Zeilen der
+# Schritte Maßstab, Erkennung und Kontur im Seitenfeld. Bei Reglern sagt der Satz, in welche Richtung man dreht.
+[erfassung_zeiger]   # Knopf „Zeiger“ der Werkzeugleiste
+titel = "Puntero (V)"
+satz = "Un clic elige una herramienta y los controles valen entonces solo para ella. Un doble clic la excluye de la exportación o la vuelve a incluir."
+bild = "Clic elige · doble clic excluye"
+
+[erfassung_pinsel]   # Knopf „Pinsel“ der Werkzeugleiste
+titel = "Pincel (B)"
+satz = "Si falta un trozo, por ejemplo por un reflejo, píntalo en verde como herramienta con el botón izquierdo. El botón derecho vuelve a borrar los trazos de pincel."
+bild = "Pintar el trozo que falta"
+
+[erfassung_messen]   # Knopf „Messen“ der Werkzeugleiste
+titel = "Medir (M)"
+satz = "Traza un tramo en la imagen; al lado aparece su longitud en mm con Δx y Δy. Clic derecho sobre el tramo abre un menú, Esc quita todos."
+bild = "Trazar tramo · longitud en mm"
+bild_wert = "158,0 mm"
+
+[erfassung_feinschliff]   # Knopf „Kontur“ der Werkzeugleiste (Feinschliff)
+titel = "Contorno (F)"
+satz = "Ajuste fino a mano: haz clic en la herramienta y arrastra los puntos del contorno terminado. El contorno se queda así aunque luego cambies los controles."
+bild = "Arrastrar punto · el contorno sigue"
+
+[erfassung_pinselgroesse]   # Regler „Pinselgröße“ über dem Bild (nur beim Pinsel)
+titel = "Tamaño del pincel"
+satz = "Radio del pincel y del borrador. Hacia la izquierda para bordes finos, hacia la derecha para áreas grandes."
+bild = "a la derecha: trazo más ancho"
+
+[erfassung_bezug]   # Auswahl „Bezug“ im Schritt Maßstab
+titel = "Patrón"
+satz = "De dónde sale la escala. La hoja A4 endereza también una foto inclinada; con el cuadrado de calibración y la escala propia, la foto debe hacerse en vertical desde arriba."
+bild = "A4: la foto inclinada se endereza"
+
+[erfassung_sollmass]   # Zeile „Quadrat Sollmaß“ mit „Neu wählen“
+titel = "Medida del cuadrado"
+satz = "La longitud de lado real del cuadrado de calibración, normalmente 50 mm. Si la detección tomó la superficie oscura equivocada, haz clic en «Volver a elegir» y luego en el cuadrado correcto."
+bild = "Longitud de lado del cuadrado"
+bild_mass = "50 mm"
+
+[erfassung_kontrolle]   # Schalter „Kalibrierquadrat als Kontrolle messen“ und Zeile „Kontrollmessung“
+titel = "Cuadrado de calibración como control"
+satz = "Vuelve a medir el cuadrado de calibración y muestra en «Medida de control» la desviación respecto a la medida nominal. Si se aparta bastante, PasstScho avisa."
+bild = "Medida de control con desviación"
+bild_wert = "50,2 mm · +0,4 %"
+
+[erfassung_empfindlichkeit]   # Regler „Empfindlichkeit“ im Schritt Erkennung
+titel = "Sensibilidad"
+satz = "Si falta parte de la herramienta, mueve el control a la derecha y contarán también los bordes débiles; si se cuelan sombras o el papel, a la izquierda. PasstScho ajusta solo el valor inicial de cada imagen."
+bild = "a la derecha: también bordes débiles"
+
+[erfassung_luecken]   # Regler „Lücken schließen“ in „Erweiterte Einstellungen“
+titel = "Cerrar espacios"
+satz = "Si un reflejo interrumpe el borde, ahí falta un trozo. Hacia la derecha, el control salva espacios más anchos, pero también cierra cortes estrechos de la herramienta."
+bild = "a la derecha: espacio del borde cerrado"
+
+[erfassung_helligkeit]   # Schalter „Helligkeitsbereich als Werkzeug“, Zeile „Bereich“ mit Pipette und die Leiste
+titel = "Rango de brillo como herramienta"
+satz = "Lo que tenga el brillo del rango entre los marcadores cuenta como herramienta, por ejemplo el cromo. Arrastra los marcadores o pasa el «Cuentagotas» por la zona de la imagen."
+bild = "El cromo dentro del rango es herramienta"
+
+[erfassung_innen]   # Schalter „Innenkonturen (Löcher) ausgeben“
+titel = "Contornos interiores (agujeros)"
+satz = "Incluye también los agujeros de la herramienta como contorno propio, por ejemplo el ojo de una llave estrella. Para huecos en el inserto no suele hacer falta."
+bild = "Agujero como contorno propio"
+
+[erfassung_uebertragen]   # Knopf „Einstellungen auf alle Objekte übertragen“
+titel = "Aplicar a todos los objetos"
+satz = "Después, los controles de la herramienta elegida valen para todas. Los ajustes propios de las demás se pierden."
+bild = "Controles de una herramienta para todas"
+
+[erfassung_umriss]   # Regler „Umriss vereinfachen“ im Schritt Kontur
+titel = "Simplificar silueta"
+satz = "Hacia la derecha, la silueta rellena rendijas y entrantes hasta este ancho; solo crece. En el tope rodea la herramienta como un elástico; con «no» queda tal como se detectó."
+bild = "a la derecha: rendija cerrada, hasta elástico"
+
+[erfassung_toleranz]   # Regler „Toleranz“ im Schritt Kontur
+titel = "Tolerancia"
+satz = "Cuánto puede apartarse la silueta del borde medido. Hacia la izquierda sigue el borde con más precisión y necesita más puntos; hacia la derecha es más basta y le bastan menos."
+bild = "a la derecha: menos puntos"
+
+[erfassung_offset]   # Regler „Offset“ im Schritt Kontur
+titel = "Offset"
+satz = "Hacia la derecha, más holgura alrededor hacia fuera, para exportar como DXF o SVG. A la biblioteca el contorno va sin offset; en el inserto cada hueco tiene el suyo."
+bild = "a la derecha: más holgura alrededor"
+
+[erfassung_darstellung]   # Umschalter „Darstellung“ mit „Polygon“ und „Geometrie“
+titel = "Representación"
+satz = "«Geometría» ajusta rectas y arcos al contorno; las curvas siguen siendo redondas. «Polígono» le superpone una polilínea con esquinas."
+bild_polygon = "Polígono"
+bild_geometrie = "Geometría"

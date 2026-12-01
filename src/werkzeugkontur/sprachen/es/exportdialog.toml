@@ -1,0 +1,70 @@
+# Español. Vorlage: ../de/exportdialog.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+# Formatnamen wie DXF, SVG, STL, 3MF, STEP bleiben im Code (Produktnamen); Hinweise und Gruppen stehen hier.
+
+[gruppe]
+formate = "Formatos"
+ziel = "Destino"
+es_entstehen = "Se crearán"
+# Überschriften über Formatgruppen (Einsatz, Grundplatten)
+modell = "Modelo 3D"
+zeichnung = "Dibujo"
+einsatz_datei = "Archivo de inserto"
+kachel = "Formato por pieza"
+
+[feld]
+ordner = "Carpeta"
+ordner_zugang = "Carpeta de destino"
+name = "Nombre"
+name_zugang = "Nombre de archivo sin extensión"
+
+[knopf]
+ordner_waehlen = "Elegir carpeta…"
+exportieren = "Exportar"
+ueberschreiben = "Sobrescribir"
+abbrechen = "Cancelar"
+
+[ordnerdialog]
+titel = "Elegir carpeta de destino"
+
+[grund]
+kein_format = "Elige al menos un formato."
+kein_name = "Escribe un nombre de archivo."
+name_zeichen = 'El nombre no puede contener caracteres de control ni ninguno de estos caracteres: < > : " / \ | ? *'
+keine_datei = "No se crea ningún archivo (nada que exportar)."
+kein_ordner = "Elige una carpeta de destino."
+ordner_relativ = "Indica la carpeta de destino como ruta completa (con unidad)."
+ordner_zeichen = 'La carpeta no puede contener ninguno de estos caracteres: < > : " | ? *'
+ordner_ist_datei = "La carpeta de destino es un archivo."
+ordner_ungueltig = "La carpeta de destino no es válida."
+
+[dateien]
+weitere = { one = "… y {n} más", other = "… y {n} más" }
+keine = "Ningún archivo."
+kein_format = "Ningún archivo: no hay formato seleccionado."
+vorhanden_eine = "«{name}» ya existe y se sobrescribirá."
+vorhanden_mehrere = "{n} de los archivos ya existen y se sobrescribirán."
+
+[format]
+pdf = "PDF 1:1"                # Häkchen, Druck im Maßstab 1:1
+einsatz_datei = "Archivo de inserto"
+
+# Hinweis neben bzw. unter dem Häkchen eines Formats, kurz
+[hinweis]
+erfassung_dxf = "Contorno para CAD (Fusion 360)"
+erfassung_svg = "Contorno como gráfico vectorial"
+# „Kontur“ und „Tasche“ sind die Namen der Ebenen in der Datei; sie bleiben deutsch
+kontur_ebenen = "Capas «Kontur» y «Tasche»"
+stl = "Modelo para imprimir, texto hundido"
+3mf = "Modelo para imprimir, bicolor, dos cuerpos"
+step = "Modelo exacto para CAD, se calcula en segundo plano"
+draufsicht = "Vista superior con huecos"
+pdf = "A4 con reglas de comprobación para colocar encima"
+json = "Copia como JSON, fuera de la carpeta Einsätze"
+grundplatte_stl = "para cualquier slicer"
+grundplatte_3mf = "Archivo de proyecto para el slicer"
+grundplatte_step = "modelo exacto para CAD"
+
+[option]
+slicer = "Abrir después en el slicer"
+slicer_hinweis = "Abre el 3MF en el slicer de la impresora predeterminada"

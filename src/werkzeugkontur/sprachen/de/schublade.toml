@@ -1,0 +1,445 @@
+# Schubladenplaner (Block 123, Stufe 2). Quelle Deutsch.
+# Bedient gui_schublade.py (Bereich Schublade) und die Modelle dazu: schubladenplan.py (Tabellen seite, plan),
+# kacheln.py (variante, kacheln), gridfinity.py (gridfinity) und gridmass.py (gridmass).
+# „E“ ist die Abkürzung für Einheit (Rastermaß 42 mm), „K“ für Kachel. „Senkrecht“ heißt: die Wand läuft von vorne
+# nach hinten, „waagrecht“: von links nach rechts (Draufsicht, vorne ist unten). Inspektor rechts 380 px breit.
+
+# Maße eines Rechtecks: „296,5 × 272 mm“
+mass = "{breite} × {tiefe} mm"
+# Name einer Schublade, deren Platz (Ort, Schrank, Nummer) nicht bekannt ist
+name_ohne_platz = "Schublade"
+
+# Überschriften im Inspektor (Großbuchstaben wie im Entwurf); {feld} und {wand} sind Kennungen wie F1, W2
+[titel]
+schublade = "SCHUBLADE"
+wand_werkzeug = "WAND"
+feld = "FELD {feld}"
+wand = "WAND {wand}"
+
+# Mitte, solange nichts zu planen ist
+[leer]
+keine_schublade = "Keine Schublade offen.\n\nIm Reiter Bibliotheken › Schubladen eine Schublade doppelklicken oder oben eine wählen."
+ohne_mass = "Diese Schublade hat noch kein Innenmaß.\n\nRechts Breite und Tiefe eingeben, dann lässt sie sich planen."
+
+# Aktionsleiste oben
+[leiste]
+wahl_zugang = "Schublade"
+wahl_tipp = "Schublade zum Planen wählen"
+keine_schubladen = "Keine Schubladen"
+schublade_waehlen = "Schublade wählen …"
+speichern = "Speichern"
+speichern_tipp = "Innenmaß und Plan der Schublade speichern (Strg+S)"
+exportieren = "Exportieren …"
+exportieren_tipp = "Grundplatten je Kachel als STL, 3MF oder STEP mit Druckliste exportieren (S44)"
+druckauftrag = "Druckauftrag erstellen …"
+druckauftrag_tipp = "Kacheln, Einsätze und Stückliste in einen Ordner schreiben (S53, S54)"
+# Name der Schublade neben den Knöpfen, mit ungespeicherten Änderungen
+geaendert = "{schublade} · geändert"
+
+# Schwebende Modusleiste über der Draufsicht (Knöpfe, kurz halten)
+[modus]
+auswahl = "Auswählen"
+auswahl_tipp = "Auswählen und verschieben (V)"
+wand = "Wand"
+wand_tipp = "Wand einziehen (W)"
+umschalten = "Feld umschalten"
+umschalten_tipp = "Feld zwischen Gridfinity und frei umschalten (F)"
+
+# Statuszeile, wenn ein Werkzeug der Leiste per Knopf oder Taste gewählt wird (Block 126, UI14): die Bedienschritte,
+# die früher im Tooltip standen. Lange Zeile, die Statuszeile kürzt.
+[modus_status]
+auswahl = "Auswählen: Feld oder Wand anklicken, Wand am Griff ziehen (Alt: ohne Rasten), Doppelklick: genaues Maß, Klick nah an Feldkante: Raster bündig."
+wand = "Wand: rechts Senkrecht oder Waagrecht wählen, ins Feld klicken; rastet auf ganze Einheiten, danach wieder Auswählen. Esc bricht ab."
+umschalten = "Feld umschalten: Klick schaltet ein Feld zwischen Gridfinity und frei. Esc: zurück zu Auswählen."
+
+# Liste der Einsätze links (232 px breit)
+[liste]
+titel = "EINSÄTZE"
+suchen = "Suchen"
+suchen_zugang = "Suche in den Einsätzen"
+zugang = "Einsätze"
+platzieren_hinweis = "In die Draufsicht ziehen, rastet auf ganze Zellen; R oder Rechtsklick dreht, Entf räumt"
+# Eintrag mit Zählung: „Ratschen  ·  1 von 2 platziert“
+eintrag = "{name}  ·  {zaehlung}"
+
+# Beschriftung in der Draufsicht (kurz, steht mitten im Feld)
+[zeichnung]
+frei = "frei · {breite} × {tiefe} mm"
+einheiten = "{nx} × {ny} E"
+einheiten_frei = "{nx} × {ny} E · {frei} E frei"
+# Nummer einer Kachel der Grundplatte
+kachel = "K{nummer}"
+
+[zugang]
+draufsicht = "Draufsicht der Schublade"
+
+# Arten eines Felds
+[art]
+gridfinity = "Gridfinity"
+frei = "frei"
+
+# Lage des Rasters im Feld (Auswahl im Inspektor)
+[ausrichtung.x]
+anfang = "bündig links"
+mittig = "mittig"
+ende = "bündig rechts"
+
+[ausrichtung.y]
+anfang = "bündig vorne"
+mittig = "mittig"
+ende = "bündig hinten"
+
+# Inspektor: Schublade
+[schublade]
+ort = "Ort"
+schrank = "Schrank"
+nummer = "Nummer"
+platz_tipp = "Ort, Schrank und Nummer ändert der Reiter Bibliotheken › Schubladen."
+innenmass = "Innenmaß in mm (0 = leer)"
+# drei Felder nebeneinander, Beschriftung darüber (je ~100 px)
+breite = "Breite"
+breite_zugang = "Innenmaß Breite"
+breite_tipp = "Innenmaß Breite in mm, 0 heißt leer"
+tiefe = "Tiefe"
+tiefe_zugang = "Innenmaß Tiefe"
+tiefe_tipp = "Innenmaß Tiefe in mm, 0 heißt leer"
+hoehe = "Höhe"
+hoehe_zugang = "Innenmaß nutzbare Höhe"
+hoehe_tipp = "Innenmaß nutzbare Höhe in mm, 0 heißt leer"
+# steht im Eingabefeld, wenn der Wert 0 ist
+leer = "leer"
+info_ohne_mass = "Breite und Tiefe eingeben, dann entsteht ein Gridfinity-Feld über die ganze Schublade."
+# {felder} und {waende} sind die Einträge anzahl_felder und anzahl_waende, {zaehlung} etwa „1 von 2 platziert“
+info = "{felder}, {waende}, Einsätze {zaehlung}. Ein Klick auf ein Feld, eine Wand oder einen Einsatz zeigt deren Eigenschaften."
+anzahl_felder = { one = "{n} Feld", other = "{n} Felder" }
+anzahl_waende = { one = "{n} Wand", other = "{n} Wände" }
+
+# Inspektor: Gruppe Grundplatte (Beschriftung links 110 px)
+[grundplatte]
+titel = "Grundplatte"
+variante = "Variante"
+variante_zugang = "Variante der Grundplatte"
+variante_tipp = "Schlank, mit Magnetlöchern oder mit Senkungen für Schrauben (S43)"
+spiel = "Spiel zur Wand"
+spiel_tipp = "Spiel der Grundplatte zur Wand je Seite (S40)"
+magnet_d = "Magnet Durchmesser"
+magnet_d_tipp = "Durchmesser der Magnetlöcher"
+magnet_t = "Magnet Tiefe"
+magnet_t_tipp = "Tiefe der Magnetlöcher"
+schraube_d = "Schraube Durchmesser"
+schraube_d_tipp = "Durchmesser der Bohrung"
+senkung_d = "Senkung Durchmesser"
+senkung_d_tipp = "Durchmesser der Senkung oben (90°)"
+magnet = "Magnet Ø, Tiefe"
+schraube = "Schraube Ø, Senkung"
+# {kacheln} etwa „4 Kacheln“, {bett} etwa „325 × 320 mm“
+zusammenfassung = "{kacheln}, {hoehe} mm hoch, Druckbett {bett}"
+kachel_zeile = "K{nummer}: {einheiten} E, {mass}"
+bett_tipp = "{drucker}. Einstellen in den Optionen (Zahnrad oben rechts)."
+
+# Inspektor: Gruppe Stückliste
+[stueckliste]
+titel = "Stückliste"
+anzeigen = "Stückliste anzeigen …"
+anzeigen_tipp = "Stückliste der Schublade: Kacheln, Einsätze, Magnete, Schrauben (S53)"
+
+# Inspektor: Feld
+[feld]
+art = "Art"
+art_zugang = "Art des Felds"
+raster_x = "Raster links–rechts"
+raster_y = "Raster vorne–hinten"
+groesse = "Größe"
+einheiten = "Einheiten"
+teilzellen = "Teilzellen"
+frei = "Freie Fläche"
+frei_ohne_raster = "freies Feld, ohne Raster"
+keine_einsaetze = "nimmt keine Einsätze an"
+ganze_einheiten = "{nx} × {ny} ganze Einheiten"
+tipp = "Unterteilen: oben „Wand“ wählen, rechts „Senkrecht“ oder „Waagrecht“ und in das Feld klicken, oder Rechtsklick im Feld; danach lässt sich die Wand am Griff verschieben. Ein Klick nah an einer Kante des Felds setzt das Raster dort bündig, ein zweiter wieder mittig. Teilzellen blau, jede mit am Rand geschnittener Tasche."
+
+# Wände: Werkzeug, Inspektor, Gründe
+[wand]
+hinweis = "Senkrecht oder Waagrecht wählen, dann in das Feld klicken, in das die Wand soll."
+unterteilen_tipp = "Unterteilen: oben „Wand“ (W) wählen, rechts „Senkrecht“ oder „Waagrecht“ und in das Feld klicken (oder Rechtsklick im Feld: „Wand senkrecht hier“ bzw. „Wand waagrecht hier“)."
+verlauf = "Verlauf"
+verlauf_x = "von vorne nach hinten"
+verlauf_y = "von links nach rechts"
+abstand = "Abstand"
+abstand_x = "Abstand von links"
+abstand_y = "Abstand von vorne"
+lage_zugang = "Lage der Wand"
+felder = "Felder"
+entfernen = "Wand entfernen"
+entfernen_tipp = "Wand entfernen (Entf); geht nur mit je einem Feld auf beiden Seiten"
+# Dialog zum genauen Maß (Doppelklick auf eine Wand)
+lage_titel = "Lage der Wand"
+abfrage_x = "Abstand der Wand von links in mm ({von} bis {bis}):"
+abfrage_y = "Abstand der Wand von vorne in mm ({von} bis {bis}):"
+
+# Symbolknöpfe des Werkzeugs Wand (Text unter dem Symbol, ~80 px)
+[wand.kurz]
+x = "Senkrecht"
+y = "Waagrecht"
+
+# Hinweis im Inspektor, solange das Wand-Werkzeug mit dieser Richtung läuft
+[wand.tipp]
+x = "Senkrechte Wand (von vorne nach hinten): danach in das Feld klicken, wo sie hin soll. Sie rastet, wo ein Teil ganze Einheiten hat (Alt: ganze mm). Danach ist das Werkzeug wieder abgewählt"
+y = "Waagrechte Wand (von links nach rechts): danach in das Feld klicken, wo sie hin soll. Sie rastet, wo ein Teil ganze Einheiten hat (Alt: ganze mm). Danach ist das Werkzeug wieder abgewählt"
+
+# Tooltip der Knöpfe Senkrecht/Waagrecht (eine Zeile, UI14)
+[wand.knopf_tipp]
+x = "Senkrechte Wand ins Feld setzen (von vorne nach hinten)"
+y = "Waagrechte Wand ins Feld setzen (von links nach rechts)"
+
+# Warum eine Wand im Feld nicht geht
+[wand.grund]
+kein_feld = "Kein Feld an dieser Stelle."
+nur_lesen = "Der Plan stammt aus einem neueren Programm und lässt sich nicht ändern."
+zu_schmal_x = "Das Feld ist zu schmal. Eine Wand braucht auf beiden Seiten mindestens {mm} mm, das Feld muss also mindestens {feld_mm} mm breit sein."
+zu_schmal_y = "Das Feld ist zu schmal. Eine Wand braucht auf beiden Seiten mindestens {mm} mm, das Feld muss also mindestens {feld_mm} mm tief sein."
+
+# Inspektor: Einsatz
+[einsatz]
+groesse = "Größe"
+hoehe = "Höhe"
+drehung = "Drehung"
+lage = "Lage"
+anzahl = "In der Schublade"
+ueberstand = "Überstand"
+groesse_wert = "{breite} × {tiefe} E ({aussen})"
+unbekannt = "unbekannt"
+hoehe_nutzbar = "{hoehe}, nutzbar {mm} mm"
+drehung_getauscht = "{drehung}° (Breite und Tiefe getauscht)"
+lage_wert = "Feld {feld}, Zelle {i} von links, {j} von vorne, {nb} × {nt} E"
+ueberstand_wert = "{ueberstand} (auf den Seiten des Einsatzes)"
+ueberstand_keiner = "keiner"
+befund_rot = "Rot markiert: {befunde}."
+befund_hinweis = "Hinweis: {befunde}."
+drehen = "Drehen um 90°"
+drehen_tipp = "Gegen den Uhrzeigersinn drehen (R oder Rechtsklick)"
+designer = "Im Einsatz-Designer öffnen"
+designer_tipp = "Einsatz im Bereich Einsatz bearbeiten"
+ueberstand_vorschlagen = "Überstand vorschlagen …"
+ueberstand_tipp = "Platz bis Wand, Rand oder Nachbar als Überstand in den Einsatz übernehmen"
+raeumen = "Platz räumen"
+raeumen_tipp = "Platz räumen (Entf): Das Exemplar bleibt in der Schublade, nur nicht platziert"
+heraus = "Aus der Schublade nehmen"
+heraus_tipp = "Platz räumen und die Anzahl in der Schublade um eins senken"
+
+# Rechtsklickmenü der Draufsicht und Tastenaktionen
+[menue]
+drehen = "Drehen 90°"
+entfernen = "Entfernen"
+abbrechen = "Abbrechen"
+drucken = "Drucken …"
+wand_lage = "Lage der Wand …"
+# {art} ist ein Eintrag der Tabelle art
+feld_art = "Feld {art}"
+buendig_hier = "Bündig an dieser Kante"
+grundplatten = "Grundplatten exportieren …"
+
+[menue.raster.x]
+anfang = "Raster bündig links"
+mittig = "Raster mittig (links–rechts)"
+ende = "Raster bündig rechts"
+
+[menue.raster.y]
+anfang = "Raster bündig vorne"
+mittig = "Raster mittig (vorne–hinten)"
+ende = "Raster bündig hinten"
+
+[menue.wand_hier]
+x = "Wand senkrecht hier"
+y = "Wand waagrecht hier"
+
+[menue.wand_hier_tipp]
+x = "Wand senkrecht an der Klickstelle einziehen"
+y = "Wand waagrecht an der Klickstelle einziehen"
+
+[menue.wand_hier_geht_nicht]
+x = "Wand senkrecht geht nicht: {grund}"
+y = "Wand waagrecht geht nicht: {grund}"
+
+# Statuszeile unter der Draufsicht; das Programm hängt die Teile mit „ · “ aneinander
+[status]
+felder = { one = "{n} Feld", other = "{n} Felder" }
+gridfinity_frei = "{gridfinity} Gridfinity, {frei} frei"
+grundplatte = "Grundplatte {kacheln}"
+einheiten = { one = "{n} ganze Einheit", other = "{n} ganze Einheiten" }
+einheiten_frei = { one = "{n} ganze Einheit, {frei} frei", other = "{n} ganze Einheiten, {frei} frei" }
+platziert = { one = "{n} Einsatz platziert", other = "{n} Einsätze platziert" }
+rot = { one = "{n} Einsatz rot markiert", other = "{n} Einsätze rot markiert" }
+spiel = "Spiel zur Wand {mm} mm je Seite"
+# Einsatz beim Ziehen; danach folgt die Drehung („90°“)
+geist = "{name}: Feld {feld}, Zelle {i}, {j}"
+
+# Namen der Schritte für Rückgängig und Wiederholen („Rückgängig: Wand einziehen.“)
+[schritt]
+innenmass = "Innenmaß"
+grundplatte = "Grundplatte"
+wand_einziehen = "Wand einziehen"
+wand_verschieben = "Wand verschieben"
+wand_genau = "Wand genau setzen"
+wand_entfernen = "Wand entfernen"
+feld_umschalten = "Feld umschalten"
+ausrichtung = "Ausrichtung"
+einsatz_platzieren = "Einsatz platzieren"
+einsatz_verschieben = "Einsatz verschieben"
+einsatz_verschieben_drehen = "Einsatz verschieben und drehen"
+einsatz_drehen = "Einsatz drehen"
+platz_raeumen = "Platz räumen"
+herausnehmen = "Aus der Schublade nehmen"
+
+# Meldungen in der Statuszeile des Hauptfensters
+[meldung]
+schublade_fehlt = "Diese Schublade gibt es nicht mehr."
+geoeffnet = "{schublade} geöffnet."
+rueckgaengig = "Rückgängig: {schritt}."
+nichts_rueckgaengig = "Nichts rückgängig zu machen."
+wiederholt = "Wiederholt: {schritt}."
+nichts_wiederholen = "Nichts zu wiederholen."
+nicht_gespeichert_neuer = "Nicht gespeichert: Der Plan stammt aus einem neueren Programm."
+nicht_gespeichert_fehlt = "Nicht gespeichert: Diese Schublade gibt es nicht mehr."
+speichern_fehler = "Speichern ging nicht: {fehler}"
+gespeichert = "Gespeichert: {schublade}"
+variante_unbekannt = "unbekannte Variante {variante}"
+ohne_mass_keine_grundplatte = "Ohne Breite und Tiefe im Innenmaß gibt es keine Grundplatte."
+ohne_mass_nicht_planbar = "Ohne Breite und Tiefe im Innenmaß lässt sich die Schublade nicht planen."
+keine_offen = "Keine Schublade offen."
+# {probleme}: weitere Hinweise der Stückliste, kann leer sein
+nichts_zu_drucken = "Nichts zu drucken: keine Grundplatte und keine Einsätze. {probleme}"
+wand_eingezogen = "Wand eingezogen: {etikett}. Rückgängig mit Strg+Z."
+in_feld_klicken = "In ein Feld klicken, in das die Wand soll."
+keine_wand_x = "Keine senkrechte Wand: {grund}"
+keine_wand_y = "Keine waagrechte Wand: {grund}"
+richtung_waehlen = "Rechts „Senkrecht“ oder „Waagrecht“ wählen, dann in das Feld klicken."
+# {art} ist ein Eintrag der Tabelle art
+feld_jetzt = "Feld ist jetzt {art}. Rückgängig mit Strg+Z."
+# {ausrichtung} ist ein Eintrag der Tabelle ausrichtung („bündig links“)
+raster = "Raster {ausrichtung}. Rückgängig mit Strg+Z."
+einsatz_fehlt = "Diesen Einsatz gibt es nicht mehr."
+nicht_platziert = "Nicht platziert: {grund}"
+# {zaehlung} etwa „1 von 2 platziert“
+platziert = "„{name}“ platziert, {zaehlung}. R dreht, Rückgängig mit Strg+Z."
+gedreht = "„{name}“ steht jetzt auf {drehung}°. Rückgängig mit Strg+Z."
+geraeumt = "Platz geräumt, „{name}“ {zaehlung}. Ganz herausnehmen mit „Aus der Schublade nehmen“."
+herausgenommen = "„{name}“ liegt jetzt {anzahl}× in der Schublade. Rückgängig mit Strg+Z."
+nicht_verschoben = "Nicht verschoben: {grund}"
+kann_nicht_liegen = "hier kann der Einsatz nicht liegen."
+nichts_druckbar = "Hier liegt nichts, was sich drucken lässt."
+drucken_nur_hauptfenster = "Drucken geht nur im Hauptfenster."
+platz = "„{name}“ in Feld {feld}, Zelle {i}, {j}, {drehung}°. Rückgängig mit Strg+Z."
+platz_befund = "„{name}“ in Feld {feld}, Zelle {i}, {j}, {drehung}°: {befund}. Rückgängig mit Strg+Z."
+
+# Rückfrage bei ungespeicherten Änderungen
+[rueckfrage]
+ungespeichert_titel = "Schublade nicht gespeichert"
+ungespeichert = "{schublade} hat ungespeicherte Änderungen am Plan. Speichern?"
+speichern = "Speichern"
+verwerfen = "Verwerfen"
+abbrechen = "Abbrechen"
+
+# Grundplatten exportieren (Dialog, Fortschritt, Meldungen)
+[export]
+titel = "Grundplatten exportieren"
+rechnet = "Grundplatten werden gerechnet …"
+abbrechen = "Abbrechen"
+kachel_rechnet = "Kachel {nummer} von {n} wird gerechnet …"
+abgebrochen = { one = "Export abgebrochen nach {fertig} von {n} Kachel.", other = "Export abgebrochen nach {fertig} von {n} Kacheln." }
+fehlgeschlagen = "Export fehlgeschlagen: {fehler}"
+# {variante} aus der Tabelle variante, {kacheln} etwa „4 Kacheln“, {format} STL, 3MF oder STEP
+fertig = "Grundplatte {variante}: {kacheln} als {format} und Druckliste in {ordner}"
+
+# Überstand vorschlagen (Rückfrage)
+[ueberstand]
+titel = "Überstand vorschlagen"
+erst_waehlen = "Erst einen platzierten Einsatz wählen."
+nicht_moeglich = "Für „{name}“ ist kein Überstand möglich: Auf keiner Seite am Ende der ganzen Zellen ist Platz bis 0,5 mm vor Wand, Rand oder Nachbarn."
+frage = "Vorschlag für „{name}“ (bis 0,5 mm vor Wand, Rand oder Nachbarn): {vorschlag}.\nBisher: {bisher}.\n\nIm Einsatz-Designer übernehmen? Dort lässt sich der Wert anpassen; gespeichert wird erst dort."
+# steht für {bisher}, wenn der Einsatz noch keinen Überstand hat
+kein = "kein Überstand"
+
+# Varianten der Grundplatte (Auswahl im Inspektor, Druckliste, Stückliste)
+[variante]
+schlank = "schlank"
+magnete = "mit Magnetlöchern"
+schrauben = "mit Schraubensenkungen"
+
+# Seiten einer Wand oder Enden einer Achse; werden ins Etikett und in die Teilzellen eingesetzt („links 4 E + 0 mm“)
+[seite]
+links = "links"
+rechts = "rechts"
+vorne = "vorne"
+hinten = "hinten"
+
+# Meldungen des Plans (schubladenplan.py); erscheinen in der Statuszeile und als Hinweis über der Draufsicht
+[plan]
+knoten_kein_objekt = "Knoten des Plans ist kein Objekt"
+wand_ohne_achse = "Wand {wand} ohne gültige Achse"
+wand_ohne_lage = "Wand {wand} ohne gültige Lage"
+knoten_unbekannt = "Knoten des Plans ist weder Feld noch Wand"
+knoten_ohne_kennung = "Knoten des Plans ohne Kennung"
+kennung_doppelt = "Kennung {kennung} steht im Plan doppelt"
+kein_objekt = "Plan ist kein Objekt"
+format_neuer = "Plan im Format {format} ist neuer als dieses Programm (Format {eigenes})"
+wand_faellt_weg = "Wand bei {lage} mm passt nicht ins Innenmaß und fällt weg."
+fehlt = "Im Plan gibt es {kennung} nicht."
+feld_fehlt = "Im Plan gibt es das Feld {feld} nicht."
+wand_fehlt = "Im Plan gibt es die Wand {wand} nicht."
+achse_unbekannt = "unbekannte Achse {achse}"
+art_unbekannt = "unbekannte Art {art}"
+ausrichtung_unbekannt = "unbekannte Ausrichtung {achse}: {ausrichtung}"
+wand_mindestens = "Die Wand braucht auf beiden Seiten mindestens {mm} mm."
+wand_traegt = "Diese Wand trägt weitere Wände. Erst die Wände auf einer Seite entfernen."
+spiel_bereich = "Das Spiel zur Wand liegt zwischen 0 und {mm} mm."
+# Breite eines Felds neben einer Wand: „frei 120 mm“ bzw. „4 E + 17,5 mm“ (E = Einheit)
+breite_frei = "frei {mm} mm"
+# E ist die Abkürzung, deshalb Einzahl und Mehrzahl gleich
+breite_einheiten = { one = "{n} E + {rest} mm", other = "{n} E + {rest} mm" }
+# Etikett einer Wand, je Seite: „links 4 E + 0 mm“; das Programm hängt beide Seiten mit „ | “ aneinander
+etikett_seite = "{seite} {breite}"
+zelle_ausserhalb = "Zelle ({i}, {j}) liegt außerhalb des Rasters {nx} × {ny}"
+# Teilzellen je Achse: „links 8,8 mm, rechts 8,8 mm“; das Programm hängt beide Achsen mit „ · “ aneinander
+teilzellen = "{seite_a} {rest_a} mm, {seite_b} {rest_b} mm"
+nicht_lesbar = "Plan nicht lesbar: {fehler}. Beim Speichern wird er ersetzt."
+nicht_lesbar_neuer = "Plan nicht lesbar: {fehler}. Er bleibt unverändert."
+neuer_unveraendert = "Der Plan stammt aus einem neueren Programm und bleibt unverändert."
+
+# Grundplatte und Kacheln (kacheln.py)
+[kacheln]
+# Maße einer Kachel: „296,5 × 272 mm“
+mass = "{breite} × {tiefe} mm"
+feld_zu_schmal = "Feld {feld} ist schmaler als eine Einheit und bekommt keine Grundplatte."
+passt_nicht = { one = "Feld {feld}: {n} Kachel passt nicht aufs Druckbett {breite} × {tiefe} mm.", other = "Feld {feld}: {n} Kacheln passen nicht aufs Druckbett {breite} × {tiefe} mm." }
+# Kurztext für Inspektor und Statuszeile: „4 Kacheln“ bzw. „4 Kacheln in 2 Feldern“ ({kacheln} ist der Eintrag anzahl)
+keine = "keine Grundplatte"
+anzahl = { one = "{n} Kachel", other = "{n} Kacheln" }
+in_feldern = { one = "{kacheln} in {n} Feld", other = "{kacheln} in {n} Feldern" }
+keine_grundplatte = "Keine Grundplatte: Die Schublade hat kein Gridfinity-Feld mit mindestens einer Einheit."
+format_unbekannt = "unbekanntes Format {format}"
+
+# Spaltenköpfe der Druckliste (CSV)
+[kacheln.spalte]
+kachel = "Kachel"
+feld = "Feld"
+einheiten = "Einheiten"
+breite = "Breite mm"
+tiefe = "Tiefe mm"
+lage_links = "Lage ab links mm"
+lage_vorne = "Lage ab vorne mm"
+spalte = "Spalte"
+zeile = "Zeile"
+variante = "Variante"
+hoehe = "Höhe mm"
+datei = "Datei"
+
+# Fehler beim Schreiben der 3D-Dateien (gridfinity.py)
+[gridfinity]
+stl_nicht_geschrieben = "STL für {datei} ließ sich nicht schreiben"
+teil_leer = "Teil „{teil}“ ist leer"
+
+# Maße eines Bins (gridmass.py)
+[gridmass]
+mindestens_eine_einheit = "Breite, Tiefe und Höhe müssen mindestens 1 Einheit sein"
+hoeher_als_fuss = "Der Bin muss höher als der Fuß sein"

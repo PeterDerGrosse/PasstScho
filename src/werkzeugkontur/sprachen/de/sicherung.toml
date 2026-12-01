@@ -1,0 +1,11 @@
+# Meldungen der Sicherung (sicherung.py), erscheinen in Optionen › Sicherung und beim Start. Quelle Deutsch.
+# Datum und Uhrzeit, z. B. 27.11.2026 14:05; {tag}, {monat}, {stunde}, {minute} zweistellig, {jahr} vierstellig
+datum_zeit = "{tag}.{monat}.{jahr} {stunde}:{minute}"
+hauptordner_fehlt = "Den Hauptordner {ordner} gibt es nicht."
+# Wird in den Einstellungen gemerkt und beim nächsten Start gezeigt (in der Sprache von damals)
+fehlgeschlagen = "Sicherung auf Ziel {nummer} fehlgeschlagen am {datum}: {fehler}"
+unzulaessiger_pfad = "Die ZIP enthält einen unzulässigen Pfad: {pfad}"
+kein_ordner = "{ordner} ist kein Ordner."
+nicht_leer = "Der Ordner {ordner} ist nicht leer. Wähle einen neuen, leeren Ordner."
+nicht_lesbar = "{datei} lässt sich nicht öffnen: {fehler}"
+entpacken_fehlgeschlagen = "Entpacken nach {ordner} fehlgeschlagen: {fehler}"

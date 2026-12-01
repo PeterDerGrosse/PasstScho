@@ -1,0 +1,1259 @@
+# Français. Vorlage: ../de/einsatz.toml. Platzhalter und Schlüssel wie dort.
+# Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
+
+# Tabellen meist nach der Funktion im Code, die den Text setzt. [schritt]: Namen der Schritte im Verlauf
+# („Rückgängig: …“). [anzahl]: Mehrzahl in echten Formen, auch im Deutschen. Inspektor fest 380 px breit:
+# Beschriftungen und Knöpfe dort eher kürzer als das Deutsche.
+# Zahlen kommen fertig formatiert; „mm“ bleibt. Texte, die mit Leerzeichen, „, “ oder „ · “ beginnen, hängt der
+# Code an einen anderen Text an: Den Anfang so lassen.
+
+automatisch = "auto"
+hoehe_tipp = "Hauteur relative : négative = plus bas (retire de la matière), positive = plus haut (ajoute de la matière)"
+hoehe_tipp_zone = "Hauteur par rapport au fond du logement de base : négative plus bas, positive plus haut"
+hoehe_tipp_form = "Hauteur relative au fond : négative plus bas, positive plus haut (socle seulement dans le logement)"
+faecher_gesperrt = "Un bac à compartiments n'a ni outils, ni encoches de préhension, ni lignes de coupe, ni chanfrein, ni fond allégé"
+export_tooltip = "Vérifier et exporter l'insert : STL, 3MF, STEP, DXF, SVG, PDF 1:1 ou copie"
+ueberstand_alt_hinweis = "Débord selon les nouvelles règles : base coupée au lieu d'un chanfrein, sans flèche. Une hauteur automatique peut diminuer."
+
+[stand_dialog]
+bibliothek_geaendert = "Bibliothèque modifiée"
+erklaerung = "Depuis que « {einsatzname} » a repris sa version, des outils ont changé dans la bibliothèque. Les outils cochés reprennent la nouvelle version (une seule étape, annuler avec Ctrl+Z) ; les autres continuent avec l'ancienne version."
+geaenderte_werkzeuge = "Outils modifiés"
+uebernehmen = "Reprendre"
+alten_stand_behalten = "Garder l'ancienne version"
+
+[drucker_hinweise]
+druckt_einfarbig_gefuellte_schrift = "{name} imprime en une couleur : le texte rempli est imprimé en creux."
+druckt_einfarbig_schrift_oberflaeche = "{name} imprime en une couleur : {farbwechsel_text} Seul le texte sur la surface est en couleur."
+druckt_einfarbig_ohne_farbschicht = "{name} imprime en une couleur : pas de couche de couleur dans le fond des logements."
+
+[vorschau_schreiben]
+liess_nicht_schreiben = "Impossible d'écrire {name}"
+
+[werkzeugvorrat]
+werkzeuge_bibliothek_ablegen_einsatz = "Outils de la bibliothèque à placer dans l'insert"
+
+[stufen_text]
+ohne_wirkung = "sans effet"
+tiefe = "{tiefe} de profondeur"
+
+[groessen_text]
+kante = "{groesse} mm"
+kante_module = "{groesse} mm · {n} × {n} modules · {wert} mm"
+
+[legende]
+legende_farben = "Légende des couleurs"
+
+[draufsicht]
+draufsicht_einsatzes = "Vue de dessus de l'insert"
+
+[wand_einziehen_an]
+wand_senkrecht = "Cloison verticale"
+wand_waagrecht = "Cloison horizontale"
+
+[wand_modus_zeigen]
+rastgrund = " · {text}"
+
+[masse_zeigen]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "S/P {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+drehung = " · {drehung}°"
+
+[textgriff_bewegen]
+drehung = "{drehung}°"
+
+[laenge_zeigen]
+winkel_laenge = "{achsenwinkel}° · {laenge} mm"
+
+[wand_zug_bewegen]
+rastgrund = " · {text}"
+
+[wand_neu_bewegen]
+rastgrund = " · {text}"
+
+[legende_setzen]
+werkzeugkontur = "Contour de l'outil"
+knapp = "Trop serré"
+ausschnitt = "Découpe (offset)"
+
+[raster_dialog]
+raster_gleichen_formen = "Grille de formes identiques"
+form_rasters = "Forme de la grille"
+mass_form = "Cote de la forme"
+laenge_form = "Longueur de la forme"
+spiel = "Jeu"
+kommt_jedes_mass_dazu_tipp = "S'ajoute à chaque cote : 6,35 mm avec 0,2 mm de jeu donne 6,55 mm"
+spalten = "Colonnes"
+reihen = "Rangées"
+steg_zwischen_formen = "Paroi entre les formes"
+material_zwischen_zwei_formen_tipp = "Matière entre deux formes ; l'entraxe est l'encombrement plus la paroi"
+laenge = "Longueur"
+form = "Forme"
+spalten_x_reihen = "Colonnes × rangées"
+steg = "Paroi"
+raster_anlegen = "Créer la grille"
+abbrechen = "Annuler"
+schluesselweite = "Surplat"
+breite = "Largeur"
+farbiger_boden_tipp = "Couche de couleur au fond de toutes les formes de la grille (fond coloré)"
+
+[raster_text]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "Surplat {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+abstand_x = "{ax} mm"
+abstand_y = "{ay} mm"
+abstand_xy = "{ax} × {ay} mm"
+zusammenfassung = "{spalten} × {reihen} {form}, {mass} avec jeu, entraxe {abstand}, total {gesamt_x} × {gesamt_y} mm"
+
+[standardbin_name]
+bin_x_x_x = "Bac {breite}×{tiefe}×{hoehe} {faecher_x}×{faecher_y}"
+bin_voll = "Bac {breite}×{tiefe}×{hoehe} plein"
+
+[standardbin_text]
+innenraum_x_mm_etwa = "Intérieur {b} × {t} mm, {anzahl} d'environ {fx} × {fy} mm (cote intérieure)"
+voll = "Insert plein {b} × {t} mm : placez outils, formes et grilles sans photo"
+
+[standardbin_dialog]
+faecher_gleich_teilen = "Compartiments égaux"
+standard_bin = "Bac standard"
+art = "Type"
+art_faecher = "Compartiments"
+art_voll = "plein"
+art_faecher_tipp = "Bac creux divisé en compartiments égaux"
+art_voll_tipp = "Insert plein pour outils, formes et grilles sans photo, p. ex. douilles ou embouts"
+boden_farbig_tipp = "2e couleur dans le fond, sous tout le fond des compartiments ; pour tous les inserts"
+breite_einheiten = "Largeur en unités"
+tiefe_einheiten = "Profondeur en unités"
+hoehe_einheiten = "Hauteur en unités"
+x_7_mm = " × 7 mm"
+faecher_nebeneinander = "Compartiments côte à côte"
+faecher_nebeneinander_links_rechts_tipp = "Compartiments côte à côte, de gauche à droite"
+faecher_hintereinander = "Compartiments l'un derrière l'autre"
+faecher_hintereinander_vorne_hinten_tipp = "Compartiments l'un derrière l'autre, de l'avant vers l'arrière"
+stapellippe = "Lèvre d'empilage"
+magnetloecher = "Trous d'aimant"
+schraubloecher = "Trous de vis"
+lochmuster = "Motif de trous"
+vier_je_einheit = "quatre par unité"
+ecken_bins = "coins du bac seulement"
+groesse = "Taille"
+hoehe = "Hauteur"
+faecher = "Compartiments"
+loecher = "Trous"
+faecher_teilen = "Diviser en compartiments"
+bin_anlegen = "Créer le bac"
+abbrechen = "Annuler"
+
+# Aktionsleiste oben; Knöpfe kurz halten
+[leiste]
+neu = "Nouveau"
+neuen_leeren_einsatz_beginnen_tipp = "Commencer un nouvel insert vide"
+oeffnen = "Ouvrir…"
+einsatz_ordner_einsaetze_oeffnen_tipp = "Ouvrir un insert du dossier Einsätze ; un fichier venant d'ailleurs est alors importé"
+speichern = "Enregistrer"
+einsatz_ordner_einsaetze_hauptordners_tipp = "Enregistrer l'insert dans le dossier Einsätze du dossier principal (Ctrl+S)"
+importieren = "Importer…"
+einsatz_datei_ausserhalb_ordner_tipp = "Copier un fichier d'insert venant de l'extérieur dans le dossier Einsätze et l'ouvrir"
+standard_bin = "Bac standard…"
+neuen_bin_gleichen_faechern_tipp = "Créer un nouveau bac à compartiments égaux"
+drucken = "Imprimer…"
+aktuellen_stand_3mf_unter_tipp = "Ouvrir l'état actuel en 3MF dans le slicer, même non enregistré (Ctrl+P)"
+exportieren = "Exporter…"
+
+[vorrat]
+bibliothek = "BIBLIOTHÈQUE"
+suchen = "Rechercher"
+suche_bibliothek = "Recherche dans la bibliothèque"
+draufsicht_ziehen_doppelklicken_werkzeug_tipp = "Faites glisser sur la vue de dessus ou double-cliquez pour placer l'outil"
+hinzufuegen = "Ajouter"
+gewaehltes_werkzeug_mitte_bins_tipp = "Placer l'outil sélectionné au centre du bac"
+tags = "Tags : {tags}"
+hoehe_mm = "{hoehe} mm"
+hoehe_fehlt = "manquante (sera demandée)"
+tooltip = "{masse}, hauteur {hoehe}"
+nicht_verwenden = "Ne plus utiliser : le placement reste possible, avec un avertissement."
+
+[draufsicht_feld]
+draufsicht = "Vue de dessus"
+ansicht_zuruecksetzen = "Réinitialiser la vue"
+ganzen_bin_wieder_einpassen_tipp = "Ajuster de nouveau le bac entier, après un zoom ou un déplacement"
+
+# Schwebende Zeichenleiste über der Draufsicht; Knöpfe sehr kurz
+[zeichenleiste]
+zeichenwerkzeuge = "Outils de dessin"
+auswahl = "Sélection"
+auswaehlen_verschieben_beendet_laufende_tipp = "Sélectionner et déplacer : termine l'outil de dessin en cours (ou Échap)"
+griffmulde = "Encoche"
+griffmulde_setzen_g_draufsicht_tipp = "Placer une encoche de préhension (G)"
+kreis_aufziehen_k_mitte = "Tracer un cercle (K)"
+rechteck_aufziehen_ecke_ecke = "Tracer un rectangle (E)"
+langloch_aufziehen_o_ecke = "Tracer un oblong (O)"
+sechskant_aufziehen_h_mitte = "Tracer un hexagone (H)"
+raster = "Grille…"
+raster_gleichen_formen_schritt_tipp = "Créer une grille de formes identiques, p. ex. trous pour embouts 1/4\""
+schnitt = "Coupe"
+schnittlinie_zeichnen_l_klicks_tipp = "Tracer une ligne de coupe (L)"
+schnittlinie = "Ligne de coupe"
+text = "Texte"
+text_setzen_t_klick_tipp = "Placer un texte (T)"
+code = "Code"
+data_matrix_code_setzen_tipp = "Placer un code Data Matrix (D)"
+zapfen = "Ergot"   # Block 131: nur sichtbar bei Farbiger Boden „als Einlage“
+zapfen_setzen_tipp = "Placer des ergots sur l'incrustation (Z)"
+
+[modus_status]
+griffmulde = "Encoche : tirer de A vers B, un clic place une encoche ronde, Alt+clic sur une encoche saisit l'outil dessous. Échap annule."
+kreis = "Cercle : tirer depuis le centre, un clic place Ø {durchmesser} mm. Centre sur un outil : rattaché, profondeur depuis le fond. Échap annule."
+rechteck = "Rectangle : tirer de coin à coin, un clic place {breite} × {laenge} mm. Centre sur un outil : rattaché, profondeur depuis le fond. Échap annule."
+langloch = "Oblong : tirer de coin à coin, un clic place {breite} × {laenge} mm. Centre sur un outil : rattaché, profondeur depuis le fond. Échap annule."
+sechskant = "Hexagone : tirer depuis le centre, un clic place S/P {weite} mm. Centre sur un outil : rattaché, profondeur depuis le fond. Échap annule."
+schnitt = "Ligne de coupe : clic place des points, double-clic, Entrée ou clic droit termine, Échap annule, Alt sans aimant. Puis clic sur une partie : zone."
+text = "Texte : un clic le place ; dans ou à côté d'un logement, il porte le nom de l'outil et s'y rattache. Échap annule."
+code = "Code : un clic dans ou à côté d'un logement place un code Data Matrix avec les données catalogue de l'outil. Échap annule."
+zapfen = "Ergot : un clic dans une surface colorée place un ergot Ø 2 mm sur l'incrustation. Échap termine."
+
+# Namen der Schritte im Verlauf (Rückgängig/Wiederholen)
+[schritt]
+scoop = "Modifier le scoop"
+ausrichten = "Aligner"
+verteilen = "Répartir"
+griffmulde_verschieben = "Déplacer l'encoche"
+griffmulde_aendern = "Modifier l'encoche"
+griffmulde_drehen = "Tourner l'encoche"
+fase_standard = "Chanfrein par défaut"
+fase_aendern = "Modifier le chanfrein"
+anordnen = "Disposer"
+unterseite = "Dessous {seite}"
+standard_bin = "Bac standard"
+faecher_gleich_teilen = "Compartiments égaux"
+wand_einziehen = "Insérer une cloison"
+hinzufuegen = "Ajouter"
+verschieben = "Déplacer"
+form_verschieben = "Déplacer la forme"
+code_verschieben = "Déplacer le code"
+text_verschieben = "Déplacer le texte"
+drehen = "Tourner"
+spiegeln = "Miroir"
+duplizieren = "Dupliquer"
+entfernen = "Retirer"
+tiefe = "Profondeur"
+offset = "Offset"
+standard = "Par défaut"
+griffmulde = "Encoche"
+griffmulde_entfernen = "Supprimer l'encoche"
+hoehe_form = "Hauteur de la forme"
+farbiger_boden_form = "Fond coloré de la forme"
+form_entfernen = "Supprimer la forme"
+schnittlinie = "Ligne de coupe"
+schnittlinie_aendern = "Modifier la ligne de coupe"
+schnittlinie_entfernen = "Supprimer la ligne de coupe"
+zone = "Zone"
+hoehe_zone = "Hauteur de la zone"
+text = "Texte"
+code = "Code"
+wer_entfernen = "Supprimer : {wer}"
+zone_entfernen = "Supprimer la zone"
+erfassung = "Depuis la Capture"
+stand_bibliothek_uebernehmen = "Reprendre la version de la bibliothèque"
+ueberstand = "Débord"
+wand_verschieben = "Déplacer la cloison"
+waende_verschieben = "Déplacer les cloisons"
+wand_entfernen = "Supprimer la cloison"
+waende_entfernen = "Supprimer les cloisons"
+raster = "Grille {spalten} × {reihen} {form}"
+zapfen = "Placer un ergot"   # Block 131
+zapfen_verschieben = "Déplacer l'ergot"
+zapfen_entfernen = "Supprimer l'ergot"
+zapfen_automatisch = "Ergots automatiques"
+
+# Kopfzeile der 3D-Vorschau; Platz knapp (bestimmt die Mindestbreite des Fensters mit)
+[vorschau_feld]
+titel = "APERÇU 3D"
+anzeigen_zugang = "Afficher l'aperçu 3D"
+anzeigen_tipp = "Afficher l'aperçu 3D ; sinon la vue de dessus prend toute la largeur, sans calcul"
+zuruecksetzen = "Réinit."
+zuruecksetzen_zugang = "Réinitialiser la vue 3D"
+ansicht_zuruecksetzen_startansicht_schraeg_tipp = "Réinitialiser la vue : vue de départ en biais depuis le haut, bac entier visible (ou double-clic)"
+
+# Inspektor, Reiter „Einsatz“ (Gruppen, Felder, Tooltips)
+[eigenschaften]
+einsatz = "Insert"
+auswahl_nichts_gewaehlt = "Sélection · rien"
+reiter_inspektors = "Onglets de l'inspecteur"
+groesse_hoehe = "Taille et hauteur"
+name_einsatzes = "Nom de l'insert"
+name = "Nom"
+breite_einheiten = "Largeur en unités"
+tiefe_einheiten = "Profondeur en unités"
+groesse = "Taille"
+groesse_automatisch = "Taille automatique"
+jeder_aenderung_werkzeugen_kleinste_tipp = "Plus petite taille avec paroi minimale après chaque modification ; une cote manuelle désactive"
+anordnen = "Disposer"
+werkzeuge_platzsparend_anordnen_s21b_tipp = "Disposer les outils de façon compacte (S21b)"
+einsatz_standard = "Définir par défaut…"
+einsatz_standard_tipp = "Reprendre ces réglages par défaut pour les nouveaux inserts"
+hoehe_einheiten = "Hauteur en unités"
+x_7_mm = " × 7 mm"
+hoehe_7_mm_einheiten_tipp = "Hauteur en unités de 7 mm. « auto » : plus petite hauteur pour le logement le plus profond"
+hoehe = "Hauteur"
+stapellippe = "Lèvre d'empilage"
+fuss = "Base"
+magnete = "Aimants"
+magnetloecher = "Trous d'aimant"
+magnetloecher_fuss_durchmesser_tiefe_tipp = "Trous d'aimant dans la base : diamètre et profondeur"
+magnetloch_durchmesser = "Diamètre du trou d'aimant"
+magnetloch_tiefe = "Profondeur du trou d'aimant"
+schrauben = "Vis"
+schraubloecher = "Trous de vis"
+schraubloecher_fuss_durchmesser_tiefe_tipp = "Trous de vis dans la base : diamètre et profondeur"
+schraubloch_durchmesser = "Diamètre du trou de vis"
+schraubloch_tiefe = "Profondeur du trou de vis"
+lochmuster = "Motif de trous"
+vier_je_einheit = "quatre par unité"
+ecken_bins = "coins du bac seulement"
+loecher = "Trous"
+taschen = "Logements"
+boden = "Fond"
+boden_unter_taschen_fussprofil_tipp = "Fond sous les logements, au-dessus du profil de base"
+boden_sparen = "Fond allégé"
+materialsparender_boden_s31_je_tipp = "Cavités par le dessous sous les surfaces sans logement, seulement dans le corps (S31)"
+taschentiefe = "Profondeur"
+hoehe_1_mm = "Hauteur + 1 mm"
+tiefe_alle_taschen_hoehe_tipp = "Profondeur pour tous les logements ; « Hauteur + 1 mm » : hauteur de l'outil plus 1 mm. Modifiable par outil"
+offset = "Offset"
+abstand_tasche_werkzeug_alle_tipp = "Écart entre le logement et l'outil pour tous ; modifiable par outil"
+fase = "Chanfrein"
+standard_45grad_fase_oberkante_tipp = "Chanfrein à 45° par défaut sur le bord supérieur de chaque ouverture (S24)"
+mindeststeg = "Paroi minimale"
+mindeststeg_zwischen_taschen_aussenwand_tipp = "Paroi minimale entre les logements et jusqu'à la paroi extérieure"
+dicke_farbschicht = "Épaisseur de la couche de couleur"
+ueberstand_unterseite = "Débord et dessous"
+ueberstand = "Débord ({seite})"
+ueberstand_praefix = "{seite} "
+ueberstand_mm_ragt_bin_tipp = "Débord ({seite}) en mm au-delà du bac ; 0 : pas de débord"
+ueberstand_kopf = "Débord"
+unterseite = "Dessous"
+unterseite_seite = "Dessous ({seite})"
+unterseite_fuss = "{seite} : base"
+unterseite_flach = "{seite} : plat"
+unterseite_ueberstands_fuss_fussmuster_tipp = "Dessous du débord ({seite}) : base dans la grille ou plat (supports nécessaires)"
+faecher = "Compartiments"
+einsatz_keine_faecher_bin = "Cet insert n'a pas de compartiments. « Bac standard… » dans la barre du haut crée un bac à compartiments égaux."
+anzeige = "Affichage"
+druckbett = "Plateau"
+fotos = "Photos"
+fotos_werkzeuge_zeigen = "Afficher les photos des outils"
+fotos_werkzeuge_halbtransparent_unter_tipp = "Afficher les photos des outils en semi-transparence sous les contours (B)"
+deckkraft_fotos = "Opacité des photos"
+deckkraft_fotos_unter_konturen_tipp = "Opacité des photos sous les contours"
+deckkraft = "{deckkraft} %"
+beschriftung = "Étiquetage"
+werkzeuge_einsatz = "Outils de l'insert"
+werkzeug = "Outil"
+tiefe = "Profondeur"
+fett_blau_eigener_wert_tipp = "Gras et bleu : valeur propre au lieu de la valeur par défaut. Jaune : hauteur ou entrée manquante."
+sparen = "alléger"
+
+[werkzeugseite]
+kein_werkzeug_gewaehlt = "Aucun outil sélectionné"
+werkzeug = "Outil"
+lage_x = "Position x"
+lage_y = "Position y"
+drehung = "Rotation"
+links_90 = "↺ 90°"
+links_90_tipp = "Tourner de 90° dans le sens antihoraire (R)"
+rechts_90 = "↻ 90°"
+rechts_90_tipp = "Tourner de 90° dans le sens horaire (Maj+R)"
+spiegeln = "Miroir"
+werkzeug_spiegeln_werkzeuge_umgedreht_tipp = "Retourner l'outil en miroir, pour les outils posés à l'envers (S)"
+tasche_werkzeugs = "Logement de cet outil"
+taschentiefe_werkzeugs = "Profondeur du logement de l'outil"
+offset_werkzeugs = "Offset de l'outil"
+tiefe = "Profondeur"
+offset = "Offset"
+standard = "Par défaut"
+eigene_tiefe_eigenen_offset_tipp = "Abandonner la profondeur et l'offset propres de l'outil"
+standard_werkzeugs_speichern = "Enregistrer comme défaut de l'outil"
+formen_schnittlinien_zonen_texte_tipp = "Enregistrer formes, lignes de coupe, zones et textes par défaut pour l'outil (S38)"
+duplizieren = "Dupliquer"
+kopie_daneben_legen_strg_tipp = "Placer une copie à côté (Ctrl+D)"
+entfernen = "Retirer"
+werkzeug_einsatz_nehmen_entf_tipp = "Retirer l'outil de l'insert (Suppr)"
+waehlst_du_griffmulde_form = "Si vous sélectionnez une encoche, une forme, une zone, un texte, un code, une cloison ou l'arête d'une ouverture, cet onglet n'affiche que ses propriétés."
+
+[faecherbereich]
+gleich_teilen = "Diviser…"
+faecher_gleich_teilen = "Compartiments égaux…"
+innenraum_neu_x_x_tipp = "Rediviser l'intérieur en x × y compartiments égaux ; remplace toutes les cloisons"
+wand_fach_draufsicht_anklicken = "Cliquez sur une cloison ou un compartiment dans la vue de dessus. Ctrl+clic ne sélectionne qu'un segment d'une cloison continue."
+
+[wandbereich]
+wand = "Cloison"
+lage_wand = "Position…"
+lichte_weite_fachs_links_tipp = "Saisir la cote intérieure du compartiment à gauche ou devant (ou double-clic sur la cloison)"
+wand_entfernen = "Supprimer"
+gewaehlte_wand_samt_fluchtenden_tipp = "Supprimer la cloison sélectionnée avec ses segments alignés (Suppr)"
+
+[fasenbereich]
+keine_oeffnung_gewaehlt = "Aucune ouverture sélectionnée"
+kante_tasche_mulde_form_tipp = "Cliquer l'arête dans la vue de dessus ou l'aperçu 3D, Ctrl en sélectionne plusieurs"
+oeffnung = "Ouverture"
+fase_oeffnung = "Chanfrein de l'ouverture"
+z45grad_fase_ganzen_oberkante_tipp = "Chanfrein à 45° sur tout le bord supérieur des ouvertures sélectionnées, 0 : sans chanfrein"
+standard = "Par défaut"
+eigene_fase_verwerfen_wieder_tipp = "Abandonner le chanfrein propre : retour à la valeur par défaut de l'insert"
+fase = "Chanfrein"
+
+[muldenbereich]
+keine_griffmulde_gewaehlt = "Aucune encoche sélectionnée"
+griffmulde = "Encoche"
+breite_griffmulde = "Largeur de l'encoche"
+breite = "Largeur"
+laenge_griffmulde = "Longueur de l'encoche"
+laenge_achse_mitte_bleibt_tipp = "Longueur de l'axe, le centre reste ; 0 : encoche ronde"
+laenge = "Longueur"
+winkel_griffmulde = "Angle de l'encoche"
+richtung_achse_bin_0grad_tipp = "Direction de l'axe dans le bac, 0° horizontal, sens antihoraire ; tourne autour du centre"
+winkel = "Angle"
+tiefe_griffmulde = "Profondeur de l'encoche"
+tasche = "= logement"
+tasche_taschentiefe_werkzeugs_frei_tipp = "« = logement » : sa profondeur, libre : le plus profond ; au plus juste au-dessus du fond"
+zuruecksetzen = "Réinit."
+eigene_tiefe_verwerfen_wieder_tipp = "Abandonner la profondeur propre : de nouveau comme le logement"
+tiefe = "Profondeur"
+rundung_griffmulde = "Arrondi de l'encoche"
+radius_senkrechten_kanten_wo_tipp = "Rayon des arêtes verticales, là où l'encoche et le logement se rejoignent"
+rundung = "Arrondi"
+griffmulde_entfernen = "Supprimer l'encoche"
+gewaehlte_griffmulde_entfernen_entf_tipp = "Supprimer l'encoche sélectionnée (Suppr)"
+
+[formbereich]
+keine_form_gewaehlt = "Aucune forme sélectionnée"
+form = "Forme"
+breite_form = "Largeur de la forme"
+laenge_form = "Longueur de la forme"
+breite = "Largeur"
+laenge = "Longueur"
+eckenradius_form = "Rayon des coins de la forme"
+radius_ecken_hoechstens_halbe_tipp = "Rayon des coins ; au maximum la moitié du côté le plus court"
+seiten_gleich = "Côtés égaux"
+quadrat_laenge_folgt_breite_tipp = "Carré : la longueur suit la largeur"
+ecken = "Coins"
+drehung_form = "Rotation de la forme"
+drehung_bin_gegen_uhrzeigersinn_tipp = "Rotation dans le bac, sens antihoraire ; sur un outil, la forme tourne avec lui"
+drehung = "Rotation"
+hoehe_form = "Hauteur de la forme"
+hoehe_relativ = "Hauteur relative"
+form_entfernen = "Supprimer la forme"
+gewaehlte_form_entfernen_entf_tipp = "Supprimer la forme sélectionnée (Suppr)"
+farbiger_boden = "Fond coloré"
+farbiger_boden_tipp = "Couche de couleur au fond de la forme si elle est en creux ; pour les formes sélectionnées"
+farbiger_boden_global_aus_tipp = "Fond coloré désactivé ; à activer dans le groupe « Logements »"
+farbiger_boden_sockel_tipp = "Un socle n'a pas de couche de couleur, seules les formes en creux en ont"
+
+[zonenbereich]
+keine_zone_gewaehlt = "Aucune zone sélectionnée"
+zone = "Zone"
+hoehe_zone = "Hauteur de la zone"
+hoehe_relativ = "Hauteur relative"
+zone_entfernen = "Supprimer la zone"
+gewaehlte_zone_entfernen_teil_tipp = "Supprimer la zone sélectionnée, la partie reprend la profondeur du logement (Suppr)"
+linie_entfernen = "Supprimer la ligne"
+gewaehlte_schnittlinie_entfernen_entf_tipp = "Supprimer la ligne de coupe sélectionnée (Suppr)"
+
+[textbereich]
+kein_text_gewaehlt = "Aucun texte sélectionné"
+text = "Texte"
+inhalt_texts = "Contenu du texte"
+hoechstens_zwei_zeilen_uebernommen_tipp = "Deux lignes au maximum. Validé en quittant le champ ou avec Ctrl+Entrée"
+grossbuchstabenhoehe = "Hauteur des majuscules"
+hoehe_grossbuchstaben_4_bis_tipp = "Hauteur des majuscules, de 4 à 20 mm"
+groesse = "Taille"
+drehung_texts = "Rotation du texte"
+drehung_bin_gegen_uhrzeigersinn_tipp = "Rotation dans le bac, sens antihoraire ; sur un outil, le texte tourne avec lui"
+drehung = "Rotation"
+schrift = "Police"
+text_entfernen = "Supprimer le texte"
+gewaehlten_text_entfernen_entf_tipp = "Supprimer le texte sélectionné (Suppr)"
+
+[schriftverweis]
+ausfuehrung_schrift = "Rendu du texte…"
+ausfuehrung_vertieft_zweifarbig_gefuellt_tipp = "Rendu, profondeur et hauteur valent pour tous : onglet « Insert », groupe Étiquetage"
+
+[schriftbereich]
+ausfuehrung_schrift = "Rendu du texte"
+zweifarbig_gefuellt_buendig = "rempli bicolore (affleurant)"
+gilt_alle_texte_codes_tipp = "Rendu de tous les textes et codes de l'insert ; STL et STEP toujours monochromes"
+ausfuehrung = "Rendu"
+tiefe_schrift = "Profondeur du texte"
+tiefe_vertiefung_fuellung_0_tipp = "Profondeur du creux et du remplissage, de 0,2 à 3 mm"
+hoehe_schrift = "Hauteur du texte"
+hoehe_erhabenen_schrift_0_tipp = "Hauteur du texte en relief, de 0,2 à 2 mm ; compte dans la hauteur totale"
+zweiter_farbe = "2e couleur"
+erhabene_schrift_zweiter_farbe = "Texte en relief dans la deuxième couleur"
+erhabene_schrift_codes_eigener_tipp = "Texte en relief et codes en corps séparé « Couleur » dans le 3MF"
+# Block 131 (S101): Kästchen neben „in zweiter Farbe“, gilt für alle Texte und Codes
+label_separat = "Étiquette séparée"
+label_separat_zugang = "Textes et codes comme étiquettes séparées"
+label_separat_tipp = "Imprimer textes et codes comme étiquettes séparées dans des logements plats"
+tiefe = "Profondeur"
+hinweis_schrift = "Remarque sur le texte"
+vertieft = "en creux"
+erhaben = "en relief"
+
+[schriftfelder_fuellen]
+hoehe = "Hauteur"
+tiefe = "Profondeur"
+druckt_einfarbig_gefuellte_schrift_tipp = "{name} imprime en une couleur : le texte rempli n'y est pas possible"
+# Block 135: bei „Einlage separat“ trotzdem wählbar, die Schrift im farbigen Boden kommt zweifarbig in die Einlage
+druckt_einfarbig_gefuellt_einlage_tipp = "{name} imprime en une couleur : l'incrustation exige le multicolore"
+
+[codebereich]
+code = "Code"
+feld_code = "Champ {feld} dans le code"
+inhalt = "Contenu"
+kantenlaenge_codes = "Longueur d'arête du code"
+kantenlaenge_ohne_ruhezone_ruhezone_tipp = "Longueur d'arête sans zone de silence ; la zone de silence d'un module s'ajoute tout autour"
+kante_codes_automatisch = "Arête du code automatique"
+kleinste_kante_modul_mindestmodul_tipp = "Plus petite arête pour le module minimal de l'imprimante ; à la main : automatisme désactivé"
+kante = "Arête"
+drehung_codes = "Rotation du code"
+drehung_bin_gegen_uhrzeigersinn_tipp = "Rotation dans le bac, sens antihoraire ; sur un outil, le code tourne avec lui"
+drehung = "Rotation"
+code_entfernen = "Supprimer le code"
+gewaehlten_code_entfernen_entf_tipp = "Supprimer le code sélectionné (Suppr)"
+
+# Rechtsklickmenüs und Tastenkürzel
+
+[vorgaben]
+titel = "Définir par défaut"
+erklaerung = "Les nouveaux inserts et bacs standard reprennent les réglages cochés. Les autres valeurs par défaut restent."
+schrift = "Texte"
+label_separat = "Étiquette séparée"   # eigene Zeile (Block 131)
+an = "oui"
+aus = "non"
+mm = "{wert} mm"
+ohne_loecher = "sans trous"
+magnete = "Aimants Ø {durchmesser} × {tiefe} mm"
+schrauben = "Vis Ø {durchmesser} × {tiefe} mm"
+schrift_tief = "{art}, {tiefe} mm de profondeur"
+schrift_hoch = "{art}, {hoehe} mm de haut"
+schrift_hoch_farbig = "{art}, {hoehe} mm de haut, en seconde couleur"
+bisher = "avant : {wert}"
+gesperrt_faecher_tipp = "Un bac à compartiments ne transmet pas ceci ; la valeur par défaut reste"
+schrift_einfarbig_tipp = "Seulement adapté à l'imprimante en une couleur ; non coché, la valeur par défaut reste"
+alle = "Tous"
+keine = "Aucun"
+abbrechen = "Annuler"
+uebernehmen = "Appliquer"
+gesetzt = "Réglages repris par défaut pour les nouveaux inserts."
+[aktionen]
+raster = "Grille…"
+raster_tipp = "Grille de formes identiques, centrée dans le compartiment"
+fach_waehlen = "Sélectionner le compartiment"
+fach_waehlen_tipp = "Sélectionne le compartiment sous la forme ou le texte"
+ausrichten = "Aligner"
+links_buendig = "Aligner à gauche"
+rechts_buendig = "Aligner à droite"
+oben_buendig = "Aligner en haut"
+unten_buendig = "Aligner en bas"
+mitten_gleiche_hoehe = "Centres sur une même horizontale"
+mitten_uebereinander = "Centres sur une même verticale"
+waagrecht_verteilen = "Répartir horizontalement"
+senkrecht_verteilen = "Répartir verticalement"
+verteilen_tipp = "Égalise les écarts entre les outils, à partir de trois sélectionnés"
+entfernen = "Retirer"
+schnittlinie_zeichnen = "Tracer une ligne de coupe"
+text_setzen = "Placer un texte"
+data_matrix_code_setzen = "Placer un code Data Matrix"
+griffmulde_setzen = "Placer une encoche de préhension"
+kreis_aufziehen = "Tracer un cercle"
+rechteck_aufziehen = "Tracer un rectangle"
+langloch_aufziehen = "Tracer un oblong"
+sechskant_aufziehen = "Tracer un hexagone"
+duplizieren = "Dupliquer"
+drehen_90grad_links = "Tourner de 90° à gauche"
+drehen_90grad_rechts = "Tourner de 90° à droite"
+spiegeln = "Miroir"
+fotos_zeigen = "Afficher les photos"
+speichern = "Enregistrer"
+drucken = "Imprimer…"
+standard = "Par défaut"
+eigene_tiefe_eigenen_offset_tipp = "Abandonner la profondeur et l'offset propres de l'outil"
+standard_werkzeugs_speichern = "Enregistrer comme défaut de l'outil"
+stand_bibliothek_uebernehmen = "Reprendre la version de la bibliothèque"
+werkzeug_alter_stand_aktuellen_tipp = "Outil marqué « (ancienne version) » : reprendre la version actuelle de la bibliothèque (Block 109)"
+fase = "Chanfrein…"
+feld_fase_gewaehlten_oeffnungen_tipp = "Champ Chanfrein des ouvertures sélectionnées dans le panneau des propriétés"
+fase_standard = "Chanfrein par défaut"
+eigene_fase_verwerfen_wieder_tipp = "Abandonner le chanfrein propre : retour à la valeur par défaut de l'insert"
+tiefe_zuruecksetzen = "Réinitialiser la profondeur"
+eigene_tiefe_griffmulde_verwerfen_tipp = "Abandonner la profondeur propre de l'encoche : de nouveau comme le logement"
+anordnen = "Disposer"
+exportieren = "Exporter…"
+pdf_1_1 = "PDF 1:1…"
+kopie_exportieren = "Exporter une copie…"
+hinzufuegen = "Ajouter"
+gewaehltes_werkzeug_mitte_bins_tipp = "Placer l'outil sélectionné au centre du bac"
+standard_bin = "Bac standard…"
+neuen_bin_gleichen_faechern_tipp = "Créer un nouveau bac à compartiments égaux"
+einsatz_standard = "Définir par défaut…"
+einsatz_standard_tipp = "Reprendre les réglages de l'insert par défaut pour les nouveaux inserts"
+faecher_gleich_teilen = "Compartiments égaux…"
+innenraum_neu_x_x_tipp = "Rediviser l'intérieur en x × y compartiments égaux"
+hier = "{wand} ici"
+klickstelle_ins_fach_setzen_tipp = "{wand} : placer dans le compartiment à l'endroit du clic"
+lage_wand = "Position de la cloison…"
+lichte_weite_fachs_links_tipp = "Saisir la cote intérieure du compartiment à gauche ou à l'avant de la cloison"
+ganze_flucht_waehlen = "Sélectionner tout l'alignement"
+wand_samt_fluchtenden_stuecken_tipp = "Sélectionner la cloison avec ses segments alignés (clic)"
+stueck_waehlen = "Sélectionner ce segment seul"
+angeklickte_stueck_waehlen_strg_tipp = "Sélectionner seulement le segment cliqué (Ctrl+clic)"
+# Block 131: Zapfen an den Einlagen
+zapfen_setzen = "Placer un ergot"
+zapfen_automatisch = "Ergots automatiques"
+zapfen_automatisch_tipp = "Placer deux ergots par incrustation ; remplace ceux existants"
+
+[farbboden_sperren]
+oberste_schicht_taschenboeden_eigener = "Couche de couleur au fond des logements : intégrée ou en incrustation ; pour tous les inserts"
+druckt_einfarbig_kurz = "{name} imprime en une couleur : pas de couche de couleur"
+dicke_zweiten_farbe_taschenboden_tipp = "Épaisseur de la deuxième couleur dans le fond des logements"
+
+[vorrat_fuellen]
+hoehe_fehlt = "Hauteur manquante"
+
+[hinweis_zeigen]
+vorschau_exakten_modell_netzkern = "Aperçu calculé à partir du modèle exact : échec du noyau de maillage."
+
+[step_warten_dialog]
+exaktes_modell_step_gerechnet = "Calcul du modèle exact pour le STEP…"
+step_ueberspringen = "Ignorer le STEP"
+einsatz_exportieren = "Exporter l'insert"
+fortschritt_sekunden = "Calcul du modèle exact pour le STEP… {wert} s"
+# STEP der Einlagen und Labels (Block 131)
+einlagen_step = "Calcul du STEP des incrustations et étiquettes…"
+
+[deckkraft_setzen]
+deckkraft = "{deckkraft} %"
+
+[text_tooltip]
+code = "{beschriftung_name} : {kante} mm, {status}, niveau {ebene_text}"
+inhalt = "Contenu : "
+text = "{beschriftung_name} : {hoehe} mm, niveau {ebene_text}"
+
+[zonen_zeichnen]
+schnittlinie_tipp = "Ligne de coupe sur « {name} »"
+durchquert_tasche_nicht_ohne_tipp = " : ne traverse pas le logement, sans effet"
+
+[zone_tiefe_text]
+ohne_wirkung_keine_gueltige = "sans effet : aucune ligne de coupe valide"
+ohne_wirkung_bezugspunkt_nicht = "sans effet : point de référence hors du logement"
+ohne_wirkung_selben_teil = "sans effet : dans la même partie qu'une zone modifiée plus tard"
+stufe_mm_taschenboden_mm = "Palier {stufen_text} mm par rapport au fond du logement · {tiefe} mm sous le bord supérieur"
+oberkante_begrenzt = " · limité au bord supérieur"
+begrenzt_gewuenscht_mm = " · limité (souhaité {tiefe_gewuenscht} mm)"
+
+[zone_text]
+zone = "{zone_name} : {zone_tiefe_text}"
+
+[form_masse_text]
+durchmesser = "Ø {breite} mm"
+schluesselweite = "Surplat {breite} mm"
+breite_laenge = "{breite} × {laenge} mm"
+ecken_mm = ", coins {eckenradius} mm"
+
+[form_tiefe_text]
+fach = "{stufen_text} mm par rapport au fond du compartiment"
+ohne_wirkung_frei_liegende = "sans effet (les formes libres ne font que retirer de la matière)"
+mm_ab_oberkante_oben = "{tiefe} mm sous le bord supérieur, chanfreiné en haut"
+stufe_mm_taschenboden_mm = "Palier {stufen_text} mm par rapport au fond du logement · {tiefe} mm sous le bord supérieur"
+oberkante_begrenzt = " · limité au bord supérieur"
+begrenzt_gewuenscht_mm = " · limité (souhaité {tiefe_gewuenscht} mm)"
+
+[form_text]
+form = "{form_name} : {form_masse_text}, {form_tiefe_text}"
+
+[mulde_text]
+an_werkzeug = "sur « {name} »"
+achse_mm = "axe {achslaenge} mm"
+griffmulde_mm_breit_mm = "Encoche {wo} : {breite} mm de large, {tiefe} mm de profondeur, {laenge}"
+frei = "libre"
+
+[tabelle_fuellen]
+fehlt_bibliothek = "{kennung} (absent de la bibliothèque)"
+hoehe_fehlt = "{name} (hauteur manquante)"
+alter_stand = " (ancienne version)"
+tiefe = "{tiefe} mm"
+offset = "{offset} mm"
+fehlt_bibliothek_einsatz_rechnet_tipp = "Absent de la bibliothèque : l'insert calcule avec sa copie."
+bibliothek_geaendert_nicht_uebernommen_tipp = "Bibliothèque modifiée, l'insert calcule avec l'ancienne version (clic droit : reprendre)"
+hoehe_fehlt_taschentiefe_mm_tipp = "Hauteur manquante : {tiefe_ohne_hoehe} mm supposés, à saisir dans la bibliothèque"
+eigener_wert_standard_setzt_tipp = "Valeur propre ; « Par défaut » la réinitialise"
+
+[felder_fuellen]
+druckbett = "{breite} × {tiefe} mm"
+einstellen_optionen_zahnrad_oben_tipp = "{name}. Réglable dans les Options (roue dentée en haut à droite)."
+kein_werkzeug_gewaehlt = "Aucun outil sélectionné"
+fehlt = "{kennung} (absent)"
+
+[auswahl_seite_setzen]
+auswahl = "Sélection · {auswahl}"
+
+[auswahl_seite_zeigen]
+wand = "Cloison"
+fach = "Compartiment"
+
+[kurzfassungen_setzen]
+hoehe_automatisch = "Hauteur auto"
+hoehe = "Hauteur {hoehe}"
+groesse = "{breite} × {tiefe} · {hoehe}"
+offset_fase_steg = "Offset {offset} · Chanfrein {fase} · Paroi {steg}"
+kein_ueberstand = "pas de débord"
+keine_faecher = "pas de compartiments"
+druckbett_x_mm = "Plateau {breite} × {tiefe} mm · {fotos}"
+
+[fasenfelder_fuellen]
+keine_oeffnung_gewaehlt = "Aucune ouverture sélectionnée"
+oeffnung = "Ouverture {name}"
+
+[muldenfelder_fuellen]
+keine_griffmulde_gewaehlt = "Aucune encoche sélectionnée"
+griffmulde = "Encoche sur « {name} »"
+griffmulde_frei = "Encoche libre"
+wirksam_mm_tief = "Profondeur effective {tiefe} mm"
+begrenzt_gewuenscht_mm = ", limitée (souhaité {tiefe_gewuenscht} mm)"
+rund = " · ronde"
+achse_mm = " · axe {achslaenge} mm"
+
+[formfelder_fuellen]
+fach_hoehe_tipp = "Hauteur depuis le fond : négative en creux, positive en relief (socle jusqu'aux cloisons)"
+keine_form_gewaehlt = "Aucune forme sélectionnée"
+sw = "S/P"
+frei_liegende_formen_wirken_tipp = "Les formes libres ne font que retirer de la matière : négatif, la profondeur compte depuis le bord supérieur"
+
+[textfelder_fuellen]
+kein_text_gewaehlt = "Aucun texte sélectionné"
+ebene = "Niveau : {ebene_text}"
+
+[codefelder_fuellen]
+ebene = "Niveau : {ebene_text}"
+inhalt = "Contenu : "
+
+[zonenfelder_fuellen]
+schnittlinie = "Ligne de coupe"
+teilt_tasche_punkte_griffen = "Divise le logement. Faites glisser les points par leurs poignées, la ligne elle-même ou sa poignée centrale pour la déplacer (Maj : seulement x ou y, Alt : sans aimantation)"
+erreicht_tasche_nicht_ohne = "N'atteint pas le logement, sans effet : prolongez la ligne jusqu'à l'arête du logement ou au-delà"
+keine_zone_gewaehlt = "Aucune zone sélectionnée"
+
+[befunde_zeigen]
+ueberstand = " · Débord {ueberstand_text}"
+
+[live_pruefen]
+ueberlappt = "chevauche « {namen} »"
+steg_mm_mindestens_mm = "Paroi vers « {namen} » de {wert} mm seulement (minimum {steg} mm)"
+wand_mm_mindestens_mm = "Paroi de {wert} mm seulement (minimum {steg} mm)"
+ragt_rand = "dépasse du bord"
+griffmulde = "Encoche : {text}"
+werkzeug_befund = "« {namen} » : {text}"
+
+[spartext]
+sparen_kein_platz = "alléger (pas de place)"
+sparen_etwa_cm = "alléger (environ {wert} cm³)"
+
+[anordnen]
+bibliothek_nicht_geladen = "La bibliothèque n'est pas chargée."
+nichts_angeordnet = "Rien n'a été disposé."
+
+[rueckgaengig]
+rueckgaengig = "Annulé"
+nichts_rueckgaengig_machen = "Rien à annuler."
+
+[wiederholen]
+wiederholt = "Rétabli"
+nichts_wiederholen = "Rien à rétablir."
+
+[faecherfelder_fuellen]
+fach_lichte_weite = "Compartiment {fach_text} (cote intérieure)"
+gleich_geteilt = ", {x} × {y} égaux"
+stuecke = " ({n} segments)"
+wand = "Cloison {richtung}{stuecke} : {etikett}"
+
+[standardbin_neu]
+kein_standard_bin_angelegt = "Aucun bac standard créé : {text}"
+neuer_standard_bin_waende = "Nouveau bac standard « {name} » : {text}. Cliquez et faites glisser les cloisons, Suppr les supprime. Pas encore enregistré (Ctrl+S)."
+neuer_voller_bin = "Nouveau bac standard « {name} ». {text}. Pas encore enregistré (Ctrl+S)."
+
+[faecher_gleich_teilen]
+bin_faechern_laesst_faecher = "Seul un bac à compartiments peut être divisé en compartiments (Bac standard…)."
+faecher_gleich_teilen = "Compartiments égaux"
+waende_wurden_hand_geaendert = "Les cloisons ont été modifiées à la main. Remplacer toutes les cloisons par {x} × {y} compartiments égaux ?"
+scoops_zusatz = " Les scoops seront supprimés."
+scoops_fallen_weg = "Rediviser en {x} × {y} compartiments égaux ? Les scoops seront supprimés."
+faecher_sind_schon_x = "Les compartiments sont déjà divisés en {x} × {y} égaux."
+faecher_gleich_geteilt_x = "Compartiments égaux : {x} × {y}, chacun {fach_text}."
+
+[waende_verschieben]
+meldung = "{name} : {etikett}."
+
+[wand_entfernen]
+wand_nicht_entfernt = "Cloison non supprimée : {grund}"
+entfernt = "Cloison supprimée, {faecher}. Annuler avec Ctrl+Z."
+
+[wand_lage_dialog]
+erst_wand_anklicken = "Cliquez d'abord sur une cloison."
+lage_wand = "Position de la cloison"
+lichte_weite_fachs_mm = "Cote intérieure du compartiment ({seite}) en mm ({von} à {bis}) :"
+
+[hinzufuegen_geklickt]
+erst_links_werkzeug_waehlen = "Choisissez d'abord un outil à gauche."
+
+[hinzufuegen]
+bin_faechern_nimmt_keine = "Un bac à compartiments n'accepte pas d'outils. Pour des outils, commencez un nouvel insert (Nouveau)."
+werkzeug_gibt_bibliothek_nicht = "L'outil {kennung} n'existe pas dans la bibliothèque."
+alter_stand_anderen_einsatz = " (ancienne version, comme les autres dans l'insert)"
+# „nicht mehr verwenden“ ist der reservierte Tag (bibliothek.TAG_NICHT_VERWENDEN), wie er in der Bibliothek heißt
+achtung_markiert = " Attention : « {name} » est marqué « nicht mehr verwenden »."
+hoehe_fehlt_taschentiefe_mm = " Hauteur manquante : profondeur de logement de {tiefe_ohne_hoehe} mm supposée."
+standard_formen_schnittlinien_zonen = " Avec valeurs par défaut (formes, lignes de coupe, zones)."
+ohne_standard_abgelegt = " {fehler} ; placé sans valeurs par défaut."
+abgelegt = "« {name} » placé.{hinweis}"
+
+[als_standard_speichern]
+keine_formen_schnittlinien_zonen = "Aucune forme, ligne de coupe, zone ni aucun texte sur cet outil."
+werkzeug_gibt_bibliothek_nicht = "L'outil {kennung} n'existe pas dans la bibliothèque."
+standard_ersetzen = "Remplacer les valeurs par défaut"
+schon_standard_durch_formen = "« {name} » a déjà des valeurs par défaut. Les remplacer par les formes, lignes de coupe et zones de cet outil ?"
+
+[bibliothek]
+nicht_geladen = "La bibliothèque n'est pas chargée"
+
+[standard_setzen]
+ging_nicht = "Valeurs par défaut impossibles : {fehler}"
+standard_liess_nicht_speichern = "Impossible d'enregistrer les valeurs par défaut : {fehler}"
+standard = "Défauts de « {name} »"
+gespeichert = "Défauts de « {name} » enregistrés : {inhalt}. Repris au prochain placement ; les inserts existants restent inchangés."
+
+[hoehe_eintragen]
+ging_nicht = "Hauteur impossible : {fehler}"
+hoehe_liess_nicht_speichern = "Impossible d'enregistrer la hauteur : {fehler}"
+hoehe = "Hauteur de « {name} »"
+
+[entfernen]
+entfernt_rueckgaengig_strg_z = "Retiré. Annuler avec Ctrl+Z."
+
+[mulde_anlegen]
+griffmulde_gesetzt = "Encoche placée sur « {name} »."
+freie_griffmulde_gesetzt = "Encoche libre placée."
+
+[mulde_ausrichten]
+winkel_griffmulde = "Angle de l'encoche"
+laenge_griffmulde = "Longueur de l'encoche"
+
+[mulde_setzen]
+breite_griffmulde = "Largeur de l'encoche"
+tiefe_griffmulde = "Profondeur de l'encoche"
+rundung_griffmulde = "Arrondi de l'encoche"
+
+[mulde_entfernen]
+griffmulde_entfernt_rueckgaengig_strg = "Encoche supprimée. Annuler avec Ctrl+Z."
+
+[form_anlegen]
+form = "Forme"
+gesetzt = "Placé : {form_name}."
+form_gesetzt = "Forme placée."
+
+[form_griff]
+form_verschieben = "Déplacer la forme"
+groesse_form = "Taille de la forme"
+form_drehen = "Tourner la forme"
+form = "Forme"
+
+[form_setzen]
+frei_liegende_formen_wirken = "Les formes libres ne font que retirer de la matière."
+breite_form = "Largeur de la forme"
+laenge_form = "Longueur de la forme"
+eckenradius = "Rayon des coins"
+seiten_gleich = "Côtés égaux"
+drehung_form = "Rotation de la forme"
+wirkung_form = "Effet de la forme"
+tiefe_form = "Profondeur de la forme"
+
+[form_hoehe_setzen]
+frei_liegende_formen_wirken = "Les formes libres ne font que retirer de la matière."
+
+[form_entfernen]
+form_entfernt_rueckgaengig_strg = "Forme supprimée. Annuler avec Ctrl+Z."
+
+[raster_anlegen]
+bibliothek_nicht_geladen = "La bibliothèque n'est pas chargée."
+raster_nicht_angelegt = "Grille non créée : {fehler}"
+raster_angelegt_schritt_strg = "Grille créée : {raster_text}. Une seule étape, Ctrl+Z l'annule entièrement."
+
+[linie_anlegen]
+schnittlinie_liegt_keinem_werkzeug = "La ligne de coupe n'est au-dessus d'aucun outil."
+schnittlinie_gesetzt_klick_teil = "Ligne de coupe placée sur « {name} ». Un clic sur une partie du logement la sélectionne comme zone."
+schnittlinie_durchquert_tasche_nicht = "La ligne de coupe sur « {name} » ne traverse pas le logement. Sans effet."
+
+[linie_setzen]
+schnittlinie_haengt_jetzt = "La ligne de coupe est maintenant rattachée à « {name} »."
+
+[linie_entfernen]
+schnittlinie_entfernt_rueckgaengig_strg = "Ligne de coupe supprimée. Annuler avec Ctrl+Z."
+
+[teil_waehlen]
+zone_gewaehlt_stufe_0 = "Zone sur « {name} » sélectionnée, palier 0. Réglez le palier à droite sous « Zone »."
+
+[zone_setzen]
+wirkung_zone = "Effet de la zone"
+stufe_zone = "Palier de la zone"
+
+[text_anlegen]
+gesetzt_ebene = "Placé : {beschriftung_name}, niveau {ebene_text}."
+text_gesetzt = "Texte placé."
+
+[code_anlegen]
+code_nicht_gesetzt = "Code non placé."
+gesetzt = "Placé : {beschriftung_name}, {status}."
+
+[text_griff]
+code = "Code"
+text = "Texte"
+verschieben = "Déplacer : {wer}"
+groesse_codes = "Taille du code"
+groesse_texts = "Taille du texte"
+drehen = "Tourner : {wer}"
+
+[text_setzen]
+text_aendern = "Modifier le texte"
+groesse_texts = "Taille du texte"
+text_drehen = "Tourner le texte"
+schrift_texts = "Police du texte"
+inhalt_codes = "Contenu du code"
+groesse_codes = "Taille du code"
+groesse_codes_automatisch = "Taille du code automatique"
+code_drehen = "Tourner le code"
+
+[text_entfernen]
+code = "Code"
+text = "Texte"
+entfernt_rueckgaengig_strg_z = "Supprimé : {wer}. Annuler avec Ctrl+Z."
+
+[zone_entfernen]
+zone_entfernt_rueckgaengig_strg = "Zone supprimée. Annuler avec Ctrl+Z."
+
+[verwerfen_ok]
+einsatz_nicht_gespeichert = "Insert non enregistré"
+ungespeicherte_aenderungen_verwerfen = "« {name} » a des modifications non enregistrées. Les abandonner ?"
+
+[schliessen_antwort]
+einsatz_nicht_gespeichert = "Insert non enregistré"
+ungespeicherte_aenderungen_speichern = "« {name} » a des modifications non enregistrées. Enregistrer ?"
+
+[schliessen_ausfuehren]
+speichern_fehlgeschlagen = "Échec de l'enregistrement"
+einsatz_wurde_nicht_gespeichert = "L'insert n'a pas été enregistré : {fehler}"
+speichern_unvollstaendig = "Enregistrement incomplet"
+gespeichert = "Enregistré : {pfad}\n"
+
+[schliessen_dialog]
+speichern = "Enregistrer"
+verwerfen = "Ignorer"
+abbrechen = "Annuler"
+
+[neu]
+neuer_einsatz = "Nouvel insert."
+
+[neu_aus_werkzeugen]
+bibliothek_nicht_geladen = "La bibliothèque n'est pas chargée."
+keines_werkzeuge_bibliothek = "Aucun des outils n'est dans la bibliothèque."
+hoehe_fehlt_taschentiefe_mm = " Hauteur manquante pour {namen} : profondeur de logement de {tiefe_ohne_hoehe} mm supposée."
+neu = { one = "Nouvel insert depuis la capture avec {n} outil : {namen}. Pas encore enregistré (Ctrl+S).", other = "Nouvel insert depuis la capture avec {n} outils : {namen}. Pas encore enregistré (Ctrl+S)." }
+
+[speichern]
+nicht_gespeichert = "Non enregistré : {fehler}"
+speichern_fehlgeschlagen = "Échec de l'enregistrement : {fehler}"
+gespeichert = "Enregistré : {pfad}"
+ohne_vorschaubild = "Sans vignette : {fehler}"
+ohne_vorschaubild_anhang = " (sans vignette : {fehler})"
+ohne_step = "Sans STEP : {fehler}"
+ohne_step_anhang = " (sans STEP : {fehler})"
+
+[kopie_exportieren]
+kopie_ordner_einsaetze_haette = "Une copie dans le dossier Einsätze aurait le même identifiant. Choisissez un emplacement en dehors."
+exportieren_fehlgeschlagen = "Échec de l'export : {fehler}"
+kopie_geschrieben = "Copie écrite : {ziel}"
+
+[oeffnen_oder_importieren]
+geoeffnet = "Ouvert"
+importieren_fehlgeschlagen = "Échec de l'import : {fehler}"
+importiert = "Importé sous {name}"
+hinweis = " ({hinweis})"
+
+[stand_uebernehmen]
+neuer_stand_bibliothek_uebernommen = "Nouvelle version de la bibliothèque reprise : {namen}. Annuler avec Ctrl+Z."
+
+[stand_pruefen]
+alter_stand_behalten_einsatz = "Ancienne version conservée. L'insert calcule avec les outils tels qu'il les a repris."
+neuer_stand_bibliothek_uebernommen = "Nouvelle version de la bibliothèque reprise : {namen}. Annuler avec Ctrl+Z."
+
+[exportieren]
+bibliothek_nicht_geladen = "La bibliothèque n'est pas chargée."
+einsatz_exportieren = "Exporter l'insert"
+einsatz_datei_im_ordner = "Le fichier d'insert ne doit pas se trouver dans le dossier Einsätze : la copie y aurait le même identifiant. Choisissez un autre dossier ou décochez le fichier d'insert."
+
+[befunde_ok]
+einsatz_exportieren = "Exporter l'insert"
+nicht_exportiert = "Non exporté."
+frage = "La vérification signale :\n\n{befunde}\n\nExporter quand même ?"
+
+[export_schreiben]
+pdf_nicht_geschrieben = "PDF non écrit : {fehler}."
+einsatz_datei_kopie_gehoert = "Le fichier d'insert est une copie, il ne fait pas partie des inserts du dossier principal."
+einsatz_datei_nicht_geschrieben = "Fichier d'insert non écrit : {fehler}."
+export_fehlgeschlagen = "Échec de l'export : {fehler}"
+einsatz_exportiert = "Insert exporté : {dateien}"
+nichts_exportiert = "Rien n'a été exporté."
+ueberstand = ". Débord {ueberstand_text}"
+einsatz = "Insert {breite} × {tiefe} × {hoehe} ({gesamthoehe} mm de haut), {taschen} : {dateien}"
+zweifarbig = ". 3MF bicolore : parties « {grund} » et « {farbe} »"
+# Einlagen und Labels als zweite STEP (Block 131)
+einlagen_step_fehler = "STEP des incrustations non écrit : {fehler}."
+einlagen_step_fehlt = "Les incrustations et étiquettes n'existent pas encore en STEP."
+einlagen_step_uebersprungen = "STEP des incrustations ignoré."
+# Einlagen und Labels (Block 131); der Bin ist trotzdem geschrieben
+einlagen_fehler = "Incrustations et étiquettes non écrites : {fehler}."
+
+[step_exportieren]
+step_uebersprungen_exakte_modell = "STEP ignoré : le modèle exact n'était pas encore prêt."
+step_nicht_geschrieben = "STEP non écrit : {fehler}."
+
+[drucken]
+bibliothek_nicht_geladen = "La bibliothèque n'est pas chargée."
+drucken_geht_hauptfenster = "L'impression n'est possible que dans la fenêtre principale."
+
+[pdf_exportieren]
+bibliothek_nicht_geladen = "La bibliothèque n'est pas chargée."
+pdf_nicht_geschrieben = "PDF non écrit : {fehler}"
+
+[hoehe_dialog]
+hoehe_werkzeugs = "Hauteur de l'outil"
+hoch_dicksten_stelle_mm = "Quelle est la hauteur de « {name} » à l'endroit le plus épais (mm, au pied à coulisse) ?\nLa valeur est enregistrée dans la bibliothèque. Annuler : profondeur de logement de 15 mm."
+
+[name_dialog]
+einsatz_speichern = "Enregistrer l'insert"
+name_einsatzes = "Nom de l'insert :"
+
+[import_dialog]
+einsatz_importieren = "Importer un insert"
+einsatz_json = "Insert (*.json)"
+
+[oeffnen_dialog]
+einsatz_oeffnen = "Ouvrir un insert"
+einsatz_json = "Insert (*.json)"
+
+[meldung]
+schritt = "{wort} : {name}."
+
+# Reiter „Auswahl · …“ im Inspektor und Chips; kurz halten
+[auswahl]
+hinweis = "Rien n'est sélectionné. Un clic sur un outil, une encoche, une forme, une zone, une ligne de coupe, un texte, un code, une cloison ou l'arête d'une ouverture affiche ici ses propriétés."
+nichts = "rien"
+werkzeug = "Outil"
+oeffnung = "Ouverture"
+mulde = "Encoche"
+form = "Forme"
+zone = "Zone"
+linie = "Ligne"
+text = "Texte"
+code = "Code"
+wand = "Cloison"
+fach = "Compart."
+zapfen = "Ergot"
+
+# Wand-Werkzeuge (Bin mit Fächern)
+[wand]
+senkrecht = "Cloison verticale"
+waagrecht = "Cloison horizontale"
+senkrecht_tipp = "Placer une cloison verticale dans le compartiment (de l'avant vers l'arrière)"
+waagrecht_tipp = "Placer une cloison horizontale dans le compartiment (de gauche à droite)"
+tooltip = "Cloison : clic sélectionne, glisser déplace ; tirer depuis le bord intérieur en trace une nouvelle"
+etikett_schritte = "{text} · {schritte}"
+in_fach_klicken = "{wand} : cliquez dans un compartiment (Alt : libre), ensuite l'outil est désélectionné."
+zu_schmal_senkrecht = "Pas de cloison verticale : le compartiment est trop étroit, il doit faire au moins {mm} mm de large."
+zu_schmal_waagrecht = "Pas de cloison horizontale : le compartiment est trop étroit, il doit faire au moins {mm} mm de profondeur."
+
+# Namen der Schritte, wenn ein Feld des Einsatzes geändert wird
+[feld]
+name = "Nom"
+breite = "Largeur"
+tiefe = "Profondeur"
+hoehe = "Hauteur"
+lippe = "Lèvre"
+boden = "Fond"
+taschentiefe = "Profondeur des logements"
+offset = "Offset"
+fase = "Chanfrein"
+steg = "Paroi"
+groesse_automatisch = "Taille automatique"
+magnete = "Trous d'aimant"
+schrauben = "Trous de vis"
+magnet_durchmesser = "Trou d'aimant Ø"
+magnet_tiefe = "Trou d'aimant prof."
+schraube_durchmesser = "Trou de vis Ø"
+schraube_tiefe = "Trou de vis prof."
+muster = "Motif de trous"
+schrift = "Rendu du texte"
+schrift_tiefe = "Profondeur du texte"
+schrift_hoehe = "Hauteur du texte"
+schrift_farbig = "Texte dans la deuxième couleur"
+boden_sparen = "Fond allégé"
+label_separat = "Étiquette séparée"
+
+# Richtung einer Wand oder eines Stücks einer Schnittlinie; klein, mitten im Satz
+[richtung]
+waagrecht = "horizontale"
+senkrecht = "verticale"
+
+[linie]
+stueck = "{richtung} · {laenge} mm"
+ausrichtung = "Orientation : {teile}"
+
+[mulde]
+rund = "ronde"
+
+# Mehrzahl (one/other), {n} ist die Anzahl
+[anzahl]
+faecher = { one = "{n} compartiment", other = "{n} compartiments" }
+oeffnungen = { one = "{n} ouverture", other = "{n} ouvertures" }
+werkzeuge = { one = "{n} outil", other = "{n} outils" }
+taschen = { one = "{n} logement", other = "{n} logements" }
+formen = { one = "{n} forme", other = "{n} formes" }
+schnittlinien = { one = "{n} ligne de coupe", other = "{n} lignes de coupe" }
+zonen = { one = "{n} zone", other = "{n} zones" }
+texte = { one = "{n} texte", other = "{n} textes" }
+codes = { one = "{n} code", other = "{n} codes" }
+
+[einsaetze_pruefen]
+hinweise = "Inserts : {hinweise}"
+
+[szene]
+ueberstand = "Débord : {werte}"
+
+# Kurzfassung rechts im Kopf einer Gruppe des Inspektors; sehr knapp
+[kurz]
+an = "oui"
+aus = "non"
+loecher = "Aimants {magnete} · Vis {schrauben}"
+fotos = "Photos {deckkraft} %"
+fotos_aus = "Photos non"
+
+[befunde]
+hoehe = "Hauteur {hoehe}"
+hoehe_automatisch = "Hauteur {hoehe} (auto)"
+masse = "Bac {breite} × {tiefe}, {b} × {t} mm, {hoehe}, {gesamthoehe} mm de haut · {inhalt}"
+ladefehler = { one = "{n} fichier de la bibliothèque ignoré au chargement", other = "{n} fichiers de la bibliothèque ignorés au chargement" }
+nicht_gespeichert = "non enregistré"
+datei = "{name} · {datei}"
+datei_geaendert = "{name} · {datei} · modifié"
+
+[wand_status]
+# Statuszeile zur gewählten Trennwand; {richtung}: senkrecht oder waagrecht, {etikett}: lichte Weiten beiderseits
+meldung = "Cloison {richtung} : {etikett}. Glisser déplace (Alt : libre), Maj+glisser : nouvelle cloison, Suppr supprime, double-clic : position."
+# mehrere fluchtende Stücke gewählt ({n} ist mindestens 2)
+fluchtend = { one = "Cloison {richtung}, {n} segment aligné (Ctrl+clic : un seul) : {etikett}. Glisser (Alt : libre), Maj : nouvelle, Suppr, double-clic : position.", other = "Cloison {richtung}, {n} segments alignés (Ctrl+clic : un seul) : {etikett}. Glisser (Alt : libre), Maj : nouvelle, Suppr, double-clic : position." }
+# ein Stück einer Wand aus {teile} Stücken gewählt
+einzeln = "Cloison {richtung}, segment sur {teile} (clic sans Ctrl : tous) : {etikett}. Glisser (Alt : libre), Maj+glisser : nouvelle, Suppr."
+
+[oeffnen]
+geoeffnet = "{wie} : {datei}, {werkzeuge}."
+fehlen = " Absents de la bibliothèque : {namen}."
+geloescht = " Supprimés, avec ancienne version : {namen}."
+
+[pdf]
+hochkant = "portrait"
+quer = "paysage"
+# {lage}: hochkant oder quer
+seiten = { one = "{n} page A4 {lage}", other = "{n} pages A4 {lage}" }
+# bei mehr als einer Seite; {seiten}: Text von seiten
+mehrere_seiten = "{seiten} ({reihen} × {spalten}, à coller aux repères de montage)"
+geschrieben = "PDF 1:1 écrit : {datei}, {aufteilung}. Imprimez à 100 % et vérifiez les règles (100 mm)."
+
+[ausrichten]
+schon = "Les outils sont déjà placés ainsi."
+
+[rastung]
+raster = "Grille"
+raster_tipp = "Les éléments s'aimantent à la grille par leur centre"
+groesse = "Taille de grille"
+groesse_tipp = "Taille de grille ; 42/n divise l'unité Gridfinity de 42 mm en n parts"
+mm = "{wert} mm"
+fluchten = "Repères d'alignement"
+fluchten_tipp = "Bords et centres s'aimantent aux bords et centres des autres éléments"
+mittellinien = "Axes médians"
+mittellinien_tipp = "Le centre s'aimante aux axes médians du bac"
+abstaende = "Espacement égal"
+abstaende_tipp = "L'écart au voisin s'aimante sur celui d'une autre paire"
+abstand = "{wert} mm"
+gesperrt_automatik = "Verrouillé avec « Taille automatique » : le bac grandit, la grille n'aurait pas d'appui"
+
+# Farbiger Boden in drei Stufen (Block 131, S99): Zeile in der Gruppe „Taschen“ und im Standard-Bin-Dialog
+[farbboden]
+titel = "Fond coloré"   # Beschriftung der Zeile
+zugang = "Fond coloré des logements"
+aus = "non"
+zweifarbig = "intégré"   # zweite Farbe im Bin, braucht zwei Düsen
+einlage = "en incrustation"      # eigenes Teil zum Einlegen, auf jedem Drucker
+dicke = "Couche de couleur"   # Beschriftung vor dem Feld der Dicke
+spiel = "Jeu"
+spiel_zugang = "Jeu de l'incrustation par côté"
+# Grund der Sperre am Knopf „Zapfen automatisch“ (höchstens 90 Zeichen)
+nur_einlage_tipp = "Uniquement avec Fond coloré « en incrustation »"
+# Grund der Sperre am Feld „Spiel“ (höchstens 90 Zeichen)
+spiel_sperre_tipp = "Uniquement avec « en incrustation » ou « Étiquette séparée »"
+
+# Zapfen (Block 131, S100): Seite „Auswahl · Zapfen“ und Meldungen in der Statuszeile
+[zapfen]
+titel = "Ergot {nummer}"
+info = "Ø 2 mm, 1 mm de haut ; trou dans le bac Ø {bohrung} mm"
+entfernen = "Supprimer l'ergot"
+entfernen_tipp = "Supprimer l'ergot sélectionné (Suppr)"
+ausserhalb = "Aucun ergot placé : le trou doit se trouver entièrement dans une surface colorée à l'intérieur de la lèvre d'empilage."
+# Block 135: Klick im Zapfenmodus an eine Stelle, an der der Zapfen nicht wirken würde (Statuszeile)
+kein_schrift = "Aucun ergot placé : il ne tient ni dans un texte évidé ou en creux, ni sous une étiquette."
+kein_loch = "Aucun ergot placé : le trou toucherait un trou d'aimant ou de vis."
+kein_sparboden = "Aucun ergot placé : le trou toucherait le fond allégé."
+kein_boden = "Aucun ergot placé : il resterait trop peu de fond sous le trou."
+kein_scoop = "Aucun ergot placé : il n'y a pas d'incrustation sur la rampe d'un scoop."
+gesetzt = "Ergot {nummer} placé."
+entfernt = "Ergot supprimé. Annuler avec Ctrl+Z."
+keine_stelle = "Aucun emplacement trouvé pour les ergots : les incrustations sont trop petites ou des trous gênent."
+automatisch = "{n} ergots placés, au plus deux par incrustation."
+fehler = "Échec des ergots automatiques : {fehler}"
+tooltip = "Ergot {nummer}, Ø 2 mm"
+# kurz am Zapfen in der Draufsicht, der ganze Befund steht auf der Seite des Zapfens
+tooltip_entfaellt = "Ergot {nummer} supprimé, cliquer pour voir pourquoi"
+tooltip_rand = "Ergot {nummer} près du bord de l'incrustation"
+automatisch_schon = "Les ergots sont déjà à ces endroits."
+
+[scoop]
+scoop = "Scoop"
+aus = "Pas de scoop"
+kein = "aucun"
+aus_tipp = "Désactiver le scoop de ce compartiment"
+wand_vorne = "Scoop avant"
+wand_hinten = "Scoop arrière"
+wand_links = "Scoop gauche"
+wand_rechts = "Scoop droite"
+wand_tipp = "Rampe sur cette paroi du compartiment, les petites pièces glissent dessus pour sortir"
+radius = "Rayon"
+radius_menue = "Rayon …"
+radius_tipp = "Rayon de la rampe, 10 mm par défaut ; au plus hauteur et demi-largeur du compartiment"
+radius_titel = "Rayon du scoop"
+radius_frage = "Rayon en mm ({von} à {bis} ; le compartiment peut encore le limiter) :"
+erst_fach = "Cliquez d'abord sur un compartiment."
+erst_scoop = "Le compartiment n'a pas de scoop."
+gesetzt = "Scoop {wand}, rayon {radius} mm."
+entfernt = "Scoop supprimé. Annuler avec Ctrl+Z."
+weg_mit_wand = { one = " {n} scoop est supprimé en même temps.", other = " {n} scoops sont supprimés en même temps." }
