@@ -4,17 +4,85 @@
 
 *Contour to Gridfinity inlay*
 
-Erzeugt aus einem Handyfoto die maßhaltige Außenkontur von Werkzeugen als DXF, zum Einfügen in Fusion 360 für Gridfinity-Werkzeugschalen. Was das Programm genau tun soll, steht im [Lastenheft](LASTENHEFT.md). Der geplante Ausbau zur Gridfinity-Suite mit Bibliothek, Einsätzen, Grundplatten und Schubladenplaner steht im [Lastenheft der Suite](LASTENHEFT_SUITE.md).
+PasstScho macht aus einem Handyfoto deiner Werkzeuge maßhaltige Umrisse und baut daraus Gridfinity-Einsätze mit passenden Taschen für den 3D-Druck. Du legst die Werkzeuge auf ein weißes A4-Blatt oder neben ein Kalibrierquadrat mit 50 mm, fotografierst von oben und exportierst den fertigen Einsatz als STL, 3MF oder STEP, ein- oder zweifarbig. Auf Wunsch geht er direkt an Bambu Studio oder PrusaSlicer.
 
-Bis Block 118 hieß das Programm Werkzeugkontur. Das Python-Paket heißt weiter `werkzeugkontur`, und was beim Nutzer liegt, behält seinen Namen: der Hauptordner `Dokumente\Werkzeugkontur`, die Sicherungen `Werkzeugkontur_….zip` und der Ordner `Werkzeugkontur-Sicherungen`. Die Einstellungen liegen jetzt für `start.bat` und die installierte exe am selben Ort, `%LOCALAPPDATA%\PasstScho\einstellungen.json`. Fehlt die Datei dort, kopiert der erste Start die jüngste aus dem alten Stand (`%LOCALAPPDATA%\pythonw\werkzeugkontur`, `…\python\werkzeugkontur` oder `…\Werkzeugkontur\werkzeugkontur`); die alte bleibt liegen, das Protokoll nennt die Quelle. Die installierte exe schreibt ihr Protokoll nach `%LOCALAPPDATA%\PasstScho\protokoll\passtscho.log`, über `start.bat` liegt es wie bisher im Projektordner unter `protokoll`. Der Installer (`installer\bauen.bat`) baut `dist\PasstScho-Setup-<Version>.exe`; ein Update ersetzt eine alte Werkzeugkontur-Installation und bleibt in deren Ordner. Wer die alte Werkzeugkontur.exe an die Taskleiste angeheftet hatte, muss PasstScho nach dem Update neu anheften.
+PasstScho ist ein Windows-Programm und freie Software unter der GPL-3.0.
 
-## Download
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="installer/hilfe_bilder/de/dunkel/einsatz_3d.png">
+  <img src="installer/hilfe_bilder/de/hell/einsatz_3d.png" alt="Einsatz-Designer mit Draufsicht und 3D-Vorschau eines Gridfinity-Bins mit Tasche für eine Abisolierzange" width="900">
+</picture>
+</p>
 
-Das Windows-Programm gibt es als ZIP unter [GitHub Releases](https://github.com/PeterDerGrosse/PasstScho/releases). Im ZIP steckt der Installer `PasstScho-Setup-<Version>.exe`; er installiert PasstScho für den angemeldeten Benutzer ohne Adminrechte nach `%LOCALAPPDATA%\Programs\PasstScho`. Der Installer ist nicht signiert, deshalb warnt Windows SmartScreen beim ersten Start: „Weitere Informationen › Trotzdem ausführen“ klicken.
+## So funktioniert's
+
+### 1. Foto erfassen
+
+PasstScho findet den Bezug im Foto, trennt die Werkzeuge vom Papier und legt eine Kontur aus Geraden und Kreisbögen an, mit Abmessungen und Gridfinity-Größe.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="installer/hilfe_bilder/de/dunkel/erfassung_kontur.png">
+  <img src="installer/hilfe_bilder/de/hell/erfassung_kontur.png" alt="Erfassung mit der erkannten Abisolierzange, Maßlabel und den Einstellungen zur Kontur" width="640">
+</picture>
+</p>
+
+### 2. Werkzeuge in der Bibliothek ablegen
+
+Jedes Werkzeug kommt mit Foto, Kontur, Kategorie, Höhe und Tags in die Bibliothek. Von dort lässt es sich in jedem Einsatz wiederverwenden.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="installer/hilfe_bilder/de/dunkel/bibliothek_werkzeuge.png">
+  <img src="installer/hilfe_bilder/de/hell/bibliothek_werkzeuge.png" alt="Werkzeug-Bibliothek mit einer Kachel je Werkzeug und den Daten des markierten Werkzeugs" width="640">
+</picture>
+</p>
+
+### 3. Einsatz bauen
+
+Werkzeuge in den Bin ziehen. PasstScho wählt die kleinste Größe und schneidet die Taschen mit Offset und Fase. Griffmulden, Formen, Text und Data-Matrix-Codes kommen in derselben Ansicht dazu.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="installer/hilfe_bilder/de/dunkel/einsatz_zange.png">
+  <img src="installer/hilfe_bilder/de/hell/einsatz_zange.png" alt="Draufsicht eines Einsatzes mit Taschenkontur, rechts der Inspektor mit Größe, Höhe und Stapellippe" width="640">
+</picture>
+</p>
+
+### 4. Schublade planen
+
+Innenmaß der Schublade eingeben und die Einsätze auf dem Raster verteilen. Die Grundplatte wird in Kacheln geteilt, die auf dein Druckbett passen, und der Druckauftrag schreibt alle Dateien samt Stückliste.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="installer/hilfe_bilder/de/dunkel/grundplatte.png">
+  <img src="installer/hilfe_bilder/de/hell/grundplatte.png" alt="Schubladenplaner mit platziertem Einsatz und der Grundplatte in vier Kacheln" width="640">
+</picture>
+</p>
+
+Einsätze lassen sich als STL, 3MF, STEP, DXF, SVG und als PDF 1:1 exportieren. Mit dem PDF prüfst du auf Papier, ob alles passt. „Drucken …“ öffnet den aktuellen Stand als 3MF im Slicer deines Druckers.
+
+## Funktionen
+
+- Bezug über ein weißes A4-Blatt (mit Entzerrung) oder ein Kalibrierquadrat mit 50 mm.
+- Kontur als Polygon oder aus Geraden und Kreisbögen, mit Vereinfachen, Offset und Feinschliff einzelner Punkte. Wo Spiegelungen die Erkennung stören, hilft der Pinsel.
+- Konturen als DXF oder SVG für CAD, etwa Fusion 360.
+- Bibliothek für Werkzeuge, Einsätze und Schubladen mit Suche, Filter, Tags, Herstellerkatalogen aus CSV sowie Export und Import als ZIP.
+- Einsätze mit automatischer Größe und Anordnen, Griffmulden, Kreisen, Rechtecken, Langlöchern, Sechskanten und Rastern (etwa für Bits), Schnittlinien und Zonen in verschiedenen Tiefen, Text und Data-Matrix-Codes.
+- Stapellippe, Magnetlöcher, Überstand über das Raster hinaus, sparender Hohlboden und Standard-Bins mit Fächern.
+- Farbiger Taschenboden und gefüllte Schrift für Zweifarbdrucker, oder als separate Einlagen und Labels für jeden Drucker.
+- Schubladenplaner mit Trennwänden, freien Feldern und Teilzellen; Grundplatten schlank, mit Magnetlöchern oder mit Schraubensenkungen.
+- Vorgaben für Bambu Lab H2D und H3C sowie Prusa MK3S, weitere Drucker lassen sich anlegen. Dateien öffnen direkt in Bambu Studio oder PrusaSlicer.
+- Oberfläche auf Deutsch, Englisch, Französisch, Spanisch und Chinesisch, dunkler und heller Modus, eingebaute Hilfe mit Bildern (F1).
+
+## Download und Installation
+
+Den Windows-Installer `PasstScho-Setup-<Version>.exe` gibt es unter [GitHub Releases](https://github.com/PeterDerGrosse/PasstScho/releases). Er installiert PasstScho für den angemeldeten Benutzer ohne Adminrechte nach `%LOCALAPPDATA%\Programs\PasstScho`. Der Installer ist nicht signiert, deshalb warnt Windows SmartScreen beim ersten Start: „Weitere Informationen › Trotzdem ausführen“ klicken.
 
 Einmal am Tag fragt PasstScho bei GitHub nach, ob es eine neue Version gibt. Dabei liest es nur den neuesten Release über die öffentliche GitHub-API, ohne Konto und ohne Daten über den Nutzer zu senden. Abschalten lässt sich das in den Optionen.
 
-## Installation
+### Aus dem Quelltext starten
 
 Einmalig, Python 3.12 vorausgesetzt:
 
@@ -23,7 +91,14 @@ python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
+Danach startet ein Doppelklick auf `start.bat` das Programm (siehe Bedienung).
+
 ## Bedienung
+
+Die eingebaute Hilfe (F1 oder das Fragezeichen oben rechts) erklärt jede Seite mit Bildern und beginnt mit einem Durchgang vom Foto bis zum gedruckten Einsatz. Die vollständige Referenz steht hier.
+
+<details>
+<summary>Vollständige Referenz</summary>
 
 Doppelklick auf `start.bat`. Dann ein Foto öffnen, auf dem die Werkzeuge auf einem weißen A4-Blatt liegen, Regler im Inspektor rechts einstellen (die Erkennung rechnet live grob mit und gleicht 300 ms nach dem Loslassen fein ab, „Erkennen (F5)“ rechnet sofort fein) und als DXF oder SVG exportieren. Ohne Bild zeigt die Erfassung eine Öffnen-Fläche mit „Bild öffnen“; ein jpg- oder png-Foto lässt sich auch aus dem Explorer darauf ziehen. Die Empfindlichkeit stellt das Programm beim Öffnen je Bild selbst ein (Scan über den Regler, gut eine Sekunde; „Alles zurücksetzen“ stellt diesen Wert wieder ein). Der Inspektor führt in drei Schritten durch Maßstab, Erkennung und Kontur. Offen ist immer nur ein Schritt, ein Klick auf den Kopf eines anderen öffnet diesen; geschlossene Schritte zeigen im Kopf eine Kurzfassung. Den Bezug kann man schon vor dem ersten Bild wählen, Erkennung und Kontur sind bis dahin gesperrt. Ein Bildpfad als Argument der `start.bat` öffnet das Bild direkt.
 
@@ -93,8 +168,6 @@ Export: In der Fußleiste der Erfassung öffnet „Exportieren …“ unter „A
 
 Die DXF hat ihren Nullpunkt an der Blattecke, die im Foto unten links liegt, Einheit Millimeter. In Fusion 360: Einfügen, DXF einfügen, Einheit Millimeter, dann die Kontur extrudieren.
 
-Prüfbilder: `pruefen.bat` rechnet die Beispielbilder in `Beispielbild/` (im öffentlichen Repository nur `Messschieber.jpeg`, fehlende Bilder werden übersprungen) mit den Standardwerten durch und schreibt nach `pruefung/` (nicht im Git) je Bild eine Übersicht `<Name>.png` (Maske orange, fertige Kontur: Geraden orange, Bögen magenta, Polygonreste rot, Ecken als weiße Punkte; gemerkte Kontur blau, Quadrat cyan), je Werkzeug einen Ausschnitt `<Name>_W<n>.png` (Kontur der Maske grün, nach dem Kantennachzug orange, beide 1 px) und `bericht.txt` mit Maßen, Segmenten (im Geometrie-Modus aufgeteilt in Geraden, Bögen und Reste), mittlerer und größter Verschiebung durch den Kantennachzug, Abweichung zur Basislinie (Hausdorff-Abstand), Laufzeiten und Warnungen, auch wenn sich eine fertige Kontur selbst schneidet. `pruefen.bat --merken` speichert die aktuellen Konturen als Basislinie (`<Name>.konturen.json`), spätere Läufe vergleichen dagegen. Weitere Schalter: `--stufe grob` (ohne Feinabgleich, Standard ist fein; der Bericht nennt die Stufe und die Laufzeit des Feinabgleichs getrennt), `--darstellung polygon` (Standard ist geometrie), `--nur Schere`, `--hinweise` (zusätzlich `<Name>_hinweise.png` mit den vier Hinweiskarten dunkel, bunt, Textur, Kantenstärke), `--ziel Ordner`.
-
 Maus und Ansichten: Das Mausrad ändert nie einen Wert. Über Zahlenfeldern, Auswahllisten und Schiebereglern scrollt es den Bereich darum, auch wenn das Feld den Fokus hat. In der Draufsicht des Einsatzes, im Planer und in der Erfassung zoomt es um die Stelle unter dem Mauszeiger, und Ziehen mit der rechten Maustaste verschiebt die Ansicht. Ein Rechtsklick ohne Bewegung öffnet das Menü wie bisher, im Planer beim Loslassen. Mit dem Pinsel radiert die rechte Taste weiter; beim Messen und im Feinschliff löscht sie beim Loslassen, wenn die Maus nicht bewegt wurde. Hat man selbst geschoben oder gezoomt, passt die Ansicht bei einer neuen Fenstergröße nicht mehr von selbst ein.
 
 3D-Maus: Eine SpaceMouse von 3Dconnexion wird direkt über HID gelesen (Paket `hidapi` aus der `requirements.txt`), auch am Universal Receiver und neben 3DxWare. Sie wirkt auf die Ansicht unter dem Mauszeiger: Die 3D-Vorschau lässt sich drehen, schieben und zoomen, die 2D-Ansichten schieben und zoomen. Taste 1 passt ein, Taste 2 setzt die Ansicht zurück. Ohne Paket oder Gerät läuft das Programm wie sonst. `werkzeug/maus3d_diagnose.py` zeigt, was vom Gerät ankommt.
@@ -126,7 +199,23 @@ Rechtsklickmenüs: Jedes Element hat ein Rechtsklickmenü mit den Funktionen, di
 
 In der 3D-Vorschau schwenkt die rechte Maus beim Ziehen weiter, nur ein Rechtsklick ohne Ziehen öffnet das Menü; in der Draufsicht des Designers, im Planer und in der Erfassung ebenso. Im Planer dreht ein Rechtsklick während des Ziehens eines Einsatzes ihn weiterhin, statt ein Menü zu öffnen.
 
-## Aufbau
+</details>
+
+## Für Entwickler
+
+### Lastenhefte
+
+Was das Programm genau tun soll, steht im [Lastenheft](LASTENHEFT.md). Die Gridfinity-Suite mit Bibliothek, Einsätzen, Grundplatten und Schubladenplaner steht im [Lastenheft der Suite](LASTENHEFT_SUITE.md).
+
+### Früherer Name Werkzeugkontur
+
+Bis Block 118 hieß das Programm Werkzeugkontur. Das Python-Paket heißt weiter `werkzeugkontur`, und was beim Nutzer liegt, behält seinen Namen: der Hauptordner `Dokumente\Werkzeugkontur`, die Sicherungen `Werkzeugkontur_….zip` und der Ordner `Werkzeugkontur-Sicherungen`. Die Einstellungen liegen jetzt für `start.bat` und die installierte exe am selben Ort, `%LOCALAPPDATA%\PasstScho\einstellungen.json`. Fehlt die Datei dort, kopiert der erste Start die jüngste aus dem alten Stand (`%LOCALAPPDATA%\pythonw\werkzeugkontur`, `…\python\werkzeugkontur` oder `…\Werkzeugkontur\werkzeugkontur`); die alte bleibt liegen, das Protokoll nennt die Quelle. Die installierte exe schreibt ihr Protokoll nach `%LOCALAPPDATA%\PasstScho\protokoll\passtscho.log`, über `start.bat` liegt es wie bisher im Projektordner unter `protokoll`. Der Installer (`installer\bauen.bat`) baut `dist\PasstScho-Setup-<Version>.exe`; ein Update ersetzt eine alte Werkzeugkontur-Installation und bleibt in deren Ordner. Wer die alte Werkzeugkontur.exe an die Taskleiste angeheftet hatte, muss PasstScho nach dem Update neu anheften.
+
+### Prüfbilder
+
+Prüfbilder: `pruefen.bat` rechnet die Beispielbilder in `Beispielbild/` (im öffentlichen Repository nur `Messschieber.jpeg`, fehlende Bilder werden übersprungen) mit den Standardwerten durch und schreibt nach `pruefung/` (nicht im Git) je Bild eine Übersicht `<Name>.png` (Maske orange, fertige Kontur: Geraden orange, Bögen magenta, Polygonreste rot, Ecken als weiße Punkte; gemerkte Kontur blau, Quadrat cyan), je Werkzeug einen Ausschnitt `<Name>_W<n>.png` (Kontur der Maske grün, nach dem Kantennachzug orange, beide 1 px) und `bericht.txt` mit Maßen, Segmenten (im Geometrie-Modus aufgeteilt in Geraden, Bögen und Reste), mittlerer und größter Verschiebung durch den Kantennachzug, Abweichung zur Basislinie (Hausdorff-Abstand), Laufzeiten und Warnungen, auch wenn sich eine fertige Kontur selbst schneidet. `pruefen.bat --merken` speichert die aktuellen Konturen als Basislinie (`<Name>.konturen.json`), spätere Läufe vergleichen dagegen. Weitere Schalter: `--stufe grob` (ohne Feinabgleich, Standard ist fein; der Bericht nennt die Stufe und die Laufzeit des Feinabgleichs getrennt), `--darstellung polygon` (Standard ist geometrie), `--nur Schere`, `--hinweise` (zusätzlich `<Name>_hinweise.png` mit den vier Hinweiskarten dunkel, bunt, Textur, Kantenstärke), `--ziel Ordner`.
+
+### Aufbau
 
 - `src/werkzeugkontur/entzerrung.py`: Bild laden, A4-Blatt finden, Perspektive entzerren (10 px/mm).
 - `src/werkzeugkontur/erkennung.py`: Kalibrierquadrat vermessen, Werkzeuge vom Papier trennen.
@@ -145,7 +234,7 @@ In der 3D-Vorschau schwenkt die rechte Maus beim Ziehen weiter, nur ein Rechtskl
 - `src/werkzeugkontur/gui_kontextmenue.py`: Rechtsklickmenüs aus den Aktionen der Knöpfe und Tastenkürzel.
 - `src/werkzeugkontur/gui_rad.py`: Mausrad ändert keine Felder; `gui_ansicht.py` Schieben, Zoomen und Einpassen der 2D-Ansichten; `gui_3dmaus.py` 3D-Maus; `gui_schrift.py` Auswahl der Schrift; `speicherbereinigung.py` Speicherbereinigung nur im GUI-Thread.
 
-## Tests
+### Tests
 
 ```
 .venv\Scripts\python.exe -m pytest

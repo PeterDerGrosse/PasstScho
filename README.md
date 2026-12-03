@@ -4,19 +4,85 @@
 
 *Contour to Gridfinity inlay*
 
-Turns a phone photo into the true-to-size outer outline of tools as DXF, for import into Fusion 360 to build Gridfinity tool trays. What the program is meant to do is described in the [requirements specification](LASTENHEFT.md) (German). The planned expansion into a Gridfinity suite with library, inserts, baseplates and drawer planner is described in the [suite specification](LASTENHEFT_SUITE.md) (German).
+PasstScho turns a phone photo of your tools into true-to-size outlines and builds Gridfinity inserts with matching pockets for 3D printing. Lay the tools on a white A4 sheet or next to a 50 mm calibration square, take the photo from above, and export the finished insert as STL, 3MF or STEP, in one or two colors, or send it straight to Bambu Studio or PrusaSlicer.
 
-Up to block 118 the program was called Werkzeugkontur. The Python package is still called `werkzeugkontur`, and everything on the user's disk keeps its name: the main folder `Dokumente\Werkzeugkontur` (in the Windows Documents folder), the backups `Werkzeugkontur_….zip` and the folder `Werkzeugkontur-Sicherungen` (backups). The settings now live in the same place for `start.bat` and the installed exe, `%LOCALAPPDATA%\PasstScho\einstellungen.json`. If the file is missing there, the first start copies the most recent one from the old location (`%LOCALAPPDATA%\pythonw\werkzeugkontur`, `…\python\werkzeugkontur` or `…\Werkzeugkontur\werkzeugkontur`); the old file stays where it is, and the log names the source. The installed exe writes its log to `%LOCALAPPDATA%\PasstScho\protokoll\passtscho.log`; when started via `start.bat`, it is in the project folder under `protokoll` as before. The installer (`installer\bauen.bat`) builds `dist\PasstScho-Setup-<Version>.exe`; an update replaces an old Werkzeugkontur installation and stays in its folder. If you had pinned the old Werkzeugkontur.exe to the taskbar, pin PasstScho again after the update.
+PasstScho is a Windows program and free software under the GPL-3.0.
 
-The folder names on disk stay German whatever the interface language: inside the main folder are `Bibliothek` (library), `Einsätze` (inserts), `Schubladen` (drawers), `Grundplatten` (baseplates) and `Fotos` (photos).
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="installer/hilfe_bilder/en/dunkel/einsatz_3d.png">
+  <img src="installer/hilfe_bilder/en/hell/einsatz_3d.png" alt="Insert designer with top view and 3D preview of a Gridfinity bin with a pocket for wire strippers" width="900">
+</picture>
+</p>
 
-## Download
+## How it works
 
-The Windows program is available as a ZIP under [GitHub Releases](https://github.com/PeterDerGrosse/PasstScho/releases). The ZIP contains the installer `PasstScho-Setup-<version>.exe`; it installs PasstScho for the current user without admin rights to `%LOCALAPPDATA%\Programs\PasstScho`. The installer is not signed, so Windows SmartScreen warns on the first start: click “More info › Run anyway”.
+### 1. Capture the photo
+
+PasstScho finds the reference in the photo, separates the tools from the paper and draws the outline from straight lines and arcs, with dimensions and Gridfinity size.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="installer/hilfe_bilder/en/dunkel/erfassung_kontur.png">
+  <img src="installer/hilfe_bilder/en/hell/erfassung_kontur.png" alt="Capture with the detected wire strippers, dimension label and the outline settings" width="640">
+</picture>
+</p>
+
+### 2. Keep tools in the library
+
+Each tool goes into the library with photo, outline, category, height and tags, so you can reuse it in any insert.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="installer/hilfe_bilder/en/dunkel/bibliothek_werkzeuge.png">
+  <img src="installer/hilfe_bilder/en/hell/bibliothek_werkzeuge.png" alt="Tool library with a tile per tool and the details of the selected tool" width="640">
+</picture>
+</p>
+
+### 3. Build the insert
+
+Drag tools into the bin. PasstScho picks the smallest size and cuts the pockets with offset and chamfer; finger notches, shapes, text and Data Matrix codes are added in the same view.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="installer/hilfe_bilder/en/dunkel/einsatz_zange.png">
+  <img src="installer/hilfe_bilder/en/hell/einsatz_zange.png" alt="Top view of an insert with the pocket outline and the inspector with size, height and stacking lip" width="640">
+</picture>
+</p>
+
+### 4. Plan the drawer
+
+Enter the inner size of the drawer and place the inserts on the grid. The baseplate is split into tiles that fit your print bed, and the print job writes all files with a bill of materials.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="installer/hilfe_bilder/en/dunkel/grundplatte.png">
+  <img src="installer/hilfe_bilder/en/hell/grundplatte.png" alt="Drawer planner with a placed insert and the baseplate split into four tiles" width="640">
+</picture>
+</p>
+
+Inserts export as STL, 3MF, STEP, DXF, SVG and as a 1:1 PDF to check the fit on paper. “Print …” opens the current state as 3MF in the slicer of your printer.
+
+## Features
+
+- Reference from a white A4 sheet (with perspective correction) or a 50 mm calibration square.
+- Outline as polygon or as straight lines and arcs, with simplify, offset and fine-tuning of single points; a brush corrects spots where reflections confuse the detection.
+- Outlines as DXF or SVG for CAD, for example Fusion 360.
+- Library for tools, inserts and drawers with search, filter, tags, manufacturer catalogs from CSV and ZIP export and import.
+- Inserts with auto size and arrange, finger notches, circles, rectangles, slots, hexagons and grids (for bits, for example), split lines and zones at different depths, text and Data Matrix codes.
+- Stacking lip, magnet holes, overhang beyond the grid, filament-saving hollow floor and standard bins with compartments.
+- Colored pocket floor and filled text for two-color printers, or as separate inlays and labels for any printer.
+- Drawer planner with dividers, free sections and partial cells; baseplates slim, with magnet holes or with countersunk screw holes.
+- Presets for Bambu Lab H2D and H3C and Prusa MK3S, more printers can be added; files open directly in Bambu Studio or PrusaSlicer.
+- Interface in German, English, French, Spanish and Chinese, dark and light mode, built-in help with pictures (F1).
+
+## Download and installation
+
+The Windows installer `PasstScho-Setup-<version>.exe` is available under [GitHub Releases](https://github.com/PeterDerGrosse/PasstScho/releases). It installs PasstScho for the current user without admin rights to `%LOCALAPPDATA%\Programs\PasstScho`. The installer is not signed, so Windows SmartScreen warns on the first start: click “More info › Run anyway”.
 
 Once a day PasstScho asks GitHub whether a new version is available. It only reads the latest release from the public GitHub API, without an account and without sending data about you. You can turn this off in the Options.
 
-## Installation
+### Run from source
 
 Once, with Python 3.12 installed:
 
@@ -25,7 +91,14 @@ python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
+Then start PasstScho with a double-click on `start.bat` (see Usage).
+
 ## Usage
+
+The built-in help (F1 or the question mark at the top right) explains every page with pictures and starts with a walkthrough from photo to printed insert. The full reference follows here.
+
+<details>
+<summary>Full reference</summary>
 
 Double-click `start.bat`. Then open a photo showing the tools on a white A4 sheet, adjust the sliders in the inspector on the right (detection computes a rough result live and refines it 300 ms after you release the slider; “Detect (F5)” refines immediately) and export as DXF or SVG. Without an image, Capture shows an open area with “Open image”; you can also drag a jpg or png photo onto it from Explorer. The program sets the sensitivity for each image itself when it opens (a scan across the slider, a little over a second; “Reset all” restores this value). The inspector guides you through three steps: scale, detection and outline. Only one step is open at a time; clicking the header of another opens that one, and closed steps show a summary in their header. You can choose the reference before the first image; detection and outline are locked until then. An image path passed as an argument to `start.bat` opens the image directly.
 
@@ -95,8 +168,6 @@ Export: in the footer of Capture, “Export …” under “As file” opens the
 
 The DXF has its origin at the sheet corner that is at the bottom left in the photo, unit millimeters. In Fusion 360: Insert, Insert DXF, unit millimeters, then extrude the outline.
 
-Check images: `pruefen.bat` runs the sample images in `Beispielbild/` (the public repository contains only `Messschieber.jpeg`, missing images are skipped) with the default values and writes to `pruefung/` (not in Git) an overview `<Name>.png` per image (mask orange, finished outline: straight lines orange, arcs magenta, polygon remainders red, corners as white dots; remembered outline blue, square cyan), a crop `<Name>_W<n>.png` per tool (outline of the mask green, after edge refinement orange, both 1 px) and `bericht.txt` with dimensions, segments (in geometry mode split into lines, arcs and remainders), mean and maximum shift from edge refinement, deviation from the baseline (Hausdorff distance), run times and warnings, also when a finished outline intersects itself. `pruefen.bat --merken` saves the current outlines as the baseline (`<Name>.konturen.json`), and later runs compare against it. More switches: `--stufe grob` (without the fine pass; the default is fine; the report names the stage and the run time of the fine pass separately), `--darstellung polygon` (default is geometrie), `--nur Schere`, `--hinweise` (additionally `<Name>_hinweise.png` with the four hint maps dark, colorful, texture, edge strength), `--ziel Ordner`.
-
 Mouse and views: the mouse wheel never changes a value. Over number fields, drop-down lists and sliders it scrolls the surrounding area, even when the field has focus. In the top view of the insert, in the planner and in Capture it zooms around the point under the pointer, and dragging with the right mouse button pans the view. A right-click without movement opens the menu as before, in the planner on release. With the brush, the right button still erases; when measuring and in fine-tuning it deletes on release if the mouse was not moved. If you have panned or zoomed yourself, the view no longer fits itself automatically when the window size changes.
 
 3D mouse: a SpaceMouse from 3Dconnexion is read directly via HID (package `hidapi` from `requirements.txt`), also on the Universal Receiver and alongside 3DxWare. It acts on the view under the pointer: the 3D preview can be rotated, panned and zoomed, the 2D views panned and zoomed. Button 1 fits the view, button 2 resets it. Without the package or device the program runs as usual. `werkzeug/maus3d_diagnose.py` shows what arrives from the device.
@@ -128,7 +199,25 @@ Right-click menus: every element has a right-click menu with the functions that 
 
 In the 3D preview the right mouse button keeps panning while dragging; only a right-click without dragging opens the menu. The same applies in the top view of the designer, in the planner and in Capture. In the planner, a right-click while dragging an insert still rotates it instead of opening a menu.
 
-## Structure
+</details>
+
+## For developers
+
+### Specifications
+
+What the program is meant to do is described in the [requirements specification](LASTENHEFT.md) (German). The Gridfinity suite with library, inserts, baseplates and drawer planner is described in the [suite specification](LASTENHEFT_SUITE.md) (German).
+
+### Former name Werkzeugkontur
+
+Up to block 118 the program was called Werkzeugkontur. The Python package is still called `werkzeugkontur`, and everything on the user's disk keeps its name: the main folder `Dokumente\Werkzeugkontur` (in the Windows Documents folder), the backups `Werkzeugkontur_….zip` and the folder `Werkzeugkontur-Sicherungen` (backups). The settings now live in the same place for `start.bat` and the installed exe, `%LOCALAPPDATA%\PasstScho\einstellungen.json`. If the file is missing there, the first start copies the most recent one from the old location (`%LOCALAPPDATA%\pythonw\werkzeugkontur`, `…\python\werkzeugkontur` or `…\Werkzeugkontur\werkzeugkontur`); the old file stays where it is, and the log names the source. The installed exe writes its log to `%LOCALAPPDATA%\PasstScho\protokoll\passtscho.log`; when started via `start.bat`, it is in the project folder under `protokoll` as before. The installer (`installer\bauen.bat`) builds `dist\PasstScho-Setup-<Version>.exe`; an update replaces an old Werkzeugkontur installation and stays in its folder. If you had pinned the old Werkzeugkontur.exe to the taskbar, pin PasstScho again after the update.
+
+The folder names on disk stay German whatever the interface language: inside the main folder are `Bibliothek` (library), `Einsätze` (inserts), `Schubladen` (drawers), `Grundplatten` (baseplates) and `Fotos` (photos).
+
+### Check images
+
+Check images: `pruefen.bat` runs the sample images in `Beispielbild/` (the public repository contains only `Messschieber.jpeg`, missing images are skipped) with the default values and writes to `pruefung/` (not in Git) an overview `<Name>.png` per image (mask orange, finished outline: straight lines orange, arcs magenta, polygon remainders red, corners as white dots; remembered outline blue, square cyan), a crop `<Name>_W<n>.png` per tool (outline of the mask green, after edge refinement orange, both 1 px) and `bericht.txt` with dimensions, segments (in geometry mode split into lines, arcs and remainders), mean and maximum shift from edge refinement, deviation from the baseline (Hausdorff distance), run times and warnings, also when a finished outline intersects itself. `pruefen.bat --merken` saves the current outlines as the baseline (`<Name>.konturen.json`), and later runs compare against it. More switches: `--stufe grob` (without the fine pass; the default is fine; the report names the stage and the run time of the fine pass separately), `--darstellung polygon` (default is geometrie), `--nur Schere`, `--hinweise` (additionally `<Name>_hinweise.png` with the four hint maps dark, colorful, texture, edge strength), `--ziel Ordner`.
+
+### Structure
 
 - `src/werkzeugkontur/entzerrung.py`: load image, find the A4 sheet, correct perspective (10 px/mm).
 - `src/werkzeugkontur/erkennung.py`: measure the calibration square, separate tools from the paper.
@@ -147,7 +236,7 @@ In the 3D preview the right mouse button keeps panning while dragging; only a ri
 - `src/werkzeugkontur/gui_kontextmenue.py`: right-click menus from the actions of the buttons and shortcuts.
 - `src/werkzeugkontur/gui_rad.py`: the mouse wheel changes no fields; `gui_ansicht.py` panning, zooming and fitting of the 2D views; `gui_3dmaus.py` 3D mouse; `gui_schrift.py` font selection; `speicherbereinigung.py` garbage collection only in the GUI thread.
 
-## Tests
+### Tests
 
 ```
 .venv\Scripts\python.exe -m pytest
