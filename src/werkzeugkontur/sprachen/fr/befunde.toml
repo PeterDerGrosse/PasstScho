@@ -190,6 +190,7 @@ hoehe_mm = "{hoehe} mm"
 [faecher]
 neu_gleich_geteilt = "Compartiments redivisés en parts égales : {x} × {y} au lieu de {x_alt} × {y_alt}, pas plus ne tiennent."
 waende_fallen_weg = { one = "{n} cloison ne tient plus dans l'intérieur et disparaît.", other = "{n} cloisons ne tiennent plus dans l'intérieur et disparaissent." }
+wandradius_begrenzt = { one = "Le rayon des cloisons de {gewuenscht} mm ne tient pas dans {n} compartiment, limité là à {radius} mm.", other = "Le rayon des cloisons de {gewuenscht} mm ne tient pas dans {n} compartiments, réduit là, le plus petit {radius} mm." }
 # Grund, warum eine gezogene Wand hier einrastet (Schild in der Draufsicht, neben „1/3“)
 flucht = "Alignement"
 # lichte Weiten beiderseits einer Wand: „links 38,8 mm | rechts 38,8 mm“
@@ -286,6 +287,14 @@ liegt_auf = "{wer} se trouve sur un scoop. Déplacez l'élément ou désactivez 
 fach_fehlt = "Le compartiment {feld_id} n'existe pas dans le plan."
 weg_neu_geteilt = { one = "{n} scoop est supprimé, son compartiment n'existe plus.", other = "{n} scoops sont supprimés, leurs compartiments n'existent plus." }
 wand_unbekannt = "Paroi inconnue pour le scoop : {wand}"
+grund_form_tiefe = "plus profond que la forme"
+grund_form_weite = "plus de la moitié de la largeur de la forme"
+grund_form_stufe = "plus haut que la marche sous le fond du logement"
+grund_form_fase = "il reste trop peu de hauteur sous le chanfrein"
+form_fase = "Scoop {wand} sur {wer} : à cause du chanfrein, la rampe s'arrête à {hoehe} mm au-dessus du fond de la forme."
+form_begrenzt = "Scoop {wand} sur {wer} : rayon limité de {gewuenscht} mm à {radius} mm, {grund}."
+form_entfaellt = "Le scoop {wand} sur {wer} est supprimé : sous {minimum} mm de rayon, il ne reste rien, {grund}."
+form_erhoehend = "Le scoop sur {wer} n'est pas construit : la forme est surélevée. Il reste enregistré."
 
 [einlage]
 # Namen der Teile auf dem zweiten Bett (Block 131, S102), wie sie im Slicer stehen; {nummer} ab 1

@@ -31,7 +31,7 @@ Si una herramienta cambia en la biblioteca, por ejemplo por una foto nueva, el i
 
 ## Pestaña «Inserto» {#einsatz_reiter}
 
-La pestaña «Inserto» tiene los grupos «Tamaño y altura», «Base», «Huecos», «Voladizo y parte inferior», «Compartimentos», «Visualización», «Etiquetas» y «Herramientas en el inserto». Cada grupo se puede plegar y entonces muestra un resumen en la cabecera.
+La pestaña «Inserto» tiene los grupos «Tamaño y altura», «Colores», «Base», «Huecos», «Voladizo y parte inferior», «Compartimentos», «Visualización», «Etiquetas» y «Herramientas en el inserto». Cada grupo se puede plegar y entonces muestra un resumen en la cabecera.
 
 ## Tamaño y altura {#einsatz_groesse}
 
@@ -56,6 +56,19 @@ Si el programa no encuentra nada mejor, la barra de estado dice «No se encontr�
 El labio mide 4,4 mm de alto y, con voladizo, llega hasta el borde exterior de este. Sin labio, el bin es plano por arriba. Eso ahorra algo de altura y material, y el texto en relieve sobre la superficie cuenta entonces para la altura total. En un cajón con poca altura puede ser decisivo.
 
 Las incrustaciones se recortan a la abertura interior del labio para que se puedan colocar desde arriba, ver [Fondo de color](#zweifarbig).
+
+## Colores {#farben}
+
+{{karte:farben}}
+
+Se imprime con dos filamentos: el filamento 1 es el cuerpo base y en el filamento 2 va todo lo que deba ser de color. El grupo «Colores» lo muestra en un solo sitio. Los ajustes son los mismos que en los grupos «Huecos» y «Etiquetas» y en las [Opciones](16_optionen.md#optionen_einsatz); lo que cambies aquí cambia también allí, y al revés.
+
+- «Impresora» indica la impresora predeterminada y si imprime en dos colores. Se elige en las opciones, el enlace de debajo lleva allí. Con una impresora monocolor, «integrado» está bloqueado; «como incrustación» funciona siempre.
+- «Fondo de color», «Capa de color» y «Holgura» como en [Fondo de color](#zweifarbig) y [Holgura](#spiel). «Espigas automáticas» solo está en «Huecos».
+- «Texto» con «en segundo color» (solo en relieve) y «Etiqueta aparte» como en [Etiquetas](#einsatz_beschriftung).
+- «Formas» cuenta las formas rebajadas con fondo de color. «todas» y «ninguna» activan o desactivan la casilla «Fondo de color» de todas las formas rebajadas en un solo paso, también en un bin con compartimentos y en cuadrículas. Los pedestales no llevan capa de color y no cuentan.
+
+El resumen de la cabecera dice, por ejemplo, «Fondo: como incrustación · Texto: en relieve, color 2 · 3 formas de color»; con una impresora monocolor, delante pone «monocolor».
 
 ## Base {#einsatz_fuss}
 
@@ -186,6 +199,18 @@ En un bin con compartimentos, la vista superior muestra los separadores y, en ca
 
 «Dividir por igual…» del grupo «Compartimentos» pregunta x × y, de 1 a 10 cada uno. Si has cambiado separadores a mano, el programa pregunta antes. Ningún compartimento queda más estrecho de 5 mm. En un inserto sin compartimentos, el grupo solo muestra una indicación sobre «Bin estándar…».
 
+### Grosor de los separadores {#trennwand}
+
+{{karte:trennwand}}
+
+La fila «Separadores» del diálogo «Bin estándar…», de «Dividir por igual…» y del grupo «Compartimentos» ajusta el grosor de todos los separadores, de 0,8 a 3,0 mm, 1,2 mm por defecto. Los separadores se quedan sobre su línea central y los compartimentos se estrechan en proporción; si estaban divididos por igual, el programa los vuelve a dividir por igual con el nuevo grosor. «Usar como plantilla…» en un bin con compartimentos convierte grosor y radio en la plantilla para bins estándar nuevos.
+
+### Radio de los separadores {#wandradius}
+
+{{karte:wandradius}}
+
+El radio de al lado redondea las aristas verticales allí donde se unen dos separadores o un separador toca la pared exterior, de 0 a 10 mm. Hacia el fondo la arista queda viva y las esquinas del interior conservan su redondeo. En un compartimento estrecho cabe como máximo la mitad de su ancho interior; allí el programa construye el radio menor y lo indica en amarillo.
+
 ### Formas, textos y códigos en un compartimento {#form_hoehe}
 
 {{karte:form_hoehe}}
@@ -205,6 +230,8 @@ Un scoop es una rampa redondeada entre el fondo del compartimento y una pared de
 El radio es de 10 mm si no cambias nada, como mínimo 3 mm. No supera la altura del compartimento ni la mitad del ancho del compartimento en perpendicular a la pared: entonces el programa construye el radio menor e indica el motivo en amarillo. Si quedan menos de 3 mm, el scoop se omite.
 
 Si divides a mano un compartimento con scoop, la mitad junto a la pared del scoop lo conserva; si el nuevo separador va en perpendicular a la pared del scoop, lo conservan las dos mitades. «Dividir por igual…» elimina todos los scoops y pregunta antes. Sobre la rampa no puede haber nada: una espiga allí se omite, las formas, textos y códigos se marcan con trazos rojos y no se construyen. Con fondo de color no hay capa de color bajo la rampa, la incrustación termina en su pie.
+
+También un rectángulo rebajado puede llevar un scoop, en un bin macizo suelto o en un hueco, y en un bin con compartimentos: en la página «Forma» de la pestaña «Selección», en la fila «Scoop», o con clic derecho sobre el rectángulo. La pared es un lado del rectángulo; «delante» es el lado que queda delante sin giro, y si giras el rectángulo, la rampa gira con él. El radio no supera la profundidad de la forma (en un hueco: el escalón bajo el fondo del hueco) ni la mitad de su ancho en perpendicular a la pared. El chaflán de la abertura también rodea el lado del scoop; a cambio, la rampa termina justo bajo el chaflán, y si le falta más de 1 mm, lo indica un aviso amarillo. El fondo de color de la forma termina antes de la rampa. Si pones el rectángulo como elevado, el scoop se queda guardado pero no se construye; «ninguno» lo desactiva. Círculo, ranura y hexágono no tienen.
 
 ## Etiquetas {#einsatz_beschriftung}
 
@@ -234,7 +261,7 @@ En una impresora monocolor, la etiqueta recibe un cambio de color donde empieza 
 
 El botón «Usar como plantilla…» está bajo el grupo «Etiquetas» y también en el menú contextual de la vista superior vacía. Abre un diálogo con una casilla por ajuste: labio de apilado, orificios, fondo, fondo aligerado, profundidad del hueco, offset, chaflán, pared mínima, texto y «Etiqueta aparte». Cada fila muestra el valor y, debajo, «antes …» si la plantilla era distinta. «Todos» y «Ninguno» cambian todas las casillas a la vez, y «Aplicar» convierte en plantilla solo lo marcado.
 
-Los insertos nuevos, «Nuevo inserto desde Captura» y los bins estándar empiezan con ella. Los insertos guardados no cambian. En un bin con compartimentos solo están disponibles labio, orificios y fondo. «Restablecer plantilla…» en las [Opciones](16_optionen.md#optionen_einsatz) recupera la plantilla de fábrica.
+Los insertos nuevos, «Nuevo inserto desde Captura» y los bins estándar empiezan con ella. Los insertos guardados no cambian. En un bin con compartimentos solo están disponibles labio, orificios, fondo y separadores; sin compartimentos, los separadores están bloqueados. «Restablecer plantilla…» en las [Opciones](16_optionen.md#optionen_einsatz) recupera la plantilla de fábrica.
 
 ## Pestaña «Selección» {#einsatz_auswahl}
 

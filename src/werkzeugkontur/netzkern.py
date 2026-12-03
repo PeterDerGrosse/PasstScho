@@ -53,6 +53,7 @@ from . import einsatz as ez
 from . import einsatzmodell as em
 from . import faecher as fc
 from . import faecher_elemente as fe
+from . import form_scoop as fs
 from . import gridfinity as g
 from . import kantenfase as kf
 from .geometrie import Kontur
@@ -394,9 +395,10 @@ def _vereinigt(teile: list[m3.Manifold]) -> m3.Manifold:
 # Stufen (Formen, Zonen)
 
 def _stufen(k: m3.Manifold, liste: list[em.Tasche], stufen: list[em.Stufe], oben: float,
-            flaechen: dict[str, m3.CrossSection]) -> m3.Manifold:
+            flaechen: dict[str, m3.CrossSection], scoops: dict[str, fs.FormScoopLage] | None = None) -> m3.Manifold:
     """Stufen wie `einsatz._stufen_schneiden`, aber im Raum der Schnittkörper: `k` ist alles, was aus dem Bin fällt.
-    Füllen heißt hier: aus `k` herausnehmen (der Sockel liegt im vollen Bin über dem Fuß)."""
+    Füllen heißt hier: aus `k` herausnehmen (der Sockel liegt im vollen Bin über dem Fuß). Rechtecke mit Scoop
+    (Block 140) schneiden ohne dessen Füllkörper."""
     taschen = {t.platzierung.id: t for t in liste}
     tiefste = {t.platzierung.id: t.tiefe_mm for t in liste}
     unten_min = g.FUSS_HOEHE_MM + 0.05
@@ -417,7 +419,10 @@ def _stufen(k: m3.Manifold, liste: list[em.Tasche], stufen: list[em.Stufe], oben
             cs = _polygon_cs(s.umriss)
             if s.nur_in_tasche:
                 cs = cs ^ flaechen[s.tasche_id]
-            schnitte.append(_prisma(cs, oben - s.tiefe_mm, oben + UEBER))
+            schnitt = _prisma(cs, oben - s.tiefe_mm, oben + UEBER)
+            if scoops and s.id in scoops:
+                schnitt = schnitt - form_scoop_koerper(scoops[s.id], oben)
+            schnitte.append(schnitt)
         if schnitte:
             k = m3.Manifold.batch_boolean([k] + schnitte, m3.OpType.Add)
         for s in im_rang:
@@ -768,6 +773,11 @@ def _farbbereich(einsatz, liste, stufen, oben, dicke, flaechen) -> tuple[m3.Mani
         if s.nur_in_tasche and s.tasche_id in flaechen:
             f = f ^ flaechen[s.tasche_id]
         malen(band(f, oben - s.tiefe_mm), an)
+    # nicht unter der Rampe eines Rechtecks mit Scoop (Block 140), wie `einsatz._farbbereich`
+    rampen = [_prisma(_polygon_cs(x.grundriss), g.FUSS_HOEHE_MM, oben + 1.0)
+              for x in fs.rampen(einsatz, [s.form for s in stufen if s.form is not None])]
+    if rampen and bereich is not None:
+        bereich = bereich - _vereinigt(rampen)
     gesamt = m3.CrossSection.batch_boolean(belegt, m3.OpType.Add) if belegt else m3.CrossSection()
     return bereich, gesamt
 
@@ -911,7 +921,7 @@ def _einfarbig(roh: m3.Manifold, schilder, schale, einsatz, warnungen) -> m3.Man
 
 def _faecher_querschnitt(einsatz: em.Einsatz) -> tuple[m3.CrossSection, m3.CrossSection]:
     """Innenraum eines Bins mit Fächern als Querschnitt (`faecher.innenraum`, mit Überstand verschoben, Block 127),
-    einmal ganz und einmal ohne die Trennwände."""
+    einmal ganz und einmal ohne die Trennwände samt ihren Zwickeln (Block 140)."""
     innen = fc.innenraum(einsatz)
     b, t = innen.breite, innen.tiefe
     r = fc.eckradius_mm()
@@ -920,8 +930,18 @@ def _faecher_querschnitt(einsatz: em.Einsatz) -> tuple[m3.CrossSection, m3.Cross
     raum = raum.translate(((innen.x0 + innen.x1) / 2, (innen.y0 + innen.y1) / 2))
     waende = [m3.CrossSection.square((w.x1 - w.x0, w.y1 - w.y0)).translate((w.x0, w.y0))
               for w in fc.fachwaende(einsatz, UEBER)]
+    waende += [zwickel_querschnitt(z) for z in fc.zwickel(einsatz)]       # Radius an den Stößen (Block 140)
     ohne = raum - m3.CrossSection.batch_boolean(waende, m3.OpType.Add) if waende else raum
     return raum, ohne
+
+
+def zwickel_querschnitt(z: fc.Zwickel) -> m3.CrossSection:
+    """Zwickel an einem Stoß der Trennwände (Block 140) wie `gridfinity.innenraum_koerper`: Quadrat (etwas in die
+    Wände verlängert) minus Kreis; Ecken des Kreises genau an den Berührpunkten mit den Wandflächen."""
+    q = z.rechteck(fc.ZWICKEL_UEBER_MM)
+    n = 4 * math.ceil(_kreisteile(z.radius_mm) / 4)
+    quadrat = m3.CrossSection.square((q.x1 - q.x0, q.y1 - q.y0)).translate((q.x0, q.y0))
+    return quadrat - m3.CrossSection.circle(z.radius_mm, n).translate(z.mitte)
 
 
 def fach_form_querschnitt(f: em.FormImBin) -> m3.CrossSection:
@@ -930,8 +950,13 @@ def fach_form_querschnitt(f: em.FormImBin) -> m3.CrossSection:
 
 
 def fach_form_koerper(einsatz: em.Einsatz, f: em.FormImBin, oben: float, formen=()) -> m3.Manifold:
-    """Schnitt einer vertieften bzw. Körper einer erhöhenden Form im Fach (`faecher_elemente.form_hoehen`)."""
-    return _prisma(fach_form_querschnitt(f), *fe.form_hoehen(einsatz, f, oben, formen))
+    """Schnitt einer vertieften bzw. Körper einer erhöhenden Form im Fach (`faecher_elemente.form_hoehen`); ein
+    Rechteck mit Scoop (Block 140) schneidet ohne dessen Füllkörper."""
+    k = _prisma(fach_form_querschnitt(f), *fe.form_hoehen(einsatz, f, oben, formen))
+    x = fs.lage(f) if not f.erhoehend and f.form.scoop is not None else None
+    if x is not None and x.wirksam:
+        k = k - form_scoop_koerper(x, oben)
+    return k
 
 
 def faecher_farbschicht(einsatz: em.Einsatz, roh: m3.Manifold) -> m3.Manifold | None:
@@ -944,6 +969,9 @@ def faecher_farbschicht(einsatz: em.Einsatz, roh: m3.Manifold) -> m3.Manifold | 
     ohne = [fach_form_querschnitt(f) for f in formen if fe.farbschicht_ohne(f)]
     ohne += [m3.CrossSection.square((r.x1 - r.x0, r.y1 - r.y0)).translate((r.x0, r.y0))
              for r in fc.farbschicht_ohne(einsatz)]
+    # nicht unter der Rampe eines Rechtecks mit Scoop (Block 140), auch nicht auf Höhe des Fachbodens
+    rampen = fs.nach_form(einsatz, formen)
+    ohne += [_polygon_cs(x.grundriss) for x in rampen.values()]
     if ohne:
         flaeche = flaeche - m3.CrossSection.batch_boolean(ohne, m3.OpType.Add)
     teile = [roh ^ _prisma(flaeche, z0, z1)]
@@ -957,6 +985,8 @@ def faecher_farbschicht(einsatz: em.Einsatz, roh: m3.Manifold) -> m3.Manifold | 
                 b = oben - f.tiefe_mm
                 cs = fach_form_querschnitt(f)
                 darin = [fach_form_querschnitt(s) for s in sockel if fe.ueberlappt(s.umriss(), f.umriss())]
+                if f.id in rampen:
+                    darin.append(_polygon_cs(rampen[f.id].grundriss))
                 if darin:
                     cs = cs - m3.CrossSection.batch_boolean(darin, m3.OpType.Add)
                 teile.append(roh ^ _prisma(cs, b - dicke, b + fe.FARBE_UEBER_BODEN_MM))
@@ -987,22 +1017,37 @@ def scoop_koerper(einsatz: em.Einsatz) -> m3.Manifold | None:
     Radius, dessen Achse Radius vor der Wandfläche und Radius über dem Boden entlang der Wand läuft. Vom Innenraum
     abgezogen bleibt die Hohlkehle stehen, mit dem Eckradius des Innenraums verschnitten. None ohne Scoop."""
     boden = fc.boden_z(einsatz)
-    unten = fc.SCOOP_UEBER_MM
-    teile = []
-    for s in fc.scoops_wirksam(einsatz):
-        k, r = s.koerper, s.radius_mm
-        quader = m3.Manifold.cube((k.x1 - k.x0, k.y1 - k.y0, r + unten)).translate((k.x0, k.y0, boden - unten))
-        n = 4 * math.ceil(_kreisteile(r) / 4)              # Ecken genau an den Berührpunkten mit Wand und Boden
-        if s.wand in ("vorne", "hinten"):
-            achse = s.wandflaeche + (r if s.wand == "vorne" else -r)
-            zylinder = m3.Manifold.cylinder(k.x1 - k.x0 + 2.0, r, r, n).rotate((0.0, 90.0, 0.0)).translate(
-                (k.x0 - 1.0, achse, boden + r))
-        else:
-            achse = s.wandflaeche + (r if s.wand == "links" else -r)
-            zylinder = m3.Manifold.cylinder(k.y1 - k.y0 + 2.0, r, r, n).rotate((-90.0, 0.0, 0.0)).translate(
-                (achse, k.y0 - 1.0, boden + r))
-        teile.append(quader - zylinder)
+    teile = [scoop_fuellkoerper(s.koerper, s.wand, s.radius_mm, s.wandflaeche, boden)
+             for s in fc.scoops_wirksam(einsatz)]
     return m3.Manifold.batch_boolean(teile, m3.OpType.Add) if teile else None
+
+
+def scoop_fuellkoerper(k, wand: str, r: float, wandflaeche: float, boden: float, hoehe: float | None = None,
+                       mitte: tuple[float, float] | None = None, drehung_grad: float = 0.0) -> m3.Manifold:
+    """Füllkörper eines Scoops wie `einsatz.scoop_fuellkoerper` (Block 136, allgemein seit Block 140): Quader über
+    `k` minus Zylinder entlang der Wand, mit `mitte` aus lokalen Koordinaten gedreht und verschoben."""
+    unten = fc.SCOOP_UEBER_MM
+    h = r if hoehe is None else hoehe
+    quader = m3.Manifold.cube((k.x1 - k.x0, k.y1 - k.y0, h + unten)).translate((k.x0, k.y0, boden - unten))
+    n = 4 * math.ceil(_kreisteile(r) / 4)              # Ecken genau an den Berührpunkten mit Wand und Boden
+    if wand in ("vorne", "hinten"):
+        achse = wandflaeche + (r if wand == "vorne" else -r)
+        zylinder = m3.Manifold.cylinder(k.x1 - k.x0 + 2.0, r, r, n).rotate((0.0, 90.0, 0.0)).translate(
+            (k.x0 - 1.0, achse, boden + r))
+    else:
+        achse = wandflaeche + (r if wand == "links" else -r)
+        zylinder = m3.Manifold.cylinder(k.y1 - k.y0 + 2.0, r, r, n).rotate((-90.0, 0.0, 0.0)).translate(
+            (achse, k.y0 - 1.0, boden + r))
+    koerper = quader - zylinder
+    if mitte is not None:
+        koerper = koerper.rotate((0.0, 0.0, drehung_grad)).translate((mitte[0], mitte[1], 0.0))
+    return koerper
+
+
+def form_scoop_koerper(x: fs.FormScoopLage, oben: float) -> m3.Manifold:
+    """Füllkörper des Scoops an einer Rechteck-Form (Block 140) im Bin, wie `einsatz.form_scoop_koerper`."""
+    return scoop_fuellkoerper(x.koerper_lokal, x.wand, x.radius_mm, x.wandflaeche_lokal, oben - x.boden_tiefe_mm,
+                              x.hoehe_mm, x.mitte, x.drehung_grad)
 
 
 # Einlage, Zapfen und Label (S99 bis S101, Block 131)
@@ -1324,7 +1369,7 @@ def netzkern_koerper(einsatz: em.Einsatz, eintraege, farben: bool | None = True,
     if stufen:
         with phase("stufen"):
             try:
-                k = _geprueft(_stufen(k, liste, stufen, oben, flaechen), "Stufen")
+                k = _geprueft(_stufen(k, liste, stufen, oben, flaechen, fs.nach_form(einsatz, formen)), "Stufen")
             except Exception as fehler:                  # noqa: BLE001
                 warnungen.append(tx("befunde.koerper.formen_zonen_liessen_nicht", fehler=fehler))
     k_ohne_mulden = k

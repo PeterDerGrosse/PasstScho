@@ -100,9 +100,19 @@ titel = "Split into equal compartments"
 satz = "Divides the interior into equal compartments, for example 3 × 2. This replaces all dividers."
 bild = "3 × 2 equal compartments, replaces dividers"
 
+[trennwand]
+titel = "Divider thickness"
+satz = "Applies to all dividers of the bin, 0.8 to 3.0 mm. The dividers stay on their center line, the compartments get slightly narrower."
+bild = "Divider gets thicker, center stays"
+
+[wandradius]
+titel = "Divider radius"
+satz = "Rounds the vertical edges where dividers meet each other or the outer wall. Small parts do not get stuck in the corner."
+bild = "Rounded compartment corners"
+
 [scoop]   # Seite „Fach“ im Reiter Auswahl und Rechtsklick ins Fach (Block 136)
 titel = "Scoop"
-satz = "Rounded ramp at a compartment wall: small parts slide out over it when you grab them. Radius up to compartment height and half the compartment width."
+satz = "Rounded ramp at a compartment wall or one side of a rectangle: small parts slide out over it when you grab them. Radius up to height and half the width."
 bild = "Ramp at the wall, parts slide out"
 
 [lage]
@@ -168,6 +178,12 @@ satz = "Negative recesses the shape, positive raises it as a pedestal, for examp
 bild = "Section through a compartment"
 bild_sockel = "Pedestal"
 bild_tiefe = "recessed"
+
+[farben]
+titel = "Colors"
+satz = "Printing uses two filaments: 1 is the main body, 2 gets what you set here. Colored floor, text and shapes are gathered here, the same settings as in “Pockets” and “Label”."
+bild_1 = "1 main body"
+bild_2 = "2 second color"
 
 [eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
 titel = "Custom scale"

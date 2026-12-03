@@ -18,7 +18,7 @@ Al iniciarse, PasstScho consulta GitHub como máximo una vez al día por si hay 
 
 Desmarcar «Buscar nueva versión una vez al día» desactiva la búsqueda. Para buscar a mano, usa «Buscar nueva versión ahora» en «Acerca de PasstScho» de la ventana de ayuda; ahí también se indica si PasstScho está actualizado o si no se pudo conectar con GitHub.
 
-Tras la décima exportación aparece una vez un aviso de Ko-fi y después, como máximo, una vez por cada versión nueva. «No volver a mostrar» en el aviso o «No volver a mostrar el aviso de donación» aquí lo desactiva.
+Tras la décima exportación aparece una vez un aviso de Ko-fi y después, como máximo, una vez por cada versión nueva. «No volver a mostrar» en el aviso o «No volver a mostrar el aviso de donación» aquí lo desactiva. En «Apoyar PasstScho» figuran la versión, la licencia (GPL-3.0-or-later) y el copyright; «Acerca de PasstScho y licencias …» abre el mismo diálogo que la ventana de ayuda.
 
 ## Almacenamiento {#optionen_ablage}
 

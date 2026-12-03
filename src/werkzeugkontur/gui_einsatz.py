@@ -164,6 +164,7 @@ from . import drucker as dr
 from . import einsatzmodell as em
 from . import faecher as fc
 from . import faecher_elemente as fe
+from . import form_scoop as fs
 from . import gridmass as gm
 from . import rastung as ra
 from . import schubladenplan as sp
@@ -181,6 +182,7 @@ from .geometrie import kontur_abtasten
 from .gui_bibliothek import BibliothekDienst, sitzung_titel, passt, qbild
 from . import filter as fl
 from .gui_filter import FilterKnopf
+from .gui_einsatz_farben import FarbenBereich
 from .gui_drucken import DRUCKEN_TASTE, slicer_text
 from .gui_einsatz_stand import stand_dialog
 from .gui_einsatz_vorgaben import vorgaben_dialog
@@ -537,6 +539,7 @@ def draufsicht_bild(einsatz: Einsatz, eintraege, px: int = VORSCHAU_PX) -> QImag
             ursprung = faecher_ursprung(einsatz)
             for w in plan.waende():
                 p.drawRect(wand_rechteck(plan, ursprung, w))
+            p.drawPath(zwickel_pfad(plan, ursprung))
         p.setPen(QPen(farbe(FARBE_AUSSCHNITT), linie * 1.6))     # Ausschnitt grün, Werkzeug orange (Block 101)
         p.setBrush(farbe(FARBE_AUSSCHNITT, 40))
         if mulden:
@@ -1009,6 +1012,10 @@ class FormItem(QGraphicsItem):
         self.eckenradius = float(eckenradius_mm)
         self.pfad = QPainterPath()
         self.mitte, self.drehung, self.breite, self.laenge = QPointF(mitte), 0.0, 1.0, 1.0
+        # Scoop am Rechteck (Block 140): Wand im Bin-Rahmen, gewünschter Radius, wirksame Tiefe der Form; die Rampe
+        # folgt beim Ziehen, Drehen und Skalieren (`setzen`), ein Klick darauf trifft die Form
+        self.scoop: tuple[str, float, float] | None = None
+        self.rampe: tuple[QPainterPath, QLineF, QLineF, bool] | None = None
         if vorschau:
             self.setAcceptedMouseButtons(Qt.NoButton)
             self.setZValue(7)
@@ -1031,8 +1038,39 @@ class FormItem(QGraphicsItem):
         r = min(self.eckenradius, min(self.breite, self.laenge) / 2)
         self.pfad = _pfad(em.form_umriss(self.art, (self.mitte.x(), -self.mitte.y()), self.drehung, self.breite,
                                          self.laenge, r))
+        self._rampe_setzen()
         self._text_setzen()
         self.update()
+
+    def scoop_setzen(self, wand: str | None, gewuenscht_mm: float = 0.0, tiefe_mm: float = 0.0) -> None:
+        """Scoop des Rechtecks zeigen (Block 140; `wand` None: keiner). Wand im Bin-Rahmen der Form."""
+        self.scoop = None if wand is None else (wand, float(gewuenscht_mm), float(tiefe_mm))
+        self._rampe_setzen()
+        self.update()
+
+    def _rampe_setzen(self) -> None:
+        """Rampe aus Wand, Radius und den aktuellen Maßen: begrenzt wie `form_scoop.lage` (Tiefe, halbe Weite)."""
+        if self.scoop is None or self.art != em.FORM_RECHTECK:
+            self.rampe = None
+            return
+        wand, gewuenscht, tiefe = self.scoop
+        hb, hl = self.breite / 2, self.laenge / 2
+        weite = self.laenge if wand in ("vorne", "hinten") else self.breite
+        r = max(min(gewuenscht, tiefe, weite / 2), 0.0)
+        ecken = {"vorne": ((-hb, -hl), (hb, -hl), (hb, -hl + r), (-hb, -hl + r)),
+                 "hinten": ((-hb, hl), (hb, hl), (hb, hl - r), (-hb, hl - r)),
+                 "links": ((-hb, -hl), (-hb, hl), (-hb + r, hl), (-hb + r, -hl)),
+                 "rechts": ((hb, -hl), (hb, hl), (hb - r, hl), (hb - r, -hl))}[wand]
+        q = [self._punkt(x, y) for x, y in ecken]
+        pfad = QPainterPath(q[0])
+        for punkt in q[1:]:
+            pfad.lineTo(punkt)
+        pfad.closeSubpath()
+        self.rampe = (pfad, QLineF(q[0], q[1]), QLineF(q[3], q[2]), r >= fc.SCOOP_MIN_MM - 1e-9)
+
+    def rampe_mitte(self) -> QPointF | None:
+        """Mitte der Rampe in Item-Koordinaten (für Tests), None ohne Scoop."""
+        return None if self.rampe is None else self.rampe[0].boundingRect().center()
 
     def _text_setzen(self) -> None:
         b = self.beschriftung.boundingRect()
@@ -1084,6 +1122,12 @@ class FormItem(QGraphicsItem):
         p.setPen(stift)
         p.setBrush(self.fuellung)
         p.drawPath(self.pfad)
+        if self.rampe is not None:
+            p.save()
+            p.setClipPath(self.pfad)
+            pfad, wand, fuss, wirksam = self.rampe
+            rampe_malen(p, pfad, wand, fuss, gewaehlt, wirksam)
+            p.restore()
 
 
 class FormGriff(MuldenGriff):
@@ -1712,13 +1756,30 @@ def innenraum_pfad(einsatz: Einsatz) -> QPainterPath:
 
 
 def wand_rechteck(plan: fc.Faecherplan, ursprung: tuple[float, float], lage: sp.WandLage) -> QRectF:
-    """Trennwand als Rechteck in der Szene: `TRENNWAND_MM` dick um die Mittellinie."""
+    """Trennwand als Rechteck in der Szene: `faecher.wanddicke` dick um die Mittellinie (Block 140)."""
     dx, dy = ursprung
-    h = gm.TRENNWAND_MM / 2
+    h = fc.wanddicke(plan) / 2
     r, p = lage.rechteck, lage.wand.pos
     if lage.wand.achse == sp.X:
         return QRectF(dx + p - h, -(dy + r.y1), 2 * h, r.tiefe)
     return QRectF(dx + r.x0, -(dy + p + h), r.breite, 2 * h)
+
+
+def zwickel_pfad(plan: fc.Faecherplan, ursprung: tuple[float, float]) -> QPainterPath:
+    """Rundungen an den Stößen der Trennwände (Block 140) als ein Pfad in der Szene (y nach unten): je Zwickel das
+    Quadrat minus Viertelkreis, ein Stück in die Wände verlängert, damit keine Naht bleibt."""
+    pfad = QPainterPath()
+    pfad.setFillRule(Qt.WindingFill)
+    dx, dy = ursprung
+    for z in fc.zwickel_im_plan(plan):
+        q = z.rechteck(0.05)
+        quadrat = QPainterPath()
+        quadrat.addRect(QRectF(dx + q.x0, -(dy + q.y1), q.breite, q.tiefe))
+        kreis = QPainterPath()
+        cx, cy = z.mitte
+        kreis.addEllipse(QPointF(dx + cx, -(dy + cy)), z.radius_mm, z.radius_mm)
+        pfad.addPath(quadrat.subtracted(kreis))
+    return pfad
 
 
 def fach_rechteck(ursprung: tuple[float, float], lage: sp.FeldLage) -> QRectF:
@@ -1821,29 +1882,36 @@ class ScoopItem(QGraphicsItem):
         return QLineF(r.topRight(), r.bottomRight()), QLineF(r.topLeft(), r.bottomLeft())
 
     def paint(self, p: QPainter, _option, _widget=None) -> None:
-        name = "akzent" if self.gewaehlt else "text_hell"
-        wand, fuss = self._linien()
-        if self.wirksam:
-            verlauf = QLinearGradient(wand.center(), fuss.center())
-            verlauf.setColorAt(0.0, farbe(name, 110))
-            verlauf.setColorAt(1.0, farbe(name, 15))
-            p.setPen(Qt.NoPen)
-            p.setBrush(QBrush(verlauf))
-            p.drawRect(self.rechteck)
-            p.setBrush(QBrush(farbe(name, 120), Qt.BDiagPattern))
-            p.drawRect(self.rechteck)
-            stift = QPen(farbe(name), 2.0)
-            stift.setCosmetic(True)
-            p.setPen(stift)
-            p.drawLine(wand)
-        stift = QPen(farbe(name), 1.0, Qt.DashLine)
+        pfad = QPainterPath()
+        pfad.addRect(self.rechteck)
+        rampe_malen(p, pfad, *self._linien(), self.gewaehlt, self.wirksam)
+
+
+def rampe_malen(p: QPainter, pfad: QPainterPath, wand: QLineF, fuss: QLineF, gewaehlt: bool, wirksam: bool) -> None:
+    """Rampe eines Scoops zeichnen (Block 136, für Rechtecke Block 140): Fläche `pfad` getönt und schraffiert, an der
+    Wand kräftig, zum Fuß hin heller, der Fuß gestrichelt; gewählt akzentblau, entfallen nur gestrichelt umrandet."""
+    name = "akzent" if gewaehlt else "text_hell"
+    if wirksam:
+        verlauf = QLinearGradient(wand.center(), fuss.center())
+        verlauf.setColorAt(0.0, farbe(name, 110))
+        verlauf.setColorAt(1.0, farbe(name, 15))
+        p.setPen(Qt.NoPen)
+        p.setBrush(QBrush(verlauf))
+        p.drawPath(pfad)
+        p.setBrush(QBrush(farbe(name, 120), Qt.BDiagPattern))
+        p.drawPath(pfad)
+        stift = QPen(farbe(name), 2.0)
         stift.setCosmetic(True)
         p.setPen(stift)
-        p.setBrush(Qt.NoBrush)
-        if self.wirksam:
-            p.drawLine(fuss)
-        else:
-            p.drawRect(self.rechteck)
+        p.drawLine(wand)
+    stift = QPen(farbe(name), 1.0, Qt.DashLine)
+    stift.setCosmetic(True)
+    p.setPen(stift)
+    p.setBrush(Qt.NoBrush)
+    if wirksam:
+        p.drawLine(fuss)
+    else:
+        p.drawPath(pfad)
 
 
 class Legende(QWidget):
@@ -2079,6 +2147,7 @@ class Draufsicht(QGraphicsView):
         self.wand_items: dict[str, WandItem] = {}
         self.fach_items: dict[str, FachItem] = {}
         self.scoop_items: dict[str, ScoopItem] = {}
+        self.zwickel_item: QGraphicsPathItem | None = None   # Radius an den Stößen der Wände (Block 140)
         self.fachhoehe: float | None = None         # für die Rampen der Scoops (Block 136), setzt `faecher_setzen`
         self._wand_zug: dict | None = None          # laufendes Verschieben von Wänden
         self._wand_neu: dict | None = None          # laufendes Ziehen einer neuen Wand vom Rand
@@ -3290,10 +3359,12 @@ class Draufsicht(QGraphicsView):
     def _faecher_zeichnen(self, plan: fc.Faecherplan | None, gruen: bool = False, neu_id: str | None = None) -> None:
         """Wände und Fächer aus `plan` (auch einer Kopie beim Ziehen) neu in die Szene legen. `gruen`: die gezogenen
         Wände liegen auf einem Rastpunkt; `neu_id`: diese Wand ist die neue beim Ziehen vom Rand."""
-        for item in [*self.wand_items.values(), *self.fach_items.values(), *self.scoop_items.values()]:
+        for item in [*self.wand_items.values(), *self.fach_items.values(), *self.scoop_items.values(),
+                     *([self.zwickel_item] if self.zwickel_item is not None else [])]:
             if self._gueltig(item):
                 self.szene.removeItem(item)
         self.wand_items, self.fach_items, self.scoop_items = {}, {}, {}
+        self.zwickel_item = None
         if plan is None:
             return
         if self.fachhoehe is not None:
@@ -3317,6 +3388,14 @@ class Draufsicht(QGraphicsView):
                             gruen and (neu or w.id in gezogen), vorschau=neu)
             self.szene.addItem(item)
             self.wand_items[w.id] = item
+        pfad = zwickel_pfad(plan, self.ursprung)
+        if not pfad.isEmpty():          # Radius an den Stößen (Block 140), in der Farbe der Wände
+            self.zwickel_item = QGraphicsPathItem(pfad)
+            self.zwickel_item.setPen(Qt.NoPen)
+            self.zwickel_item.setBrush(farbe("text_hell"))
+            self.zwickel_item.setAcceptedMouseButtons(Qt.NoButton)
+            self.zwickel_item.setZValue(2.9)
+            self.szene.addItem(self.zwickel_item)
 
     def _px_je_mm(self) -> float:
         return max(abs(self.transform().m11()), 1e-9)
@@ -3365,7 +3444,7 @@ class Draufsicht(QGraphicsView):
         if self.plan is None:
             return None
         maus = QPointF(maus)
-        beste, abstand = None, max(WAND_FANG_PX, gm.TRENNWAND_MM / 2 * self._px_je_mm())
+        beste, abstand = None, max(WAND_FANG_PX, fc.wanddicke(self.plan) / 2 * self._px_je_mm())
         for w in self.plan.waende():
             (ax, ay), (bx, by) = w.linie
             a, b = self._plan_nach_viewport(ax, ay), self._plan_nach_viewport(bx, by)
@@ -4302,7 +4381,8 @@ STANDARDBIN_VOLL = "voll"                # massiver Einsatz zum Bestücken ohne 
 STANDARDBIN_VORGABE = {"art": STANDARDBIN_FAECHER, "breite": 2, "tiefe": 1, "hoehe": gm.FAECHER_STANDARD_HOEHE,
                        "faecher_x": 2, "faecher_y": 1, "lippe": True, "magnete": False, "schrauben": False,
                        "muster": gm.Lochmuster.ALLE.value, "ueberstand": {s: 0.0 for s in gm.SEITEN},
-                       "unterseite": {s: gm.FUSS for s in gm.SEITEN}}
+                       "unterseite": {s: gm.FUSS for s in gm.SEITEN},
+                       "trennwand_mm": gm.TRENNWAND_MM, "trennwand_radius_mm": 0.0}    # Block 140
 STANDARDBIN_MAX_HOEHE = 30
 
 
@@ -4338,13 +4418,37 @@ def standardbin_text(werte: dict) -> tuple[str, bool]:
     b, t = aussen_b - 2 * gm.BIN_WAND_MM, aussen_t - 2 * gm.BIN_WAND_MM
     x, y = werte["faecher_x"], werte["faecher_y"]
     try:
-        plan = fc.gleich_teilen(b, t, x, y)
+        plan = fc.gleich_teilen(b, t, x, y, werte.get("trennwand_mm"), werte.get("trennwand_radius_mm"))
     except ValueError as fehler:
         return str(fehler), False
     fx, fy = fc.fach_masse(plan, plan.felder()[0].id)
     anzahl = tx("einsatz.anzahl.faecher", n=x * y)
-    return tx("einsatz.standardbin_text.innenraum_x_mm_etwa", b=zahl(b), t=zahl(t), anzahl=anzahl, fx=zahl(fx),
-              fy=zahl(fy)), True
+    text = tx("einsatz.standardbin_text.innenraum_x_mm_etwa", b=zahl(b), t=zahl(t), anzahl=anzahl, fx=zahl(fx),
+              fy=zahl(fy))
+    hinweis = fc.wandradius_text(plan)       # Radius passt nicht in die Fächer (Block 140): begrenzt, kein Fehler
+    return (text + "\n" + hinweis if hinweis else text), True
+
+
+def wandfelder() -> tuple[QDoubleSpinBox, QDoubleSpinBox]:
+    """Felder „Stärke“ und „Radius“ der Trennwände (Block 140) für den Dialog „Standard-Bin …“ und die Gruppe
+    „Fächer“: 0,8 bis 3,0 mm in 0,1-mm-Schritten bzw. 0 bis 10 mm (0: ohne Rundung)."""
+    staerke = QDoubleSpinBox()
+    staerke.setAccessibleName(tx("einsatz.trennwand.staerke_name"))
+    staerke.setRange(fc.TRENNWAND_MIN_MM, fc.TRENNWAND_MAX_MM)
+    staerke.setDecimals(1)
+    staerke.setSingleStep(0.1)
+    staerke.setPrefix(tx("einsatz.trennwand.staerke_praefix"))
+    staerke.setSuffix(" mm")
+    staerke.setToolTip(tx("einsatz.trennwand.staerke_tipp"))
+    radius = QDoubleSpinBox()
+    radius.setAccessibleName(tx("einsatz.trennwand.radius_name"))
+    radius.setRange(0.0, fc.WANDRADIUS_MAX_MM)
+    radius.setDecimals(1)
+    radius.setSingleStep(0.5)
+    radius.setPrefix(tx("einsatz.trennwand.radius_praefix"))
+    radius.setSuffix(" mm")
+    radius.setToolTip(tx("einsatz.trennwand.radius_tipp"))
+    return staerke, radius
 
 
 class StandardBinDialog(QDialog):
@@ -4405,6 +4509,12 @@ class StandardBinDialog(QDialog):
         self.feld_faecher_y = ganzfeld(tx("einsatz.standardbin_dialog.faecher_hintereinander"), fc.MAX_FAECHER,
                                        w["faecher_y"])
         self.feld_faecher_y.setToolTip(tx("einsatz.standardbin_dialog.faecher_hintereinander_vorne_hinten_tipp"))
+        # Stärke und Radius der Trennwände (Block 140), für alle Wände des Bins
+        self.feld_wandstaerke, self.feld_wandradius = wandfelder()
+        self.feld_wandstaerke.setValue(float(w.get("trennwand_mm", gm.TRENNWAND_MM)))
+        self.feld_wandradius.setValue(float(w.get("trennwand_radius_mm", 0.0)))
+        for feld in (self.feld_wandstaerke, self.feld_wandradius):
+            feld.valueChanged.connect(lambda _v: self._aktualisieren())
         self.schalter_lippe = QCheckBox(tx("einsatz.standardbin_dialog.stapellippe"))
         self.schalter_lippe.setChecked(bool(w["lippe"]))
         self.schalter_magnete = QCheckBox(tx("einsatz.standardbin_dialog.magnetloecher"))
@@ -4463,7 +4573,13 @@ class StandardBinDialog(QDialog):
         self.label_faecher = QLabel(tx("einsatz.standardbin_dialog.faecher"))
         raster.addWidget(self.label_faecher, zeile, 0)
         raster.addLayout(paar(self.feld_faecher_x, self.feld_faecher_y), zeile, 1)
-        zeile += 1
+        self.label_waende = QLabel(tx("einsatz.trennwand.waende"))
+        waende = QHBoxLayout()
+        waende.addWidget(self.feld_wandstaerke, 1)
+        waende.addWidget(self.feld_wandradius, 1)
+        raster.addWidget(self.label_waende, zeile + 1, 0)
+        raster.addLayout(waende, zeile + 1, 1)
+        zeile += 2
         if not nur_faecher:
             raster.addWidget(self.schalter_lippe, zeile, 1)
             loecher = QHBoxLayout()
@@ -4510,11 +4626,30 @@ class StandardBinDialog(QDialog):
         self._hilfekarten_anmelden()
         self._aktualisieren()
 
+    def showEvent(self, ereignis) -> None:  # noqa: N802
+        super().showEvent(ereignis)
+        self._hoehe_anpassen()
+
+    def _hoehe_anpassen(self) -> None:
+        """Mit Stylesheet rechnet Qt die Höhe über das umbrechende Ergebnis zu knapp (Block 140, eine Zeile mehr, dazu
+        der Hinweis zum Radius): nie niedriger als die gewünschte Höhe zeigen. Hat der Dialog selbst vergrößert und
+        verschwindet der Hinweis wieder, schrumpft er zurück; von Hand vergrößert bleibt er."""
+        if not self.isVisible():
+            return
+        self.layout().activate()
+        hoehe = self.sizeHint().height()
+        selbst = getattr(self, "_hoehe_selbst", None)
+        if self.height() < hoehe or (selbst is not None and self.height() == selbst and self.height() > hoehe):
+            self.resize(self.width(), hoehe)
+            self._hoehe_selbst = self.height()
+
     def _hilfekarten_anmelden(self) -> None:
         """Dieselben Hilfe-Karten wie in der Seitenleiste (Block 117, 127), Karte links vom Dialog. Die Auswahl der
         Unterseite gehört wie dort nicht zur Zeile Überstand, über ihr bleibt der Tooltip."""
         h = self.hilfekarte = HilfeKarte(self)
         h.anmelden("faecher", self.label_faecher, self.feld_faecher_x, self.feld_faecher_y)
+        h.anmelden("trennwand", self.label_waende, self.feld_wandstaerke)
+        h.anmelden("wandradius", self.feld_wandradius)
         if self.nur_faecher:
             return
         h.anmelden("lippe", self.schalter_lippe)
@@ -4537,7 +4672,9 @@ class StandardBinDialog(QDialog):
 
     def werte(self) -> dict:
         w = {k: v for k, v in self._werte.items() if k not in ("boden_farbig", "bodenart")}
-        w.update(faecher_x=self.feld_faecher_x.value(), faecher_y=self.feld_faecher_y.value())
+        w.update(faecher_x=self.feld_faecher_x.value(), faecher_y=self.feld_faecher_y.value(),
+                 trennwand_mm=round(float(self.feld_wandstaerke.value()), 1),
+                 trennwand_radius_mm=round(float(self.feld_wandradius.value()), 1))
         if self.nur_faecher:
             w["art"] = STANDARDBIN_FAECHER
         else:
@@ -4553,10 +4690,12 @@ class StandardBinDialog(QDialog):
     def _aktualisieren(self) -> None:
         text, ok = standardbin_text(self.werte())
         self.label_ergebnis.setText(text)
+        self._hoehe_anpassen()
         self.knoepfe.button(QDialogButtonBox.Ok).setEnabled(ok)
         self.auswahl_muster.setEnabled(self.schalter_magnete.isChecked() or self.schalter_schrauben.isChecked())
         faecher = self.art == STANDARDBIN_FAECHER
-        for feld in (self.label_faecher, self.feld_faecher_x, self.feld_faecher_y):
+        for feld in (self.label_faecher, self.feld_faecher_x, self.feld_faecher_y, self.label_waende,
+                     self.feld_wandstaerke, self.feld_wandradius):
             feld.setEnabled(faecher)
         for seite, feld in self.felder_ueberstand.items():
             self.auswahl_unterseite[seite].setEnabled(feld.value() > 0)
@@ -4574,6 +4713,7 @@ class EinsatzAnsicht(QWidget):
     rastung_geaendert = Signal(object)      # Leiste „Raster und Ausrichten“ (S96): rastung.Einstellungen je Rechner
     vorschau_3d_geaendert = Signal(bool)     # Schalter „3D-Vorschau“ in der Aktionsleiste (Block 130), je Rechner
     vorgaben_gesetzt = Signal(object)       # „Als Standard setzen“ (S93): gewählte Felder, das Hauptfenster speichert
+    optionen_gewuenscht = Signal(str)       # Bereich der Optionen öffnen, etwa "drucker" (Gruppe „Farben“, Block 140)
 
     def __init__(self, ablage: ab.Ablage | None = None, dienst: BibliothekDienst | None = None) -> None:
         super().__init__()
@@ -4720,6 +4860,7 @@ class EinsatzAnsicht(QWidget):
         # die Auswahl der Unterseite (eigene Zeilen darunter) gehört nicht zur Zeile: Über ihr bleibt der Tooltip
         # (Fuß oder flach mit Stützen), den die Karte nicht erklärt (Block 126)
         h.anmelden("ueberstand", l_["ueberstand_0"], *self.felder_ueberstand.values(), l_["ueberstand_3"])
+        self.farben.hilfe_anmelden(h)               # Gruppe „Farben“ (Block 140)
         h.anmelden("zweifarbig", l_["farbboden"], self.auswahl_farbboden, l_["farbschicht"], self.feld_farbschicht)
         h.anmelden("spiel", l_["spiel"], self.feld_spiel)
         h.anmelden("label_separat", self.schalter_label_separat)
@@ -4732,7 +4873,11 @@ class EinsatzAnsicht(QWidget):
         h.anmelden("anordnen", self.knopf_anordnen)
         h.anmelden("einsatz_standard", self.knopf_einsatz_standard)
         h.anmelden("faecher", self.knopf_faecher_gleich)
+        h.anmelden("trennwand", self.label_waende, self.feld_wandstaerke)
+        h.anmelden("wandradius", self.label_wandradius, self.feld_wandradius)
         h.anmelden("scoop", self.label_scoop, self.auswahl_scoop, self.feld_scoop_radius)
+        h.anmelden("scoop", self.label_form_scoop, self.auswahl_form_scoop)
+        h.anmelden("scoop", self.label_form_scoop_radius, self.feld_form_scoop_radius)
         h.anmelden("lage", l_["lage"], l_["lage_y"], self.feld_x, self.feld_y)
         h.anmelden("drehung", l_["drehung"], self.feld_drehung)
         h.anmelden("drehung", self.knopf_links, self.knopf_rechts)      # eigenes Rechteck, Spiegeln liegt daneben
@@ -5350,6 +5495,12 @@ class EinsatzAnsicht(QWidget):
         r.addWidget(self.schalter_lippe, 4, 1)
         g.inhalt_layout.addLayout(r)
 
+        # Farben (Block 140): Übersicht über Filament 2, spiegelt „Taschen“ und „Beschriftung“ (gui_einsatz_farben)
+        g = self.gruppen["farben"] = self._gruppe(einsatz, tx("einsatz.farben.titel"), "farben")
+        self.farben = FarbenBereich(self)
+        self.farben.gruppe = g
+        g.inhalt_layout.addWidget(self.farben)
+
         # Fuß
         g = self.gruppen["fuss"] = self._gruppe(einsatz, tx("einsatz.eigenschaften.fuss"), "fuss")
         r = self._raster()
@@ -5690,6 +5841,26 @@ class EinsatzAnsicht(QWidget):
         self.knopf_faecher_gleich.clicked.connect(lambda: self.aktion_faecher_gleich.trigger())
         kopf.addWidget(self.knopf_faecher_gleich)
         spalte.addLayout(kopf)
+        # Stärke und Radius aller Trennwände (Block 140); Schritte am Feld verschmelzen im Verlauf
+        r = self._raster()
+        self.feld_wandstaerke, self.feld_wandradius = wandfelder()
+        self.feld_wandstaerke.valueChanged.connect(
+            lambda v: None if self._sperre else self.wandwerte_setzen(wand_mm=float(v),
+                                                                       kennung=("trennwand", "staerke")))
+        self.feld_wandradius.valueChanged.connect(
+            lambda v: None if self._sperre else self.wandwerte_setzen(radius_mm=float(v),
+                                                                       kennung=("trennwand", "radius")))
+        for feld in (self.feld_wandstaerke, self.feld_wandradius):     # die Zeile nennt das Feld schon
+            feld.setPrefix("")
+            feld.setKeyboardTracking(False)      # wie die übrigen Zahlfelder: erst nach der Eingabe ein Schritt
+        self.label_waende = self._zeile(r, 0, tx("einsatz.trennwand.staerke"), self.feld_wandstaerke)
+        self.label_wandradius = self._zeile(r, 1, tx("einsatz.trennwand.radius"), self.feld_wandradius)
+        spalte.addLayout(r)
+        self.label_wandradius_hinweis = QLabel("")
+        self.label_wandradius_hinweis.setProperty("rolle", "warnung")
+        self.label_wandradius_hinweis.setWordWrap(True)
+        self.label_wandradius_hinweis.hide()
+        spalte.addWidget(self.label_wandradius_hinweis)
         knoepfe = QHBoxLayout()
         knoepfe.setSpacing(8)
         self.knoepfe_wand: dict[str, QToolButton] = {}
@@ -5919,6 +6090,23 @@ class EinsatzAnsicht(QWidget):
         self.schalter_form_farbig.setAccessibleName(tx("einsatz.formbereich.farbiger_boden"))
         self.schalter_form_farbig.clicked.connect(lambda _an: self._form_farbig_geklickt())
         self._zeile(r, 6, self.schalter_form_farbig)
+        # Scoop am Rechteck (Block 140): Wand und Radius wie auf der Seite „Fach“, Hinweise in den Befunden darunter
+        self.auswahl_form_scoop = QComboBox()
+        self.auswahl_form_scoop.setAccessibleName(tx("einsatz.scoop.scoop"))
+        self.auswahl_form_scoop.addItem(tx("einsatz.scoop.kein"), None)
+        for wand in fc.SCOOP_WAENDE:
+            self.auswahl_form_scoop.addItem(tx(f"befunde.seite.{wand}"), wand)
+        self.auswahl_form_scoop.setToolTip(tx("einsatz.scoop.form_wand_tipp"))
+        self.auswahl_form_scoop.currentIndexChanged.connect(
+            lambda _i: None if self._sperre else self._form_scoop_feld_geaendert())
+        self.feld_form_scoop_radius = self._zahlfeld(tx("einsatz.scoop.radius"), fc.SCOOP_MIN_MM, fc.SCOOP_MAX_MM,
+                                                     0.5)
+        self.feld_form_scoop_radius.setToolTip(tx("einsatz.scoop.form_radius_tipp"))
+        self.feld_form_scoop_radius.valueChanged.connect(
+            lambda _v: None if self._sperre else self._form_scoop_feld_geaendert())
+        # Wand und Radius in eigenen Zeilen: nebeneinander waren beide Felder zu schmal (Breitentest)
+        self.label_form_scoop = self._zeile(r, 7, tx("einsatz.scoop.scoop"), self.auswahl_form_scoop)
+        self.label_form_scoop_radius = self._zeile(r, 8, tx("einsatz.scoop.radius"), self.feld_form_scoop_radius)
         spalte.addLayout(r)
         self.label_form_info = QLabel("")
         self.label_form_info.setProperty("rolle", "hell")
@@ -6110,6 +6298,7 @@ class EinsatzAnsicht(QWidget):
         hinweise += drucker_hinweise(e, self.drucker, self.bib)
         self.label_schrift_hinweis.setText("\n".join(hinweise))
         self.label_schrift_hinweis.setVisible(bool(hinweise))
+        self.farben.schrift_fuellen()               # Gruppe „Farben“ (Block 140)
 
     def _codebereich(self) -> QWidget:
         """Eigenschaften des gewählten Data-Matrix-Codes (S27d, S27e): Felder, Kantenlänge, Drehung, Module."""
@@ -6319,6 +6508,21 @@ class EinsatzAnsicht(QWidget):
         self.menue_scoop = km.Untermenue(self, tx("einsatz.scoop.scoop"),
                                          [*self.aktion_scoop_wand.values(), self.aktion_scoop_aus, None,
                                           self.aktion_scoop_radius])
+        # Scoop am Rechteck (Block 140): gleiches Untermenü im Rechtsklick der Form
+        self.aktion_form_scoop_aus = km.aktion(self, tx("einsatz.scoop.aus"), lambda: self.form_scoop_setzen(None),
+                                               tipp=tx("einsatz.scoop.form_aus_tipp"))
+        self.aktion_form_scoop_wand = {
+            wand: km.aktion(self, tx(f"einsatz.scoop.wand_{wand}"), lambda wand=wand: self.form_scoop_setzen(wand),
+                            tipp=tx("einsatz.scoop.form_wand_tipp"))
+            for wand in fc.SCOOP_WAENDE}
+        self.aktion_form_scoop_radius = km.aktion(self, tx("einsatz.scoop.radius_menue"),
+                                                  lambda: self.form_scoop_radius_dialog(),
+                                                  tipp=tx("einsatz.scoop.form_radius_tipp"))
+        for a in (self.aktion_form_scoop_aus, *self.aktion_form_scoop_wand.values()):
+            a.setCheckable(True)
+        self.menue_form_scoop = km.Untermenue(self, tx("einsatz.scoop.scoop"),
+                                              [*self.aktion_form_scoop_wand.values(), self.aktion_form_scoop_aus,
+                                               None, self.aktion_form_scoop_radius])
 
     # Rechtsklickmenü (S88)
 
@@ -6382,9 +6586,20 @@ class EinsatzAnsicht(QWidget):
             gewaehlt, setzen = waehlen[art]
             if gewaehlt() != id:
                 setzen(id)
+            # Rechteck: Untermenü „Scoop“ (Block 140), bei erhöhenden gesperrt mit Grund im Tooltip
+            scoop = []
+            if art == "form":
+                f = self._form_im_bin(id)
+                if f is not None and f.art == em.FORM_RECHTECK:
+                    sperre, self._sperre = self._sperre, True
+                    try:
+                        self._form_scoop_fuellen(f)
+                    finally:
+                        self._sperre = sperre
+                    scoop = [self.menue_form_scoop, None]
             if art in ("form", "text") and self.einsatz.faecher is not None:
-                return [self.aktion_fach_dahinter, None, self.aktion_entfernen]
-            return [self.aktion_entfernen]
+                return [*scoop, self.aktion_fach_dahinter, None, self.aktion_entfernen]
+            return [*scoop, self.aktion_entfernen]
         if art == "oeffnung":
             o = em.oeffnung_suchen(self.oeffnungen_liste, id)
             if o is None or not (self.oeffnung_ids & set(o.ids)):
@@ -6598,7 +6813,8 @@ class EinsatzAnsicht(QWidget):
                                                                           name=self.drucker.anzeige))
         art = self.auswahl_farbboden.art()
         self.auswahl_farbboden.setToolTip(tx("einsatz.farbboden_sperren.oberste_schicht_taschenboeden_eigener"))
-        self.feld_farbschicht.setEnabled(art != em.BODEN_AUS and not self.auswahl_farbboden.wirkungslos())
+        dicke = art != em.BODEN_AUS and not self.auswahl_farbboden.wirkungslos()
+        self.feld_farbschicht.setEnabled(dicke)
         self.feld_farbschicht.setToolTip(tx("einsatz.farbboden_sperren.dicke_zweiten_farbe_taschenboden_tipp"))
         einlage = art == em.BODEN_EINLAGE
         grund = tx("einsatz.farbboden.nur_einlage_tipp")
@@ -6609,6 +6825,7 @@ class EinsatzAnsicht(QWidget):
                                    else tx("einsatz.farbboden.spiel_sperre_tipp"))
         self.knopf_zapfen_auto.setEnabled(einlage)
         self.knopf_zapfen_auto.setToolTip(tx("einsatz.aktionen.zapfen_automatisch_tipp") if einlage else grund)
+        self.farben.farbboden_abgleichen(dicke, spiel)      # Gruppe „Farben“ (Block 140)
 
     def farbvorgaben_neu(self) -> None:
         """Globale Einstellung „Taschenboden zweifarbig“ aus den Optionen (Block 93, `em.farbvorgaben_setzen` ist
@@ -6763,8 +6980,8 @@ class EinsatzAnsicht(QWidget):
 
     def gelbe_formen(self) -> set[str]:
         """Formen, die auf den Platz über dem Boden oder die Oberkante begrenzt sind oder nicht wirken (S39)."""
-        return {b.form_id for b in self.befunde
-                if b.form_id is not None and b.art == "form"} - self._fach_formen_weg()
+        return {b.form_id for b in self.befunde       # Block 140: auch ein Rechteck mit begrenztem Scoop
+                if b.form_id is not None and b.art in ("form", "scoop_begrenzt")} - self._fach_formen_weg()
 
     def _fach_formen_weg(self) -> set[str]:
         return {f.id for f in getattr(self, "formen_liste", []) if f.im_fach and not f.gebaut and not f.wirkungslos}
@@ -7177,7 +7394,11 @@ class EinsatzAnsicht(QWidget):
                             f.eckenradius_mm, stufen_text(f), stufen_farbe(f, 150), f.id in rot, f.id in gelb,
                             f.platzierung_id, eltern)
             item.seiten_gleich = f.form.seiten_gleich
-            item.entfaellt = f.im_fach and not f.gebaut     # außerhalb eines Fachs, auf einem Scoop oder ohne Platz
+            # außerhalb eines Fachs, auf einem Scoop oder ohne Platz; im Taschen-Bin auf der Rampe eines Rechtecks
+            item.entfaellt = (f.im_fach and not f.gebaut) or (not f.im_fach and f.fach_grund is not None)
+            if f.form.scoop is not None and fs.sperrgrund(f) is None and fs.gebaut(f):   # nicht an roten Formen
+                item.scoop_setzen(fs.wand_im_bin(f.form.scoop.wand, f.gespiegelt), f.form.scoop.radius_mm,
+                                  fs.grenz_tiefe(f)[0])
             item.lage0 = (item.rot, item.entfaellt)
             flaeche = f.breite_mm * f.laenge_mm
             if any(g is not f and g.breite_mm * g.laenge_mm < flaeche and
@@ -7561,6 +7782,7 @@ class EinsatzAnsicht(QWidget):
         g = self.gruppen
         hoehe = tx("einsatz.kurzfassungen_setzen.hoehe_automatisch") if e.hoehe is None else tx("einsatz.kurzfassungen_setzen.hoehe", hoehe=e.hoehe)
         g["groesse"].kurz_setzen(tx("einsatz.kurzfassungen_setzen.groesse", breite=e.breite, tiefe=e.tiefe, hoehe=hoehe))
+        self.farben.aktualisieren()                 # Gruppe „Farben“: Zähler der Formen und Kurzfassung (Block 140)
         an, aus = tx("einsatz.kurz.an"), tx("einsatz.kurz.aus")
         g["fuss"].kurz_setzen(tx("einsatz.kurz.loecher", magnete=an if l.magnete else aus,
                                  schrauben=an if l.schrauben else aus))
@@ -7640,6 +7862,7 @@ class EinsatzAnsicht(QWidget):
                 w.setVisible(True)
             self.label_form.setText(tx("einsatz.formfelder_fuellen.keine_form_gewaehlt"))
             self.label_form_info.setText("")
+            self._form_scoop_fuellen(None)
             return
         g = f.form
         rechteck = f.art == em.FORM_RECHTECK
@@ -7673,6 +7896,7 @@ class EinsatzAnsicht(QWidget):
             self.feld_form_hoehe.setValue(hoehe_aus_wirkung(g.erhoehend, g.tiefe_mm))
         zeilen = [self._form_tiefe_text(f)] + [b.text for b in self.befunde if b.form_id == f.id]
         self.label_form_info.setText("\n".join(zeilen))
+        self._form_scoop_fuellen(f)
 
     def _textfelder_fuellen(self) -> None:
         """Werte des gewählten Texts mit Ebene und Befunden. Läuft unter `_sperre`."""
@@ -8210,7 +8434,10 @@ class EinsatzAnsicht(QWidget):
             return
         if len(umriss) < 3:
             return
-        _fach, grund = fe.lage_pruefen(e, mitte, umriss, erhoehend)
+        # Rampen der Rechtecke mit Scoop zählen mit (Block 140), die eigene nicht
+        rampen = fe.scoop_rampen(e) + [r for r in fs.rampen(e, [f for f in self.formen_liste if f.gebaut])
+                                       if r.form_id != item.id]
+        _fach, grund = fe.lage_pruefen(e, mitte, umriss, erhoehend, rampen=rampen)
         if grund is not None:
             rot, weg = True, True
         elif isinstance(item, TextItem):
@@ -8549,6 +8776,11 @@ class EinsatzAnsicht(QWidget):
         if gleich is not None and n > 1:
             text += tx("einsatz.faecherfelder_fuellen.gleich_geteilt", x=gleich[0], y=gleich[1])
         self.label_faecher.setText(text)
+        self.feld_wandstaerke.setValue(fc.wanddicke(plan))
+        self.feld_wandradius.setValue(fc.wandradius(plan))
+        hinweis = next((b.text for b in self.befunde if b.art == "wandradius_begrenzt"), "")
+        self.label_wandradius_hinweis.setText(hinweis)
+        self.label_wandradius_hinweis.setVisible(bool(hinweis))
         if ids:
             richtung = tx("einsatz.richtung.senkrecht") if plan.wand(ids[0]).wand.achse == sp.X else \
                 tx("einsatz.richtung.waagrecht")
@@ -8669,7 +8901,8 @@ class EinsatzAnsicht(QWidget):
                             for s in gm.SEITEN}
             e.unterseite = {s: gm.FLACH if unterseite.get(s) == gm.FLACH else gm.FUSS for s in gm.SEITEN}
             if not voll:
-                fc.faecher_gleich(e, int(werte["faecher_x"]), int(werte["faecher_y"]))
+                fc.faecher_gleich(e, int(werte["faecher_x"]), int(werte["faecher_y"]),
+                                  werte.get("trennwand_mm", gm.TRENNWAND_MM), werte.get("trennwand_radius_mm", 0.0))
         self._aendern(tx("einsatz.schritt.standard_bin"), wirkung)
         schluessel = ("einsatz.standardbin_neu.neuer_voller_bin" if voll
                       else "einsatz.standardbin_neu.neuer_standard_bin_waende")
@@ -8690,6 +8923,9 @@ class EinsatzAnsicht(QWidget):
             start["magnete"] = bool(l.get("magnete", False))
             start["schrauben"] = bool(l.get("schrauben", False))
             start["muster"] = l.get("muster", gm.Lochmuster.ALLE.value)
+        for k in ("trennwand_mm", "trennwand_radius_mm"):     # Block 140
+            if k in v:
+                start[k] = v[k]
         return start
 
     def faecher_gleich_teilen(self, x: int | None = None, y: int | None = None) -> bool:
@@ -8702,7 +8938,8 @@ class EinsatzAnsicht(QWidget):
             return False
         if x is None or y is None:
             vorgabe = {**self._standardbin_vorgabe, "art": STANDARDBIN_FAECHER, "breite": e.breite,
-                       "tiefe": e.tiefe, "hoehe": e.hoehe or 0, "ueberstand": dict(e.ueberstand)}
+                       "tiefe": e.tiefe, "hoehe": e.hoehe or 0, "ueberstand": dict(e.ueberstand),
+                       "trennwand_mm": fc.wanddicke(plan), "trennwand_radius_mm": fc.wandradius(plan)}
             gleich = fc.gleich_geteilt(plan)
             if gleich is not None:
                 vorgabe["faecher_x"], vorgabe["faecher_y"] = gleich
@@ -8710,18 +8947,27 @@ class EinsatzAnsicht(QWidget):
             if werte is None:
                 return False
             x, y = int(werte["faecher_x"]), int(werte["faecher_y"])
+            wand = werte.get("trennwand_mm", fc.wanddicke(plan))
+            radius = werte.get("trennwand_radius_mm", fc.wandradius(plan))
+        else:
+            wand, radius = fc.wanddicke(plan), fc.wandradius(plan)
         try:
-            neu = fc.gleich_teilen(*fc.innenmass(e), x, y)
+            neu = fc.gleich_teilen(*fc.innenmass(e), x, y, wand, radius)
         except ValueError as fehler:
             self._melden(str(fehler))
             return False
-        if fc.gleich_geteilt(plan) is None and not self.rueckfrage(
+        gleich_vorher = fc.gleich_geteilt(plan)
+        behalten = gleich_vorher == (x, y)
+        if behalten:
+            # dieselbe Teilung, nur Stärke oder Radius neu (Block 140): wie in der Gruppe „Fächer“, die Scoops bleiben
+            neu = fc.wandwerte_aendern(plan, wand, radius)
+        if gleich_vorher is None and not self.rueckfrage(
                 tx("einsatz.faecher_gleich_teilen.faecher_gleich_teilen"),
                 tx("einsatz.faecher_gleich_teilen.waende_wurden_hand_geaendert", x=x, y=y)
                 + (tx("einsatz.faecher_gleich_teilen.scoops_zusatz") if fc.hat_scoops(plan) else "")):
             return False
         # die Scoops fallen weg (Block 136); nach Wänden von Hand hat die Rückfrage oben das schon gesagt
-        if fc.hat_scoops(plan) and fc.gleich_geteilt(plan) is not None and not self.rueckfrage(
+        if fc.hat_scoops(plan) and gleich_vorher is not None and not behalten and not self.rueckfrage(
                 tx("einsatz.faecher_gleich_teilen.faecher_gleich_teilen"),
                 tx("einsatz.faecher_gleich_teilen.scoops_fallen_weg", x=x, y=y)):
             return False
@@ -8857,6 +9103,25 @@ class EinsatzAnsicht(QWidget):
                                        radius=zahl(s.radius_mm)))
         return True
 
+    def wandwerte_setzen(self, wand_mm: float | None = None, radius_mm: float | None = None,
+                         kennung: object = None) -> bool:
+        """Stärke und/oder Radius aller Trennwände (Block 140), ein Schritt; `kennung`: schnelle Änderungen desselben
+        Felds verschmelzen. Die Wände bleiben auf ihrer Mittellinie, gleich geteilte Fächer werden mit der neuen Stärke
+        wieder gleich geteilt (`faecher.wandwerte_aendern`)."""
+        if self.plan_aktuell() is None:
+            self._melden(tx("einsatz.faecher_gleich_teilen.bin_faechern_laesst_faecher"))
+            return False
+
+        def wirkung(e: Einsatz) -> None:
+            e.faecher = fc.wandwerte_aendern(fc.plan_fuer(e), wand_mm, radius_mm)
+        if not self._aendern(tx("einsatz.schritt.trennwand"), wirkung, kennung):
+            return False
+        plan = self.plan_aktuell()
+        hinweis = next((b.text for b in self.befunde if b.art == "wandradius_begrenzt"), None)
+        self._melden(hinweis or tx("einsatz.trennwand.gesetzt", staerke=zahl(fc.wanddicke(plan)),
+                                   radius=zahl(fc.wandradius(plan))))
+        return True
+
     def _scoop_feld_geaendert(self) -> None:
         """Auswahl der Wand oder Radius auf der Seite des Fachs geändert."""
         wand = self.auswahl_scoop.currentData()
@@ -8887,6 +9152,123 @@ class EinsatzAnsicht(QWidget):
         if wert is None:
             return False
         return self.scoop_setzen(s.wand, wert, fach)
+
+    # Scoop am Rechteck (Block 140): Seite „Auswahl · Form“ und Untermenü im Rechtsklick der Form. Die Wand steht in
+    # der Datei im Rahmen der Form; angezeigt und gewählt wird sie, wie sie im Bin erscheint (an einer gespiegelten
+    # Tasche tauschen links und rechts, `form_scoop.wand_im_bin`).
+
+    def _form_im_bin(self, id: str | None) -> em.FormImBin | None:
+        return next((f for f in self.formen_liste if f.id == id), None) if id is not None else None
+
+    def _form_scoop_sperre(self, f: em.FormImBin | None) -> str | None:
+        """Warum die Form keinen Scoop bekommt (Tooltip der gesperrten Felder), None: möglich."""
+        if f is None:
+            return tx("einsatz.scoop.erst_form")
+        grund = fs.sperrgrund(f)
+        if grund == "art":
+            return tx("einsatz.scoop.form_nur_rechteck")
+        if grund == "erhoehend":
+            return tx("einsatz.scoop.form_nicht_erhoehend")
+        return None
+
+    def form_scoop_setzen(self, wand: str | None, radius_mm: float | None = None, id: str | None = None,
+                          kennung: object = None) -> bool:
+        """Scoop des gewählten Rechtecks (oder `id`) an die Seite `wand` (wie im Bin zu sehen) setzen bzw. mit None
+        abschalten, ein Schritt „Scoop ändern“. Ohne `radius_mm` bleibt der bisherige Radius, beim neuen Scoop der
+        Standard; Eingabe 3 bis 200 mm, begrenzt wird beim Bauen (gelber Hinweis)."""
+        id = id if id is not None else self.form_gewaehlt
+        f = self._form_im_bin(id)
+        grund = self._form_scoop_sperre(f)
+        # einen gespeicherten Scoop an einem erhöhenden Rechteck darf man abschalten
+        if grund is not None and not (wand is None and fs.sperrgrund(f) == "erhoehend"):
+            self._melden(grund)
+            return False
+        alt = f.form.scoop
+        if wand is None:
+            neu = None
+        else:
+            if wand not in fc.SCOOP_WAENDE:
+                raise ValueError(tx("befunde.scoop.wand_unbekannt", wand=repr(wand)))
+            r = radius_mm if radius_mm is not None else alt.radius_mm if alt is not None else fc.SCOOP_STANDARD_MM
+            neu = fc.Scoop(fs.wand_im_bin(wand, f.gespiegelt), fc._radius_lesen(r))
+
+        def wirkung(e: Einsatz) -> None:
+            em.form_suchen(e, id)[0].scoop = neu
+        if not self._aendern(tx("einsatz.schritt.scoop"), wirkung, kennung):
+            return False
+        if wand is None:
+            self._melden(tx("einsatz.scoop.entfernt"))
+        else:
+            hinweis = next((b.text for b in self.befunde if b.art == "scoop_begrenzt" and b.form_id == id), None)
+            self._melden(hinweis or tx("einsatz.scoop.gesetzt", wand=tx(f"befunde.seite.{wand}"),
+                                       radius=zahl(neu.radius_mm)))
+        return True
+
+    def _form_scoop_wand(self, f: em.FormImBin | None) -> str | None:
+        """Wand des Scoops, wie sie im Bin erscheint, oder None."""
+        if f is None or f.form.scoop is None:
+            return None
+        return fs.wand_im_bin(f.form.scoop.wand, f.gespiegelt)
+
+    def _form_scoop_feld_geaendert(self) -> None:
+        """Auswahl der Wand oder Radius auf der Seite der Form geändert; Schritte am Radiusfeld verschmelzen."""
+        f = self._form_im_bin(self.form_gewaehlt)
+        wand = self.auswahl_form_scoop.currentData()
+        radius = float(self.feld_form_scoop_radius.value()) if wand is not None else None
+        kennung = (("scoop", "radius", self.form_gewaehlt) if wand is not None and wand == self._form_scoop_wand(f)
+                   else None)
+        if not self.form_scoop_setzen(wand, radius, kennung=kennung):
+            self._sperre = True
+            try:
+                self._form_scoop_fuellen(f)
+            finally:
+                self._sperre = False
+
+    def form_scoop_radius_dialog(self, id: str | None = None) -> bool:
+        """„Radius …“ im Rechtsklick des Rechtecks: Radius des Scoops abfragen (3 mm bis `SCOOP_MAX_MM`)."""
+        id = id if id is not None else self.form_gewaehlt
+        f = self._form_im_bin(id)
+        wand = self._form_scoop_wand(f)
+        if wand is None or self._form_scoop_sperre(f) is not None:
+            self._melden(tx("einsatz.scoop.form_erst_scoop"))
+            return False
+        wert = self.scoop_radius_abfrage(tx("einsatz.scoop.radius_titel"),
+                                         tx("einsatz.scoop.form_radius_frage", von=zahl(fc.SCOOP_MIN_MM),
+                                            bis=zahl(fc.SCOOP_MAX_MM)), round(f.form.scoop.radius_mm, 1),
+                                         fc.SCOOP_MIN_MM, fc.SCOOP_MAX_MM)
+        if wert is None:
+            return False
+        return self.form_scoop_setzen(wand, wert, id)
+
+    def _form_scoop_fuellen(self, f: em.FormImBin | None) -> None:
+        """Zeile „Scoop“ der Form und Haken im Untermenü: Wand, Radius, gesperrt mit Grund. Läuft unter `_sperre`."""
+        grund = self._form_scoop_sperre(f)
+        wand = self._form_scoop_wand(f)
+        frei = grund is None
+        # erhöhend mit gespeichertem Scoop: nur „keiner“ wählbar (abschalten), Wände und Radius gesperrt
+        nur_aus = f is not None and fs.sperrgrund(f) == "erhoehend" and wand is not None
+        self.auswahl_form_scoop.setCurrentIndex(self.auswahl_form_scoop.findData(wand) if wand is not None else 0)
+        self.auswahl_form_scoop.setEnabled(frei or nur_aus)
+        modell = self.auswahl_form_scoop.model()
+        for i in range(1, self.auswahl_form_scoop.count()):
+            if hasattr(modell, "item") and modell.item(i) is not None:
+                modell.item(i).setEnabled(frei)
+        self.feld_form_scoop_radius.setEnabled(frei and wand is not None)
+        self.feld_form_scoop_radius.setValue(f.form.scoop.radius_mm if f is not None and f.form.scoop is not None
+                                             else fc.SCOOP_STANDARD_MM)
+        self.auswahl_form_scoop.setToolTip(grund if grund is not None and f is not None
+                                           else tx("einsatz.scoop.form_wand_tipp"))
+        self.feld_form_scoop_radius.setToolTip(grund if grund is not None and f is not None
+                                               else tx("einsatz.scoop.form_radius_tipp"))
+        for w, a in self.aktion_form_scoop_wand.items():
+            a.setEnabled(frei)
+            a.setChecked(wand == w)
+            a.setToolTip(grund or tx("einsatz.scoop.form_wand_tipp"))
+        self.aktion_form_scoop_aus.setEnabled(frei or nur_aus)
+        self.aktion_form_scoop_aus.setChecked(wand is None)
+        self.aktion_form_scoop_aus.setToolTip(grund or tx("einsatz.scoop.form_aus_tipp"))
+        self.aktion_form_scoop_radius.setEnabled(frei and wand is not None)
+        self.aktion_form_scoop_radius.setToolTip(grund or tx("einsatz.scoop.form_radius_tipp"))
 
     def _wand_live(self, ids: list, pos: float) -> None:
         self._live_anstossen(("wand", tuple(ids), pos))
@@ -9564,10 +9946,16 @@ class EinsatzAnsicht(QWidget):
                                                        not all(f.farbiger_boden for f in formen)):
             self._form_farbig_fuellen()
 
-    def formen_farbig_setzen(self, ids: list[str], an: bool) -> bool:
+    def formen_farbig_setzen(self, ids: list[str] | None, an: bool, name: str | None = None) -> bool:
         """Kästchen „Farbiger Boden“ (S27b, Block 129) für alle vertiefenden Formen in `ids` setzen, ein Schritt im
-        Verlauf; Sockel werden übersprungen. Eine Mehrfachauswahl bleibt nach dem Neuaufbau der Szene stehen."""
-        ids = [f.id for f in self._formen_vertiefend(ids)]
+        Verlauf; Sockel werden übersprungen. Eine Mehrfachauswahl bleibt nach dem Neuaufbau der Szene stehen.
+        `ids` None: alle Formen des Einsatzes, auch im Fach und an fehlenden Werkzeugen („alle an/aus“ der Gruppe
+        „Farben“, Block 140); `name`: Name des Schritts, sonst „Farbiger Boden der Form“."""
+        if ids is None:
+            ids = [f.id for f in [*self.einsatz.formen, *(f for p in self.einsatz.werkzeuge for f in p.formen)]
+                   if not f.erhoehend]
+        else:
+            ids = [f.id for f in self._formen_vertiefend(ids)]
         markiert = {i.id for i in self.draufsicht.szene.selectedItems() if isinstance(i, FormItem) and not i.vorschau}
 
         def wirkung(e: Einsatz) -> None:
@@ -9578,7 +9966,7 @@ class EinsatzAnsicht(QWidget):
                     continue
                 if not form.erhoehend:
                     form.farbiger_boden = bool(an)
-        if not self._aendern(tx("einsatz.schritt.farbiger_boden_form"), wirkung):
+        if not self._aendern(name or tx("einsatz.schritt.farbiger_boden_form"), wirkung):
             return False
         if len(markiert) > 1:
             self._sperre = True

@@ -101,9 +101,19 @@ titel = "Fächer gleich teilen"
 satz = "Teilt den Innenraum neu in gleiche Fächer, zum Beispiel 3 × 2. Das ersetzt alle Wände."
 bild = "3 × 2 gleiche Fächer, ersetzt alle Wände"
 
+[trennwand]   # Dialog „Standard-Bin …“ und Gruppe „Fächer“ (Block 140)
+titel = "Stärke der Trennwände"
+satz = "Gilt für alle Trennwände des Bins, 0,8 bis 3,0 mm. Die Wände bleiben auf ihrer Mittellinie, die Fächer werden etwas schmaler."
+bild = "Wand wird dicker, Mitte bleibt"
+
+[wandradius]   # Dialog „Standard-Bin …“ und Gruppe „Fächer“ (Block 140)
+titel = "Radius der Trennwände"
+satz = "Rundet die senkrechten Kanten, wo Wände aufeinanderstoßen oder an die Außenwand. Kleinteile bleiben nicht in der Ecke hängen."
+bild = "Ecken der Fächer rund"
+
 [scoop]   # Seite „Fach“ im Reiter Auswahl und Rechtsklick ins Fach (Block 136)
 titel = "Scoop"
-satz = "Gerundete Rampe an einer Fachwand: Kleinteile rutschen beim Greifen über sie heraus. Radius bis Fachhöhe und halbe Fachweite."
+satz = "Gerundete Rampe an einer Fachwand oder einer Seite eines Rechtecks: Kleinteile rutschen beim Greifen über sie heraus. Radius bis Höhe und halbe Weite."
 bild = "Rampe an der Wand, Teile rutschen heraus"
 
 [lage]
@@ -171,6 +181,12 @@ satz = "Negativ vertieft, positiv erhöht die Form als Sockel, etwa ein Zylinder
 bild = "Schnitt durch ein Fach"
 bild_sockel = "Sockel"
 bild_tiefe = "vertieft"
+
+[farben]   # Block 140: Gruppe „Farben“ im Reiter „Einsatz“, Zeilen Filament und Drucker
+titel = "Farben"
+satz = "Gedruckt wird mit zwei Filamenten: 1 ist der Grundkörper, in 2 kommt, was du hier einstellst. Farbiger Boden, Schrift und Formen stehen gebündelt, gleich wie bei „Taschen“ und „Beschriftung“."
+bild_1 = "1 Grundkörper"
+bild_2 = "2 zweite Farbe"
 
 [eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
 titel = "Eigener Maßstab"

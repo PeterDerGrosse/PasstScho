@@ -102,9 +102,19 @@ titel = "Compartimentos iguales"
 satz = "Divide de nuevo el interior en compartimentos iguales, por ejemplo 3 × 2. Sustituye todos los separadores."
 bild = "3 × 2 iguales, sustituye los separadores"
 
+[trennwand]
+titel = "Grosor de los separadores"
+satz = "Vale para todos los separadores del bin, de 0,8 a 3,0 mm. Se quedan sobre su línea central y los compartimentos se estrechan un poco."
+bild = "El separador engorda, el centro queda"
+
+[wandradius]
+titel = "Radio de los separadores"
+satz = "Redondea las aristas verticales donde se unen los separadores o tocan la pared exterior. Las piezas pequeñas no se quedan atascadas en la esquina."
+bild = "Esquinas de compartimento redondeadas"
+
 [scoop]   # Seite „Fach“ im Reiter Auswahl und Rechtsklick ins Fach (Block 136)
 titel = "Scoop"
-satz = "Rampa redondeada en una pared del compartimento: al cogerlas, las piezas pequeñas salen deslizándose por ella. Radio hasta la altura y la mitad del ancho del compartimento."
+satz = "Rampa redondeada en una pared del compartimento o en un lado de un rectángulo: al cogerlas, las piezas pequeñas salen deslizándose por ella. Radio hasta la altura y la mitad del ancho."
 bild = "Rampa en la pared, las piezas salen"
 
 [lage]
@@ -170,6 +180,12 @@ satz = "En negativo la forma queda rebajada, en positivo se eleva como pedestal,
 bild = "Corte de un compartimento"
 bild_sockel = "Pedestal"
 bild_tiefe = "rebajada"
+
+[farben]
+titel = "Colores"
+satz = "Se imprime con dos filamentos: 1 es el cuerpo base y en 2 va lo que ajustes aquí. Fondo de color, texto y formas están agrupados, con los mismos ajustes que en «Huecos» y «Etiquetas»."
+bild_1 = "1 cuerpo base"
+bild_2 = "2 segundo color"
 
 [eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
 titel = "Escala propia"

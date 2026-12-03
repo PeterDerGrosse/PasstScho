@@ -539,6 +539,59 @@ def _scoop(p: QPainter, t: float) -> None:
     _text(p, 140, 144, bildtext("scoop.bild"))
 
 
+def _trennwand(p: QPainter, t: float) -> None:
+    """Draufsicht (Block 140): zwei Trennwände werden dicker, ihre Mittellinie (gestrichelt) bleibt."""
+    _bin_oben(p)
+    d = 4 + 8 * keyframes(t, [(0, 0), (.15, 0), (.45, 1), (.85, 1), (1, 0)])
+    for x in (110, 170):
+        _form(p, _rechteck(x - d / 2, 26, d, 98), "text_hell")
+        _form(p, _linie((x, 26), (x, 124)), rand="akzent", breite=1.5, strich=None)
+    _text(p, 140, 144, bildtext("trennwand.bild"))
+
+
+def _wandradius(p: QPainter, t: float) -> None:
+    """Draufsicht (Block 140): an den Stößen der Trennwände wachsen die Rundungen in die Ecken der Fächer."""
+    _bin_oben(p)
+    r = 16 * keyframes(t, [(0, 0), (.15, 0), (.45, 1), (.85, 1), (1, 0)])
+    x0, y0, x1, y1, w = 56, 26, 224, 124, 6
+    mx, my = 140, 75
+    waende = QPainterPath()
+    waende.setFillRule(Qt.WindingFill)          # die Wände überlappen am Kreuz
+    waende.addRect(QRectF(mx - w / 2, y0, w, y1 - y0))
+    waende.addRect(QRectF(x0, my - w / 2, x1 - x0, w))
+    if r > 0.5:
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                ex, ey = mx + sx * w / 2, my + sy * w / 2            # Ecke am Kreuz
+                for cx, cy in ((ex, ey), (ex + sx * (mx - x0 - w / 2), ey), (ex, ey + sy * (my - y0 - w / 2))):
+                    ox, oy = (sx, sy) if (cx, cy) == (ex, ey) else ((-sx, sy) if cy == ey else (sx, -sy))
+                    quadrat = QPainterPath()
+                    quadrat.addRect(QRectF(min(cx, cx + ox * r), min(cy, cy + oy * r), r, r))
+                    kreis = QPainterPath()
+                    kreis.addEllipse(QPointF(cx + ox * r, cy + oy * r), r, r)
+                    waende.addPath(quadrat.subtracted(kreis))
+    _form(p, waende.simplified(), "text_hell")
+    _text(p, 140, 144, bildtext("wandradius.bild"))
+
+
+def _farben(p: QPainter, t: float) -> None:
+    """Block 140, Gruppe „Farben“: oben die Farbflächen der zwei Filamente (Anzeigefarben wie in der 3MF), darunter
+    ein Schnitt durch die Tasche; Boden und erhabene Schrift wechseln in Filament 2."""
+    from .drucken import FARBE_ZWEITE_HEX
+    from .netzdatei import FARBE_GRUND
+    grau, orange = QColor.fromRgbF(*FARBE_GRUND).name(), FARBE_ZWEITE_HEX
+    for x, farbe, text in ((80, grau, bildtext("farben.bild_1")), (200, orange, bildtext("farben.bild_2"))):
+        _form(p, _rechteck(x - 12, 12, 24, 24, 4), farbe, "bin_rand", 1.0)
+        _text(p, x, 52, text, "text_hell")
+    k = keyframes(t, [(0, 0), (.15, 0), (.45, 1), (.85, 1), (1, 0)])
+    for x, y, b, h in ((40, 66, 24, 64), (216, 66, 24, 64), (40, 112, 200, 18)):
+        _form(p, _rechteck(x, y, b, h), grau)
+    _form(p, _rechteck(64, 104, 152, 8), grau)
+    _form(p, _rechteck(64, 104, 152, 8), orange, deckkraft=k)              # farbiger Boden
+    for x in (110, 124, 138, 152, 166):                                   # erhabene Schrift auf dem Boden
+        _form(p, _rechteck(x - 4, 96, 8, 8), orange, deckkraft=k)
+
+
 def _werkzeug(p: QPainter) -> QPainterPath:
     return _vieleck((-40, -10), (20, -10), (40, -18), (40, 18), (20, 10), (-40, 10))
 
@@ -1141,6 +1194,8 @@ KARTEN: dict[str, Karte] = {s: Karte(s, z) for s, z in (
     ("rast_abstaende", _rast_abstaende), ("spiel", _spiel), ("zapfen", _zapfen), ("label_separat", _label_separat),
     ("form_hoehe", _form_hoehe),
     ("scoop", _scoop),
+    ("trennwand", _trennwand), ("wandradius", _wandradius),
+    ("farben", _farben),            # Block 140: Gruppe „Farben“
     ("eigener_massstab", _eigener_massstab),
     # Erfassung (Block 135): Werkzeugleiste, Pinselgröße, Schritte Maßstab, Erkennung und Kontur
     ("erfassung_zeiger", _erf_zeiger), ("erfassung_pinsel", _erf_pinsel), ("erfassung_messen", _erf_messen),

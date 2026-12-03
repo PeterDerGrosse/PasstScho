@@ -31,7 +31,7 @@ Taschen, die den Mindeststeg unterschreiten oder aus dem Bin ragen, werden rot, 
 
 ## Reiter „Einsatz“ {#einsatz_reiter}
 
-Der Reiter „Einsatz“ hat die Gruppen „Größe und Höhe“, „Fuß“, „Taschen“, „Überstand und Unterseite“, „Fächer“, „Anzeige“, „Beschriftung“ und „Werkzeuge im Einsatz“. Jede Gruppe lässt sich einklappen und zeigt dann eine Kurzfassung im Kopf.
+Der Reiter „Einsatz“ hat die Gruppen „Größe und Höhe“, „Farben“, „Fuß“, „Taschen“, „Überstand und Unterseite“, „Fächer“, „Anzeige“, „Beschriftung“ und „Werkzeuge im Einsatz“. Jede Gruppe lässt sich einklappen und zeigt dann eine Kurzfassung im Kopf.
 
 ## Größe und Höhe {#einsatz_groesse}
 
@@ -56,6 +56,19 @@ Findet das Programm nichts Besseres, sagt die Statuszeile „Keine bessere Anord
 Die Lippe ist 4,4 mm hoch und läuft bei einem Überstand bis an dessen Außenrand. Ohne Lippe ist der Bin oben flach. Das spart etwas Höhe und Material, und erhabene Schrift auf der Oberfläche zählt dann zur Gesamthöhe. In einer Schublade mit wenig Höhe kann das den Ausschlag geben.
 
 Einlagen werden auf die lichte Öffnung der Lippe gekürzt, damit sie sich von oben einlegen lassen, siehe [Farbiger Boden](#zweifarbig).
+
+## Farben {#farben}
+
+{{karte:farben}}
+
+Gedruckt wird mit zwei Filamenten: Filament 1 ist der Grundkörper, in Filament 2 kommt alles, was farbig sein soll. Die Gruppe „Farben“ zeigt das an einer Stelle. Die Einstellungen sind dieselben wie in den Gruppen „Taschen“ und „Beschriftung“ und in den [Optionen](16_optionen.md#optionen_einsatz); was du hier änderst, steht auch dort, und umgekehrt.
+
+- „Drucker“ nennt den Standarddrucker und ob er zweifarbig druckt. Gewählt wird er in den Optionen, der Link darunter führt dorthin. Bei einfarbigem Drucker ist „mitgedruckt“ gesperrt, „als Einlage“ geht immer.
+- „Farbiger Boden“, „Farbschicht“ und „Spiel“ wie unter [Farbiger Boden](#zweifarbig) und [Spiel](#spiel). „Zapfen automatisch“ steht nur bei „Taschen“.
+- „Schrift“ mit „in zweiter Farbe“ (nur bei erhaben) und „Label separat“ wie unter [Beschriftung](#einsatz_beschriftung).
+- „Formen“ zählt die vertieften Formen mit farbigem Boden. „alle an“ und „alle aus“ schalten das Kästchen „Farbiger Boden“ aller vertieften Formen in einem Schritt, auch im Bin mit Fächern und in Rastern. Sockel bekommen keine Farbschicht und zählen nicht mit.
+
+Die Kurzfassung im Kopf sagt etwa „Boden: als Einlage · Schrift: erhaben, Farbe 2 · 3 Formen farbig“, bei einfarbigem Drucker steht „einfarbig“ davor.
 
 ## Fuß {#einsatz_fuss}
 
@@ -186,6 +199,18 @@ Bei einem Bin mit Fächern zeigt die Draufsicht die Trennwände und in jedem Fac
 
 „Gleich teilen …“ in der Gruppe „Fächer“ fragt x × y, je 1 bis 10. Hast du Wände von Hand geändert, fragt das Programm vorher. Kein Fach wird schmaler als 5 mm. Bei einem Einsatz ohne Fächer steht in der Gruppe nur ein Hinweis auf „Standard-Bin …“.
 
+### Stärke der Trennwände {#trennwand}
+
+{{karte:trennwand}}
+
+Die Zeile „Trennwände“ im Dialog „Standard-Bin …“, bei „Gleich teilen …“ und in der Gruppe „Fächer“ stellt die Stärke aller Trennwände ein, 0,8 bis 3,0 mm, Standard 1,2 mm. Die Wände bleiben auf ihrer Mittellinie, die Fächer werden entsprechend schmaler; gleich geteilte Fächer teilt das Programm mit der neuen Stärke wieder gleich. Mit „Als Standard setzen …“ an einem Bin mit Fächern werden Stärke und Radius zum Standard für neue Standard-Bins.
+
+### Radius der Trennwände {#wandradius}
+
+{{karte:wandradius}}
+
+Der Radius daneben rundet die senkrechten Kanten überall, wo zwei Trennwände aufeinanderstoßen oder eine Trennwand an die Außenwand stößt, 0 bis 10 mm. Zum Boden hin bleibt die Kante scharf, die Ecken des Innenraums behalten ihre Rundung. In ein schmales Fach passt höchstens die halbe lichte Weite; dort baut das Programm den kleineren Radius und nennt das gelb.
+
 ### Formen, Texte und Codes im Fach {#form_hoehe}
 
 {{karte:form_hoehe}}
@@ -205,6 +230,8 @@ Ein Scoop ist eine gerundete Rampe zwischen Fachboden und einer Fachwand. Kleint
 Der Radius ist 10 mm, wenn du nichts änderst, mindestens 3 mm. Höher als das Fach oder breiter als die halbe Fachweite quer zur Wand wird er nicht: Dann baut das Programm den kleineren Radius und nennt den Grund gelb. Bleiben unter 3 mm, entfällt der Scoop.
 
 Teilst du ein Fach mit Scoop von Hand, behält die Hälfte an der Scoop-Wand ihn; läuft die neue Wand quer zur Scoop-Wand, behalten ihn beide Hälften. „Gleich teilen …“ entfernt alle Scoops und fragt vorher. Auf der Rampe darf nichts liegen: Ein Zapfen dort entfällt, Formen, Texte und Codes werden rot gestrichelt und nicht gebaut. Bei farbigem Boden liegt unter der Rampe keine Farbschicht, die Einlage endet an ihrem Fuß.
+
+Auch ein vertieftes Rechteck bekommt einen Scoop, im vollen Bin frei oder an einer Tasche und im Bin mit Fächern: auf der Seite „Form“ im Reiter „Auswahl“ in der Zeile „Scoop“ oder per Rechtsklick auf das Rechteck. Die Wand ist eine Seite des Rechtecks, „vorne“ die Seite, die ohne Drehung vorne liegt; drehst du das Rechteck, dreht die Rampe mit. Höher als die Form tief ist (an einer Tasche: als die Stufe unter dem Taschenboden) oder breiter als ihre halbe Weite quer zur Wand wird der Radius nicht. Die Fase der Öffnung läuft auch an der Scoop-Seite herum; dafür endet die Rampe knapp unter der Fase, fehlt ihr mehr als 1 mm, sagt es ein gelber Hinweis. Der farbige Boden der Form endet vor der Rampe. Stellst du das Rechteck auf erhöhend, bleibt der Scoop gespeichert, wird aber nicht gebaut; „keiner“ schaltet ihn ab. Kreis, Langloch und Sechskant haben keinen.
 
 ## Beschriftung {#einsatz_beschriftung}
 
@@ -234,7 +261,7 @@ Auf einem einfarbigen Drucker bekommt das Label einen Farbwechsel dort, wo die S
 
 Der Knopf „Als Standard setzen …“ steht unter der Gruppe „Beschriftung“, dazu im Rechtsklickmenü der leeren Draufsicht. Er öffnet einen Dialog mit einem Kästchen je Einstellung: Stapellippe, Löcher, Boden, Boden sparen, Taschentiefe, Offset, Fase, Mindeststeg, Schrift und „Label separat“. Jede Zeile zeigt den Wert, darunter „bisher …“, wenn der Standard anders war. „Alle“ und „Keine“ schalten die Kästchen zusammen, „Übernehmen“ macht nur das Angehakte zur Vorgabe.
 
-Neue Einsätze, „Neuer Einsatz aus Erfassung“ und Standard-Bins beginnen damit. Gespeicherte Einsätze ändern sich nicht. Bei einem Bin mit Fächern sind nur Lippe, Löcher und Boden frei. Den eingebauten Standard stellt „Standard zurücksetzen …“ in den [Optionen](16_optionen.md#optionen_einsatz) wieder her.
+Neue Einsätze, „Neuer Einsatz aus Erfassung“ und Standard-Bins beginnen damit. Gespeicherte Einsätze ändern sich nicht. Bei einem Bin mit Fächern sind nur Lippe, Löcher, Boden und Trennwände frei, ohne Fächer sind die Trennwände gesperrt. Den eingebauten Standard stellt „Standard zurücksetzen …“ in den [Optionen](16_optionen.md#optionen_einsatz) wieder her.
 
 ## Reiter „Auswahl“ {#einsatz_auswahl}
 

@@ -125,8 +125,17 @@ def faecher():
     return e, {}
 
 
+def faecher_wand_radius():
+    """Bin mit Fächern, Trennwände 2 mm mit Radius 3 mm (Block 140): T-Stöße, Kreuz, Stöße an der Außenwand."""
+    from werkzeugkontur import faecher as fc
+    e = em.Einsatz(breite=3, tiefe=2, hoehe=4)
+    em.faecher_gleich(e, 3, 2, 2.0, 3.0)
+    assert fc.zwickel(e)
+    return e, {}
+
+
 FAELLE = [ueberstand, sockel, formen_am_werkzeug, erhabene_schrift, vertiefte_schrift_gedreht, zonen_und_code,
-          sparender_boden, zange, faecher]
+          sparender_boden, zange, faecher, faecher_wand_radius]
 
 
 @pytest.mark.parametrize("bauer", FAELLE, ids=[f.__name__ for f in FAELLE])

@@ -169,6 +169,9 @@ spende_aus_tipp = "L'appel à Ko-fi après le dixième export ne reviendra plus 
 [unterstuetzen]
 titel = "Soutenir PasstScho"
 text = "PasstScho a été créé avec beaucoup de passion et encore plus de tokens. Si vous le souhaitez, vous pouvez soutenir ce travail sur Ko-fi."
+lizenz = "{name} {version} · GPL-3.0-or-later"
+ueber = "À propos et licences …"
+ueber_tipp = "Ouvre « À propos de PasstScho » : licence, recherche de version, bibliothèques"
 
 [druckerdialog]
 titel = "Imprimante"

@@ -187,6 +187,7 @@ hoehe_mm = "{hoehe} mm"
 [faecher]
 neu_gleich_geteilt = "Compartments split evenly again: {x} × {y} instead of {x_alt} × {y_alt}, no more fit."
 waende_fallen_weg = { one = "{n} divider no longer fits in the interior and is removed.", other = "{n} dividers no longer fit in the interior and are removed." }
+wandradius_begrenzt = { one = "Divider radius {gewuenscht} mm does not fit in {n} compartment, limited to {radius} mm there.", other = "Divider radius {gewuenscht} mm does not fit in {n} compartments, built smaller there, the smallest {radius} mm." }
 # Reason why a dragged divider snaps here (tag in the top view, next to “1/3”)
 flucht = "Aligned"
 # Clear widths on both sides of a divider: “left 38.8 mm | right 38.8 mm”
@@ -283,6 +284,14 @@ liegt_auf = "{wer} lies on a scoop. Move the element or turn the scoop off."
 fach_fehlt = "Compartment {feld_id} does not exist in the plan."
 weg_neu_geteilt = { one = "{n} scoop is removed, its compartment no longer exists.", other = "{n} scoops are removed, their compartments no longer exist." }
 wand_unbekannt = "Unknown wall for the scoop: {wand}"
+grund_form_tiefe = "deeper than the shape"
+grund_form_weite = "more than half the width of the shape"
+grund_form_stufe = "higher than the step below the pocket floor"
+grund_form_fase = "too little height remains below the chamfer"
+form_fase = "Scoop {wand} on {wer}: because of the chamfer, the ramp ends {hoehe} mm above the floor of the shape."
+form_begrenzt = "Scoop {wand} on {wer}: radius limited from {gewuenscht} mm to {radius} mm, {grund}."
+form_entfaellt = "Scoop {wand} on {wer} is left out: below {minimum} mm radius nothing remains, {grund}."
+form_erhoehend = "Scoop on {wer} is not built: the shape is raised. It stays saved."
 
 [einlage]
 # Namen der Teile auf dem zweiten Bett (Block 131, S102), wie sie im Slicer stehen; {nummer} ab 1

@@ -101,9 +101,19 @@ titel = "均分分格"
 satz = "将内部空间重新等分为若干分格，例如 3 × 2。这会替换所有隔板。"
 bild = "3 × 2 均分分格，替换所有隔板"
 
+[trennwand]
+titel = "隔板厚度"
+satz = "适用于收纳盒的所有隔板，0.8 到 3.0 mm。隔板保持在中心线上，分格会稍微变窄。"
+bild = "隔板变厚，中心不变"
+
+[wandradius]
+titel = "隔板半径"
+satz = "将隔板相交处或隔板与外壁相接处的竖直棱边倒圆。小零件不会卡在角落里。"
+bild = "分格角变圆"
+
 [scoop]   # Seite „Fach“ im Reiter Auswahl und Rechtsklick ins Fach (Block 136)
 titel = "Scoop"
-satz = "分格侧壁处的圆弧坡道：抓取小零件时，它们沿坡道滑出。半径最大为分格高度和分格宽度的一半。"
+satz = "分格侧壁或矩形一侧的圆弧坡道：抓取小零件时，它们沿坡道滑出。半径最大为高度和宽度的一半。"
 bild = "侧壁处的坡道，零件滑出"
 
 [lage]
@@ -169,6 +179,12 @@ satz = "负值使形状下凹，正值使其凸起成底台，例如挂开口扳
 bild = "分格剖面"
 bild_sockel = "底台"
 bild_tiefe = "下凹"
+
+[farben]
+titel = "颜色"
+satz = "打印使用两种耗材：1 是主体，2 用于此处设置的内容。彩色底面、文本和形状集中在这里，设置与“凹槽”和“文本”中相同。"
+bild_1 = "1 主体"
+bild_2 = "2 第二种颜色"
 
 [eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
 titel = "自定义比例"

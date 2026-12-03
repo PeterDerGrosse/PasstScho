@@ -34,9 +34,10 @@ ZEIT_S = 150                       # je Prozess gemessen 2–4 s; großzügig, w
 BEKANNT = {
     # Reiter „Einsatz“, Überstand links und rechts: „izquierda 0,0 mm“ 164 statt 173 px, „derecha 0,0 mm“ 164 statt
     # 166 px. Präfix aus einsatz.eigenschaften.ueberstand_praefix mit befunde.seite.links/rechts; kürzere Wörter
-    # (oder ein Präfix ohne Seitenname) im nächsten Übersetzungslauf
-    "es": {"Einsatz › Einsatz: inspektorinhalt/QWidget0/QWidget0/gruppe3/QWidget0/QDoubleSpinBox2 zu schmal",
-           "Einsatz › Einsatz: inspektorinhalt/QWidget0/QWidget0/gruppe3/QWidget0/QDoubleSpinBox3 zu schmal"},
+    # (oder ein Präfix ohne Seitenname) im nächsten Übersetzungslauf. Seit Block 140 (Gruppe „Farben“ an Platz 2)
+    # ist die Gruppe Überstand gruppe4
+    "es": {"Einsatz › Einsatz: inspektorinhalt/QWidget0/QWidget0/gruppe4/QWidget0/QDoubleSpinBox2 zu schmal",
+           "Einsatz › Einsatz: inspektorinhalt/QWidget0/QWidget0/gruppe4/QWidget0/QDoubleSpinBox3 zu schmal"},
 }
 
 

@@ -20,6 +20,7 @@ prüfen.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -41,10 +42,12 @@ SCOOP_FLAECHE_MIN_MM2 = 1e-6     # gemeinsame Fläche mit der Rampe, ab der ein 
 @dataclass(frozen=True)
 class FachFlaeche:
     """Ein Fach im Koordinatensystem des Bins: `lichte` Fläche bis zu den Wandflächen, `bis_mitte` bis zu den
-    Mittellinien der Wände bzw. eine halbe Wand in die Außenwand (Grenze für erhöhende Formen)."""
+    Mittellinien der Wände bzw. eine halbe Außenwand in die Außenwand (Grenze für erhöhende Formen). `zwickel`: die
+    gerundeten Ecken des Fachs (Radius der Trennwände, Block 140); die lichte Fläche bleibt mit ihnen konvex."""
     id: str
     lichte: sp.Rechteck
     bis_mitte: sp.Rechteck
+    zwickel: tuple = ()
 
 
 def flaechen(einsatz) -> list[FachFlaeche]:
@@ -58,7 +61,11 @@ def flaechen(einsatz) -> list[FachFlaeche]:
 
 def plan_flaechen(plan: fc.Faecherplan, ursprung: tuple[float, float]) -> list[FachFlaeche]:
     """Fächer eines Plans als Flächen im Bin; `ursprung`: Innenecke vorne links (`faecher.innenraum`)."""
-    h = gm.TRENNWAND_MM / 2
+    h, a = fc.wanddicke(plan) / 2, gm.BIN_WAND_MM / 2
+    je_fach: dict[str, list[fc.Zwickel]] = {}
+    for z in fc.zwickel_im_plan(plan):
+        je_fach.setdefault(z.feld_id, []).append(fc.Zwickel(z.feld_id, z.x + ursprung[0], z.y + ursprung[1], z.sx,
+                                                            z.sy, z.radius_mm))
     ergebnis = []
     for lage in plan.felder():
         r = lage.rechteck
@@ -67,9 +74,9 @@ def plan_flaechen(plan: fc.Faecherplan, ursprung: tuple[float, float]) -> list[F
         x0, y0, x1, y1 = ursprung[0] + r.x0, ursprung[1] + r.y0, ursprung[0] + r.x1, ursprung[1] + r.y1
         lichte = sp.Rechteck(x0 + (0 if rand[0] else h), y0 + (0 if rand[1] else h), x1 - (0 if rand[2] else h),
                              y1 - (0 if rand[3] else h))
-        mitte = sp.Rechteck(x0 - (h if rand[0] else 0), y0 - (h if rand[1] else 0), x1 + (h if rand[2] else 0),
-                            y1 + (h if rand[3] else 0))
-        ergebnis.append(FachFlaeche(lage.id, lichte, mitte))
+        mitte = sp.Rechteck(x0 - (a if rand[0] else 0), y0 - (a if rand[1] else 0), x1 + (a if rand[2] else 0),
+                            y1 + (a if rand[3] else 0))
+        ergebnis.append(FachFlaeche(lage.id, lichte, mitte, tuple(je_fach.get(lage.id, ()))))
     return ergebnis
 
 
@@ -123,10 +130,20 @@ def scoop_rampen(einsatz) -> list[sp.Rechteck]:
 def flaeche_im_rechteck(umriss, x0: float, y0: float, x1: float, y1: float) -> float:
     """Fläche des Polygons `umriss` innerhalb des achsparallelen Rechtecks (Sutherland-Hodgman an den vier Kanten,
     dann Gaußsche Fläche). Bündige und deckungsgleiche Kanten zählen richtig; nur Berühren ergibt 0."""
+    punkte = _im_rechteck_geschnitten(umriss, x0, y0, x1, y1)
+    if len(punkte) < 3:
+        return 0.0
+    q = np.asarray(punkte)
+    return float(abs(np.dot(q[:, 0], np.roll(q[:, 1], -1)) - np.dot(q[:, 1], np.roll(q[:, 0], -1))) / 2)
+
+
+def _im_rechteck_geschnitten(umriss, x0: float, y0: float, x1: float, y1: float) -> list[tuple[float, float]]:
+    """Polygon `umriss` am geschlossenen achsparallelen Rechteck geschnitten (Sutherland-Hodgman an den vier Kanten);
+    Punkte auf dem Rand bleiben."""
     punkte = [tuple(map(float, q)) for q in np.asarray(umriss, dtype=float).reshape(-1, 2)]
     for achse, grenze, innen_groesser in ((0, x0, True), (0, x1, False), (1, y0, True), (1, y1, False)):
         if not punkte:
-            return 0.0
+            return []
 
         def drin(q):
             return q[achse] >= grenze if innen_groesser else q[achse] <= grenze
@@ -144,15 +161,29 @@ def flaeche_im_rechteck(umriss, x0: float, y0: float, x1: float, y1: float) -> f
             elif drin(a):
                 neu.append(schnitt(a, b))
         punkte = neu
-    if len(punkte) < 3:
-        return 0.0
-    q = np.asarray(punkte)
-    return float(abs(np.dot(q[:, 0], np.roll(q[:, 1], -1)) - np.dot(q[:, 1], np.roll(q[:, 0], -1))) / 2)
+    return punkte
+
+
+def im_zwickel(umriss, zwickel) -> bool:
+    """Reicht der Umriss in das Material eines der Zwickel (gerundete Fachecken, Block 140)? Der Umriss wird am
+    geschlossenen Quadrat des Zwickels geschnitten; der Abstand zur Kreismitte ist konvex, also liegt der fernste Punkt
+    des Schnitts auf einer seiner Ecken. Liegt eine davon mehr als `TOLERANZ_MM` hinter dem Bogen, reicht der Umriss
+    hinein, auch bündig an den Wandflächen und mit einer Kante quer durch den Zwickel ohne Ecke darin."""
+    for z in zwickel:
+        q = z.rechteck()
+        cx, cy = z.mitte
+        punkte = _im_rechteck_geschnitten(umriss, q.x0 - TOLERANZ_MM, q.y0 - TOLERANZ_MM, q.x1 + TOLERANZ_MM,
+                                          q.y1 + TOLERANZ_MM)
+        if punkte and max(math.hypot(x - cx, y - cy) for x, y in punkte) > z.radius_mm + TOLERANZ_MM:
+            return True
+    return False
 
 
 def auf_rampe(umriss, rampen) -> bool:
-    """Teilt der Umriss Fläche mit einer der Rampen (Rechtecke)? Nur Berühren zählt nicht."""
-    return any(flaeche_im_rechteck(umriss, r.x0, r.y0, r.x1, r.y1) > SCOOP_FLAECHE_MIN_MM2 for r in rampen)
+    """Teilt der Umriss Fläche mit einer der Rampen? Nur Berühren zählt nicht. Rampen sind achsparallele Rechtecke
+    (Scoops der Fächer) oder Scoops an Rechteck-Formen (`form_scoop.FormScoopLage`, Block 140, auch gedreht)."""
+    return any((r.anteil(umriss) if hasattr(r, "anteil") else flaeche_im_rechteck(umriss, r.x0, r.y0, r.x1, r.y1))
+               > SCOOP_FLAECHE_MIN_MM2 for r in rampen)
 
 
 def _lage_im_fach(einsatz, mitte, umriss, erhoehend: bool,
@@ -163,15 +194,17 @@ def _lage_im_fach(einsatz, mitte, umriss, erhoehend: bool,
     if fach is None and erhoehend:
         # die Mitte einer erhöhenden Form darf auf der Wand liegen, solange die Form nicht übers Fach hinausreicht
         for f in faecher:
-            if _im_rechteck(p, f.bis_mitte).all() and _im_innenraum(einsatz, p, gm.TRENNWAND_MM / 2).all():
+            if _im_rechteck(p, f.bis_mitte).all() and _im_innenraum(einsatz, p, gm.BIN_WAND_MM / 2).all():
                 return f.id, None
         return None, AUSSERHALB
     if fach is None:
         return None, AUSSERHALB
     if erhoehend:
-        ok = _im_rechteck(p, fach.bis_mitte).all() and _im_innenraum(einsatz, p, gm.TRENNWAND_MM / 2).all()
+        ok = _im_rechteck(p, fach.bis_mitte).all() and _im_innenraum(einsatz, p, gm.BIN_WAND_MM / 2).all()
     else:
-        ok = _im_rechteck(p, fach.lichte).all() and _im_innenraum(einsatz, p).all()
+        # gerundete Ecken (Block 140): Umriss gegen die Fläche der Zwickel, nicht nur seine Ecken
+        ok = (_im_rechteck(p, fach.lichte).all() and _im_innenraum(einsatz, p).all()
+              and not im_zwickel(p, fach.zwickel))
     return fach.id, None if ok else RAND
 
 

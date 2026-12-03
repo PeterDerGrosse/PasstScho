@@ -182,6 +182,11 @@ spende_aus_tipp = "Der Hinweis auf Ko-fi nach dem zehnten Export kommt dann nie 
 [unterstuetzen]
 titel = "PasstScho unterstützen"
 text = "PasstScho ist mit viel Hingabe und noch mehr Token entstanden. Wer möchte, kann diese Arbeit über Ko-fi unterstützen."
+# Zeile unter dem Ko-fi-Text in Optionen › Allgemein, gedämpft, ca. 380 px
+lizenz = "{name} {version} · GPL-3.0-or-later"
+# Knopf rechts neben der Lizenzzeile, öffnet den Dialog „Über PasstScho“
+ueber = "Über PasstScho und Lizenzen …"
+ueber_tipp = "Öffnet „Über PasstScho“ mit Lizenz, Versionssuche und Bibliotheken"
 
 [druckerdialog]
 titel = "Drucker"

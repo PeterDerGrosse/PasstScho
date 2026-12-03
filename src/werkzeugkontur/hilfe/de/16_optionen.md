@@ -18,7 +18,7 @@ PasstScho fragt beim Start höchstens einmal am Tag bei GitHub nach, ob es eine 
 
 „Einmal am Tag nach neuer Version suchen“ schaltet die Suche ab. Von Hand suchst du unter „Über PasstScho“ im Hilfefenster mit „Jetzt nach neuer Version suchen“; dort steht auch, wenn PasstScho aktuell oder GitHub nicht erreichbar ist.
 
-Nach dem zehnten Export erscheint einmal ein Hinweis auf Ko-fi, danach höchstens einmal je neuer Version. „Nicht mehr anzeigen“ im Hinweis oder „Spendenhinweis nicht mehr anzeigen“ hier schaltet ihn ab.
+Nach dem zehnten Export erscheint einmal ein Hinweis auf Ko-fi, danach höchstens einmal je neuer Version. „Nicht mehr anzeigen“ im Hinweis oder „Spendenhinweis nicht mehr anzeigen“ hier schaltet ihn ab. Unter „PasstScho unterstützen“ stehen Version, Lizenz (GPL-3.0-or-later) und Copyright; „Über PasstScho und Lizenzen …“ öffnet denselben Dialog wie im Hilfefenster.
 
 ## Ablage {#optionen_ablage}
 

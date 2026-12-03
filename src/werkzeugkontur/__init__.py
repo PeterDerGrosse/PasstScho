@@ -12,7 +12,7 @@ Module:
     gui         PySide6-Oberfläche
 """
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 # Feste Auflösung des entzerrten Blatts. 10 px/mm reicht für 0,2 mm Toleranz
 # und hält die Bilder klein (2100 x 2970 Pixel).

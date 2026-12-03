@@ -18,7 +18,7 @@ On startup, PasstScho checks GitHub at most once a day for a new version. This i
 
 Unchecking “Check for a new version once a day” turns the check off. To check by hand, use “Check for new version now” under “About PasstScho” in the help window; it also tells you if PasstScho is up to date or GitHub cannot be reached.
 
-After the tenth export, a Ko-fi notice appears once, after that at most once per new version. “Don't show again” in the notice or “Don't show the donation notice again” here turns it off.
+After the tenth export, a Ko-fi notice appears once, after that at most once per new version. “Don't show again” in the notice or “Don't show the donation notice again” here turns it off. Under “Support PasstScho” you will find the version, license (GPL-3.0-or-later) and copyright; “About PasstScho and licenses …” opens the same dialog as in the help window.
 
 ## Storage {#optionen_ablage}
 

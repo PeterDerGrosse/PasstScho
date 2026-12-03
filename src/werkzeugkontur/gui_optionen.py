@@ -253,6 +253,7 @@ class OptionenDialog(QDialog):
     # Bereiche der Navigation in dieser Reihenfolge; je Bereich baut `_seite_<bereich>` die Seite
     BEREICHE = ("allgemein", "ablage", "sicherung", "bibliotheken", "drucker", "einsatz")
     zuletzt = "allgemein"      # zuletzt gewählter Bereich, gilt für die Sitzung (Klassenattribut)
+    ueber_gewuenscht = Signal()             # Knopf „Über PasstScho und Lizenzen …“ (Karte Unterstützen)
     bibliothek_importiert = Signal(str)     # Bereich (`bibliothek_export.WERKZEUGE` usw.), wenn der Import etwas geändert hat
 
     def __init__(self, optionen: Optionen, parent: QWidget | None = None, bereich: str | None = None) -> None:
@@ -371,13 +372,13 @@ class OptionenDialog(QDialog):
         spalte.setSpacing(0)
         kopf = QLabel(titel)
         kopf.setObjectName("seitentitel")
-        kopf.setContentsMargins(RAND, 16, RAND, 10)
+        kopf.setContentsMargins(RAND, 12, RAND, 8)
         spalte.addWidget(kopf)
         inhalt = QWidget()
         inhalt.setObjectName("seiteninhalt")
         lay = QVBoxLayout(inhalt)
-        lay.setContentsMargins(RAND, 0, RAND, 16)
-        lay.setSpacing(12)
+        lay.setContentsMargins(RAND, 0, RAND, 12)
+        lay.setSpacing(10)
         for karte_ in karten:
             lay.addWidget(karte_)
         lay.addStretch(1)
@@ -553,7 +554,7 @@ class OptionenDialog(QDialog):
             lambda an: setattr(self, "optionen", replace(self.optionen, versionssuche=an)))
         spalte.addWidget(self.schalter_versionssuche)
         spalte.addWidget(_gedaempft(tx("optionen.internet.versionssuche_hinweis")))
-        spalte.addSpacing(4)
+        spalte.addSpacing(0)
         self.schalter_spende_aus = QCheckBox(tx("optionen.internet.spende_aus"))
         self.schalter_spende_aus.setToolTip(tx("optionen.internet.spende_aus_tipp"))
         self.schalter_spende_aus.setChecked(self.optionen.spendenhinweis_aus)
@@ -567,6 +568,8 @@ class OptionenDialog(QDialog):
         from .gui_ueber import kofi_knopf
         karte_, spalte = _karte()                      # ohne Titel, Text und Knopf in einer Zeile: Allgemein ohne Bildlauf
         karte_.setAccessibleName(tx("optionen.unterstuetzen.titel"))
+        spalte.setContentsMargins(16, 8, 16, 8)        # zwei Zeilen, deshalb enger als die anderen Karten
+        spalte.setSpacing(4)
         text = QLabel(tx("optionen.unterstuetzen.text"))
         text.setWordWrap(True)
         self.knopf_kofi = kofi_knopf()
@@ -575,6 +578,19 @@ class OptionenDialog(QDialog):
         zeile.addWidget(text, 1)
         zeile.addWidget(self.knopf_kofi, 0, Qt.AlignVCenter)
         spalte.addLayout(zeile)
+        # Lizenzhinweis und Weg zum Dialog „Über PasstScho“ (Peter, 03.12.2026): gedämpfte Zeile mit Knopf; dafür ist
+        # der Dialog 40 px höher (HOEHE) und die Karte enger, damit Allgemein weiter ohne Bildlauf auskommt
+        self.label_lizenz = _gedaempft(tx("optionen.unterstuetzen.lizenz", name=programm.NAME, version=__version__))
+        self.knopf_ueber = knopf(tx("optionen.unterstuetzen.ueber"))
+        self.knopf_ueber.setToolTip(tx("optionen.unterstuetzen.ueber_tipp"))
+        self.knopf_ueber.setMinimumHeight(0)
+        self.knopf_ueber.setStyleSheet("QPushButton { min-height: 0; padding: 3px 12px; }")   # flach wie eine Textzeile
+        self.knopf_ueber.clicked.connect(lambda _c=False: self.ueber_gewuenscht.emit())
+        zeile2 = QHBoxLayout()
+        zeile2.setContentsMargins(0, 0, 0, 0)
+        zeile2.addWidget(self.label_lizenz, 1)
+        zeile2.addWidget(self.knopf_ueber, 0, Qt.AlignVCenter)
+        spalte.addLayout(zeile2)
         return karte_
 
     # Ablage (S66)

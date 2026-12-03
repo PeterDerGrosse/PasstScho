@@ -169,6 +169,9 @@ spende_aus_tipp = "第十次导出后的 Ko-fi 提示将不再出现"
 [unterstuetzen]
 titel = "支持 PasstScho"
 text = "PasstScho 倾注了大量心血，也消耗了更多 token。如果愿意，可以通过 Ko-fi 支持这项工作。"
+lizenz = "{name} {version} · GPL-3.0-or-later"
+ueber = "关于 PasstScho 与许可证 …"
+ueber_tipp = "打开“关于 PasstScho”：许可证、版本检查和第三方库"
 
 [druckerdialog]
 titel = "打印机"

@@ -21,7 +21,9 @@ PFLICHT = ["magnete", "schrauben", "lochmuster", "ueberstand", "zweifarbig", "li
            "steg", "griffmulde", "schnitt", "kreis", "rechteck", "langloch", "sechskant"]
 DANACH = ["anordnen", "text", "code", "faecher", "lage", "drehung", "spiegeln", "einsatz_standard",
           "rast_raster", "rast_fluchten", "rast_mitte", "rast_abstaende", "spiel", "zapfen", "label_separat",
-          "form_hoehe", "scoop"]   # Block 136
+          "form_hoehe", "scoop",   # Block 136
+          "trennwand", "wandradius",   # Block 140
+          "farben"]   # Block 140
 # Block 134 und 135: Karten in der Erfassung, nicht im Einsatz
 ERFASSUNG = ["eigener_massstab", "erfassung_zeiger", "erfassung_pinsel", "erfassung_messen", "erfassung_feinschliff",
              "erfassung_pinselgroesse", "erfassung_bezug", "erfassung_sollmass", "erfassung_kontrolle",
@@ -398,7 +400,8 @@ def test_standardbin_dialog_zeigt_die_karten_der_seitenleiste(fenster):
         d.show()
         QApplication.processEvents()
         h = d.hilfekarte
-        assert set(h.zeilen) == {"faecher", "lippe", "magnete", "schrauben", "lochmuster", "ueberstand", "zweifarbig"}
+        assert set(h.zeilen) == {"faecher", "lippe", "magnete", "schrauben", "lochmuster", "ueberstand", "zweifarbig",
+                                 "trennwand", "wandradius"}                     # Trennwände seit Block 140
         uhr, maus = _steuern(h, _mitte(d.felder_ueberstand["rechts"]))
         h.pruefen()
         uhr.t += 1.0
@@ -413,7 +416,7 @@ def test_standardbin_dialog_zeigt_die_karten_der_seitenleiste(fenster):
         d.close()
     n = StandardBinDialog(fenster, {}, nur_faecher=True)
     try:
-        assert set(n.hilfekarte.zeilen) == {"faecher"}
+        assert set(n.hilfekarte.zeilen) == {"faecher", "trennwand", "wandradius"}
     finally:
         n.close()
 
@@ -431,7 +434,7 @@ def test_vorgaben_dialog_zeigt_die_karten_der_seitenleiste(fenster):
         QApplication.processEvents()
         h = d.hilfekarte
         assert set(h.zeilen) == {"lippe", "magnete", "schrauben", "lochmuster", "boden", "offset", "fase", "steg",
-                                 "label_separat"}
+                                 "label_separat", "trennwand"}                  # Trennwände seit Block 140
         uhr, maus = _steuern(h, _mitte(d.kaestchen["offset"]))
         h.pruefen()
         uhr.t += 1.0

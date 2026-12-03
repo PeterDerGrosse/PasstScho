@@ -190,6 +190,8 @@ hoehe_mm = "{hoehe} mm"
 neu_gleich_geteilt = "Fächer neu gleich geteilt: {x} × {y} statt {x_alt} × {y_alt}, mehr passen nicht hinein."
 # Statuszeile, nachdem der Überstand eines Bins mit verschobenen Wänden kleiner wurde (Block 127)
 waende_fallen_weg = { one = "{n} Wand passt nicht mehr in den Innenraum und fällt weg.", other = "{n} Wände passen nicht mehr in den Innenraum und fallen weg." }
+# Radius der Trennwände (Block 140) passt nicht in alle Fächer (gelb); {gewuenscht}, {radius} in mm
+wandradius_begrenzt = { one = "Radius der Trennwände {gewuenscht} mm passt in {n} Fach nicht, dort auf {radius} mm begrenzt.", other = "Radius der Trennwände {gewuenscht} mm passt in {n} Fächer nicht, dort kleiner gebaut, der kleinste {radius} mm." }
 # Grund, warum eine gezogene Wand hier einrastet (Schild in der Draufsicht, neben „1/3“)
 flucht = "Flucht"
 # lichte Weiten beiderseits einer Wand: „links 38,8 mm | rechts 38,8 mm“
@@ -291,6 +293,16 @@ fach_fehlt = "Das Fach {feld_id} gibt es im Plan nicht."
 # Überstand geändert, weniger gleiche Fächer passen: Scoops von Fächern, die es nicht mehr gibt
 weg_neu_geteilt = { one = "{n} Scoop fällt weg, sein Fach gibt es nicht mehr.", other = "{n} Scoops fallen weg, ihre Fächer gibt es nicht mehr." }
 wand_unbekannt = "Unbekannte Wand für den Scoop: {wand}"
+# Scoop an einem Rechteck (Block 140): {wand}: Seite des Rechtecks aus [seite], {wer}: „Freies Rechteck“, „Rechteck an „Zange““
+grund_form_tiefe = "tiefer als die Form"
+grund_form_weite = "mehr als die halbe Weite der Form"
+grund_form_stufe = "höher als die Stufe unter dem Taschenboden"
+grund_form_fase = "unter der Fase bleibt zu wenig Höhe"
+# Die Fase der Öffnung kürzt die Rampe oben (Block 140); {hoehe}: Höhe der Rampe über dem Boden der Form
+form_fase = "Scoop {wand} an {wer}: Wegen der Fase endet die Rampe {hoehe} mm über dem Boden der Form."
+form_begrenzt = "Scoop {wand} an {wer}: Radius {gewuenscht} mm auf {radius} mm begrenzt, {grund}."
+form_entfaellt = "Scoop {wand} an {wer} entfällt: Unter {minimum} mm Radius bleibt nichts, {grund}."
+form_erhoehend = "Scoop an {wer} wird nicht gebaut: Die Form ist erhöhend. Er bleibt gespeichert."
 
 [einlage]
 # Namen der Teile auf dem zweiten Bett (Block 131, S102), wie sie im Slicer stehen; {nummer} ab 1

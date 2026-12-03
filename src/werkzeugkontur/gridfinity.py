@@ -218,12 +218,13 @@ def _bin_bauen(schale: Schale) -> bd.Shape:
 # Innenraum mit Fächern (Block 88)
 
 def innenraum_koerper(breite: float, tiefe: float, radius: float, boden: float, oben: float, offen: bool,
-                      waende=(), wand_oben: float | None = None, mitte: tuple[float, float] = (0.0, 0.0)
-                      ) -> bd.Shape:
+                      waende=(), wand_oben: float | None = None, mitte: tuple[float, float] = (0.0, 0.0),
+                      zwickel=()) -> bd.Shape:
     """Schneidender Körper des hohlen Innenraums eines Bins mit Fächern (`faecher`): abgerundetes Rechteck um `mitte`
     (mit Überstand nicht mehr der Ursprung, Block 127) von `boden` bis `oben` (mit `offen` etwas darüber, ohne
     Lippe), ohne die Trennwände `waende` (Rechtecke x0, y0, x1, y1 im Bin, schon über den Rand verlängert) bis
-    `wand_oben`."""
+    `wand_oben`. `zwickel` (Block 140): Rundungen an den Stößen der Wände als (Quadrat x0, y0, x1, y1, Kreismitte x,
+    y, Radius), Quadrat minus Kreis gehört wie die Wände zum Material."""
     flaeche = _abgerundet(breite, tiefe, radius, boden)
     if mitte != (0.0, 0.0):
         flaeche = flaeche.moved(bd.Location((*mitte, 0)))
@@ -233,6 +234,11 @@ def innenraum_koerper(breite: float, tiefe: float, radius: float, boden: float, 
         teile = [bd.Pos((w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2, boden - _UEBERSTAND)
                  * bd.Box(w.x1 - w.x0, w.y1 - w.y0, hoch, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
                  for w in waende]
+        for x0, y0, x1, y1, cx, cy, r in zwickel:
+            quadrat = bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, boden - _UEBERSTAND) * bd.Box(
+                x1 - x0, y1 - y0, hoch, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+            teile.append(quadrat - bd.Pos(cx, cy, boden - 2 * _UEBERSTAND) * bd.Cylinder(
+                r, hoch + 2 * _UEBERSTAND, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
         raum = raum - (teile[0].fuse(*teile[1:]) if len(teile) > 1 else teile[0])
     return raum
 

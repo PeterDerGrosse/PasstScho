@@ -189,6 +189,7 @@ hoehe_mm = "{hoehe} mm"
 [faecher]
 neu_gleich_geteilt = "分格已重新均分：{x} × {y}，原为 {x_alt} × {y_alt}，放不下更多。"
 waende_fallen_weg = { other = "{n} 个隔板已放不进内部空间，将被移除。" }
+wandradius_begrenzt = { other = "隔板半径 {gewuenscht} mm 在 {n} 个分格中放不下，那里已减小，最小为 {radius} mm。" }
 # Grund, warum eine gezogene Wand hier einrastet (Schild in der Draufsicht, neben „1/3“)
 flucht = "对齐"
 # lichte Weiten beiderseits einer Wand: „links 38,8 mm | rechts 38,8 mm“
@@ -285,6 +286,14 @@ liegt_auf = "{wer} 位于 Scoop 上。请移动该元素或关闭 Scoop。"
 fach_fehlt = "方案中没有分格 {feld_id}。"
 weg_neu_geteilt = { other = "{n} 个 Scoop 被移除，其分格已不存在。" }
 wand_unbekannt = "Scoop 的侧壁未知：{wand}"
+grund_form_tiefe = "深于形状"
+grund_form_weite = "超过形状宽度的一半"
+grund_form_stufe = "高于凹槽底面下方的台阶"
+grund_form_fase = "倒角下方剩余高度不足"
+form_fase = "{wer} 的{wand} Scoop：由于倒角，坡道止于形状底面上方 {hoehe} mm 处。"
+form_begrenzt = "{wer} 的{wand} Scoop：半径由 {gewuenscht} mm 限制为 {radius} mm，{grund}。"
+form_entfaellt = "{wer} 的{wand} Scoop 取消：半径小于 {minimum} mm 时什么也不剩，{grund}。"
+form_erhoehend = "{wer} 上的 Scoop 不会生成：该形状为凸起。Scoop 仍会保存。"
 
 [einlage]
 # Namen der Teile auf dem zweiten Bett (Block 131, S102), wie sie im Slicer stehen; {nummer} ab 1

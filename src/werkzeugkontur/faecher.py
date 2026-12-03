@@ -11,7 +11,9 @@ Farbschicht unter dem ganzen Fachboden (`farbschicht_bereich`).
 
 Die Wände stehen als Guillotine-Baum im `Faecherplan`, demselben Baum wie im Schubladenplaner (`schubladenplan.Plan`):
 Koordinaten in mm, Ursprung in der Innenecke vorne links, Größe gleich dem Innenmaß. Eine Wand liegt mit ihrer
-Mittellinie auf `pos` und ist `gridmass.TRENNWAND_MM` dick; ein Fach reicht also bis zur Mittellinie seiner Wände.
+Mittellinie auf `pos` und ist `wanddicke(plan)` dick (Standard `gridmass.TRENNWAND_MM`, Block 140 einstellbar); ein
+Fach reicht also bis zur Mittellinie seiner Wände. Ein Radius (`wandradius`, Block 140) rundet die senkrechten Kanten
+an jedem Stoß zweier Wände bzw. einer Wand mit der Außenwand (`zwickel`).
 Zwei Mittellinien bzw. Mittellinie und Innenrand liegen mindestens `gridmass.FACH_MIN_MM` auseinander. Mit Lippe
 enden die Trennwände `TRENNWAND_UNTER_LIPPE_MM` unter der Wandoberkante, damit ein gestapelter Bin aufsitzt.
 
@@ -21,6 +23,7 @@ nur der Planer braucht). Das Innenmaß wird beim Lesen aus Breite und Tiefe des 
 
 from __future__ import annotations
 
+import copy
 import math
 from dataclasses import dataclass
 
@@ -117,9 +120,11 @@ def plan_verschieben(plan: Faecherplan, alt: sp.Rechteck, neu: sp.Rechteck, glei
     gleich = gleich_geteilt(plan) if gleich_neu else None
     if gleich is not None:
         x, y = gleich
-        nx = next(n for n in range(x, 0, -1) if _passt(neu.breite, n))
-        ny = next(n for n in range(y, 0, -1) if _passt(neu.tiefe, n))
-        ergebnis = gleich_teilen(neu.breite, neu.tiefe, nx, ny)
+        w = wanddicke(plan)
+        nx = next(n for n in range(x, 0, -1) if _passt(neu.breite, n, w))
+        ny = next(n for n in range(y, 0, -1) if _passt(neu.tiefe, n, w))
+        ergebnis = gleich_teilen(neu.breite, neu.tiefe, nx, ny, w)
+        ergebnis.extra = copy.deepcopy(plan.extra)      # Stärke und Radius der Wände (Block 140) bleiben
         ergebnis.hinweise = list(plan.hinweise)
         # Scoops (Block 136) bleiben an den Fächern, deren Kennung es noch gibt; die übrigen nennt ein Hinweis
         weg = 0
@@ -152,10 +157,10 @@ def plan_verschieben(plan: Faecherplan, alt: sp.Rechteck, neu: sp.Rechteck, glei
     return kopie
 
 
-def _passt(laenge: float, n: int) -> bool:
+def _passt(laenge: float, n: int, wand_mm: float = gm.TRENNWAND_MM) -> bool:
     """Lassen sich `n` gleiche Fächer in die Länge teilen (wie `gleich_teilen`, quer ein Fach)?"""
     try:
-        gleich_teilen(laenge, laenge, n, 1)
+        gleich_teilen(laenge, laenge, n, 1, wand_mm)
     except ValueError:
         return False
     return True
@@ -178,14 +183,17 @@ def plan_fuer(einsatz) -> Faecherplan | None:
     return plan
 
 
-def gleich_teilen(breite: float, tiefe: float, x: int, y: int) -> Faecherplan:
+def gleich_teilen(breite: float, tiefe: float, x: int, y: int, wand_mm: float | None = None,
+                  radius_mm: float | None = None) -> Faecherplan:
     """Plan mit `x` × `y` gleichen Fächern: erst längs der Breite in Spalten, dann jede Spalte in der Tiefe. Die Fächer
-    sind gleich breit abzüglich der Trennwände (wie beim alten Standard-Bin), die Lagen auf 0,1 mm gerundet."""
+    sind gleich breit abzüglich der Trennwände (wie beim alten Standard-Bin), die Lagen auf 0,1 mm gerundet.
+    `wand_mm` und `radius_mm` (Block 140): Stärke und Radius der Trennwände, ohne Angabe der Standard."""
     for n in (x, y):
         if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= MAX_FAECHER:
             raise ValueError(tx("befunde.faecher.faecher_je_richtung_zwischen", max_faecher=MAX_FAECHER, wert=repr(n)))
     plan = Faecherplan.leer(breite, tiefe)
-    w = gm.TRENNWAND_MM
+    wandwerte_setzen(plan, wand_mm, radius_mm)
+    w = wanddicke(plan)
 
     def lagen(laenge: float, n: int) -> list[float]:
         fach = (laenge - (n - 1) * w) / n
@@ -207,15 +215,22 @@ def gleich_teilen(breite: float, tiefe: float, x: int, y: int) -> Faecherplan:
     return plan
 
 
-def faecher_gleich(einsatz, x: int, y: int) -> Faecherplan:
+def faecher_gleich(einsatz, x: int, y: int, wand_mm: float | None = None,
+                   radius_mm: float | None = None) -> Faecherplan:
     """Einsatz zum Bin mit `x` × `y` gleichen Fächern machen (Anlegen). Setzt die Regeln eines Einsatzes mit Fächern
     durch: Werkzeuge, Griffmulden und der sparende Boden fallen weg (`regelverstoesse`). Formen und Beschriftungen
     wären erlaubt (Block 136), der neue Bin beginnt aber leer, weil sie zur alten Aufteilung gehörten. Die Größe bleibt
     fest. Überstand, Unterseite und zweifarbiger Boden bleiben (Block 127), die Fächer teilen den Innenraum samt
     Überstand. Ohne eigene Höhe gilt `FAECHER_STANDARD_HOEHE`. Der Boden wird höchstens angehoben, bis über den
     Löchern `BODEN_UNTER_MAGNET_MM` bleiben (`boden_fuer_loecher`, Block 136: mit Schrauben 2,1 statt 2,0 mm); danach
-    bleibt er, wie er ist. Ändert den Einsatz."""
-    plan = gleich_teilen(*innenmass(einsatz), x, y)
+    bleibt er, wie er ist. Stärke und Radius der Trennwände (Block 140): ohne Angabe die des bisherigen Plans, sonst
+    der Standard. Ändert den Einsatz."""
+    alt = einsatz.faecher
+    if wand_mm is None and alt is not None:
+        wand_mm = wanddicke(alt)
+    if radius_mm is None and alt is not None:
+        radius_mm = wandradius(alt)
+    plan = gleich_teilen(*innenmass(einsatz), x, y, wand_mm, radius_mm)
     einsatz.faecher = plan
     einsatz.boden_mm = max(einsatz.boden_mm, boden_fuer_loecher(einsatz))
     einsatz.werkzeuge = []
@@ -244,7 +259,7 @@ def boden_fuer_loecher(einsatz) -> float:
 
 
 def fachwaende(einsatz, verlaengerung_mm: float = 0.0) -> list[sp.Rechteck]:
-    """Trennwände als Rechtecke im Koordinatensystem des Bins (Dicke `TRENNWAND_MM` um die Mittellinie, Länge über
+    """Trennwände als Rechtecke im Koordinatensystem des Bins (Dicke `wanddicke` um die Mittellinie, Länge über
     das geteilte Rechteck). `verlaengerung_mm`: beide Enden um so viel länger (schneidende Körper, die über den Rand
     des Innenraums bzw. in die quer laufende Wand reichen sollen). Ohne Fächer leer."""
     plan = plan_fuer(einsatz)
@@ -252,7 +267,7 @@ def fachwaende(einsatz, verlaengerung_mm: float = 0.0) -> list[sp.Rechteck]:
         return []
     raum = innenraum(einsatz)
     dx, dy = raum.x0, raum.y0
-    h, v = gm.TRENNWAND_MM / 2, verlaengerung_mm
+    h, v = wanddicke(plan) / 2, verlaengerung_mm
     waende = []
     for lage in plan.waende():
         r, p = lage.rechteck, lage.wand.pos
@@ -319,7 +334,7 @@ def _ist_rand(plan: Faecherplan, achse: str, wert: float) -> bool:
 def gleich_lagen(plan: Faecherplan, achse: str, lo: float, hi: float, n: int) -> list[float]:
     """Lagen von `n` − 1 Wänden, die den Bereich `lo` … `hi` (Mittellinien oder Innenrand) in `n` Fächer gleicher
     lichter Weite teilen, wie `gleich_teilen` (nicht gerundet)."""
-    w = gm.TRENNWAND_MM
+    w = wanddicke(plan)
     a = lo + (0.0 if _ist_rand(plan, achse, lo) else w / 2)
     b = hi - (0.0 if _ist_rand(plan, achse, hi) else w / 2)
     fach = (b - a - (n - 1) * w) / n
@@ -460,7 +475,7 @@ def lichte_weiten(plan: Faecherplan, wand_id: str) -> tuple[float, float]:
     """Lichte Weite der Fächer links und rechts (bzw. vorne und hinten) der Wand, gemessen an ihrer Mitte: vom
     Innenrand oder der Fläche der Nachbarwand bis zur Fläche dieser Wand."""
     lage = plan.wand(wand_id)
-    w, achse, pos = gm.TRENNWAND_MM, lage.wand.achse, lage.wand.pos
+    w, achse, pos = wanddicke(plan), lage.wand.achse, lage.wand.pos
     a, b = plan.nachbarn(wand_id)
     va, vb = sp._vertreter(a, lage), sp._vertreter(b, lage)
     lo = va.rechteck.spanne(achse)[0] if va is not None else lage.rechteck.spanne(achse)[0]
@@ -487,7 +502,7 @@ def etikett(plan: Faecherplan, wand_id: str) -> str:
 def fach_masse(plan: Faecherplan, feld_id: str) -> tuple[float, float]:
     """Lichtes Maß eines Fachs in x und y."""
     r = plan.feld(feld_id).rechteck
-    w = gm.TRENNWAND_MM
+    w = wanddicke(plan)
 
     def weite(achse: str) -> float:
         lo, hi = r.spanne(achse)
@@ -512,7 +527,7 @@ def gleich_geteilt(plan: Faecherplan) -> tuple[int, int] | None:
             if x * y != n:
                 continue
             try:
-                if gleich_teilen(plan.breite, plan.tiefe, x, y).wurzel.nach_json() == wurzel:
+                if gleich_teilen(plan.breite, plan.tiefe, x, y, wanddicke(plan)).wurzel.nach_json() == wurzel:
                     return x, y
             except ValueError:
                 continue
@@ -664,7 +679,7 @@ def fachhoehe_mm(einsatz) -> float:
 
 def _halbe_wand(plan: Faecherplan, achse: str, wert: float) -> float:
     """Halbe Wanddicke an einer Trennwand, 0 am Innenrand."""
-    return 0.0 if _ist_rand(plan, achse, wert) else gm.TRENNWAND_MM / 2
+    return 0.0 if _ist_rand(plan, achse, wert) else wanddicke(plan) / 2
 
 
 def scoop_lage(plan: Faecherplan, feld_id: str, s: Scoop, fachhoehe: float) -> ScoopLage:
@@ -763,3 +778,196 @@ def scoop_text(einsatz, s: ScoopLage) -> str | None:
         return tx("befunde.scoop.entfaellt", wand=wand, fach=fach, grund=grund, minimum=_zahl(SCOOP_MIN_MM))
     return tx("befunde.scoop.begrenzt", wand=wand, fach=fach, grund=grund, gewuenscht=_zahl(s.gewuenscht_mm),
               radius=_zahl(s.radius_mm))
+
+
+# Stärke und Radius der Trennwände (Block 140)
+#
+# Beide Werte gelten für alle Trennwände eines Bins und stehen im Plan (`Faecherplan.extra`), nur wenn sie vom Standard
+# abweichen: Eine ältere Datei liest sich als 1,2 mm ohne Radius, und ein Plan mit Standardwerten schreibt dieselbe
+# Datei wie vorher (der Stand-Schlüssel bleibt). Die Wände bleiben auf ihrer Mittellinie; der Mindestabstand der
+# Mittellinien bleibt `FACH_MIN_MM`, bei 3 mm Wand bleiben also mindestens 2 mm lichte Weite.
+#
+# Der Radius rundet die senkrechten Kanten an jedem Stoß Wand/Wand (T-Stoß, Kreuz) und Wand/Außenwand: In jede Ecke
+# eines Fachs, an der mindestens eine Trennwand liegt, kommt ein Zwickel (Quadrat Radius × Radius minus Viertelkreis),
+# der zur Wand gehört. Die Ecken des Innenraums behalten ihren Eckradius. Keine Kehle zum Boden. Passt der Radius nicht
+# ins Fach (mehr als die halbe lichte Weite), wird er dort begrenzt, mit gelbem Hinweis. Beide Kerne ziehen die Zwickel
+# wie die Wände vom Innenraum ab, die Farbschicht und die Prüfungen sehen sie als Wand.
+
+TRENNWAND_SCHLUESSEL = "trennwand_mm"
+WANDRADIUS_SCHLUESSEL = "trennwand_radius_mm"
+TRENNWAND_MIN_MM = 0.8
+TRENNWAND_MAX_MM = 3.0
+WANDRADIUS_MAX_MM = 10.0
+WANDRADIUS_MIN_MM = 0.05         # kleiner wirksam: kein Zwickel
+ZWICKEL_RAND_MM = 0.05           # zwei Zwickel an einer Fachseite berühren sich nie (sauberer Schnitt in beiden Kernen)
+ZWICKEL_UEBER_MM = 0.01          # der Zwickel reicht so weit in die Wand (keine deckungsgleichen Flächen)
+
+
+def _wert(roh, standard: float, lo: float, hi: float, stellen: int) -> float:
+    if isinstance(roh, bool) or not isinstance(roh, (int, float)) or not math.isfinite(roh):
+        return standard
+    return round(min(max(float(roh), lo), hi), stellen)
+
+
+def wanddicke(plan: Faecherplan | None) -> float:
+    """Stärke der Trennwände in mm (0,8 bis 3,0, auf 0,1 mm); ohne Angabe `gridmass.TRENNWAND_MM`."""
+    if plan is None:
+        return gm.TRENNWAND_MM
+    return _wert(plan.extra.get(TRENNWAND_SCHLUESSEL), gm.TRENNWAND_MM, TRENNWAND_MIN_MM, TRENNWAND_MAX_MM, 1)
+
+
+def wandradius(plan: Faecherplan | None) -> float:
+    """Eingestellter Radius an den Stößen der Trennwände in mm (0 bis 10); ohne Angabe 0. Wirksam je Fach höchstens
+    die halbe lichte Weite (`wandradien`)."""
+    if plan is None:
+        return 0.0
+    return _wert(plan.extra.get(WANDRADIUS_SCHLUESSEL), 0.0, 0.0, WANDRADIUS_MAX_MM, 2)
+
+
+def wandwerte_setzen(plan: Faecherplan, wand_mm: float | None = None, radius_mm: float | None = None) -> None:
+    """Stärke und/oder Radius im Plan setzen (None: bleibt), begrenzt und gerundet; der Standard steht nicht im Plan."""
+    for schluessel, wert, standard, lo, hi, stellen in (
+            (TRENNWAND_SCHLUESSEL, wand_mm, gm.TRENNWAND_MM, TRENNWAND_MIN_MM, TRENNWAND_MAX_MM, 1),
+            (WANDRADIUS_SCHLUESSEL, radius_mm, 0.0, 0.0, WANDRADIUS_MAX_MM, 2)):
+        if wert is None:
+            continue
+        w = _wert(wert, standard, lo, hi, stellen)
+        if abs(w - standard) < 1e-9:
+            plan.extra.pop(schluessel, None)
+        else:
+            plan.extra[schluessel] = w
+
+
+def wandwerte_aendern(plan: Faecherplan, wand_mm: float | None = None,
+                      radius_mm: float | None = None) -> Faecherplan:
+    """Kopie des Plans mit neuer Stärke und/oder neuem Radius. Die Wände bleiben auf ihrer Mittellinie; war der Plan
+    gleich geteilt, wird er mit der neuen Stärke wieder gleich geteilt (gleiche Fächer, gleiche Kennungen, die Scoops
+    bleiben). Passen die Fächer mit der neuen Stärke nicht mehr gleich hinein, bleiben die Mittellinien."""
+    neu = plan.kopie()
+    wandwerte_setzen(neu, wand_mm, radius_mm)
+    if abs(wanddicke(neu) - wanddicke(plan)) < 1e-9:
+        return neu
+    gleich = gleich_geteilt(plan)
+    if gleich is None:
+        return neu
+    try:
+        ergebnis = gleich_teilen(plan.breite, plan.tiefe, *gleich, wanddicke(neu))
+    except ValueError:
+        return neu
+    ergebnis.extra = copy.deepcopy(neu.extra)
+    ergebnis.hinweise = list(neu.hinweise)
+    for f in plan.felder():
+        s = scoop(plan, f.id)
+        if s is not None and ergebnis.feld(f.id) is not None:
+            _scoop_schreiben(ergebnis.feld(f.id).feld, s)
+    return ergebnis
+
+
+@dataclass(frozen=True)
+class Zwickel:
+    """Rundung in einer Ecke eines Fachs: `x`, `y` der Schnittpunkt der beiden Wandflächen, `sx`, `sy` (±1) die
+    Richtung ins Fach, `radius_mm` wirksam. Material ist das Quadrat von der Ecke bis Radius ins Fach minus dem Kreis
+    um `mitte`."""
+    feld_id: str
+    x: float
+    y: float
+    sx: int
+    sy: int
+    radius_mm: float
+
+    @property
+    def mitte(self) -> tuple[float, float]:
+        return self.x + self.sx * self.radius_mm, self.y + self.sy * self.radius_mm
+
+    def rechteck(self, ueber: float = 0.0) -> sp.Rechteck:
+        """Quadrat des Zwickels, um `ueber` in die Wände verlängert."""
+        xa, xb = self.x - self.sx * ueber, self.x + self.sx * self.radius_mm
+        ya, yb = self.y - self.sy * ueber, self.y + self.sy * self.radius_mm
+        return sp.Rechteck(min(xa, xb), min(ya, yb), max(xa, xb), max(ya, yb))
+
+
+def _lichte_flaeche(plan: Faecherplan, lage: sp.FeldLage) -> tuple[sp.Rechteck, tuple[bool, bool, bool, bool]]:
+    """Lichte Fläche eines Fachs im Plan und je Seite (links, vorne, rechts, hinten), ob sie am Innenrand liegt."""
+    r = lage.rechteck
+    rand = (_ist_rand(plan, sp.X, r.x0), _ist_rand(plan, sp.Y, r.y0), _ist_rand(plan, sp.X, r.x1),
+            _ist_rand(plan, sp.Y, r.y1))
+    h = wanddicke(plan) / 2
+    return sp.Rechteck(r.x0 + (0 if rand[0] else h), r.y0 + (0 if rand[1] else h), r.x1 - (0 if rand[2] else h),
+                       r.y1 - (0 if rand[3] else h)), rand
+
+
+def wandradien(plan: Faecherplan | None) -> dict[str, float]:
+    """Wirksamer Radius je Fach: der eingestellte, höchstens die halbe kleinere lichte Weite (abzüglich
+    `ZWICKEL_RAND_MM`); leer ohne Radius."""
+    r = wandradius(plan)
+    if plan is None or r < WANDRADIUS_MIN_MM:
+        return {}
+    ergebnis = {}
+    for lage in plan.felder():
+        licht, rand = _lichte_flaeche(plan, lage)
+        if all(rand):
+            continue                    # ein Fach über den ganzen Innenraum hat keinen Stoß
+        grenze = min(licht.breite, licht.tiefe) / 2
+        ergebnis[lage.id] = min(r, grenze - ZWICKEL_RAND_MM)
+    return ergebnis
+
+
+def wandradius_begrenzt(plan: Faecherplan | None) -> list[tuple[str, float]]:
+    """Fächer, in die der Radius nicht passt, mit dem wirksamen Radius (mehr als die halbe lichte Weite)."""
+    r = wandradius(plan)
+    radien = wandradien(plan)
+    ergebnis = []
+    for lage in plan.felder() if radien else []:
+        licht, rand = _lichte_flaeche(plan, lage)
+        if not all(rand) and r > min(licht.breite, licht.tiefe) / 2 + 1e-9:
+            ergebnis.append((lage.id, max(radien.get(lage.id, 0.0), 0.0)))
+    return ergebnis
+
+
+def zwickel_im_plan(plan: Faecherplan | None) -> list[Zwickel]:
+    """Zwickel aller Fächer in Koordinaten des Plans: in jeder Ecke, an der mindestens eine Trennwand liegt."""
+    ergebnis = []
+    radien = wandradien(plan)
+    for lage in plan.felder() if radien else []:
+        r = radien.get(lage.id, 0.0)
+        if r < WANDRADIUS_MIN_MM:
+            continue
+        licht, (links, vorne, rechts, hinten) = _lichte_flaeche(plan, lage)
+        for x, y, sx, sy, rand_x, rand_y in ((licht.x0, licht.y0, 1, 1, links, vorne),
+                                             (licht.x1, licht.y0, -1, 1, rechts, vorne),
+                                             (licht.x1, licht.y1, -1, -1, rechts, hinten),
+                                             (licht.x0, licht.y1, 1, -1, links, hinten)):
+            if not (rand_x and rand_y):     # Ecke des Innenraums: dort gilt der Eckradius
+                ergebnis.append(Zwickel(lage.id, x, y, sx, sy, r))
+    return ergebnis
+
+
+def zwickel(einsatz) -> list[Zwickel]:
+    """Zwickel des Einsatzes in Koordinaten des Bins (wie `fachwaende`); leer ohne Fächer oder ohne Radius."""
+    plan = plan_fuer(einsatz)
+    if plan is None:
+        return []
+    raum = innenraum(einsatz)
+    return [Zwickel(z.feld_id, z.x + raum.x0, z.y + raum.y0, z.sx, z.sy, z.radius_mm) for z in zwickel_im_plan(plan)]
+
+
+def in_zwickeln(liste: list[Zwickel], p: np.ndarray, rand: float = 0.0) -> np.ndarray:
+    """Liegen die Punkte (n × 2) im Material eines Zwickels? `rand` > 0 zählt Punkte bis so weit vor dem Bogen mit."""
+    p = np.asarray(p, dtype=float).reshape(-1, 2)
+    drin = np.zeros(len(p), dtype=bool)
+    for z in liste:
+        q = z.rechteck()
+        cx, cy = z.mitte
+        im_quadrat = (p[:, 0] > q.x0) & (p[:, 0] < q.x1) & (p[:, 1] > q.y0) & (p[:, 1] < q.y1)
+        drin |= im_quadrat & (np.hypot(p[:, 0] - cx, p[:, 1] - cy) > z.radius_mm - rand)
+    return drin
+
+
+def wandradius_text(plan: Faecherplan | None) -> str | None:
+    """Gelber Hinweis, wenn der Radius nicht in alle Fächer passt, sonst None."""
+    begrenzt = wandradius_begrenzt(plan)
+    if not begrenzt:
+        return None
+    kleinster = min(r for _id, r in begrenzt)
+    return tx("befunde.faecher.wandradius_begrenzt", n=len(begrenzt), gewuenscht=_zahl(wandradius(plan)),
+              radius=sprache.zahl(math.floor(max(kleinster, 0.0) * 100 + 1e-6) / 100, 2, kuerzen=True))

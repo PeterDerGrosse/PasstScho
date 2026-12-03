@@ -226,6 +226,7 @@ zapfen = "Zapfen: Klick in einen farbigen Bereich setzt einen Zapfen Ø 2 mm an 
 
 # Namen der Schritte im Verlauf (Rückgängig/Wiederholen)
 [schritt]
+trennwand = "Trennwände ändern"   # Schritt im Verlauf: Stärke oder Radius aller Trennwände (Block 140)
 scoop = "Scoop ändern"   # Schritt im Verlauf: Scoop eines Fachs an, ab, andere Wand oder Radius (Block 136)
 ausrichten = "Ausrichten"   # Schritt im Verlauf: mehrere Werkzeuge bündig ausgerichtet (Block 128)
 verteilen = "Verteilen"   # Schritt im Verlauf: mehrere Werkzeuge mit gleichen Abständen verteilt (Block 128)
@@ -562,6 +563,9 @@ schrift_hoch_farbig = "{art}, {hoehe} mm hoch, in zweiter Farbe"
 bisher = "bisher {wert}"
 # Tooltip gesperrter Zeilen bei einem Bin mit Fächern (höchstens 90 Zeichen, eine Zeile)
 gesperrt_faecher_tipp = "Ein Bin mit Fächern gibt das nicht weiter; der bisherige Standard bleibt"
+# Zeile Trennwände (Block 140): nur ein Bin mit Fächern gibt sie weiter
+gesperrt_ohne_faecher_tipp = "Nur ein Bin mit Fächern gibt die Trennwände weiter; der bisherige Standard bleibt"
+trennwand = "{staerke} mm, Radius {radius} mm"   # Wert der Zeile Trennwände
 # Tooltip der Zeile Schrift, wenn sie nur für einen einfarbigen Drucker angepasst ist und deshalb nicht angehakt
 # (höchstens 90 Zeichen, eine Zeile)
 schrift_einfarbig_tipp = "Nur an den einfarbigen Drucker angepasst; ohne Haken bleibt der Standard"
@@ -1245,6 +1249,44 @@ nur_einlage_tipp = "Nur bei Farbiger Boden „als Einlage“"
 # Grund der Sperre am Feld „Spiel“ (höchstens 90 Zeichen)
 spiel_sperre_tipp = "Nur bei „als Einlage“ oder „Label separat“"
 
+# Gruppe „Farben“ im Reiter „Einsatz“ (Block 140): Übersicht über alles, was in Filament 2 kommt
+[farben]
+titel = "Farben"
+filament = "Filament {nummer}"
+grundkoerper = "Grundkörper"
+zweite_farbe = "zweite Farbe"
+drucker = "Drucker"
+drucker_zweifarbig = "zweifarbig · {name}"
+drucker_einfarbig = "einfarbig · {name}"
+drucker_optionen = "Drucker in den Optionen …"
+drucker_optionen_tipp = "Standarddrucker in den Optionen wählen"
+schrift = "Schrift"
+formen = "Formen"
+formen_anzahl = "{x} von {y} mit farbigem Boden"
+formen_keine = "keine vertiefte Form"
+alle_an = "alle an"
+alle_aus = "alle aus"
+# Tooltips der Knöpfe „alle an“ und „alle aus“, auch als Grund der Sperre (höchstens 90 Zeichen)
+alle_an_tipp = "Farbigen Boden für alle vertieften Formen einschalten, Sockel bleiben"
+alle_aus_tipp = "Farbigen Boden für alle Formen ausschalten"
+schon_alle_an_tipp = "Alle vertieften Formen haben schon einen farbigen Boden"
+keine_an_tipp = "Keine Form hat einen farbigen Boden"
+keine_formen_tipp = "Keine vertiefte Form im Einsatz"
+boden_aus_tipp = "Farbiger Boden ist aus; oben einschalten"
+kurz_formen = { one = "{n} Form farbig", other = "{n} Formen farbig" }
+# Schritte im Verlauf
+schritt_alle_an = "Farbiger Boden aller Formen an"
+schritt_alle_aus = "Farbiger Boden aller Formen aus"
+# Kurzfassung im Kopf der Gruppe, etwa „Boden: als Einlage · Schrift: erhaben, Farbe 2 · 3 Formen farbig“
+kurz_einfarbig = "einfarbig"
+kurz_boden = "Boden: {art}"
+kurz_schrift = "Schrift: {art}"
+kurz_vertieft = "vertieft"
+kurz_gefuellt = "gefüllt"
+kurz_erhaben = "erhaben"
+kurz_farbe_2 = "Farbe 2"
+kurz_label = "Label"
+
 # Zapfen (Block 131, S100): Seite „Auswahl · Zapfen“ und Meldungen in der Statuszeile
 [zapfen]
 titel = "Zapfen {nummer}"
@@ -1288,7 +1330,29 @@ radius_titel = "Radius des Scoops"
 radius_frage = "Radius in mm ({von} bis {bis}; das Fach kann ihn weiter begrenzen):"
 erst_fach = "Erst ein Fach anklicken."
 erst_scoop = "Das Fach hat keinen Scoop."
+# Scoop an einem Rechteck (Block 140): Zeile „Scoop“ auf der Seite „Auswahl · Form“ und Untermenü im Rechtsklick
+form_wand_tipp = "Rampe an dieser Seite des Rechtecks; sie dreht mit dem Rechteck"
+form_radius_tipp = "Radius der Rampe, Standard 10 mm; höchstens Tiefe und halbe Weite der Form"
+form_nur_rechteck = "Scoop gibt es nur an Rechtecken."
+form_nicht_erhoehend = "Kein Scoop an erhöhenden Formen; vertieft wird er gebaut."
+form_aus_tipp = "Scoop an diesem Rechteck abschalten"
+erst_form = "Erst ein Rechteck anklicken."
+form_erst_scoop = "Das Rechteck hat keinen Scoop."
+form_radius_frage = "Radius in mm ({von} bis {bis}; Tiefe und Weite der Form können ihn begrenzen):"
 gesetzt = "Scoop {wand}, Radius {radius} mm."
 entfernt = "Scoop entfernt. Rückgängig mit Strg+Z."
 # hängt an die Meldung „Wand entfernt …“, wenn dabei Scoops wegfallen
 weg_mit_wand = { one = " {n} Scoop fällt dabei weg.", other = " {n} Scoops fallen dabei weg." }
+
+[trennwand]
+# Stärke und Radius aller Trennwände eines Bins mit Fächern (Block 140): Dialog „Standard-Bin …“ und Gruppe „Fächer“
+waende = "Trennwände"
+staerke = "Wandstärke"   # Zeile in der Gruppe „Fächer“
+radius = "Radius"   # Zeile in der Gruppe „Fächer“: Radius an den Stößen der Trennwände
+staerke_name = "Stärke der Trennwände"
+staerke_praefix = "Stärke "
+staerke_tipp = "Stärke aller Trennwände, 0,8 bis 3,0 mm. Die Wände bleiben auf ihrer Mittellinie"
+radius_name = "Radius an den Stößen der Trennwände"
+radius_praefix = "Radius "
+radius_tipp = "Rundet die senkrechten Kanten, wo Wände aufeinanderstoßen; 0 ohne Rundung"
+gesetzt = "Trennwände {staerke} mm, Radius {radius} mm."

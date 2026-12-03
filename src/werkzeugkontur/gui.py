@@ -1835,6 +1835,7 @@ class Hauptfenster(QMainWindow):
         self.einsatz_ansicht.slicer_oeffnen_geaendert.connect(self.slicer_oeffnen_setzen)
         self.einsatz_ansicht.farbboden_geaendert.connect(self.farbboden_setzen)     # Block 93a
         self.einsatz_ansicht.vorgaben_gesetzt.connect(self.einsatz_vorgaben_setzen)  # Block 127 (S93)
+        self.einsatz_ansicht.optionen_gewuenscht.connect(self.optionen_bereich_oeffnen)   # Block 140
         self.einsatz_ansicht.rastung_setzen(self.optionen.rastung)                # Block 128 (S96), je Rechner
         self.einsatz_ansicht.rastung_geaendert.connect(self.rastung_speichern)
         self.einsatz_ansicht.vorschau_3d_setzen(self.optionen.vorschau_3d)          # Block 130, je Rechner
@@ -3604,6 +3605,7 @@ class Hauptfenster(QMainWindow):
     def _optionen_dialog(self, optionen: Optionen) -> Optionen | None:
         dialog = OptionenDialog(optionen, self)
         dialog.bibliothek_importiert.connect(lambda bereich: self._bibliothek_importiert(dialog, bereich))
+        dialog.ueber_gewuenscht.connect(self.ueber_oeffnen)
         dialog.foto_verweise = self._foto_verweise                  # Fotos aufräumen (Block 122)
         return dialog.ergebnis() if dialog.exec() == QDialog.Accepted else None
 
@@ -4044,6 +4046,12 @@ class Hauptfenster(QMainWindow):
     def _optionen_allgemein(self) -> None:
         OptionenDialog.zuletzt = "allgemein"
         self.optionen_oeffnen()
+
+    def optionen_bereich_oeffnen(self, bereich: str) -> bool:
+        """Optionen mit dem Bereich `bereich` öffnen (z. B. "drucker" aus der Gruppe „Farben“ im Einsatz, Block 140)."""
+        if bereich in OptionenDialog.BEREICHE:
+            OptionenDialog.zuletzt = bereich
+        return self.optionen_oeffnen()
 
     def _version_gefunden(self, ergebnis: vs.Ergebnis) -> None:
         """Ergebnis der Suche (GUI-Thread). Hinweis nur bei neuer Version, nur für die Suche beim Start (das Ergebnis

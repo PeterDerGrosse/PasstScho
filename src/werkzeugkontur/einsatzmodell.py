@@ -240,21 +240,29 @@ def farbvorgaben_anwenden(einsatz: Einsatz) -> None:
 # zweifarbig und Farbschicht sind keine Vorgabe, sie gelten global für alle Einsätze (`farbvorgaben_setzen`).
 # Größe, Höhe, Überstand samt Unterseite und Name gehören zum einzelnen Einsatz und sind keine Vorgabe.
 
+# Stärke und Radius der Trennwände (Block 140): nur ein Bin mit Fächern gibt sie weiter, sie gelten für neue
+# Standard-Bins (Startwerte des Dialogs „Standard-Bin …“)
+EINSATZ_VORGABE_FELDER_WAENDE = ("trennwand_mm", "trennwand_radius_mm")
 # ein Bin mit Fächern gibt nur diese weiter, seine übrigen Werte setzt `faecher_gleich` zurück (Block 127)
-EINSATZ_VORGABE_FELDER_FAECHER = ("lippe", "loecher", "boden_mm")
+EINSATZ_VORGABE_FELDER_FAECHER = ("lippe", "loecher", "boden_mm", *EINSATZ_VORGABE_FELDER_WAENDE)
+# ein Einsatz ohne Fächer gibt diese weiter
 EINSATZ_VORGABE_FELDER = ("lippe", "loecher", "boden_mm", "boden_sparen", "tiefe_mm", "offset_mm", "fase_mm",
                           "steg_mm", "schrift", "schrift_tiefe_mm", "schrift_hoehe_mm", "schrift_farbig",
                           "label_separat")
+EINSATZ_VORGABE_ALLE = EINSATZ_VORGABE_FELDER + EINSATZ_VORGABE_FELDER_WAENDE
 # Zeilen des Dialogs „Als Standard setzen“ (Block 129): je Zeile ein Kästchen und die Felder, die es übernimmt. Die
 # Schrift ist eine Zeile, denn Ausführung, Tiefe, Höhe und Farbe hängen voneinander ab
 EINSATZ_VORGABE_ZEILEN = (("lippe", ("lippe",)), ("loecher", ("loecher",)), ("boden", ("boden_mm",)),
                           ("boden_sparen", ("boden_sparen",)), ("tiefe", ("tiefe_mm",)), ("offset", ("offset_mm",)),
                           ("fase", ("fase_mm",)), ("steg", ("steg_mm",)),
                           ("schrift", ("schrift", "schrift_tiefe_mm", "schrift_hoehe_mm", "schrift_farbig")),
-                          ("label_separat", ("label_separat",)))      # eigene Zeile (Block 131, S101)
+                          ("label_separat", ("label_separat",)),      # eigene Zeile (Block 131, S101)
+                          ("trennwand", EINSATZ_VORGABE_FELDER_WAENDE))   # nur Bin mit Fächern (Block 140)
 _ZAHL_GRENZEN = {"boden_mm": (0.4, 20.0), "offset_mm": (0.0, OFFSET_MAX_MM), "fase_mm": (0.0, 3.0),
                  "steg_mm": (0.0, 10.0), "schrift_tiefe_mm": (SCHRIFT_TIEFE_MIN_MM, SCHRIFT_TIEFE_MAX_MM),
-                 "schrift_hoehe_mm": (SCHRIFT_HOEHE_MIN_MM, SCHRIFT_HOEHE_MAX_MM)}
+                 "schrift_hoehe_mm": (SCHRIFT_HOEHE_MIN_MM, SCHRIFT_HOEHE_MAX_MM),
+                 "trennwand_mm": (fc.TRENNWAND_MIN_MM, fc.TRENNWAND_MAX_MM),
+                 "trennwand_radius_mm": (0.0, fc.WANDRADIUS_MAX_MM)}
 _TASCHENTIEFE_MAX_MM = 200.0
 _LOCH_GRENZEN = {"magnet_durchmesser_mm": (1.0, 20.0), "magnet_tiefe_mm": (0.2, 10.0),
                  "schraube_durchmesser_mm": (1.0, 10.0), "schraube_tiefe_mm": (0.5, 20.0)}
@@ -326,14 +334,15 @@ def einsatz_vorgaben_pruefen(roh) -> dict:
 
 
 def einsatz_vorgaben_werte(einsatz: Einsatz) -> dict:
-    """Alle Felder aus EINSATZ_VORGABE_FELDER mit den Werten dieses Einsatzes (bereinigt), auch bei einem Bin mit
-    Fächern."""
+    """Alle Felder aus EINSATZ_VORGABE_ALLE mit den Werten dieses Einsatzes (bereinigt), auch bei einem Bin mit
+    Fächern; ohne Fächer Stärke und Radius der Trennwände mit dem Standard."""
     return einsatz_vorgaben_pruefen({
         "lippe": einsatz.lippe, "loecher": _loecher_nach_json(einsatz.loecher), "boden_mm": einsatz.boden_mm,
         "boden_sparen": einsatz.boden_sparen, "tiefe_mm": einsatz.tiefe_mm, "offset_mm": einsatz.offset_mm,
         "fase_mm": einsatz.fase_mm, "steg_mm": einsatz.steg_mm, "schrift": einsatz.schrift,
         "schrift_tiefe_mm": einsatz.schrift_tiefe_mm, "schrift_hoehe_mm": einsatz.schrift_hoehe_mm,
-        "schrift_farbig": einsatz.schrift_farbig, "label_separat": einsatz.label_separat})
+        "schrift_farbig": einsatz.schrift_farbig, "label_separat": einsatz.label_separat,
+        "trennwand_mm": fc.wanddicke(einsatz.faecher), "trennwand_radius_mm": fc.wandradius(einsatz.faecher)})
 
 
 def einsatz_vorgaben_stand(vorgaben: dict | None = None) -> dict:
@@ -358,16 +367,16 @@ def einsatz_vorgaben_einfarbig(werte: dict) -> dict:
 
 
 def einsatz_vorgaben_felder(einsatz: Einsatz) -> tuple[str, ...]:
-    """Felder, die dieser Einsatz als Vorgabe weitergeben kann: alle, bei einem Bin mit Fächern nur Stapellippe, Löcher
-    und Boden (seine übrigen Werte setzt `faecher_gleich` zurück)."""
+    """Felder, die dieser Einsatz als Vorgabe weitergeben kann: alle außer den Trennwänden, bei einem Bin mit Fächern
+    nur Stapellippe, Löcher, Boden und die Trennwände (seine übrigen Werte setzt `faecher_gleich` zurück)."""
     return EINSATZ_VORGABE_FELDER if einsatz.faecher is None else EINSATZ_VORGABE_FELDER_FAECHER
 
 
 def einsatz_vorgaben_aus(einsatz: Einsatz, bisher: dict | None = None, felder=None) -> dict:
-    """Die Einstellungen eines Einsatzes, die Vorgabe werden können (EINSATZ_VORGABE_FELDER), als JSON-fähiges
+    """Die Einstellungen eines Einsatzes, die Vorgabe werden können (`einsatz_vorgaben_felder`), als JSON-fähiges
     Wörterbuch über den Vorgaben `bisher`. `felder` (Block 129): nur diese Felder übernehmen, die übrigen Vorgaben
-    bleiben aus `bisher`; None: alle. Ein Bin mit Fächern gibt nur Stapellippe, Löcher und Boden weiter
-    (EINSATZ_VORGABE_FELDER_FAECHER), auch wenn `felder` mehr nennt."""
+    bleiben aus `bisher`; None: alle. Ein Bin mit Fächern gibt nur Stapellippe, Löcher, Boden und die Trennwände
+    weiter (EINSATZ_VORGABE_FELDER_FAECHER), auch wenn `felder` mehr nennt."""
     werte = einsatz_vorgaben_werte(einsatz)
     erlaubt = einsatz_vorgaben_felder(einsatz)
     gewaehlt = erlaubt if felder is None else tuple(k for k in erlaubt if k in set(felder))
@@ -509,6 +518,13 @@ class Griffmulde:
         return replace(self, id=_neue_id())
 
 
+def _scoop_aus_json(roh) -> fc.Scoop | None:
+    """Scoop einer Form aus der Datei (Block 140): unlesbare Angaben gelten als kein Scoop bzw. Standardradius."""
+    if not isinstance(roh, dict) or roh.get("wand") not in fc.SCOOP_WAENDE:
+        return None
+    return fc.Scoop(roh["wand"], fc._radius_lesen(roh.get("radius_mm")))
+
+
 @dataclass
 class Form:
     """Kreis, Rechteck, Langloch oder Sechskant mit eigener Bodentiefe (S37, S26). Mitte und Drehung im Rahmen des
@@ -535,6 +551,8 @@ class Form:
     fase_mm: float | None = None         # Fase der Öffnung (S24); None: Standard des Einsatzes
     farbschicht: bool | None = None      # alter Wert aus Block 70, wird ignoriert (Block 93)
     farbiger_boden: bool = False         # Kästchen „Farbiger Boden“ (S27b, Block 129), nur bei Vertiefung wirksam
+    # Scoop an einem Rechteck (Block 140, `form_scoop`): Wand im Rahmen der Form und gewünschter Radius; None: keiner
+    scoop: fc.Scoop | None = None
 
     @property
     def relativ_mm(self) -> float:
@@ -546,7 +564,9 @@ class Form:
                 "laenge_mm": self.laenge_mm, "drehung_grad": self.drehung_grad,
                 "eckenradius_mm": self.eckenradius_mm, "seiten_gleich": self.seiten_gleich,
                 "wirkung": "erhoehend" if self.erhoehend else "abziehend", "tiefe_mm": self.tiefe_mm} \
-            | _fase_json(self) | _farbschicht_json(self) | ({"farbiger_boden": True} if self.farbiger_boden else {})
+            | _fase_json(self) | _farbschicht_json(self) | ({"farbiger_boden": True} if self.farbiger_boden else {}) \
+            | ({"scoop": {"wand": self.scoop.wand, "radius_mm": round(float(self.scoop.radius_mm), 3)}}
+               if self.scoop is not None else {})
 
     @classmethod
     def aus_json(cls, d: dict) -> "Form":
@@ -562,7 +582,7 @@ class Form:
                    float(d.get("eckenradius_mm", 0.0)), bool(d.get("seiten_gleich", False)),
                    d.get("wirkung") == "erhoehend", abs(float(d.get("tiefe_mm", FORM_STUFE_MM))),
                    str(d.get("id") or _neue_id()), _fase_aus_json(d), _farbschicht_aus_json(d),
-                   d.get("farbiger_boden") is True)
+                   d.get("farbiger_boden") is True, _scoop_aus_json(d.get("scoop")))
 
     def kopie(self) -> "Form":
         return replace(self, id=_neue_id())
@@ -1705,7 +1725,8 @@ class Befund:
     Einsatz rechnet mit seiner Kopie; zapfen (Block 131): Zapfen außerhalb der Farbbereiche oder seine Bohrung trifft
     ein Loch, den sparenden Boden oder hat zu wenig Boden darunter, er entfällt; scoop (Block 136, rot): Form, Text
     oder Code liegt auf der Rampe eines Scoops; scoop_begrenzt (gelb): Radius eines Scoops begrenzt oder Scoop
-    entfällt; loch_rest (gelb, Block 136): über Magnet- oder Schraublöchern bleiben weniger als 0,8 mm Material oder
+    entfällt; wandradius_begrenzt (gelb, Block 140): Radius der Trennwände in schmalen Fächern begrenzt;
+    loch_rest (gelb, Block 136): über Magnet- oder Schraublöchern bleiben weniger als 0,8 mm Material oder
     sie sind nach oben offen."""
 
     art: str
@@ -2236,6 +2257,9 @@ class FormImBin:
     im_fach: bool = False
     fach_id: str | None = None
     fach_grund: str | None = None
+    # an einer gespiegelten Tasche (Block 140): links und rechts eines Scoops tauschen (`form_scoop.wand_im_bin`). Im
+    # Taschen-Bin steht in `fach_grund` `faecher_elemente.SCOOP`, wenn die Form auf der Rampe eines Rechtecks liegt
+    gespiegelt: bool = False
 
     @property
     def id(self) -> str:
@@ -2332,8 +2356,26 @@ def formen_aufloesen(einsatz: Einsatz, liste: list[Tasche]) -> list[FormImBin]:
             drehung = p.drehung_grad + (-f.drehung_grad if p.gespiegelt else f.drehung_grad)
             pid, name, basis = p.id, t.eintrag.name, t.tiefe_mm
         ergebnis.append(FormImBin(f, (float(mitte[0]), float(mitte[1])), drehung % 360, pid, name, basis, tiefe,
-                                  min(max(tiefe, 0.0), max(platz, 0.0))))
+                                  min(max(tiefe, 0.0), max(platz, 0.0)),
+                                  gespiegelt=t is not None and t.platzierung.gespiegelt))
+    _formen_auf_rampen(einsatz, ergebnis)
     return ergebnis
+
+
+def _formen_auf_rampen(einsatz: Einsatz, formen_liste: list[FormImBin]) -> None:
+    """Formen auf der Rampe eines Rechtecks mit Scoop (Block 140) bekommen den Grund `faecher_elemente.SCOOP`: rot,
+    sie werden nicht gebaut. Die eigene Rampe zählt nicht; die Rampen stammen von den Formen, die bis hier gebaut
+    würden (ein Durchgang, keine Kette)."""
+    if not any(f.form.scoop is not None for f in formen_liste):
+        return
+    from . import faecher_elemente as fe
+    from . import form_scoop as fs
+    rampen = fs.rampen(einsatz, formen_liste)
+    if not rampen:
+        return
+    for f in formen_liste:
+        if f.fach_grund is None and not f.wirkungslos and fs.auf_fremder_rampe(f.umriss(), rampen, f.id):
+            f.fach_grund = fe.SCOOP
 
 
 def _formen_im_fach(einsatz: Einsatz, liste: list[Tasche]) -> list[FormImBin]:
@@ -2359,6 +2401,7 @@ def _formen_im_fach(einsatz: Einsatz, liste: list[Tasche]) -> list[FormImBin]:
             x.tiefe_gewuenscht_mm, x.tiefe_mm = basis + f.tiefe_mm, basis + min(f.tiefe_mm, frei)
         x.fach_id, x.fach_grund = fe.lage_pruefen(einsatz, x.mitte, x.umriss(), f.erhoehend, faecher, rampen)
         ergebnis.append(x)
+    _formen_auf_rampen(einsatz, ergebnis)
     return ergebnis
 
 
@@ -2393,7 +2436,7 @@ def stufen(einsatz: Einsatz, liste: list[Tasche], formen_liste: list[FormImBin] 
     # Formen im Bin mit Fächern sind keine Stufen (Block 136): sie stehen auf dem Fachboden, nicht in einer Tasche,
     # und die Kerne bauen sie im Schritt der Fächer
     ergebnis = [Stufe(f.id, RANG_FORM, f.umriss(), f.tiefe_mm, f.platzierung_id, f.erhoehend, f)
-                for f in formen_liste if not f.wirkungslos and not f.im_fach]
+                for f in formen_liste if not f.wirkungslos and not f.im_fach and f.fach_grund is None]
     ergebnis += [Stufe(z.id, RANG_ZONE, z.umriss_koerper, z.tiefe_mm, z.platzierung_id, True)
                  for z in zonen_liste if not z.wirkungslos and abs(z.tiefe_mm - z.basis_mm) > 1e-6]
     return ergebnis
@@ -2506,7 +2549,19 @@ def farbig_an(einsatz: Einsatz, punkte, liste: list[Tasche], stufen_liste: list[
     for m in mulden_liste or []:
         drin = (_abstaende(p, mulde_umriss(m), 0.0) > 0) & ~belegt
         farbig = np.where(drin, werte.get(m.id, False), farbig)
-    return farbig
+    return farbig & ~_auf_form_rampen(einsatz, p, [s.form for s in stufen_liste if s.form is not None])
+
+
+def _auf_form_rampen(einsatz: Einsatz, p: np.ndarray, formen_liste: list[FormImBin]) -> np.ndarray:
+    """Liegen die Punkte im Grundriss des Füllkörpers eines Rechtecks mit Scoop (Block 140)? Dort ist keine
+    Farbschicht."""
+    weg = np.zeros(len(p), bool)
+    if not any(f.form.scoop is not None for f in formen_liste):
+        return weg
+    from . import form_scoop as fs
+    for x in fs.rampen(einsatz, formen_liste):
+        weg |= _in_umriss(p, x.grundriss)
+    return weg
 
 
 def _in_umriss(p: np.ndarray, umriss: np.ndarray) -> np.ndarray:
@@ -2520,7 +2575,7 @@ def _farbig_im_fach(einsatz: Einsatz, p: np.ndarray, liste: list[Tasche]) -> np.
     for f in _formen_im_fach(einsatz, liste):
         if f.gebaut and (f.erhoehend or not f.form.farbiger_boden):    # wie `faecher_elemente.farbschicht_ohne`
             drin &= ~_in_umriss(p, f.umriss())
-    return drin
+    return drin & ~_auf_form_rampen(einsatz, p, [f for f in _formen_im_fach(einsatz, liste) if f.gebaut])
 
 
 def fach_formen_gebaut(einsatz: Einsatz, liste: list[Tasche]) -> list[FormImBin]:
@@ -2734,6 +2789,9 @@ def _formen_pruefen(liste: list[Tasche], alle: list[FormImBin], rahmen: tuple[fl
             befunde.append(Befund("form", tx("befunde.formen.frei_liegende_formen_wirken", wer=wer), ids,
                                   None, None, f.id))
             continue
+        if f.fach_grund is not None:           # auf der Rampe eines Rechtecks (Block 140): rot, wird nicht gebaut
+            befunde.append(Befund("scoop", tx("befunde.scoop.liegt_auf", wer=wer), ids, form_id=f.id))
+            continue
         if f.begrenzt:
             if f.tiefe_gewuenscht_mm < 0:
                 text = tx("befunde.formen.sockel_reicht_oberkante_oberkante", wer=wer)
@@ -2921,6 +2979,9 @@ def ebenen_bestimmen(einsatz: Einsatz, liste: list[Tasche], beschriftungen: list
                 and bool(np.all(np.abs(boden_tiefe(p, liste, stufen_liste) - ebene) < EBENE_TOLERANZ_MM))
                 and not in_mulde(p) and not (ebene < EBENE_TOLERANZ_MM and in_fase(p)))
 
+    # Rampen der Rechtecke mit Scoop (Block 140): ein Text oder Code darauf wird nicht gebaut, rot wie im Fach
+    from . import form_scoop as fs
+    rampen = fs.rampen(einsatz, [s.form for s in stufen_liste if s.form is not None])
     for x in beschriftungen:
         c = np.array([x.mitte], dtype=float)
         x.ebene_mm, x.grund, x.kante = None, None, False
@@ -2928,6 +2989,9 @@ def ebenen_bestimmen(einsatz: Einsatz, liste: list[Tasche], beschriftungen: list
             x.grund = "ausserhalb"
         elif in_mulde(c):
             x.grund = "mulde"
+        elif rampen and fs.auf_fremder_rampe(x.umriss(LABEL_RAND_MM) if einsatz.label_separat else x.umriss(),
+                                             rampen):
+            x.grund = "fach_scoop"                  # bei „Label separat“ samt Rand der Label-Tasche
         if x.grund is not None:
             x.auf_ebene = tuple(False for _ in x.zeichen)
             continue
@@ -2947,8 +3011,10 @@ def _ebenen_im_fach(einsatz: Einsatz, liste: list[Tasche], beschriftungen: list[
     from . import faecher_elemente as fe
     oben = hoehe_fuer_taschen(einsatz, liste) * gm.HOEHENEINHEIT_MM
     ebene = fe.fachboden_tiefe(einsatz, oben)
-    faecher, rampen = fe.flaechen(einsatz), fe.scoop_rampen(einsatz)
-    formen = [f.umriss() for f in _formen_im_fach(einsatz, liste) if f.gebaut]
+    from . import form_scoop as fs
+    gebaute = [f for f in _formen_im_fach(einsatz, liste) if f.gebaut]
+    faecher, rampen = fe.flaechen(einsatz), fe.scoop_rampen(einsatz) + fs.rampen(einsatz, gebaute)
+    formen = [f.umriss() for f in gebaute]
 
     def auf_form(p: np.ndarray) -> bool:
         return any(np.any(_abstaende(p, u, 1.0) > -_BERUEHRT_MM) for u in formen)
@@ -4217,6 +4283,8 @@ def pruefen(einsatz: Einsatz, bibliothek, druckbett: Druckbett = H2D_EINE_DUESE,
         befunde += schriften_fehlend(schilder)
     if einsatz.faecher is not None:
         befunde += scoop_befunde(einsatz)
+        befunde += wandradius_befunde(einsatz)
+    befunde += form_scoop_befunde(einsatz, alle_formen)
     if einsatz.loecher is not None and (einsatz.loecher.magnete or einsatz.loecher.schrauben):
         befunde += loch_rest_befunde(einsatz, liste, None if einsatz.faecher is not None else
                                      stufen(einsatz, liste, alle_formen, alle_zonen), alle_mulden,
@@ -4738,7 +4806,7 @@ def oeffnungen(einsatz: Einsatz, liste: list[Tasche], mulden_liste: list[Mulde] 
     if formen_liste is None:
         formen_liste = formen_aufloesen(einsatz, liste)
     gruppen = taschen_umriss_mit_mulden(liste, mulden_liste)
-    formen_ab = [f for f in formen_liste if not f.erhoehend and not f.wirkungslos]
+    formen_ab = [f for f in formen_liste if not f.erhoehend and not f.wirkungslos and f.fach_grund is None]
     knoten: list[tuple[list[str], list[tuple[np.ndarray, list[np.ndarray]]]]] = []
     for u in gruppen:
         for ids, flaechen in knoten:
@@ -4903,6 +4971,7 @@ def _faecher_innen(einsatz: Einsatz, p: np.ndarray) -> np.ndarray:
     drin = np.hypot(dx, dy) < ecke
     for w in fc.fachwaende(einsatz, 0.0):
         drin &= ~((p[:, 0] > w.x0) & (p[:, 0] < w.x1) & (p[:, 1] > w.y0) & (p[:, 1] < w.y1))
+    drin &= ~fc.in_zwickeln(fc.zwickel(einsatz), p)        # Rundung an den Stößen der Wände (Block 140)
     for w in fc.farbschicht_ohne(einsatz):
         drin &= ~((p[:, 0] > w.x0) & (p[:, 0] < w.x1) & (p[:, 1] > w.y0) & (p[:, 1] < w.y1))
     return drin
@@ -5091,6 +5160,7 @@ def zapfen_pruefen(einsatz: Einsatz, punkte, liste: list[Tasche], schale_: gm.Sc
         return hohl[0].schichten
 
     rampen = fc.scoop_flaechen(e) if e.faecher is not None else []      # Block 136
+    rampen += form_scoop_flaechen(e, liste)                             # Block 140: Rechtecke mit Scoop
     for z, ring in zip(ergebnis, proben):
         i = z.index
         if any(_kreis_trifft(ring, u) for u in rampen):
@@ -5179,6 +5249,46 @@ def scoop_befunde(einsatz: Einsatz) -> list[Befund]:
     return befunde
 
 
+def wandradius_befunde(einsatz: Einsatz) -> list[Befund]:
+    """Radius der Trennwände (Block 140) passt nicht in alle Fächer: ein gelber Hinweis `wandradius_begrenzt`, der
+    Radius ist dort auf die halbe lichte Weite begrenzt."""
+    plan = fc.plan_fuer(einsatz)
+    text = fc.wandradius_text(plan)
+    if not text:
+        return []
+    kleinster = min(r for _id, r in fc.wandradius_begrenzt(plan))
+    return [Befund("wandradius_begrenzt", text, wert_mm=fc.wandradius(plan) - kleinster)]
+
+
+def form_scoop_befunde(einsatz: Einsatz, formen_liste: list[FormImBin]) -> list[Befund]:
+    """Scoops an Rechtecken (Block 140): je begrenztem oder entfallenem Scoop ein gelber Hinweis (`scoop_begrenzt`
+    mit `form_id`), ebenso, wenn das Rechteck erhöhend ist (gespeichert, wird nicht gebaut)."""
+    from . import form_scoop as fs
+    befunde = []
+    for f in formen_liste:
+        if f.form.scoop is None:
+            continue
+        ids = () if f.frei else (f.platzierung_id,)
+        if fs.sperrgrund(f) == "erhoehend":
+            befunde.append(Befund("scoop_begrenzt", tx("befunde.scoop.form_erhoehend", wer=form_name(f)), ids,
+                                  form_id=f.id))
+            continue
+        x = fs.lage(f, fs.fase_fuer(einsatz, f))
+        text = fs.text(f, x) if x is not None else None
+        if text:
+            befunde.append(Befund("scoop_begrenzt", text, ids, x.gewuenscht_mm - x.radius_mm, form_id=f.id))
+    return befunde
+
+
+def form_scoop_flaechen(einsatz: Einsatz, liste: list[Tasche]) -> list[np.ndarray]:
+    """Rampen der gebauten Scoops an Rechtecken (Block 140) als Polygone im Bin (Prüfung der Zapfen)."""
+    from . import form_scoop as fs
+    formen_liste = formen_aufloesen(einsatz, liste)
+    if not any(f.form.scoop is not None for f in formen_liste):
+        return []
+    return [x.flaeche for x in fs.rampen(einsatz, formen_liste)]
+
+
 LOCH_REST_MIN_MM = gm.BODEN_UNTER_MAGNET_MM      # so viel Material soll über einem Magnet- oder Schraubloch bleiben
 
 
@@ -5210,6 +5320,7 @@ def _boden_z_fach(einsatz: Einsatz, p: np.ndarray, formen_liste: list[FormImBin]
     z = np.where(fe._im_innenraum(einsatz, p), z, np.inf)
     for w in fc.fachwaende(einsatz, 0.0):
         z = np.where((p[:, 0] > w.x0) & (p[:, 0] < w.x1) & (p[:, 1] > w.y0) & (p[:, 1] < w.y1), np.inf, z)
+    z = np.where(fc.in_zwickeln(fc.zwickel(einsatz), p), np.inf, z)      # Rundung an den Stößen (Block 140)
     return z, abzug
 
 
@@ -5384,8 +5495,10 @@ def _label_befunde_fach(einsatz: Einsatz, liste: list[Tasche], schilder: list[Be
     """Label im Bin mit Fächern (Block 136): Tasche samt Rand ganz in einem Fach und nicht auf einer Form, genug
     Fachboden darunter. Eine solche Tasche wird nicht gebaut (`label_taschen`)."""
     from . import faecher_elemente as fe
-    faecher, rampen = fe.flaechen(einsatz), fe.scoop_rampen(einsatz)
-    formen = [f.umriss() for f in fach_formen_gebaut(einsatz, liste)]
+    from . import form_scoop as fs
+    gebaute = fach_formen_gebaut(einsatz, liste)
+    faecher, rampen = fe.flaechen(einsatz), fe.scoop_rampen(einsatz) + fs.rampen(einsatz, gebaute)
+    formen = [f.umriss() for f in gebaute]
     befunde = []
     for x in schilder:
         if x.ebene_mm is None:
@@ -5441,8 +5554,10 @@ def label_taschen(einsatz: Einsatz, schilder: list[BeschriftungImBin], schale_: 
     if einsatz.faecher is not None:
         # Bin mit Fächern (Block 136): Taschen mit Befund (Boden zu dünn, außerhalb, auf einer Form) entfallen
         from . import faecher_elemente as fe
-        faecher, rampen = fe.flaechen(einsatz), fe.scoop_rampen(einsatz)
-        formen = [f.umriss() for f in fach_formen_gebaut(einsatz, [])]
+        from . import form_scoop as fs
+        gebaute = fach_formen_gebaut(einsatz, [])
+        faecher, rampen = fe.flaechen(einsatz), fe.scoop_rampen(einsatz) + fs.rampen(einsatz, gebaute)
+        formen = [f.umriss() for f in gebaute]
         schilder = [x for x in schilder if x.ebene_mm is not None
                     and _label_grund_fach(einsatz, x, faecher, formen, rampen) is None]
     ergebnis = []

@@ -31,7 +31,7 @@ If a tool changes in the library, e.g. through a new photo, the insert asks when
 
 ## “Insert” tab {#einsatz_reiter}
 
-The “Insert” tab has the groups “Size and height”, “Base”, “Pockets”, “Overhang and underside”, “Compartments”, “Display”, “Label” and “Tools in the insert”. Each group can be collapsed and then shows a summary in its header.
+The “Insert” tab has the groups “Size and height”, “Colors”, “Base”, “Pockets”, “Overhang and underside”, “Compartments”, “Display”, “Label” and “Tools in the insert”. Each group can be collapsed and then shows a summary in its header.
 
 ## Size and height {#einsatz_groesse}
 
@@ -56,6 +56,19 @@ If the program finds nothing better, the status bar says “No better arrangemen
 The lip is 4.4 mm high and, with an overhang, runs to its outer edge. Without a lip the bin is flat on top. This saves some height and material, and raised text on the surface then counts towards the total height. In a drawer with little height, this can make the difference.
 
 Inlays are trimmed to the clear opening of the lip so that they can be inserted from above, see [Colored floor](#zweifarbig).
+
+## Colors {#farben}
+
+{{karte:farben}}
+
+Printing uses two filaments: filament 1 is the main body, filament 2 gets everything that should be colored. The “Colors” group shows this in one place. The settings are the same as in the “Pockets” and “Label” groups and in the [Options](16_optionen.md#optionen_einsatz); what you change here also changes there, and vice versa.
+
+- “Printer” names the default printer and whether it prints in two colors. You choose it in the options; the link below leads there. With a single-color printer, “integrated” is locked, “as inlay” always works.
+- “Colored floor”, “Color layer” and “Clearance” as under [Colored floor](#zweifarbig) and [Clearance](#spiel). “Auto pegs” is only in “Pockets”.
+- “Text” with “in second color” (only when raised) and “Separate label” as under [Label](#einsatz_beschriftung).
+- “Shapes” counts the recessed shapes with a colored floor. “all on” and “all off” switch the “Colored floor” checkbox of all recessed shapes in one step, also in a bin with compartments and in grids. Pedestals get no color layer and are not counted.
+
+The summary in the header reads, for example, “Floor: as inlay · Text: raised, color 2 · 3 shapes colored”; with a single-color printer, “single-color” comes first.
 
 ## Base {#einsatz_fuss}
 
@@ -186,6 +199,18 @@ For a bin with compartments, the top view shows the dividers and the clear size 
 
 “Split equally …” in the “Compartments” group asks for x × y, 1 to 10 each. If you have changed dividers by hand, the program asks first. No compartment becomes narrower than 5 mm. For an insert without compartments, the group only shows a hint to “Standard bin …”.
 
+### Divider thickness {#trennwand}
+
+{{karte:trennwand}}
+
+The “Dividers” row in the “Standard bin …” dialog, in “Split equally …” and in the “Compartments” group sets the thickness of all dividers, 0.8 to 3.0 mm, default 1.2 mm. The dividers stay on their center line, and the compartments get narrower accordingly; evenly split compartments are split evenly again with the new thickness. “Set as default …” on a bin with compartments makes thickness and radius the default for new standard bins.
+
+### Divider radius {#wandradius}
+
+{{karte:wandradius}}
+
+The radius next to it rounds the vertical edges wherever two dividers meet or a divider meets the outer wall, 0 to 10 mm. Towards the floor the edge stays sharp, and the corners of the interior keep their rounding. A narrow compartment takes at most half its clear width; there the program builds the smaller radius and says so in yellow.
+
 ### Shapes, texts and codes in a compartment {#form_hoehe}
 
 {{karte:form_hoehe}}
@@ -205,6 +230,8 @@ A scoop is a rounded ramp between the compartment floor and a compartment wall. 
 The radius is 10 mm unless you change it, at least 3 mm. It does not get higher than the compartment or wider than half the compartment width across the wall: then the program builds the smaller radius and names the reason in yellow. If less than 3 mm remain, the scoop is left out.
 
 If you split a compartment with a scoop by hand, the half at the scoop wall keeps it; if the new divider runs across the scoop wall, both halves keep it. “Split equally …” removes all scoops and asks first. Nothing may lie on the ramp: a peg there is left out, shapes, texts and codes are shown with red dashes and not built. With a colored floor there is no color layer under the ramp, the inlay ends at its foot.
+
+A recessed rectangle can also get a scoop, in a solid bin free or on a pocket, and in a bin with compartments: on the “Shape” page in the “Selection” tab in the “Scoop” row, or by right-clicking the rectangle. The wall is one side of the rectangle, “front” being the side that is at the front without rotation; if you rotate the rectangle, the ramp rotates with it. The radius does not get higher than the depth of the shape (on a pocket: than the step below the pocket floor) or wider than half its width across the wall. The chamfer of the opening also runs around the scoop side; in return the ramp ends just below the chamfer, and if it lacks more than 1 mm, a yellow hint says so. The colored floor of the shape ends before the ramp. If you set the rectangle to raised, the scoop stays saved but is not built; “none” turns it off. Circle, slot and hexagon have none.
 
 ## Label {#einsatz_beschriftung}
 
@@ -234,7 +261,7 @@ On a single-color printer, the label gets a color change where the text begins. 
 
 The “Set as default …” button is below the “Label” group, and also in the right-click menu of the empty top view. It opens a dialog with one checkbox per setting: stacking lip, holes, floor, hollow floor, pocket depth, offset, chamfer, minimum wall, font and “Separate label”. Each row shows the value, and below it “previously …” if the default was different. “All” and “None” toggle the checkboxes together, “Apply” makes only the checked ones the default.
 
-New inserts, “New insert from capture” and standard bins start with it. Saved inserts do not change. For a bin with compartments, only lip, holes and floor are available. “Reset default …” in the [Options](16_optionen.md#optionen_einsatz) restores the built-in default.
+New inserts, “New insert from capture” and standard bins start with it. Saved inserts do not change. For a bin with compartments, only lip, holes, floor and dividers are available; without compartments the dividers are locked. “Reset default …” in the [Options](16_optionen.md#optionen_einsatz) restores the built-in default.
 
 ## “Selection” tab {#einsatz_auswahl}
 

@@ -31,7 +31,7 @@ Si un outil change dans la bibliothèque, par exemple avec une nouvelle photo, l
 
 ## Onglet « Insert » {#einsatz_reiter}
 
-L'onglet « Insert » contient les groupes « Taille et hauteur », « Base », « Logements », « Débord et dessous », « Compartiments », « Affichage », « Étiquetage » et « Outils de l'insert ». Chaque groupe peut se replier et affiche alors un résumé dans son en-tête.
+L'onglet « Insert » contient les groupes « Taille et hauteur », « Couleurs », « Base », « Logements », « Débord et dessous », « Compartiments », « Affichage », « Étiquetage » et « Outils de l'insert ». Chaque groupe peut se replier et affiche alors un résumé dans son en-tête.
 
 ## Taille et hauteur {#einsatz_groesse}
 
@@ -56,6 +56,19 @@ Si le programme ne trouve rien de mieux, la barre d'état indique « Aucune me
 La lèvre mesure 4,4 mm de haut et, avec un débord, va jusqu'à son bord extérieur. Sans lèvre, le dessus du bac est plat. Cela économise un peu de hauteur et de matière, et un texte en relief sur la surface compte alors dans la hauteur totale. Dans un tiroir peu haut, cela peut faire la différence.
 
 Les incrustations sont réduites à l'ouverture libre de la lèvre pour pouvoir être posées par le haut, voir [Fond coloré](#zweifarbig).
+
+## Couleurs {#farben}
+
+{{karte:farben}}
+
+L'impression utilise deux filaments : le filament 1 est le corps principal, le filament 2 reçoit tout ce qui doit être coloré. Le groupe « Couleurs » le montre en un seul endroit. Les réglages sont les mêmes que dans les groupes « Logements » et « Étiquetage » et dans les [Options](16_optionen.md#optionen_einsatz) ; ce que vous modifiez ici change aussi là-bas, et inversement.
+
+- « Imprimante » indique l'imprimante par défaut et si elle imprime en deux couleurs. Elle se choisit dans les options, le lien en dessous y mène. Avec une imprimante monochrome, « intégré » est verrouillé, « en incrustation » fonctionne toujours.
+- « Fond coloré », « Couche de couleur » et « Jeu » comme sous [Fond coloré](#zweifarbig) et [Jeu](#spiel). « Ergots automatiques » ne se trouve que dans « Logements ».
+- « Texte » avec « 2e couleur » (seulement en relief) et « Étiquette séparée » comme sous [Étiquetage](#einsatz_beschriftung).
+- « Formes » compte les formes en creux avec fond coloré. « toutes » et « aucune » activent ou désactivent la case « Fond coloré » de toutes les formes en creux en une seule étape, aussi dans un bac à compartiments et dans les grilles. Les socles n'ont pas de couche de couleur et ne sont pas comptés.
+
+Le résumé dans l'en-tête indique par exemple « Fond : en incrustation · Texte : en relief, couleur 2 · 3 formes colorées » ; avec une imprimante monochrome, « monochrome » vient devant.
 
 ## Base {#einsatz_fuss}
 
@@ -186,6 +199,18 @@ Pour un bac à compartiments, la vue de dessus montre les cloisons et dans chaqu
 
 « Diviser… » dans le groupe « Compartiments » demande x × y, de 1 à 10 chacun. Si vous avez modifié des cloisons à la main, le programme demande d'abord. Aucun compartiment ne devient plus étroit que 5 mm. Pour un insert sans compartiments, le groupe ne contient qu'un renvoi vers « Bac standard… ».
 
+### Épaisseur des cloisons {#trennwand}
+
+{{karte:trennwand}}
+
+La ligne « Cloisons » du dialogue « Bac standard… », de « Diviser… » et du groupe « Compartiments » règle l'épaisseur de toutes les cloisons, de 0,8 à 3,0 mm, 1,2 mm par défaut. Les cloisons restent sur leur axe, les compartiments deviennent plus étroits d'autant ; le programme redivise en parts égales les compartiments égaux avec la nouvelle épaisseur. « Définir par défaut… » sur un bac à compartiments fait de l'épaisseur et du rayon les valeurs par défaut des nouveaux bacs standard.
+
+### Rayon des cloisons {#wandradius}
+
+{{karte:wandradius}}
+
+Le rayon à côté arrondit les arêtes verticales partout où deux cloisons se rejoignent ou une cloison touche la paroi extérieure, de 0 à 10 mm. Vers le fond, l'arête reste vive, les coins de l'intérieur gardent leur arrondi. Un compartiment étroit accepte au plus la moitié de sa largeur libre ; le programme y construit le rayon plus petit et le signale en jaune.
+
 ### Formes, textes et codes dans un compartiment {#form_hoehe}
 
 {{karte:form_hoehe}}
@@ -205,6 +230,8 @@ Un scoop est une rampe arrondie entre le fond du compartiment et une paroi du co
 Le rayon est de 10 mm si vous ne changez rien, au moins 3 mm. Il ne dépasse ni la hauteur du compartiment ni la moitié de sa largeur perpendiculaire à la paroi : le programme construit alors le rayon plus petit et en donne la raison en jaune. S'il reste moins de 3 mm, le scoop est supprimé.
 
 Si vous divisez à la main un compartiment avec scoop, la moitié côté paroi du scoop le garde ; si la nouvelle cloison est perpendiculaire à la paroi du scoop, les deux moitiés le gardent. « Diviser… » supprime tous les scoops et demande d'abord. Rien ne doit se trouver sur la rampe : un ergot y est supprimé, les formes, textes et codes sont affichés en tirets rouges et ne sont pas construits. Avec un fond coloré, il n'y a pas de couche de couleur sous la rampe, l'incrustation s'arrête à son pied.
+
+Un rectangle en creux peut aussi recevoir un scoop, dans un bac plein libre ou sur un logement, et dans un bac à compartiments : sur la page « Forme » de l'onglet « Sélection », ligne « Scoop », ou par clic droit sur le rectangle. La paroi est un côté du rectangle, « avant » étant le côté qui se trouve devant sans rotation ; si vous tournez le rectangle, la rampe tourne avec lui. Le rayon ne dépasse ni la profondeur de la forme (sur un logement : la marche sous le fond du logement) ni la moitié de sa largeur perpendiculaire à la paroi. Le chanfrein de l'ouverture fait aussi le tour du côté du scoop ; en contrepartie, la rampe s'arrête juste sous le chanfrein, et s'il lui manque plus de 1 mm, une indication jaune le signale. Le fond coloré de la forme s'arrête avant la rampe. Si vous rendez le rectangle surélevé, le scoop reste enregistré mais n'est pas construit ; « aucun » le désactive. Cercle, oblong et hexagone n'en ont pas.
 
 ## Étiquetage {#einsatz_beschriftung}
 
@@ -234,7 +261,7 @@ Sur une imprimante monocolore, l'étiquette reçoit un changement de couleur là
 
 Le bouton « Définir par défaut… » se trouve sous le groupe « Étiquetage », ainsi que dans le menu contextuel de la vue de dessus vide. Il ouvre un dialogue avec une case par réglage : lèvre d'empilage, trous, fond, fond allégé, profondeur des logements, offset, chanfrein, paroi minimale, texte et « Étiquette séparée ». Chaque ligne montre la valeur et, en dessous, « avant : … » si la valeur par défaut était différente. « Tous » et « Aucun » basculent toutes les cases, « Appliquer » ne retient comme valeur par défaut que ce qui est coché.
 
-Les nouveaux inserts, « Nouvel insert depuis la capture » et les bacs standard commencent avec ces valeurs. Les inserts enregistrés ne changent pas. Pour un bac à compartiments, seuls la lèvre, les trous et le fond sont disponibles. « Rétablir les défauts… » dans les [Options](16_optionen.md#optionen_einsatz) restaure les valeurs par défaut d'origine.
+Les nouveaux inserts, « Nouvel insert depuis la capture » et les bacs standard commencent avec ces valeurs. Les inserts enregistrés ne changent pas. Pour un bac à compartiments, seuls la lèvre, les trous, le fond et les cloisons sont disponibles ; sans compartiments, les cloisons sont verrouillées. « Rétablir les défauts… » dans les [Options](16_optionen.md#optionen_einsatz) restaure les valeurs par défaut d'origine.
 
 ## Onglet « Sélection » {#einsatz_auswahl}
 

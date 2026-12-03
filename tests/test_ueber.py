@@ -559,3 +559,19 @@ def test_optionen_allgemein_mit_kofi_karte(fenster, link_aufrufe):
     dialog.knopf_kofi.click()
     assert link_aufrufe == [gui_ueber.KOFI_URL]
     dialog.close()
+
+
+def test_optionen_allgemein_lizenzzeile_und_ueber_knopf(fenster, monkeypatch):
+    """Lizenzzeile und Knopf „Über PasstScho und Lizenzen …“ in Optionen › Allgemein (Peter, 03.12.2026)."""
+    gezeigt, gesehen = [], []
+    fenster.ueber_zeigen = gezeigt.append
+
+    def exec_(dialog):                 # statt modal zu laufen: prüfen und Knopf drücken
+        gesehen.append(dialog.label_lizenz.text())
+        assert len(dialog.knopf_ueber.toolTip()) <= 90
+        dialog.knopf_ueber.click()
+        return 0
+    monkeypatch.setattr(OptionenDialog, "exec", exec_)
+    assert fenster._optionen_dialog(fenster.optionen) is None
+    assert __version__ in gesehen[0] and "GPL-3.0-or-later" in gesehen[0]
+    assert len(gezeigt) == 1 and isinstance(gezeigt[0], gui_ueber.UeberDialog)

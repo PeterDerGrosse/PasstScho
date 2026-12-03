@@ -89,7 +89,8 @@ def test_bin_mit_faechern_gibt_nur_lippe_loecher_und_boden_weiter():
     bin_.lippe, bin_.boden_mm = True, 4.0
     bin_.boden_sparen = False                                    # setzt der Bin mit Fächern selbst zurück
     d = em.einsatz_vorgaben_aus(bin_, em.einsatz_vorgaben())
-    assert d == {**EIGENE, "lippe": True, "boden_mm": 4.0}
+    # dazu Stärke und Radius der Trennwände (Block 140), hier der Standard
+    assert d == {**EIGENE, "lippe": True, "boden_mm": 4.0, "trennwand_mm": 1.2, "trennwand_radius_mm": 0.0}
     assert em.einsatz_vorgaben_aus(bin_) == {k: d[k] for k in em.EINSATZ_VORGABE_FELDER_FAECHER}
 
 
@@ -117,10 +118,10 @@ def test_nur_gewaehlte_felder_der_rest_bleibt():
 
 def test_zeilen_decken_alle_felder():
     felder = [f for _z, fs in em.EINSATZ_VORGABE_ZEILEN for f in fs]
-    assert sorted(felder) == sorted(em.EINSATZ_VORGABE_FELDER) and len(felder) == len(set(felder))
+    assert sorted(felder) == sorted(em.EINSATZ_VORGABE_ALLE) and len(felder) == len(set(felder))
     em.einsatz_vorgaben_setzen({"offset_mm": 2.0})
     stand = em.einsatz_vorgaben_stand()
-    assert stand["offset_mm"] == 2.0 and set(stand) == set(em.EINSATZ_VORGABE_FELDER)
+    assert stand["offset_mm"] == 2.0 and set(stand) == set(em.EINSATZ_VORGABE_ALLE)
     assert stand["fase_mm"] == em.Einsatz().fase_mm
 
 
@@ -255,7 +256,10 @@ def test_dialog_zeigt_werte_und_bisher(app):
     d = VorgabenDialog(None, e)
     try:
         assert [z for z, _f in em.EINSATZ_VORGABE_ZEILEN] == list(d.kaestchen)
-        assert all(k.isChecked() and k.isEnabled() for k in d.kaestchen.values())   # anfangs alle an
+        # anfangs alle an; die Trennwände (Block 140) gibt nur ein Bin mit Fächern weiter
+        assert all(k.isChecked() and k.isEnabled() for z, k in d.kaestchen.items() if z != "trennwand")
+        assert not d.kaestchen["trennwand"].isEnabled()
+        assert d.kaestchen["trennwand"].toolTip().startswith("Nur ein Bin mit Fächern")
         assert d.wert_labels["offset"][0].text() == "1,0 mm"
         assert d.bisher_labels["offset"].text() == "bisher 0,5 mm"
         assert d.bisher_labels["boden"].text() == ""                               # gleich: kein „bisher“
@@ -284,7 +288,7 @@ def test_dialog_sperrt_beim_bin_mit_faechern(app):
     d = VorgabenDialog(None, bin_)
     try:
         frei = {z for z, k in d.kaestchen.items() if k.isEnabled()}
-        assert frei == {"lippe", "loecher", "boden"}
+        assert frei == {"lippe", "loecher", "boden", "trennwand"}
         gesperrt = d.kaestchen["offset"]
         assert not gesperrt.isChecked() and gesperrt.toolTip().startswith("Ein Bin mit Fächern")
         assert d.wert_labels["offset"][0].text() == "2,0 mm"                     # der Standard, der bleibt

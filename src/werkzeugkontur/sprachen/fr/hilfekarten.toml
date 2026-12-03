@@ -103,9 +103,19 @@ titel = "Compartiments égaux"
 satz = "Redivise l'intérieur en compartiments égaux, par exemple 3 × 2. Cela remplace toutes les cloisons."
 bild = "3 × 2 compartiments, remplace les cloisons"
 
+[trennwand]
+titel = "Épaisseur des cloisons"
+satz = "Vaut pour toutes les cloisons du bac, de 0,8 à 3,0 mm. Les cloisons restent sur leur axe, les compartiments deviennent un peu plus étroits."
+bild = "La cloison s'épaissit, l'axe reste"
+
+[wandradius]
+titel = "Rayon des cloisons"
+satz = "Arrondit les arêtes verticales où les cloisons se rejoignent ou touchent la paroi extérieure. Les petites pièces ne restent pas coincées dans le coin."
+bild = "Coins des compartiments arrondis"
+
 [scoop]   # Seite „Fach“ im Reiter Auswahl und Rechtsklick ins Fach (Block 136)
 titel = "Scoop"
-satz = "Rampe arrondie sur une paroi du compartiment : les petites pièces glissent dessus quand on les saisit. Rayon jusqu'à la hauteur et la demi-largeur du compartiment."
+satz = "Rampe arrondie sur une paroi du compartiment ou un côté d'un rectangle : les petites pièces glissent dessus quand on les saisit. Rayon jusqu'à la hauteur et la demi-largeur."
 bild = "Rampe sur la paroi, les pièces glissent"
 
 [lage]
@@ -171,6 +181,12 @@ satz = "Négative, la forme est en creux ; positive, elle forme un socle, par ex
 bild = "Coupe d'un compartiment"
 bild_sockel = "Socle"
 bild_tiefe = "en creux"
+
+[farben]
+titel = "Couleurs"
+satz = "L'impression utilise deux filaments : 1 est le corps principal, 2 reçoit ce que vous réglez ici. Fond coloré, texte et formes sont regroupés, avec les mêmes réglages que dans « Logements » et « Étiquetage »."
+bild_1 = "1 corps principal"
+bild_2 = "2 deuxième couleur"
 
 [eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
 titel = "Échelle personnalisée"

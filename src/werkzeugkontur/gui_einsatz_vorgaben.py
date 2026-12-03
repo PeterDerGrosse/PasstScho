@@ -3,11 +3,12 @@
 
 Je Einstellung eine Zeile mit Kästchen (`EINSATZ_VORGABE_ZEILEN`): Stapellippe, Löcher, Boden, Boden sparen,
 Taschentiefe, Offset, Fase, Mindeststeg, Schrift (Ausführung, Tiefe, Höhe und Farbe zusammen, weil sie voneinander
-abhängen) und Label separat (Block 131). Daneben der Wert des Einsatzes und darunter, wenn der Standard bisher anders war, „bisher …“.
-Anfangs sind alle Kästchen an. Ausnahme: Unterscheidet sich die Schrift nur durch die Anpassung an einen einfarbigen
-Standarddrucker vom gespeicherten Standard, ist die Zeile Schrift aus (Grund im Tooltip). Ein Bin mit Fächern gibt nur
-Stapellippe, Löcher und Boden weiter; die übrigen Zeilen sind gesperrt, mit Grund im Tooltip, und zeigen den
-Standard, der bleibt. `felder()` liefert die Felder der angehakten Zeilen.
+abhängen), Label separat (Block 131) und Trennwände (Stärke und Radius, Block 140). Daneben der Wert des Einsatzes
+und darunter, wenn der Standard bisher anders war, „bisher …“. Anfangs sind alle Kästchen an. Ausnahme: Unterscheidet
+sich die Schrift nur durch die Anpassung an einen einfarbigen Standarddrucker vom gespeicherten Standard, ist die Zeile
+Schrift aus (Grund im Tooltip). Ein Bin mit Fächern gibt nur Stapellippe, Löcher, Boden und Trennwände weiter; die
+übrigen Zeilen sind gesperrt, mit Grund im Tooltip, und zeigen den Standard, der bleibt. Ohne Fächer ist umgekehrt die
+Zeile Trennwände gesperrt. `felder()` liefert die Felder der angehakten Zeilen.
 
 Hilfe-Karten wie in der Seitenleiste, wo es eine gibt (Taschentiefe und Schrift haben keine).
 """
@@ -26,7 +27,7 @@ from .sprache import tx
 
 # Hilfe-Karte je Zeile; Löcher teilt sich auf Magnete, Schrauben und Lochmuster (eigene Teile der Wertspalte)
 _KARTEN = {"lippe": "lippe", "loecher": "magnete", "boden": "boden", "boden_sparen": "boden", "offset": "offset",
-           "fase": "fase", "steg": "steg", "label_separat": "label_separat"}
+           "fase": "fase", "steg": "steg", "label_separat": "label_separat", "trennwand": "trennwand"}
 
 
 def _zahl(wert: float) -> str:
@@ -86,6 +87,9 @@ def zeile_text(zeile: str, w: dict) -> str:
         return _mm(w[f"{zeile}_mm"])
     if zeile == "label_separat":
         return _an_aus(bool(w.get("label_separat")))
+    if zeile == "trennwand":
+        return tx("einsatz.vorgaben.trennwand", staerke=_zahl(w.get("trennwand_mm", gm.TRENNWAND_MM)),
+                  radius=_zahl(w.get("trennwand_radius_mm", 0.0)))
     return _schrift_text(w)
 
 
@@ -94,7 +98,8 @@ def zeile_name(zeile: str) -> str:
             "boden": tx("einsatz.eigenschaften.boden"), "boden_sparen": tx("einsatz.eigenschaften.boden_sparen"),
             "tiefe": tx("einsatz.eigenschaften.taschentiefe"), "offset": tx("einsatz.eigenschaften.offset"),
             "fase": tx("einsatz.eigenschaften.fase"), "steg": tx("einsatz.eigenschaften.mindeststeg"),
-            "schrift": tx("einsatz.vorgaben.schrift"), "label_separat": tx("einsatz.vorgaben.label_separat")}[zeile]
+            "schrift": tx("einsatz.vorgaben.schrift"), "label_separat": tx("einsatz.vorgaben.label_separat"),
+            "trennwand": tx("einsatz.trennwand.waende")}[zeile]
 
 
 class VorgabenDialog(QDialog):
@@ -167,7 +172,8 @@ class VorgabenDialog(QDialog):
             self.bisher_labels[zeile] = bisher
             raster.addLayout(box, i, 1)
             if not frei:
-                grund = tx("einsatz.vorgaben.gesperrt_faecher_tipp")
+                grund = tx("einsatz.vorgaben.gesperrt_faecher_tipp" if einsatz.faecher is not None
+                           else "einsatz.vorgaben.gesperrt_ohne_faecher_tipp")
                 for w in (k, *labels):
                     w.setToolTip(grund)
             karte = _KARTEN.get(zeile)
@@ -214,7 +220,7 @@ class VorgabenDialog(QDialog):
         self.knopf_uebernehmen.setEnabled(any(k.isChecked() for k in self.kaestchen.values()))
 
     def felder(self) -> tuple[str, ...]:
-        """Felder der angehakten, freien Zeilen (aus EINSATZ_VORGABE_FELDER)."""
+        """Felder der angehakten, freien Zeilen (aus EINSATZ_VORGABE_ALLE)."""
         return tuple(f for zeile, k in self.kaestchen.items() if k.isEnabled() and k.isChecked()
                      for f in self._felder[zeile])
 

@@ -27,6 +27,7 @@ from .einsatzmodell import (  # noqa: F401 – Standardwerte gehören zur Schnit
 from . import einsatzmodell as em
 from . import faecher as fc
 from . import faecher_elemente as fe
+from . import form_scoop as fs
 from . import kantenfase as kf
 from . import sparboden as sb
 from .zeitnahme import phase
@@ -334,12 +335,14 @@ def _prisma(flaeche: bd.Face, z0: float, z1: float) -> bd.Solid:
     return bd.extrude(flaeche.moved(bd.Location((0, 0, z0))), amount=z1 - z0, dir=(0, 0, 1))
 
 
-def _stufen_schneiden(teil: bd.Shape, liste: list[Tasche], stufen: list[em.Stufe], oben: float) -> bd.Shape:
+def _stufen_schneiden(teil: bd.Shape, liste: list[Tasche], stufen: list[em.Stufe], oben: float,
+                      scoops: dict[str, fs.FormScoopLage] | None = None) -> bd.Shape:
     """Stufen in einen Bin bauen, dessen Taschen schon geschnitten sind. Rang für Rang: erst füllen, wo eine Stufe ihre
     Tasche flacher macht (Sockel; in Block 45 auch eine flachere Zone), von knapp unter dem tiefsten Boden darunter
     bis zur Stufe und auf die Tasche beschnitten; dann alle Stufen des Rangs von oben bis zu ihrer Tiefe schneiden.
     So gewinnt im Rang die tiefste und der höhere Rang vor dem niedrigeren, wie in `einsatzmodell.boden_tiefe`.
-    Stufenkanten bleiben senkrecht; die Fase oben (auch an freien Formen) kommt zuletzt über die ganze Öffnung."""
+    Stufenkanten bleiben senkrecht; die Fase oben (auch an freien Formen) kommt zuletzt über die ganze Öffnung.
+    `scoops` (Block 140, `form_scoop.nach_form`): Rechtecke mit Scoop schneiden ohne dessen Füllkörper."""
     taschen = {t.platzierung.id: t for t in liste}
     tiefste = {t.platzierung.id: t.tiefe_mm for t in liste}
     taschenflaechen: dict[str, bd.Face] = {}
@@ -369,6 +372,8 @@ def _stufen_schneiden(teil: bd.Shape, liste: list[Tasche], stufen: list[em.Stufe
             k = _prisma(_stufen_flaeche(s), z0, z1)
             if s.nur_in_tasche:
                 k = beschnitten(s, k, z0, z1)
+            if scoops and s.id in scoops:
+                k = k - form_scoop_koerper(scoops[s.id], oben)
             schnitte.append(k)
         if schnitte:
             teil = (teil - _vereinigt(schnitte)).clean()
@@ -442,7 +447,7 @@ def _kern(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, fase: bool, b
         # nach den Taschen, vor den Mulden (Mulden bleiben auf der Tiefe der Grundtasche, S37a)
         try:
             with phase("stufen"):
-                mit = _stufen_schneiden(teil, liste, stufen, oben)
+                mit = _stufen_schneiden(teil, liste, stufen, oben, fs.nach_form(einsatz, formen))
                 if not mit.is_valid:
                     raise ValueError(tx("befunde.koerper.ergebnis_geometrisch_ungueltig"))
             teil = mit
@@ -483,9 +488,19 @@ def faecher_raum(einsatz: Einsatz, schale: g.Schale) -> bd.Shape:
     oben = schale.oberkante_mm
     raum = g.innenraum_koerper(r.breite, r.tiefe, fc.eckradius_mm(), fc.boden_z(einsatz), oben, not schale.lippe,
                                fc.fachwaende(einsatz, g._UEBERSTAND), fc.wandhoehe_mm(einsatz, oben),
-                               ((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2))
+                               ((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2), _zwickel(einsatz))
     scoops = scoop_koerper(einsatz)
     return raum - scoops if scoops is not None else raum
+
+
+def _zwickel(einsatz: Einsatz) -> list[tuple]:
+    """Zwickel an den Stößen der Trennwände (Block 140) für `gridfinity.innenraum_koerper`, wie
+    `netzkern.zwickel_querschnitt`."""
+    ergebnis = []
+    for z in fc.zwickel(einsatz):
+        q = z.rechteck(fc.ZWICKEL_UEBER_MM)
+        ergebnis.append((q.x0, q.y0, q.x1, q.y1, *z.mitte, z.radius_mm))
+    return ergebnis
 
 
 def scoop_koerper(einsatz: Einsatz) -> bd.Shape | None:
@@ -494,29 +509,52 @@ def scoop_koerper(einsatz: Einsatz) -> bd.Shape | None:
     vor der Wandfläche und Radius über dem Boden entlang der Wand läuft. Vom Innenraum abgezogen bleibt die
     Viertelkreis-Hohlkehle stehen, mit dem Eckradius des Innenraums verschnitten. None ohne Scoop."""
     boden = fc.boden_z(einsatz)
-    unten = fc.SCOOP_UEBER_MM
-    teile = []
-    for s in fc.scoops_wirksam(einsatz):
-        k, r = s.koerper, s.radius_mm
-        quader = bd.Pos((k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2, boden - unten) * bd.Box(
-            k.x1 - k.x0, k.y1 - k.y0, r + unten, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-        if s.wand in ("vorne", "hinten"):
-            achse = s.wandflaeche + (r if s.wand == "vorne" else -r)
-            zylinder = bd.Pos((k.x0 + k.x1) / 2, achse, boden + r) * bd.Cylinder(
-                r, k.x1 - k.x0 + 2.0, rotation=(0, 90, 0))
-        else:
-            achse = s.wandflaeche + (r if s.wand == "links" else -r)
-            zylinder = bd.Pos(achse, (k.y0 + k.y1) / 2, boden + r) * bd.Cylinder(
-                r, k.y1 - k.y0 + 2.0, rotation=(90, 0, 0))
-        teile.append(quader - zylinder)
+    teile = [scoop_fuellkoerper(s.koerper, s.wand, s.radius_mm, s.wandflaeche, boden)
+             for s in fc.scoops_wirksam(einsatz)]
     if not teile:
         return None
     return teile[0].fuse(*teile[1:]) if len(teile) > 1 else teile[0]
 
 
+def scoop_fuellkoerper(k, wand: str, r: float, wandflaeche: float, boden: float, hoehe: float | None = None,
+                       mitte: tuple[float, float] | None = None, drehung_grad: float = 0.0) -> bd.Shape:
+    """Füllkörper eines Scoops (Block 136, allgemein seit Block 140; wie `netzkern.scoop_fuellkoerper`): Quader über
+    dem Grundriss `k` (achsparalleles Rechteck) von `faecher.SCOOP_UEBER_MM` unter `boden` bis `hoehe` (ohne Angabe
+    der Radius) darüber, minus dem Zylinder mit Radius `r`, dessen Achse `r` vor der Wandfläche (`wandflaeche` auf der
+    Achse quer zur Wand) und `r` über dem Boden entlang der Wand läuft. Mit `mitte` wird der Körper aus lokalen
+    Koordinaten um `drehung_grad` gedreht und dorthin geschoben (Scoop an einer Rechteck-Form)."""
+    unten = fc.SCOOP_UEBER_MM
+    h = r if hoehe is None else hoehe
+    quader = bd.Pos((k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2, boden - unten) * bd.Box(
+        k.x1 - k.x0, k.y1 - k.y0, h + unten, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    if wand in ("vorne", "hinten"):
+        achse = wandflaeche + (r if wand == "vorne" else -r)
+        zylinder = bd.Pos((k.x0 + k.x1) / 2, achse, boden + r) * bd.Cylinder(
+            r, k.x1 - k.x0 + 2.0, rotation=(0, 90, 0))
+    else:
+        achse = wandflaeche + (r if wand == "links" else -r)
+        zylinder = bd.Pos(achse, (k.y0 + k.y1) / 2, boden + r) * bd.Cylinder(
+            r, k.y1 - k.y0 + 2.0, rotation=(90, 0, 0))
+    koerper = quader - zylinder
+    if mitte is not None:
+        koerper = bd.Pos(mitte[0], mitte[1], 0) * (bd.Rot(0, 0, drehung_grad) * koerper)
+    return koerper
+
+
+def form_scoop_koerper(x: fs.FormScoopLage, oben: float) -> bd.Shape:
+    """Füllkörper des Scoops an einer Rechteck-Form (Block 140) im Bin; der Schnitt der Form verliert ihn."""
+    return scoop_fuellkoerper(x.koerper_lokal, x.wand, x.radius_mm, x.wandflaeche_lokal, oben - x.boden_tiefe_mm,
+                              x.hoehe_mm, x.mitte, x.drehung_grad)
+
+
 def _fach_form_koerper(einsatz: Einsatz, f: em.FormImBin, oben: float, formen=()) -> bd.Solid:
-    """Schnitt einer vertieften bzw. Körper einer erhöhenden Form im Fach (`faecher_elemente.form_hoehen`)."""
-    return _prisma(_form_flaeche(f), *fe.form_hoehen(einsatz, f, oben, formen))
+    """Schnitt einer vertieften bzw. Körper einer erhöhenden Form im Fach (`faecher_elemente.form_hoehen`); ein
+    Rechteck mit Scoop (Block 140) schneidet ohne dessen Füllkörper."""
+    k = _prisma(_form_flaeche(f), *fe.form_hoehen(einsatz, f, oben, formen))
+    x = fs.lage(f) if not f.erhoehend and f.form.scoop is not None else None
+    if x is not None and x.wirksam:
+        k = k - form_scoop_koerper(x, oben)
+    return k
 
 
 def _fach_formen_bauen(teil: bd.Shape, einsatz: Einsatz, formen: list[em.FormImBin], oben: float) -> bd.Shape:
@@ -540,10 +578,14 @@ def faecher_farbschicht(einsatz: Einsatz, teil: bd.Shape) -> bd.Shape | None:
     z0, z1 = fc.farbschicht_z(einsatz)
     r = fc.innenraum(einsatz)
     prisma = g.innenraum_koerper(r.breite, r.tiefe, fc.eckradius_mm(), z0, z1 + fc.FARBSCHICHT_UEBER_MM, False,
-                                 fc.fachwaende(einsatz, g._UEBERSTAND), None, ((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2))
+                                 fc.fachwaende(einsatz, g._UEBERSTAND), None, ((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2),
+                                 _zwickel(einsatz))
     formen = em.fach_formen_gebaut(einsatz, [])
     ohne = [_prisma(_form_flaeche(f), z0 - 0.1, z1 + fc.FARBSCHICHT_UEBER_MM + 0.1) for f in formen
             if fe.farbschicht_ohne(f)]
+    # nicht unter der Rampe eines Rechtecks mit Scoop (Block 140), auch nicht auf Höhe des Fachbodens
+    rampen = fs.nach_form(einsatz, formen)
+    ohne += [_scoop_grundriss(x, z0 - 0.1, z1 + fc.FARBSCHICHT_UEBER_MM + 0.1) for x in rampen.values()]
     # nicht unter der Rampe eines Scoops (Block 136): sie steht auf dem Boden, eine Einlage endet an ihrem Fuß
     ohne += [bd.Pos((k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2, z0 - g._UEBERSTAND) * bd.Box(
         k.x1 - k.x0, k.y1 - k.y0, z1 - z0 + fc.FARBSCHICHT_UEBER_MM + 2 * g._UEBERSTAND,
@@ -567,6 +609,9 @@ def faecher_farbschicht(einsatz: Einsatz, teil: bd.Shape) -> bd.Shape | None:
                 if darin:
                     prisma_f = prisma_f - _vereinigt([_prisma(_form_flaeche(s), b - dicke - 0.1,
                                                               b + fe.FARBE_UEBER_BODEN_MM + 0.1) for s in darin])
+                if f.id in rampen:
+                    prisma_f = prisma_f - _scoop_grundriss(rampen[f.id], b - dicke - 0.1,
+                                                           b + fe.FARBE_UEBER_BODEN_MM + 0.1)
                 k = teil & prisma_f
                 if k is not None and k.volume > 1e-6:
                     teile.append(k)
@@ -1148,7 +1193,17 @@ def _farbbereich(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, dicke:
         if s.nur_in_tasche and s.tasche_id in taschenflaechen:
             k = k & _prisma(taschenflaechen[s.tasche_id], g.FUSS_HOEHE_MM, oben + 1.0)
         malen(k, an)
+    # nicht unter der Rampe eines Rechtecks mit Scoop (Block 140): der farbige Boden endet an ihrem Fuß
+    rampen = [_scoop_grundriss(x, g.FUSS_HOEHE_MM, oben + 1.0)
+              for x in fs.rampen(einsatz, [s.form for s in stufen if s.form is not None])]
+    if rampen and bereich is not None:
+        bereich = (bereich - _vereinigt(rampen)).clean()
     return bereich, belegt
+
+
+def _scoop_grundriss(x: fs.FormScoopLage, z0: float, z1: float) -> bd.Solid:
+    """Prisma über dem Grundriss des Füllkörpers eines Scoops an einem Rechteck (Block 140)."""
+    return _prisma(bd.Face(_polygon_draht(x.grundriss, 0.0)), z0, z1)
 
 
 def _mulden_schicht(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, teil: bd.Shape, dicke: float,
