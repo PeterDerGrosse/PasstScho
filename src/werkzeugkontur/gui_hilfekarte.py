@@ -923,6 +923,25 @@ def _erf_feinschliff(p: QPainter, t: float) -> None:
     _text(p, 140, 144, bildtext("erfassung_feinschliff.bild"))
 
 
+def _erf_symmetrie(p: QPainter, t: float) -> None:
+    """Werkzeug mit Achse (Block 142): ein Punkt der linken Hälfte wird gezogen, die rechte folgt gespiegelt."""
+    _e_blatt(p)
+    k = _wert(t)
+    mitte = 140
+    links = [(mitte, 22), (104, 28), (78 - 14 * k, 50 - 4 * k), (104, 72), (mitte, 86)]
+    rechts = [(2 * mitte - x, y) for x, y in links]
+    _form(p, _vieleck(*links, *rechts[::-1][1:-1]), "kontur", deckkraft=0.3)
+    _form(p, _linie(*links), rand="kontur", breite=2)
+    _gestrichelt(p, _linie(*rechts), "kontur", (4, 3), 2)
+    _gestrichelt(p, _linie((mitte, 14), (mitte, 96)), "akzent", (6, 3), 1.5)
+    x, y = links[2]
+    _form(p, _rechteck(x - 4, y - 4, 8, 8), "akzent", "grund", 1.2)
+    gx, gy = rechts[2]
+    _form(p, _rechteck(gx - 4, gy - 4, 8, 8), "weiss", "grund", 1.2)
+    _e_zeiger(p, x + 2, y + 2)
+    _text(p, 140, 144, bildtext("erfassung_symmetrie.bild"))
+
+
 def _erf_pinselgroesse(p: QPainter, t: float) -> None:
     """Der Pinselstrich wird breiter, während der Knopf des Reglers nach rechts wandert."""
     _e_blatt(p)
@@ -1206,6 +1225,7 @@ KARTEN: dict[str, Karte] = {s: Karte(s, z) for s, z in (
     ("erfassung_uebertragen", _erf_uebertragen), ("erfassung_umriss", _erf_umriss),
     ("erfassung_toleranz", _erf_toleranz), ("erfassung_offset", _erf_offset),
     ("erfassung_darstellung", _erf_darstellung),
+    ("erfassung_symmetrie", _erf_symmetrie),       # Block 142: Werkzeug „Symmetrie“
 )}
 
 

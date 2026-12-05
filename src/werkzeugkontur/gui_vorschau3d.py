@@ -46,7 +46,7 @@ from PySide6.QtOpenGLWidgets import QOpenGLWidget
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from . import sprache
-from .einsatzmodell import Einsatz
+from .einsatzmodell import GRUPPEN_SCHLUESSEL, Einsatz
 from .netz3d import ROT, Kamera, Netz, beschriftung
 from .anzeigetexte import saetze
 from .sprache import tx
@@ -134,7 +134,8 @@ def rechenprozess_beenden() -> None:
 def _geometrie_stand(einsatz: Einsatz, eintraege: dict) -> tuple[str, dict]:
     """Was die Form des Körpers bestimmt: Einsatz ohne Name und Kennung, dazu die benutzten Einträge."""
     daten = einsatz.nach_json()
-    for schluessel in ("name", "kennung", "tags"):        # Tags (Block 104) ändern die Geometrie nicht
+    # Tags (Block 104) und Gruppen (Block 141) ändern die Geometrie nicht
+    for schluessel in ("name", "kennung", "tags", *GRUPPEN_SCHLUESSEL):
         daten.pop(schluessel, None)
     # globale Einstellung, nicht in der Datei (Block 93): Umschalten muss die Vorschau neu rechnen (Block 93a)
     daten["boden_farbig"], daten["farbschicht_mm"] = einsatz.boden_farbig, einsatz.farbschicht_mm

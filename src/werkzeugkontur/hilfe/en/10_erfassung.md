@@ -2,7 +2,7 @@
 
 In Capture, a photo becomes the true-to-size outline of one or more tools. You add the outline to the library, place it directly in a new insert or export it as DXF or SVG, e.g. for Fusion 360.
 
-Page layout: The photo is in the middle, to its left the toolbar with “Pointer”, “Brush”, “Measure” and “Outline”. On the right, the inspector guides you through three steps, “Scale”, “Detection” and “Outline”; below them is the list “TOOLS IN IMAGE” and at the very bottom the footer with adding and export.
+Page layout: The photo is in the middle, to its left the toolbar with “Pointer”, “Brush”, “Measure”, “Outline” and “Mirror”. On the right, the inspector guides you through three steps, “Scale”, “Detection” and “Outline”; below them is the list “TOOLS IN IMAGE” and at the very bottom the footer with adding and export.
 
 A typical workflow:
 
@@ -166,7 +166,7 @@ The offset goes up to 2 mm and affects the export, e.g. for your own CAD models.
 
 ## Toolbar and mouse {#erfassung_werkzeugleiste}
 
-To the left of the image are four tools: “Pointer” (<kbd>V</kbd>), “Brush” (<kbd>B</kbd>, see [Brush](#erfassung_pinsel)), “Measure” (<kbd>M</kbd>) and “Outline” (<kbd>F</kbd>, for fine-tuning).
+To the left of the image are five tools: “Pointer” (<kbd>V</kbd>), “Brush” (<kbd>B</kbd>, see [Brush](#erfassung_pinsel)), “Measure” (<kbd>M</kbd>), “Outline” (<kbd>F</kbd>, for fine-tuning) and “Mirror” (<kbd>S</kbd>, the symmetry mode, see [Symmetry](#erfassung_symmetrie)).
 
 The mouse wheel zooms around the spot under the mouse pointer, dragging with the right mouse button pans the image. A click on the percentage at the bottom fits the whole image.
 
@@ -193,6 +193,20 @@ As the last step before adding to the library, you can trace the outline by hand
 - Right-clicking a marker removes it.
 
 The adjusted outline stays even if you change sliders afterwards. “Reset outline” above the image takes the calculated one again. “Done” or <kbd>Esc</kbd> ends fine-tuning.
+
+### Symmetry {#erfassung_symmetrie}
+
+{{karte:erfassung_symmetrie}}
+
+Pliers, screwdrivers and wrenches are usually mirror-symmetric. A shadow or a reflection on one side, however, often distorts the detected outline only there. With “Mirror” (<kbd>S</kbd>) you edit only one half, the other is created as its mirror image.
+
+- Click the tool. The program looks for the axis at which the outline and its mirror image overlap best. From about 90 % overlap it appears dashed as a suggestion.
+- A click on the dashed axis accepts it. Nothing is ever mirrored on its own.
+- If the suggestion does not fit, draw your own axis with two clicks. Close to horizontal or vertical (from 1.5° deviation) it snaps to 0° or 90°, passing just beside the centroid it runs through it. Hold <kbd>Alt</kbd> while dragging to keep the axis free of this snapping. You can drag the end points afterwards. Drag the line itself (pointer turns into a hand) to move the axis in parallel, angle and length stay; it also snaps to the centroid then, <kbd>Alt</kbd> turns that off.
+
+The working side is the half whose outline lies better on real image edges; the other half is drawn dashed in violet. Brush and fine-tuning work on the working side as usual. If you paint on the mirrored side, the stroke lands mirrored on the working side. The eraser erases on both sides at once. In fine-tuning the mirror point moves along, points on the axis stay on it. If one end is slightly skewed to the axis, it becomes a shallow V with a point on the axis. Right-clicking this point in fine-tuning removes it, then the end is straight. If the axis cuts the outline several times, the largest piece counts; if noticeable area is lost, a warning appears. After the offset the finished outline is exactly symmetric, inner outlines stay as detected.
+
+“Swap side” takes the other half as the working side. After fine-tuning this is no longer possible, since the outline is already symmetric; first “Reset outline”. “Release mirroring” keeps the mirrored outline as a free outline (“by hand”) and removes the axis. Both are in the tool's right-click menu and below the tool list. Every action is a step in the history; “Done” or <kbd>Esc</kbd> ends the mode. The axis stays with the tool, also in the library: when you continue editing, it is mirrored again.
 
 ## Tool list {#erfassung_liste}
 

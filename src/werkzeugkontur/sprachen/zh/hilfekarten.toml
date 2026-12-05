@@ -282,3 +282,8 @@ titel = "表示方式"
 satz = "“几何”用直线和圆弧拟合轮廓，圆弧部分保持圆滑。“多边形”在轮廓上铺一条带角点的折线。"
 bild_polygon = "多边形"
 bild_geometrie = "几何"
+
+[erfassung_symmetrie]   # Block 142: Knopf „Spiegeln“ der Werkzeugleiste (Symmetrie-Modus)
+titel = "镜像 · 对称（S）"
+satz = "适用于对称工具：采用建议的轴线，或单击两次画出轴线。只需编辑一半，另一半自动镜像。"
+bild = "拖动一半 · 镜像随之变化"

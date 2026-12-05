@@ -459,8 +459,8 @@ def test_werkzeugleiste_links_mit_hinweisen(fenster, app):
     fenster.show()
     app.processEvents()
     knoepfe = fenster.werkzeug_knoepfe
-    assert list(knoepfe) == [Modus.ZEIGER, Modus.PINSEL, Modus.MESSEN, Modus.FEINSCHLIFF]
-    assert [k.text() for k in knoepfe.values()] == ["Zeiger", "Pinsel", "Messen", "Kontur"]
+    assert list(knoepfe) == [Modus.ZEIGER, Modus.PINSEL, Modus.MESSEN, Modus.FEINSCHLIFF, Modus.SYMMETRIE]
+    assert [k.text() for k in knoepfe.values()] == ["Zeiger", "Pinsel", "Messen", "Kontur", "Spiegeln"]   # Block 142
     assert all(k.width() == 56 and k.height() == 56 for k in knoepfe.values())
     # Pinselgröße nur beim Pinsel, Messhinweis nur beim Messen
     assert not fenster.hinweis_pinsel.isVisible() and not fenster.hinweis_messen.isVisible()
@@ -520,7 +520,8 @@ def test_sollmass_skaliert_bei_bezug_quadrat(fenster, beispielbild_kopie):
 def test_werkzeugleiste_zeiger_pinsel_messen(fenster, beispielbild_kopie):
     from werkzeugkontur.gui import Modus
     fenster.bild_laden(beispielbild_kopie)
-    assert set(fenster.modus_aktionen) == {Modus.ZEIGER, Modus.PINSEL, Modus.MESSEN, Modus.FEINSCHLIFF}
+    assert set(fenster.modus_aktionen) == {Modus.ZEIGER, Modus.PINSEL, Modus.MESSEN, Modus.FEINSCHLIFF,
+                                           Modus.SYMMETRIE}       # Block 142
     assert fenster.vorschau.modus is Modus.ZEIGER
     fenster.modus_aktionen[Modus.PINSEL].trigger()
     assert fenster.vorschau.modus is Modus.PINSEL

@@ -1310,3 +1310,38 @@ radius_name = "Radio en las uniones de los separadores"
 radius_praefix = "Radio "
 radius_tipp = "Redondea las aristas verticales donde se unen los separadores; 0 sin redondeo"
 gesetzt = "Separadores {staerke} mm, radio {radius} mm."
+
+[mehrfach]
+# Mehrfachauswahl in der Draufsicht (Block 141): Auswahlrahmen, Strg+Klick, Strg+A; Seite „Auswahl · Mehrere“
+name = "Varios"
+titel = { one = "{n} elemento elegido", other = "{n} elementos elegidos" }
+mulden = { one = "{n} muesca para dedos", other = "{n} muescas para dedos" }
+zapfen = { one = "{n} espiga", other = "{n} espigas" }
+hinweis = "Arrastrar o las flechas mueven todo junto (Mayús: 0,1 mm, Alt al arrastrar: libre). Ctrl+clic añade o quita un elemento, Ctrl+A selecciona todo."
+duplizieren_tipp = "Colocar al lado una copia de toda la selección (Ctrl+D)"
+entfernen_tipp = "Quitar toda la selección (Supr)"
+alle = "Seleccionar todo"
+nur_werkzeuge = "Girar, reflejar y alinear solo funcionan si únicamente hay herramientas elegidas."
+schritt_verschieben = "Mover selección"
+schritt_entfernen = "Quitar selección"
+schritt_duplizieren = "Duplicar selección"
+entfernt = { one = "{n} elemento quitado. Deshacer con Ctrl+Z.", other = "{n} elementos quitados. Deshacer con Ctrl+Z." }
+dupliziert = { one = "{n} elemento duplicado, la copia está elegida.", other = "{n} elementos duplicados, la copia está elegida." }
+
+[gruppe]
+# Dauerhafte Gruppen in der Draufsicht (Block 141 Spur B): Strg+G, Strg+Umschalt+G, Doppelklick ins Mitglied
+gruppieren = "Agrupar"
+aufloesen = "Desagrupar"
+gruppieren_tipp = "Unir la selección en un grupo, se conserva al guardar (Ctrl+G)"
+aufloesen_tipp = "Desagrupar, los elementos siguen elegidos (Ctrl+Mayús+G)"
+titel = { one = "Grupo con {n} elemento", other = "Grupo con {n} elementos" }
+hinweis = "Un clic elige todo el grupo; arrastrar y las flechas lo mueven. Doble clic elige un solo miembro, Esc vuelve al grupo."
+nur_einzeln = "Un grupo no se puede girar, reflejar ni alinear. Doble clic elige un solo miembro."
+zu_wenig = "Para agrupar, elige al menos dos elementos."
+schon = "La selección ya es un grupo."
+keine = "Ningún grupo elegido."
+schritt_gruppieren = "Agrupar"
+schritt_aufloesen = "Desagrupar"
+gruppiert = { one = "Grupo de {n} elemento creado.", other = "Grupo de {n} elementos creado." }
+aufgeloest = { one = "Grupo desagrupado.", other = "{n} grupos desagrupados." }
+betreten = "Dentro del grupo: el miembro cuenta por separado. Esc o un clic al lado vuelve a elegir todo el grupo."

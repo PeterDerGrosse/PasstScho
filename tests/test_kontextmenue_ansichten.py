@@ -140,7 +140,7 @@ def test_designer_mehrfachauswahl_zeigt_nur_gemeinsames(designer, app):
                           aus + "Rechts bündig", aus + "Oben bündig", aus + "Unten bündig",
                           aus + "Mitten auf gleiche Höhe", aus + "Mitten übereinander",
                           aus + "Waagrecht gleichmäßig verteilen", aus + "Senkrecht gleichmäßig verteilen",
-                          "Entfernen"]
+                          "Gruppieren", "Entfernen"]                     # Gruppieren seit Block 141 Spur B
     assert sorted(a._ziel_ids()) == sorted([stab, klotz])            # Rechtsklick auf ein gewähltes behält alle
     _abfrage(a, "Drehen 90° links")
     a.draufsicht_menue(a.draufsicht.mapFromScene(QPointF(30.0, 25.0)))
@@ -174,7 +174,7 @@ def test_designer_elemente_und_leere_flaeche(designer, app):
     app.processEvents()
     assert menues[-1] == ["Griffmulde setzen", "Kreis aufziehen", "Rechteck aufziehen", "Langloch aufziehen",
                           "Sechskant aufziehen", "Text setzen", "Data-Matrix-Code setzen", "Schnittlinie zeichnen",
-                          "Anordnen", "Fotos zeigen", "Standard-Bin …", "Als Standard setzen …",
+                          "Anordnen", "Fotos zeigen", "Alles auswählen", "Standard-Bin …", "Als Standard setzen …",
                           "Speichern", "Drucken …", "Exportieren …",
                           "PDF 1:1 …", "Kopie exportieren …", "Rückgängig", "Wiederholen"]
     # Rückgängig aus dem Menü ist die Aktion des Hauptfensters

@@ -283,3 +283,8 @@ titel = "Representación"
 satz = "«Geometría» ajusta rectas y arcos al contorno; las curvas siguen siendo redondas. «Polígono» le superpone una polilínea con esquinas."
 bild_polygon = "Polígono"
 bild_geometrie = "Geometría"
+
+[erfassung_symmetrie]   # Block 142: Knopf „Spiegeln“ der Werkzeugleiste (Symmetrie-Modus)
+titel = "Reflejar · Simetría (S)"
+satz = "Para herramientas simétricas: acepta el eje o trázalo con dos clics. Editas una mitad y la otra se refleja."
+bild = "Arrastra una mitad · el reflejo la sigue"

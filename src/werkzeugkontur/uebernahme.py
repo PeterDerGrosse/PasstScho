@@ -126,7 +126,8 @@ def eintrag_aus_erkennung(ergebnis: Ergebnis, index: int, name: str | None = Non
         hand=hand,
         offset_enthalten_mm=offset,
         herkunft=Herkunft(bild=str(v.pfad), datum=jetzt(), bezug=ergebnis.einstellungen.referenz.value,
-                          einstellungen=_einstellungen_als_dict(w), strecke=v.strecke, strecke_mm=v.strecke_mm),
+                          einstellungen=_einstellungen_als_dict(w), strecke=v.strecke, strecke_mm=v.strecke_mm,
+                          symmetrie=None if w.symmetrie is None else w.symmetrie.achse_mm(hoehe_px)),
     )
     bild, eintrag.bildlage = bildausschnitt(v.entzerrt.bild, eintrag.aussen)
     return eintrag, bild

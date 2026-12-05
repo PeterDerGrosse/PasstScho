@@ -29,6 +29,30 @@ Pockets that fall below the minimum wall or stick out of the bin turn red, alrea
 
 If a tool changes in the library, e.g. through a new photo, the insert asks when opening whether to apply the new version. Tools with an old version show “(old version)”; right-click, “Apply library version” fetches the new one.
 
+## Multiple selection {#einsatz_mehrfachauswahl}
+
+You select several elements with a selection box: drag with the left mouse button on empty space. As in Fusion 360, the direction matters. From left to right the box is solid and selects only what lies completely inside; a tool counts with its pocket including offset. From right to left it is dashed, and touching an element is enough. In the bin with compartments a click still selects the compartment; only dragging opens the box. With <kbd>Shift</kbd> there is no box: dragging from a divider still draws a new one.
+
+Selectable are tools, free finger notches, shapes, texts, codes and pegs. Dividers, compartments, split lines and zones are not included. Whatever is attached to a tool, i.e. lines, zones, codes and attached shapes, notches and texts, moves with the tool.
+
+A box replaces the previous selection, with <kbd>Ctrl</kbd> it adds to it. <kbd>Ctrl</kbd>+click adds a single element or removes it again, also a code or a shape on a tool. <kbd>Ctrl</kbd>+<kbd>A</kbd> selects all.
+
+Dragging a selected element moves the whole selection. If you drag a tool with <kbd>Ctrl</kbd>, it is added and moves along. The selection snaps with its common bounding rectangle, <kbd>Alt</kbd> keeps it free. The arrow keys move by 1 mm, with <kbd>Shift</kbd> by 0.1 mm. <kbd>Del</kbd> removes everything selected, <kbd>Ctrl</kbd>+<kbd>D</kbd> places a copy 10 mm to the lower right and selects it. Each of these actions is one undo step. A click without dragging on a selected element selects only that one.
+
+If several elements are selected and not only tools, the tab “Selection · Multiple” shows the count per type with “Duplicate” and “Remove”, and the right-click menu offers only these two. Rotate, mirror and align are not available for such a selection; the status bar says so. Pegs are only copied together with their pocket or shape. If only tools are selected, everything stays as usual, with rotate, mirror and “Align”.
+
+## Groups {#einsatz_gruppen}
+
+Elements that should always stay together are combined into a group: select them, then <kbd>Ctrl</kbd>+<kbd>G</kbd> or “Group” in the right-click menu. Tools, free finger notches, shapes, texts, codes and pegs can go into a group. Whatever is attached to a tool belongs to it via the tool. The group is saved with the insert.
+
+Every group has a dashed purple frame at 2 mm distance. A click on a member selects the whole group; the frame then becomes solid and thicker. Dragging and the arrow keys move the group as a whole, each in one step. <kbd>Ctrl</kbd>+click adds or removes the whole group. A selection box catches the whole group as soon as it catches one member.
+
+Double-clicking a member takes you into the group: only this element is selected, with its handles and its right-click menu, and you can move it on its own. <kbd>Esc</kbd> or a click beside it selects the whole group again, another click beside it clears the selection.
+
+Groups are flat. If you group a selection that already contains groups, a single new group is created. Each element belongs to at most one group. If only one member is left after removing, the group dissolves. Pegs stay members even when they are currently not visible because the colored floor is not printed “as inlay”; they move with the group. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> or “Ungroup” dissolves it by hand, the elements stay selected.
+
+<kbd>Del</kbd> removes all members, <kbd>Ctrl</kbd>+<kbd>D</kbd> creates a copy that is again a group. “Arrange” moves a group as a fixed block and does not rotate it. Rotate, mirror and align are not available for groups. A new “Grid …” is a group right away. The frames are only visible in the top view, not in the 3D preview, the export, the PDF or the preview image.
+
 ## “Insert” tab {#einsatz_reiter}
 
 The “Insert” tab has the groups “Size and height”, “Colors”, “Base”, “Pockets”, “Overhang and underside”, “Compartments”, “Display”, “Label” and “Tools in the insert”. Each group can be collapsed and then shows a summary in its header.
@@ -305,7 +329,7 @@ A notch on a tool moves with it. If a wall next to the notch remains narrower th
 
 {{karte:kreis}}
 
-A click places Ø 10 mm. For many identical holes, e.g. bits, “Grid …” is more convenient: in one step it creates columns × rows of identical shapes, with clearance and wall in between. Preset are ten 6.35 mm hexagons for 1/4" bits.
+A click places Ø 10 mm. For many identical holes, e.g. bits, “Grid …” is more convenient: in one step it creates columns × rows of identical shapes, with clearance and wall in between. Preset are ten 6.35 mm hexagons for 1/4" bits. The new grid is a [group](#einsatz_gruppen) that you can ungroup if needed.
 
 For all shapes: if the center lies over a tool, the shape is attached to it and moves with it. Its “Relative height” then counts from the pocket floor, negative deeper, positive as a pedestal. Without a tool underneath, the shape is free, counts from the top edge, gets the chamfer at the top and only goes down. In a bin with compartments it counts from the compartment floor and may also be raised, see [Shapes, texts and codes in a compartment](#form_hoehe). The top view colors shapes by depth. If a shape reaches too deep or a pedestal goes above the top edge, it is limited and shown with yellow dashes.
 

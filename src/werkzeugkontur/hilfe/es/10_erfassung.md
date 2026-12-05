@@ -2,7 +2,7 @@
 
 En Captura, una foto se convierte en el contorno a escala de una o varias herramientas. El contorno lo añades a la biblioteca, lo colocas directamente en un inserto nuevo o lo exportas como DXF o SVG, por ejemplo para Fusion 360.
 
-Estructura de la página: en el centro está la foto y a su izquierda la barra de herramientas con «Puntero», «Pincel», «Medir» y «Contorno». A la derecha, el inspector te guía en tres pasos por «Escala», «Detección» y «Contorno»; debajo está la lista «HERRAMIENTAS EN LA IMAGEN» y abajo del todo la barra inferior para añadir y exportar.
+Estructura de la página: en el centro está la foto y a su izquierda la barra de herramientas con «Puntero», «Pincel», «Medir», «Contorno» y «Reflejar». A la derecha, el inspector te guía en tres pasos por «Escala», «Detección» y «Contorno»; debajo está la lista «HERRAMIENTAS EN LA IMAGEN» y abajo del todo la barra inferior para añadir y exportar.
 
 Un flujo típico:
 
@@ -166,7 +166,7 @@ El offset llega hasta 2 mm y afecta a la exportación, por ejemplo para modelos 
 
 ## Barra de herramientas y ratón {#erfassung_werkzeugleiste}
 
-A la izquierda de la imagen hay cuatro herramientas: «Puntero» (<kbd>V</kbd>), «Pincel» (<kbd>B</kbd>, consulta [Pincel](#erfassung_pinsel)), «Medir» (<kbd>M</kbd>) y «Contorno» (<kbd>F</kbd>, el ajuste fino).
+A la izquierda de la imagen hay cinco herramientas: «Puntero» (<kbd>V</kbd>), «Pincel» (<kbd>B</kbd>, consulta [Pincel](#erfassung_pinsel)), «Medir» (<kbd>M</kbd>), «Contorno» (<kbd>F</kbd>, el ajuste fino) y «Reflejar» (<kbd>S</kbd>, el modo simetría, consulta [Simetría](#erfassung_symmetrie)).
 
 La rueda del ratón hace zoom sobre el punto bajo el puntero y arrastrar con el botón derecho desplaza la imagen. Un clic en el porcentaje de abajo encaja la imagen entera.
 
@@ -193,6 +193,20 @@ Como último paso antes de añadirlo, el contorno se puede repasar a mano. Elige
 - Clic derecho en un marcador lo quita.
 
 El contorno retocado se mantiene aunque cambies después los ajustes. «Restablecer contorno», encima de la imagen, vuelve al calculado. «Listo» o <kbd>Esc</kbd> termina el ajuste fino.
+
+### Simetría {#erfassung_symmetrie}
+
+{{karte:erfassung_symmetrie}}
+
+Alicates, destornilladores y llaves suelen ser simétricos. Pero una sombra o un reflejo en un lado a menudo deforma el contorno detectado solo allí. Con «Reflejar» (<kbd>S</kbd>) editas solo una mitad y la otra se crea reflejada.
+
+- Haz clic en la herramienta. El programa busca el eje en el que el contorno y su reflejo coinciden mejor. A partir de un 90 % de coincidencia aparece discontinuo como propuesta.
+- Un clic en el eje discontinuo lo acepta. Nunca se refleja nada por sí solo.
+- Si la propuesta no encaja, traza tu propio eje con dos clics. Casi horizontal o vertical (a partir de 1,5° de desviación) se ajusta a 0° o 90°; si pasa muy cerca del centro de gravedad, pasa por él. Con <kbd>Alt</kbd> al arrastrar, el eje queda sin este ajuste. Después puedes arrastrar los extremos. En la propia línea (el puntero se convierte en una mano) mueves el eje en paralelo, el ángulo y la longitud se mantienen; también entonces se ajusta al centro de gravedad, <kbd>Alt</kbd> lo desactiva.
+
+El lado de trabajo es la mitad cuyo contorno se ajusta mejor a los bordes reales de la imagen; la otra mitad se dibuja discontinua en violeta. El pincel y el ajuste fino actúan como siempre sobre el lado de trabajo. Si pintas en el lado reflejado, el trazo pasa reflejado al lado de trabajo. El borrador borra en ambos lados a la vez. En el ajuste fino, el punto reflejado se mueve a la vez y los puntos sobre el eje se quedan en él. Si un extremo queda algo inclinado respecto al eje, se forma una V muy abierta con un punto sobre el eje. Un clic derecho sobre ese punto en el ajuste fino lo elimina y el extremo queda recto. Si el eje corta el contorno varias veces, vale el trozo más grande; si se pierde un área apreciable, aparece una advertencia. Tras el offset, el contorno final es exactamente simétrico; los contornos interiores quedan como se detectaron.
+
+«Cambiar lado» toma la otra mitad como lado de trabajo. Después del ajuste fino ya no es posible, porque el contorno ya es simétrico; primero «Restablecer contorno». «Liberar reflejo» conserva el contorno reflejado como contorno libre («a mano») y quita el eje. Ambas opciones están en el menú contextual de la herramienta y debajo de la lista de herramientas. Cada acción es un paso en el historial; «Listo» o <kbd>Esc</kbd> termina el modo. El eje se queda con la herramienta, también en la biblioteca: al seguir editando se vuelve a reflejar.
 
 ## Lista de herramientas {#erfassung_liste}
 

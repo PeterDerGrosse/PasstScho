@@ -306,6 +306,20 @@ class Herkunft:
     # selben Maßstab vorbereitet. None bei anderem Bezug.
     strecke: tuple[tuple[float, float], tuple[float, float]] | None = None
     strecke_mm: float | None = None
+    # Symmetrie (Block 142): Achse in mm des entzerrten Fotos (wie `kontur_im_foto`, ohne Versatz) und die
+    # Arbeitsseite (+1/−1, Vorzeichen in mm), damit Weiterbearbeiten wieder spiegelt. None ohne Achse.
+    symmetrie: tuple[tuple[float, float], tuple[float, float], int] | None = None
+
+
+def _symmetrie_aus_json(daten) -> tuple[tuple[float, float], tuple[float, float], int] | None:
+    """Achse und Seite aus `herkunft.symmetrie`; alte Dateien ohne den Schlüssel und Unlesbares ergeben None."""
+    if not isinstance(daten, dict):
+        return None
+    achse = _strecke_aus_json(daten.get("achse"))
+    seite = daten.get("seite")
+    if achse is None or seite not in (1, -1) or math.dist(*achse) < 1e-6:
+        return None
+    return achse[0], achse[1], int(seite)
 
 
 def _strecke_aus_json(daten) -> tuple[tuple[float, float], tuple[float, float]] | None:
@@ -423,7 +437,11 @@ class Eintrag:
                             # Bildgröße hängt daran, schon 0,001 px kann sie um 1 px kippen (Pinselstriche fehlen dann)
                             if self.herkunft.strecke is not None else {}),
                          **({"strecke_mm": self.herkunft.strecke_mm} if self.herkunft.strecke_mm is not None
-                            else {})},
+                            else {}),
+                         # ungerundet: die gespeicherte Kontur ist an genau dieser Achse symmetrisch
+                         **({"symmetrie": {"achse": [[float(x), float(y)] for x, y in self.herkunft.symmetrie[:2]],
+                                           "seite": int(self.herkunft.symmetrie[2])}}
+                            if self.herkunft.symmetrie is not None else {})},
             "katalog": None if self.katalog is None else {
                 "hersteller": self.katalog.hersteller, "artikelnummer": self.katalog.artikelnummer,
                 "bezeichnung": self.katalog.bezeichnung, "groesse": self.katalog.groesse},
@@ -476,7 +494,8 @@ class Eintrag:
                               str(herkunft.get("bezug", "")), dict(herkunft.get("einstellungen") or {}),
                               _versatz_aus_json(herkunft.get("versatz_mm")),
                               _strecke_aus_json(herkunft.get("strecke")),
-                              _strecke_mm_aus_json(herkunft.get("strecke_mm"))),
+                              _strecke_mm_aus_json(herkunft.get("strecke_mm")),
+                              _symmetrie_aus_json(herkunft.get("symmetrie"))),
             katalog=None if not katalog else Katalogdaten(
                 str(katalog.get("hersteller", "")), str(katalog.get("artikelnummer", "")),
                 str(katalog.get("bezeichnung", "")), str(katalog.get("groesse", ""))),

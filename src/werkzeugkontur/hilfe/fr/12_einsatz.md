@@ -29,6 +29,30 @@ Les logements qui passent sous la paroi minimale ou dépassent du bac deviennent
 
 Si un outil change dans la bibliothèque, par exemple avec une nouvelle photo, l'insert demande à l'ouverture s'il doit reprendre la nouvelle version. Les outils dans une ancienne version portent « (ancienne version) » ; clic droit, « Reprendre la version de la bibliothèque » charge la nouvelle.
 
+## Sélection multiple {#einsatz_mehrfachauswahl}
+
+Vous sélectionnez plusieurs éléments avec un cadre de sélection : glissez avec le bouton gauche sur une surface vide. Comme dans Fusion 360, le sens compte. De gauche à droite, le cadre est continu et ne sélectionne que ce qui s'y trouve entièrement ; un outil compte avec son logement, offset compris. De droite à gauche, il est en pointillés, et il suffit qu'il touche un élément. Dans le bac à compartiments, un clic sélectionne toujours le compartiment ; seul un glissement ouvre le cadre. Avec <kbd>Maj</kbd>, pas de cadre : glisser depuis une cloison en trace toujours une nouvelle.
+
+Sont sélectionnés les outils, les encoches libres, les formes, les textes, les codes et les ergots. Les cloisons, compartiments, lignes de coupe et zones n'en font pas partie. Ce qui est attaché à un outil, c'est-à-dire lignes, zones, codes et formes, encoches et textes attachés, suit l'outil.
+
+Un cadre remplace la sélection actuelle, avec <kbd>Ctrl</kbd> il s'y ajoute. <kbd>Ctrl</kbd>+clic ajoute un seul élément ou le retire, même un code ou une forme sur un outil. <kbd>Ctrl</kbd>+<kbd>A</kbd> sélectionne tout.
+
+Glisser un élément sélectionné déplace toute la sélection. Si vous glissez un outil avec <kbd>Ctrl</kbd>, il s'ajoute et suit. La sélection s'aimante avec son rectangle englobant commun, <kbd>Alt</kbd> la laisse libre. Les flèches déplacent de 1 mm, avec <kbd>Maj</kbd> de 0,1 mm. <kbd>Suppr</kbd> supprime tout ce qui est sélectionné, <kbd>Ctrl</kbd>+<kbd>D</kbd> place une copie 10 mm en bas à droite et la sélectionne. Chacune de ces actions est une étape d'annulation. Un clic sans glisser sur un élément sélectionné ne sélectionne plus que lui.
+
+Si plusieurs éléments sont sélectionnés, et pas seulement des outils, l'onglet « Sélection · Plusieurs » affiche le nombre par type avec « Dupliquer » et « Retirer », et le menu contextuel ne propose que ces deux actions. Rotation, miroir et alignement ne sont pas disponibles pour une telle sélection, la barre d'état le signale. Les ergots ne sont copiés qu'avec leur logement ou leur forme. Si seuls des outils sont sélectionnés, tout reste comme d'habitude, avec rotation, miroir et « Aligner ».
+
+## Groupes {#einsatz_gruppen}
+
+Les éléments qui doivent toujours rester ensemble se réunissent en un groupe : sélectionnez-les, puis <kbd>Ctrl</kbd>+<kbd>G</kbd> ou « Grouper » dans le menu contextuel. Un groupe peut contenir des outils, des encoches libres, des formes, des textes, des codes et des ergots. Ce qui est attaché à un outil en fait partie via l'outil. Le groupe est enregistré avec l'insert.
+
+Autour de chaque groupe se trouve un cadre violet en pointillés à 2 mm de distance. Un clic sur un membre sélectionne tout le groupe, le cadre devient alors continu et plus épais. Glisser et les flèches déplacent le groupe en entier, chaque fois en une étape. <kbd>Ctrl</kbd>+clic ajoute ou retire tout le groupe. Un cadre de sélection attrape tout le groupe dès qu'il attrape un membre.
+
+Un double-clic sur un membre vous fait entrer dans le groupe : seul cet élément est alors sélectionné, avec ses poignées et son menu contextuel, et vous pouvez le déplacer seul. <kbd>Échap</kbd> ou un clic à côté sélectionne à nouveau tout le groupe, un autre clic à côté annule la sélection.
+
+Les groupes sont plats. Si vous groupez une sélection qui contient déjà des groupes, un seul nouveau groupe est créé. Chaque élément appartient au plus à un groupe. S'il ne reste qu'un membre après une suppression, le groupe se dissout. Les ergots restent membres même s'ils ne sont pas visibles pour le moment, parce que le fond coloré n'est pas imprimé « en incrustation » ; ils suivent le groupe. <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>G</kbd> ou « Dissocier » le dissout à la main, les éléments restent sélectionnés.
+
+<kbd>Suppr</kbd> supprime tous les membres, <kbd>Ctrl</kbd>+<kbd>D</kbd> crée une copie qui est à nouveau un groupe. « Disposer » déplace un groupe comme un bloc fixe et ne le tourne pas. Rotation, miroir et alignement ne sont pas disponibles pour les groupes. Une nouvelle « Grille… » est d'emblée un groupe. Les cadres ne sont visibles que dans la vue de dessus, pas dans l'aperçu 3D, l'export, le PDF ou la vignette.
+
 ## Onglet « Insert » {#einsatz_reiter}
 
 L'onglet « Insert » contient les groupes « Taille et hauteur », « Couleurs », « Base », « Logements », « Débord et dessous », « Compartiments », « Affichage », « Étiquetage » et « Outils de l'insert ». Chaque groupe peut se replier et affiche alors un résumé dans son en-tête.
@@ -305,7 +329,7 @@ Une encoche liée à un outil le suit. S'il reste à côté de l'encoche une par
 
 {{karte:kreis}}
 
-Un clic place Ø 10 mm. Pour de nombreux trous identiques, par exemple des embouts, « Grille… » est plus pratique : en une étape, il crée colonnes × rangées de formes identiques, avec jeu et paroi entre elles. Préréglage : dix hexagones de 6,35 mm pour embouts 1/4".
+Un clic place Ø 10 mm. Pour de nombreux trous identiques, par exemple des embouts, « Grille… » est plus pratique : en une étape, il crée colonnes × rangées de formes identiques, avec jeu et paroi entre elles. Préréglage : dix hexagones de 6,35 mm pour embouts 1/4". La nouvelle grille est un [groupe](#einsatz_gruppen) que vous pouvez dissocier au besoin.
 
 Pour toutes les formes : si le centre se trouve au-dessus d'un outil, la forme est liée à lui et le suit. Sa « Hauteur relative » compte alors à partir du fond du logement, négative plus profond, positive comme socle. Sans outil dessous, la forme est libre, compte à partir du bord supérieur, reçoit le chanfrein en haut et ne va que vers le bas. Dans un bac à compartiments, elle se mesure depuis le fond du compartiment et peut aussi être en relief, voir [Formes, textes et codes dans un compartiment](#form_hoehe). La vue de dessus colore les formes selon leur profondeur. Si une forme va trop profond ou un socle dépasse le bord supérieur, elle est limitée et affichée en tirets jaunes.
 

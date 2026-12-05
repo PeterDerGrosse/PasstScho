@@ -29,6 +29,30 @@ Los huecos que no llegan a la pared mínima o que sobresalen del bin se ponen en
 
 Si una herramienta cambia en la biblioteca, por ejemplo por una foto nueva, el inserto pregunta al abrirse si debe tomar la versión nueva. Las herramientas con versión antigua llevan «(versión anterior)»; clic derecho, «Tomar versión de la biblioteca» trae la nueva.
 
+## Selección múltiple {#einsatz_mehrfachauswahl}
+
+Eliges varios elementos con un marco de selección: arrastra con el botón izquierdo sobre una zona vacía. Como en Fusion 360, la dirección importa. De izquierda a derecha el marco es continuo y solo elige lo que queda dentro por completo; una herramienta cuenta con su hueco, offset incluido. De derecha a izquierda es discontinuo y basta con que toque un elemento. En el bin con compartimentos un clic sigue eligiendo el compartimento; solo al arrastrar se abre el marco. Con <kbd>Mayús</kbd> no hay marco: arrastrar desde un separador sigue dibujando uno nuevo.
+
+Se eligen herramientas, muescas para dedos libres, formas, textos, códigos y espigas. Separadores, compartimentos, líneas de corte y zonas no entran. Lo que cuelga de una herramienta, es decir, líneas, zonas, códigos y formas, muescas y textos unidos a ella, va con la herramienta.
+
+Un marco sustituye la selección anterior; con <kbd>Ctrl</kbd> se suma a ella. <kbd>Ctrl</kbd>+clic añade un solo elemento o lo vuelve a quitar, también un código o una forma de una herramienta. <kbd>Ctrl</kbd>+<kbd>A</kbd> lo selecciona todo.
+
+Arrastrar un elemento elegido mueve toda la selección. Si arrastras una herramienta con <kbd>Ctrl</kbd>, se suma y se mueve con las demás. La selección se ajusta con su rectángulo envolvente común; <kbd>Alt</kbd> la deja libre. Las flechas mueven 1 mm, con <kbd>Mayús</kbd> 0,1 mm. <kbd>Supr</kbd> quita todo lo elegido, <kbd>Ctrl</kbd>+<kbd>D</kbd> coloca una copia 10 mm abajo a la derecha y la elige. Cada una de estas acciones es un paso para deshacer. Un clic sin arrastrar sobre un elemento elegido deja elegido solo ese.
+
+Si hay varios elementos elegidos y no solo herramientas, la pestaña «Sel. · Varios» muestra el número por tipo con «Duplicar» y «Quitar», y el menú contextual ofrece solo esas dos opciones. Girar, reflejar y alinear no están disponibles para una selección así; la barra de estado lo indica. Las espigas solo se copian con su hueco o su forma. Si solo hay herramientas elegidas, todo sigue como siempre, con girar, reflejar y «Alinear».
+
+## Grupos {#einsatz_gruppen}
+
+Los elementos que deben permanecer siempre juntos se unen en un grupo: elígelos y pulsa <kbd>Ctrl</kbd>+<kbd>G</kbd> o «Agrupar» en el menú contextual. En un grupo entran herramientas, muescas para dedos libres, formas, textos, códigos y espigas. Lo que cuelga de una herramienta pertenece al grupo a través de ella. El grupo se guarda con el inserto.
+
+Alrededor de cada grupo hay un marco violeta discontinuo a 2 mm de distancia. Un clic en un miembro elige todo el grupo; el marco pasa a ser continuo y más grueso. Arrastrar y las flechas mueven el grupo entero, cada vez en un paso. <kbd>Ctrl</kbd>+clic añade o quita todo el grupo. Un marco de selección atrapa todo el grupo en cuanto atrapa un miembro.
+
+Con un doble clic en un miembro entras en el grupo: entonces solo ese elemento está elegido, con sus tiradores y su menú contextual, y puedes moverlo por separado. <kbd>Esc</kbd> o un clic al lado vuelve a elegir todo el grupo; otro clic al lado anula la selección.
+
+Los grupos son planos. Si agrupas una selección que ya contiene grupos, se crea un único grupo nuevo. Cada elemento pertenece como mucho a un grupo. Si tras quitar elementos solo queda un miembro, el grupo se deshace. Las espigas siguen siendo miembros aunque ahora no se vean porque el fondo de color no se imprime «como incrustación»; se mueven con el grupo. <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>G</kbd> o «Desagrupar» lo deshace a mano; los elementos siguen elegidos.
+
+<kbd>Supr</kbd> quita todos los miembros, <kbd>Ctrl</kbd>+<kbd>D</kbd> crea una copia que vuelve a ser un grupo. «Organizar» mueve un grupo como un bloque fijo y no lo gira. Girar, reflejar y alinear no están disponibles para grupos. Una nueva «Cuadrícula» es directamente un grupo. Los marcos solo se ven en la vista superior, no en la vista previa 3D, la exportación, el PDF ni la imagen de vista previa.
+
 ## Pestaña «Inserto» {#einsatz_reiter}
 
 La pestaña «Inserto» tiene los grupos «Tamaño y altura», «Colores», «Base», «Huecos», «Voladizo y parte inferior», «Compartimentos», «Visualización», «Etiquetas» y «Herramientas en el inserto». Cada grupo se puede plegar y entonces muestra un resumen en la cabecera.
@@ -305,7 +329,7 @@ Una muesca junto a una herramienta se mueve con ella. Si junto a la muesca queda
 
 {{karte:kreis}}
 
-Un clic coloca Ø 10 mm. Para muchos orificios iguales, por ejemplo para puntas, «Cuadrícula» es más cómodo: crea en un paso columnas × filas de formas iguales, con holgura y pared entre ellas. Por defecto son diez hexágonos de 6,35 mm para puntas de 1/4".
+Un clic coloca Ø 10 mm. Para muchos orificios iguales, por ejemplo para puntas, «Cuadrícula» es más cómodo: crea en un paso columnas × filas de formas iguales, con holgura y pared entre ellas. Por defecto son diez hexágonos de 6,35 mm para puntas de 1/4". La cuadrícula nueva es un [grupo](#einsatz_gruppen) que puedes desagrupar si hace falta.
 
 Para todas las formas vale: si el centro queda sobre una herramienta, la forma depende de ella y se mueve con ella. Su «Altura relativa» cuenta entonces desde el fondo del hueco, negativa más profunda, positiva como pedestal. Sin herramienta debajo, la forma queda libre, cuenta desde el borde superior, recibe el chaflán arriba y solo va hacia abajo. En un bin con compartimentos cuenta desde el fondo del compartimento y también puede elevarse, consulta [Formas, textos y códigos en un compartimento](#form_hoehe). La vista superior colorea las formas según la profundidad. Si una forma llega demasiado hondo o un pedestal supera el borde superior, se limita y se marca con trazos amarillos.
 

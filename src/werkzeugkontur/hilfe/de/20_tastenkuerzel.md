@@ -24,8 +24,9 @@ Manche Buchstaben bedeuten je nach Seite etwas anderes, <kbd>F</kbd> etwa in der
 | <kbd>B</kbd> | Pinsel |
 | <kbd>M</kbd> | Messen |
 | <kbd>F</kbd> | Kontur (Feinschliff) |
+| <kbd>S</kbd> | Spiegeln (Symmetrie): eine Hälfte bearbeiten, die andere gespiegelt (<kbd>Esc</kbd> beendet) |
 | <kbd>F2</kbd> | gewähltes Werkzeug umbenennen |
-| <kbd>Esc</kbd> | Messstrecken entfernen, Pipette abbrechen, Feinschliff beenden |
+| <kbd>Esc</kbd> | Messstrecken entfernen, Pipette abbrechen, Feinschliff und Spiegeln beenden |
 
 ## Bibliotheken {#tasten_bibliotheken}
 
@@ -51,14 +52,22 @@ Die Tasten wirken, wenn Draufsicht oder Werkzeugliste den Fokus haben. In Eingab
 | <kbd>T</kbd> | Text |
 | <kbd>D</kbd> | Data-Matrix-Code |
 | <kbd>Z</kbd> | Zapfen (nur bei „als Einlage“) |
-| <kbd>R</kbd> | um 90° gegen den Uhrzeigersinn drehen |
-| <kbd>Umschalt</kbd>+<kbd>R</kbd> | um 90° im Uhrzeigersinn drehen |
-| <kbd>S</kbd> | spiegeln |
+| <kbd>R</kbd> | um 90° gegen den Uhrzeigersinn drehen (nicht bei gemischter Auswahl oder Gruppe) |
+| <kbd>Umschalt</kbd>+<kbd>R</kbd> | um 90° im Uhrzeigersinn drehen (ebenso) |
+| <kbd>S</kbd> | spiegeln (nicht bei gemischter Auswahl oder Gruppe) |
 | <kbd>Strg</kbd>+<kbd>D</kbd> | duplizieren |
 | <kbd>Entf</kbd> | gewähltes Element entfernen |
 | <kbd>B</kbd> | Fotos der Werkzeuge ein- und ausblenden |
 | Pfeiltasten | gewähltes Werkzeug um 1 mm verschieben |
 | <kbd>Umschalt</kbd>+Pfeiltasten | um 0,1 mm verschieben |
+| Ziehen auf leerer Fläche | Auswahlrahmen: nach rechts nur ganz Umschlossenes, nach links reicht Berührung |
+| <kbd>Strg</kbd>+Ziehen auf leerer Fläche | Auswahlrahmen nimmt zur Auswahl dazu |
+| <kbd>Strg</kbd>+Klick | Element zur Auswahl hinzu oder heraus |
+| <kbd>Strg</kbd>+<kbd>A</kbd> | alle Werkzeuge, freien Griffmulden, Formen, Texte, Codes und Zapfen wählen |
+| Mehrfachauswahl: Pfeiltasten, <kbd>Entf</kbd>, <kbd>Strg</kbd>+<kbd>D</kbd> | wirken auf die ganze Auswahl, je ein Schritt |
+| <kbd>Strg</kbd>+<kbd>G</kbd> | Auswahl gruppieren |
+| <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>G</kbd> | Gruppe auflösen |
+| Doppelklick auf ein Mitglied einer Gruppe | nur dieses Element wählen, <kbd>Esc</kbd> oder Klick daneben wählt wieder die Gruppe |
 | <kbd>Strg</kbd>+<kbd>P</kbd> | Drucken … |
 | <kbd>Enter</kbd> | Schnittlinie abschließen |
 | <kbd>Strg</kbd>+<kbd>Enter</kbd> | Text im Feld übernehmen |
@@ -112,6 +121,7 @@ Im Einsatz rasten Elemente beim Verschieben und Anlegen ein. Diese Tasten änder
 | <kbd>Alt</kbd> am Ende einer Griffmulde | nur die Winkelrastung |
 | <kbd>Umschalt</kbd> am Ende einer Griffmulde | ganz frei |
 | <kbd>Alt</kbd>+Klick auf eine Griffmulde | das Werkzeug darunter greifen |
+| <kbd>Alt</kbd> beim Ziehen der Spiegelachse | ohne Fang auf 0°/90° und den Schwerpunkt |
 | <kbd>Strg</kbd>+Klick auf eine Wand im Bin | nur dieses Stück wählen |
 | <kbd>Umschalt</kbd>+Ziehen von einer Wand im Bin | neue Wand zeichnen |
 | <kbd>Alt</kbd> beim Ziehen einer Wand im Planer | ohne Rasten, in ganzen mm |

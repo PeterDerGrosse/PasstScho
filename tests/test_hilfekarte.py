@@ -29,7 +29,8 @@ ERFASSUNG = ["eigener_massstab", "erfassung_zeiger", "erfassung_pinsel", "erfass
              "erfassung_pinselgroesse", "erfassung_bezug", "erfassung_sollmass", "erfassung_kontrolle",
              "erfassung_empfindlichkeit", "erfassung_luecken", "erfassung_helligkeit", "erfassung_innen",
              "erfassung_uebertragen", "erfassung_umriss", "erfassung_toleranz", "erfassung_offset",
-             "erfassung_darstellung"]
+             "erfassung_darstellung",
+             "erfassung_symmetrie"]   # Block 142
 
 
 def _rechteck(laenge: float, breite: float) -> Kontur:

@@ -103,6 +103,7 @@ from .anzeigetexte import saetze, satz
 from .sprache import tx
 from .pipeline import (
     TOLERANZ_MIN_MM,
+    symmetrisch_machen,
     Einstellungen,
     Ergebnis,
     Handkontur,
@@ -193,6 +194,8 @@ from .uebernahme import (
 )
 from .protokoll import log, schritt
 from .verlauf import Schritt, Verlauf
+from .gui_symmetrie import SymmetrieErfassung
+from .symmetrie import Symmetrie, seite_aus_mm
 
 ABWEICHUNG_WEITER_MM = 0.5   # erkannte Kontur weicht beim Weiterbearbeiten mehr ab: die gespeicherte gilt (Block 95)
 
@@ -496,6 +499,7 @@ class Modus(Enum):
     HELLIGKEIT = "helligkeit"       # Pipette für den Helligkeitsbereich (Knopf in der Erkennung)
     FEINSCHLIFF = "feinschliff"     # Eckpunkte der fertigen Kontur von Hand ziehen (F59)
     BEZUGSSTRECKE = "bezugsstrecke"  # Messwerkzeug im Modus „Bezugsstrecke“ für den eigenen Maßstab (F60)
+    SYMMETRIE = "symmetrie"         # Achse setzen, eine Hälfte gespiegelt (Block 142)
 
 
 def _einstellungsdatei() -> Path:
@@ -1326,6 +1330,8 @@ class Vorschau(QGraphicsView):
         self._mess_start: tuple[float, float] | None = None
         self._mess_items: list = []
         self._zug_index: int | None = None      # Feinschliff: Index des gezogenen Eckpunkts
+        self._sym_zug: int | str | None = None  # Symmetrie: gezogener Endpunkt (0, 1) oder "achse" (Block 142, 143)
+        self._sym_start: tuple[float, float] | None = None   # Druckpunkt beim Verschieben der Achse
         self._rechts = RechtsZiehen(self)       # Rechts-Ziehen schiebt den Ausschnitt (Block 97)
         self._rechts_punkt: tuple[float, float] | None = None   # Messen/Feinschliff: Rechtsklick erst beim Loslassen
         self._bezug_zug: int | None = None      # eigener Maßstab: Index des gegriffenen Endpunkts (F60)
@@ -1398,6 +1404,7 @@ class Vorschau(QGraphicsView):
         self._mess_vorschau_entfernen()
         self._mess_start = None
         self._zug_index = None
+        self._sym_zug = None
         if bezug and (self._bezug_zug is not None or self._bezug_start is not None):
             self._bezug_zug = None
             self._bezug_druck = None
@@ -1473,6 +1480,7 @@ class Vorschau(QGraphicsView):
             event.accept()                          # nicht scrollen (F60: Endpunkt um 1 px)
             return
         if event.key() == Qt.Key_Escape:
+            zog_achse = self._sym_zug is not None
             self.abbrechen()
             if self.modus in (Modus.HELLIGKEIT, Modus.BEZUGSSTRECKE):
                 self.fenster.modus_setzen(Modus.ZEIGER)
@@ -1480,8 +1488,24 @@ class Vorschau(QGraphicsView):
                 self.fenster.messungen_loeschen()
             elif self.modus is Modus.FEINSCHLIFF:
                 self.fenster.modus_setzen(Modus.ZEIGER)
+            elif self.modus is Modus.SYMMETRIE:
+                if zog_achse:                           # Endpunkt gezogen: die Achse bleibt, wie sie war
+                    self.fenster.symmetrie_zug_abbrechen()
+                else:
+                    self.fenster.symmetrie_esc()        # halb gezogene Achse verwerfen, sonst Modus beenden
             return
         super().keyPressEvent(event)
+
+    def _sym_ueber(self, punkt):
+        """Griff oder Linie der Achse unter dem Zeiger; solange der zweite Klick einer neuen Achse aussteht, keiner."""
+        if self.fenster._sym_klick1 is not None:
+            return None
+        return self.fenster.symmetrie_treffer(punkt.x(), punkt.y(), self.fangradius())
+
+    def _sym_cursor(self, punkt) -> None:
+        ueber = self._sym_ueber(punkt)
+        self.viewport().setCursor(Qt.CrossCursor if ueber is None
+                                  else Qt.OpenHandCursor if ueber == "achse" else Qt.PointingHandCursor)
 
     def mousePressEvent(self, event) -> None:  # noqa: N802
         if self.bild_item is None:
@@ -1539,6 +1563,15 @@ class Vorschau(QGraphicsView):
                     return
             super().mousePressEvent(event)
             return
+        if self.modus is Modus.SYMMETRIE:
+            if event.button() == Qt.LeftButton:
+                index = self._sym_ueber(punkt)
+                if index is not None:
+                    self._sym_zug = index
+                    self._sym_start = (punkt.x(), punkt.y()) if index == "achse" else None
+                    self._start_klick = None
+                    self.viewport().setCursor(Qt.ClosedHandCursor)
+            return
         if self.modus is not Modus.ZEIGER:
             return
         super().mousePressEvent(event)
@@ -1572,6 +1605,19 @@ class Vorschau(QGraphicsView):
             punkt = self.mapToScene(event.position().toPoint())
             self.fenster.feinschliff_ziehen(self._zug_index, punkt.x(), punkt.y())
             return
+        if self._sym_zug is not None:
+            punkt = self.mapToScene(event.position().toPoint())
+            frei = bool(event.modifiers() & Qt.AltModifier)
+            if self._sym_zug == "achse":
+                self.fenster.symmetrie_schieben(self._sym_start, punkt.x(), punkt.y(), frei)
+            else:
+                self.fenster.symmetrie_ziehen(self._sym_zug, punkt.x(), punkt.y(), frei)
+            return
+        if self.modus is Modus.SYMMETRIE and event.buttons() == Qt.NoButton and self.bild_item is not None:
+            punkt = self.mapToScene(event.position().toPoint())
+            self.fenster.symmetrie_maus(punkt.x(), punkt.y(), bool(event.modifiers() & Qt.AltModifier))
+            self._sym_cursor(punkt)
+            return
         super().mouseMoveEvent(event)
         if self.modus is Modus.FEINSCHLIFF and event.buttons() == Qt.NoButton:
             punkt = self.mapToScene(event.position().toPoint())
@@ -1586,12 +1632,21 @@ class Vorschau(QGraphicsView):
                     self.fenster.messung_menue(*punkt)      # entfernen oder als Bezugsstrecke (F53, F60)
                 elif self.modus is Modus.FEINSCHLIFF:
                     self.fenster.feinschliff_entfernen(*punkt, self.fangradius())
+                elif self.modus is Modus.SYMMETRIE:
+                    self.fenster.symmetrie_menue(*punkt)
             return
         if self._zug_index is not None:
             if event.button() == Qt.LeftButton:
                 self._zug_index = None
                 self.viewport().setCursor(Qt.OpenHandCursor)
                 self.fenster.feinschliff_loslassen()
+            return
+        if self._sym_zug is not None:
+            if event.button() == Qt.LeftButton:
+                self._sym_zug = None
+                self._sym_start = None
+                self.fenster.symmetrie_loslassen()
+                self._sym_cursor(self.mapToScene(event.position().toPoint()))
             return
         if self._bezug_zug is not None:
             if event.button() == Qt.LeftButton:
@@ -1631,10 +1686,12 @@ class Vorschau(QGraphicsView):
             self.abbrechen()
             self.fenster.messung_hinzufuegen(start, (punkt.x(), punkt.y()))
             return
-        if self.modus in (Modus.ZEIGER, Modus.FEINSCHLIFF) and self._start_klick is not None:
+        if self.modus in (Modus.ZEIGER, Modus.FEINSCHLIFF, Modus.SYMMETRIE) and self._start_klick is not None:
             if (event.position() - self._start_klick).manhattanLength() <= 4:
                 if self.modus is Modus.ZEIGER:
                     self.fenster.klick_im_bild(punkt.x(), punkt.y())
+                elif self.modus is Modus.SYMMETRIE:
+                    self.fenster.symmetrie_klick(punkt.x(), punkt.y(), bool(event.modifiers() & Qt.AltModifier))
                 else:
                     self.fenster.feinschliff_klick(punkt.x(), punkt.y())
             self._start_klick = None
@@ -1651,7 +1708,7 @@ class Vorschau(QGraphicsView):
         super().mouseDoubleClickEvent(event)
 
 
-class Hauptfenster(QMainWindow):
+class Hauptfenster(SymmetrieErfassung, QMainWindow):
     # Automatische Sicherung beim Schließen nur im echten Programm (main setzt True). Skripte und
     # Prüfbilder, die das Fenster selbst bauen, sichern so nie in das echte Ziel (Block 132, 29.11.2026)
     automatisch_sichern = False
@@ -1692,6 +1749,7 @@ class Hauptfenster(QMainWindow):
         self._auswahl_punkt: tuple[float, float] | None = None   # um die Auswahl nach dem Neurechnen wiederzufinden
         self.messungen: list[tuple[tuple[float, float], tuple[float, float]]] = []   # Strecken in Pixeln (F53)
         self._messung_items: list = []
+        self._symmetrie_init()                          # Symmetrie-Modus (Block 142)
         # Eigener Maßstab (F60): Strecke und Länge hängen am Vorbereiteten (gehören zum Foto). Für andere Fotos der
         # Sitzung gemerkt, beim Weiterbearbeiten aus der Herkunft vorgegeben.
         self._massstab_je_foto: dict[Path, tuple] = {}
@@ -1904,6 +1962,7 @@ class Hauptfenster(QMainWindow):
             (Modus.PINSEL, tx("erfassung.modus.pinsel"), "B", tx("erfassung.modus.pinsel_tipp")),
             (Modus.MESSEN, tx("erfassung.modus.messen"), "M", tx("erfassung.modus.messen_tipp")),
             (Modus.FEINSCHLIFF, tx("erfassung.modus.kontur"), "F", tx("erfassung.modus.kontur_tipp")),
+            (Modus.SYMMETRIE, tx("erfassung.symmetrie.modus"), "S", tx("erfassung.symmetrie.modus_tipp")),
         ):
             aktion = QAction(symbol(modus.value), text, self)
             aktion.setCheckable(True)
@@ -2128,7 +2187,8 @@ class Hauptfenster(QMainWindow):
         Fußleiste (Übernehmen, Neuer Einsatz und Exportieren öffnen je einen Dialog)."""
         h = self.hilfekarte = HilfeKarte(self.inspektor_erfassung)
         for modus, schluessel in ((Modus.ZEIGER, "erfassung_zeiger"), (Modus.PINSEL, "erfassung_pinsel"),
-                                  (Modus.MESSEN, "erfassung_messen"), (Modus.FEINSCHLIFF, "erfassung_feinschliff")):
+                                  (Modus.MESSEN, "erfassung_messen"), (Modus.FEINSCHLIFF, "erfassung_feinschliff"),
+                                  (Modus.SYMMETRIE, "erfassung_symmetrie")):
             h.anmelden(schluessel, self.werkzeug_knoepfe[modus], seite="rechts")
         h.anmelden("erfassung_pinselgroesse", self.feld_pinsel, seite="rechts")
         h.anmelden("erfassung_bezug", self.label_bezug, self.auswahl_referenz)
@@ -2194,6 +2254,17 @@ class Hauptfenster(QMainWindow):
         zeile.addWidget(self.knopf_kontur_zuruecksetzen)
         zeile.addWidget(self.knopf_feinschliff_fertig)
         self.bildflaeche.hinweis_hinzufuegen(self.hinweis_feinschliff)
+        # Symmetrie (Block 142): Stand am gewählten Werkzeug und „Fertig“
+        self.hinweis_symmetrie, zeile = schwebe_rahmen("hinweis")
+        self.label_symmetrie = QLabel()
+        self.label_symmetrie.setProperty("rolle", "hell")
+        zeile.addWidget(self.label_symmetrie)
+        self.knopf_symmetrie_fertig = QPushButton(tx("erfassung.symmetrie.fertig"))
+        self.knopf_symmetrie_fertig.setProperty("rolle", "akzent")
+        self.knopf_symmetrie_fertig.setToolTip(tx("erfassung.symmetrie.fertig_tipp"))
+        self.knopf_symmetrie_fertig.clicked.connect(lambda: self.modus_setzen(Modus.ZEIGER))
+        zeile.addWidget(self.knopf_symmetrie_fertig)
+        self.bildflaeche.hinweis_hinzufuegen(self.hinweis_symmetrie)
 
         # Neu erfassen eines Bibliothekseintrags (S13): Ziel nennen, Abbrechen möglich
         self.hinweis_ersetzen, zeile = schwebe_rahmen("hinweis")
@@ -2274,6 +2345,9 @@ class Hauptfenster(QMainWindow):
 
     def modus_setzen(self, modus: Modus) -> None:
         war_feinschliff = self.vorschau.modus is Modus.FEINSCHLIFF
+        war_symmetrie = self.vorschau.modus is Modus.SYMMETRIE
+        if war_symmetrie:
+            self.symmetrie_beenden()
         self.vorschau.modus_setzen(modus)
         if getattr(self, "_bezug_gewaehlt", None) is not None:
             self.bezug_waehlen(None)                    # Pfeiltasten schieben nur nach einem Klick im selben Modus
@@ -2292,6 +2366,7 @@ class Hauptfenster(QMainWindow):
         self.hinweis_pipette.setVisible(modus is Modus.HELLIGKEIT)
         self.hinweis_feinschliff.setVisible(modus is Modus.FEINSCHLIFF)
         self.hinweis_bezug.setVisible(modus is Modus.BEZUGSSTRECKE)
+        self.hinweis_symmetrie.setVisible(modus is Modus.SYMMETRIE)
         if hasattr(self, "knopf_strecke"):
             self.knopf_strecke.blockSignals(True)
             self.knopf_strecke.setChecked(modus is Modus.BEZUGSSTRECKE)
@@ -2305,12 +2380,15 @@ class Hauptfenster(QMainWindow):
             Modus.HELLIGKEIT: tx("erfassung.modus.status.pipette"),
             Modus.FEINSCHLIFF: tx("erfassung.modus.status.feinschliff"),
             Modus.BEZUGSSTRECKE: tx("erfassung.modus.status.bezugsstrecke"),
+            Modus.SYMMETRIE: tx("erfassung.symmetrie.status_modus"),
         }
         self.statusBar().melden(BEREICH_ERFASSUNG, hinweise[modus])     # nur der Hinweis der Erfassung (UI4)
         if modus is Modus.FEINSCHLIFF:
             self._feinschliff_beginnen()
-        elif war_feinschliff:
-            self._anzeige_aktualisieren()           # Marker weg
+        elif modus is Modus.SYMMETRIE:
+            self.symmetrie_beginnen()
+        elif war_feinschliff or war_symmetrie:
+            self._anzeige_aktualisieren()           # Marker und Achsgriffe weg
 
     def strich_radius_mm(self, art: Strich) -> float:
         """Radius eines Strichs in der Vorschau: Pinselradius, bei der Pipette mindestens 1 mm."""
@@ -2568,6 +2646,11 @@ class Hauptfenster(QMainWindow):
         self.aktion_uebertragen = km.aktion(self, tx("erfassung.erkennung.uebertragen"), self.auf_alle_uebertragen)
         self.aktion_kontur_zuruecksetzen = km.aktion(self, tx("erfassung.bild.kontur_zuruecksetzen"),
                                                      self.feinschliff_zuruecksetzen)
+        # Symmetrie (Block 142): im Rechtsklick des Werkzeugs und in der Seitenleiste
+        self.aktion_seite_tauschen = km.aktion(self, tx("erfassung.symmetrie.seite_tauschen"), self.seite_tauschen,
+                                               tipp=tx("erfassung.symmetrie.seite_tauschen_tipp"))
+        self.aktion_spiegelung_loesen = km.aktion(self, tx("erfassung.symmetrie.loesen"), self.spiegelung_loesen,
+                                                  tipp=tx("erfassung.symmetrie.loesen_tipp"))
         # Rechtsklick auf eine Messstrecke (F53, F60)
         self.aktion_als_bezug = km.aktion(self, tx("erfassung.messung.als_bezug"), self.als_bezugsstrecke_verwenden)
         self.aktion_messung_entfernen = km.aktion(self, tx("erfassung.messung.entfernen"), self._menue_messung_entfernen)
@@ -2586,6 +2669,29 @@ class Hauptfenster(QMainWindow):
         self.liste_werkzeuge.feld_setzen(self.feld_werkzeugname)
         spalte.addWidget(self.rahmen_karten)
         self.rahmen_karten.hide()
+        # Symmetrie des gewählten Werkzeugs (Block 142): nur sichtbar, wenn es eine Achse hat
+        self.rahmen_symmetrie = QFrame()
+        self.rahmen_symmetrie.setObjectName("symmetrie")
+        sym_spalte = QVBoxLayout(self.rahmen_symmetrie)
+        sym_spalte.setContentsMargins(2, 4, 2, 0)
+        sym_spalte.setSpacing(6)
+        self.label_symmetrie_info = QLabel("")
+        self.label_symmetrie_info.setProperty("rolle", "gedaempft")
+        self.label_symmetrie_info.setWordWrap(True)
+        sym_spalte.addWidget(self.label_symmetrie_info)
+        sym_zeile = QHBoxLayout()
+        sym_zeile.setSpacing(8)
+        self.knopf_seite_tauschen = knopf(tx("erfassung.symmetrie.seite_tauschen"))
+        self.knopf_seite_tauschen.setToolTip(tx("erfassung.symmetrie.seite_tauschen_tipp"))
+        self.knopf_seite_tauschen.clicked.connect(lambda: self.aktion_seite_tauschen.trigger())
+        self.knopf_spiegelung_loesen = knopf(tx("erfassung.symmetrie.loesen"))
+        self.knopf_spiegelung_loesen.setToolTip(tx("erfassung.symmetrie.loesen_tipp"))
+        self.knopf_spiegelung_loesen.clicked.connect(lambda: self.aktion_spiegelung_loesen.trigger())
+        sym_zeile.addWidget(self.knopf_seite_tauschen, 1)
+        sym_zeile.addWidget(self.knopf_spiegelung_loesen, 1)
+        sym_spalte.addLayout(sym_zeile)
+        spalte.addWidget(self.rahmen_symmetrie)
+        self.rahmen_symmetrie.hide()
 
         # Fußleiste (UI6): Hauptaktion, neuer Einsatz, Export als Datei
         self.knopf_bibliothek = hauptaktion(tx("erfassung.fuss.bibliothek"))
@@ -3903,12 +4009,13 @@ class Hauptfenster(QMainWindow):
         def abbrechen(text: str) -> bool:
             v.profile[:] = [p for p in v.profile if p is not profil]
             v.handkonturen[:] = [h for h in v.handkonturen if h is not hand]
+            v.symmetrien[:] = [s for s in v.symmetrien if s is not sym]
             self.neu_rechnen()
             QMessageBox.warning(self, tx("erfassung.meldung.kontur_fehlt_titel"), text)
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.kontur_nicht_uebernommen", name=name))
             return False
 
-        profil = hand = None
+        profil = hand = sym = None
         im_foto = kontur_im_foto(eintrag)                   # ohne den Versatz vom Angleichen beim Ersetzen
         index = werkzeug_zur_kontur(self.ergebnis.werkzeuge, im_foto, v.entzerrt.bild.shape[:2])
         if index is None:
@@ -3922,6 +4029,13 @@ class Hauptfenster(QMainWindow):
         if eintrag.hand:
             hand = Handkontur(anker, im_foto, v.korrektur.stand())
             v.handkonturen.append(hand)
+        if eintrag.herkunft.symmetrie is not None:
+            # Block 142: die Achse kommt mit, vor dem Rechnen, sonst gälte die gespiegelte Kontur als Abweichung
+            a0_mm, a1_mm, seite_mm = eintrag.herkunft.symmetrie
+            a0, a1 = mm_nach_px(np.array([a0_mm, a1_mm], dtype=float), v.entzerrt.bild.shape[0])
+            sym = Symmetrie(anker, (float(a0[0]), float(a0[1])), (float(a1[0]), float(a1[1])),
+                            seite_aus_mm(seite_mm))
+            v.symmetrien.append(sym)
         self.neu_rechnen(Stufe.FEIN)
         index = self._werkzeug_bei(*anker)
         if index is None or (hand is not None and self.ergebnis.werkzeuge[index].hand is not hand):
@@ -3934,6 +4048,8 @@ class Hauptfenster(QMainWindow):
                 if abs(teil.offset_mm) > 1e-9:            # die Hand-Kontur enthält den Offset wie die fertige Kontur
                     kontur = vereinfachen(offset_punkte(kontur_abtasten(kontur), teil.offset_mm),
                                           max(teil.toleranz_mm, TOLERANZ_MIN_MM), teil.darstellung)
+                if w.symmetrie is not None:                # Block 142: mit Achse gleich gespiegelt
+                    kontur = symmetrisch_machen(kontur, w.symmetrie, v.entzerrt.bild.shape[0]) or kontur
                 hand = Handkontur(anker, kontur, v.korrektur.stand())
                 v.handkonturen.append(hand)
                 w.kontur, w.hand = kontur_kopie(kontur), hand
@@ -4223,6 +4339,7 @@ class Hauptfenster(QMainWindow):
         mit_korrektur = not k.leer
         messungen_vorher = list(self.messungen)
         hand_vorher = [h.kopie() for h in v.handkonturen]
+        sym_vorher = [s.kopie() for s in v.symmetrien]
         quadrat_vorher = v.quadrat
         klick_vorher = v.quadrat_klick
         quadrat_standard = quadrat_finden(v.erkennungsbild)
@@ -4235,7 +4352,7 @@ class Hauptfenster(QMainWindow):
             return bool(np.allclose(quadrat_vorher.ecken, quadrat_standard.ecken, atol=1.0))
 
         if (vorher == (standard, []) and not mit_korrektur and not messungen_vorher and not ausgeschlossen
-                and not hand_vorher and gleiches_quadrat()):
+                and not hand_vorher and not sym_vorher and gleiches_quadrat()):
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.schon_standard"))
             return
 
@@ -4250,6 +4367,7 @@ class Hauptfenster(QMainWindow):
             v.quadrat = quadrat_standard
             v.quadrat_klick = None                   # Standard: automatisch gefundenes Quadrat
             v.handkonturen.clear()
+            v.symmetrien.clear()
             self.messungen.clear()
             self._messungen_zeichnen()
             aktiv_setzen([])                         # vor dem Rechnen: neu_rechnen übernimmt die Auswahl
@@ -4262,6 +4380,7 @@ class Hauptfenster(QMainWindow):
             v.quadrat = quadrat_vorher
             v.quadrat_klick = klick_vorher
             v.handkonturen[:] = [h.kopie() for h in hand_vorher]
+            v.symmetrien[:] = [s.kopie() for s in sym_vorher]
             self.messungen[:] = messungen_vorher
             self._messungen_zeichnen()
             self._zustand_setzen(vorher)
@@ -4360,6 +4479,8 @@ class Hauptfenster(QMainWindow):
             self._massstab_je_foto[alt.pfad] = (alt.strecke, alt.strecke_mm)
         self.bezugtimer.stop()
         self._bezug_temp = None
+        self._sym_vorschlag = None
+        self._sym_klick1 = None
         vorgabe = self._massstab_vorgabe.pop(pfad, None)
         if vorgabe is None or vorgabe == (None, None):
             vorgabe = self._massstab_je_foto.get(pfad, (None, None))
@@ -4452,6 +4573,7 @@ class Hauptfenster(QMainWindow):
             self.ergebnis = analysieren(self.vorbereitet, self.einst, aktiv_vorher, stufe=stufe)
         finally:
             QApplication.restoreOverrideCursor()
+        self._sym_vorschlag = None                      # Umriss neu: der Achsvorschlag wird neu gesucht (Block 142)
         if ausgeschlossen:
             for w in self.ergebnis.werkzeuge:
                 w.werkzeug.aktiv = not any(cv2.pointPolygonTest(w.werkzeug.aussen, p, False) >= 0
@@ -4469,7 +4591,7 @@ class Hauptfenster(QMainWindow):
     def _feinabgleich(self) -> None:
         """Feintimer: fein rechnen, die Meldung der letzten Aktion (Rückgängig, Pipette …) bleibt stehen."""
         if (self.vorschau._zug_index is not None or self.vorschau._bezug_zug is not None
-                or self.vorschau._bezug_start is not None):
+                or self.vorschau._bezug_start is not None or self.vorschau._sym_zug is not None):
             self.feintimer.start()                  # nicht mitten im Ziehen eines Punkts oder einer Strecke
             return
         meldung = self.statusBar().meldung(BEREICH_ERFASSUNG)
@@ -4487,7 +4609,10 @@ class Hauptfenster(QMainWindow):
         if self.vorbereitet.massstab_fehlt:
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.erst_massstab"))
             return
-        if self.vorbereitet.korrektur.pinsel(punkte, self.einst.pinsel_mm, Ziel.WERKZEUG):
+        k = self.vorbereitet.korrektur
+        # Symmetrie (Block 142): was auf der Spiegelseite gemalt ist, landet gespiegelt auf der Arbeitsseite
+        flaeche = self.symmetrie_falten(strich_maske(punkte, self.einst.pinsel_mm, (k.hoehe, k.breite)), punkte)
+        if k.flaeche_anwenden(flaeche, Ziel.WERKZEUG):
             self._korrektur_merken(tx("erfassung.verlauf.pinsel"))
             self.neu_rechnen()
 
@@ -4495,7 +4620,11 @@ class Hauptfenster(QMainWindow):
         """Radierer (rechte Maustaste): entfernt Pinselstriche unter dem Strich."""
         if self.vorbereitet is None or self.vorbereitet.massstab_fehlt:
             return
-        if self.vorbereitet.korrektur.radieren(punkte, self.einst.pinsel_mm):
+        k = self.vorbereitet.korrektur
+        # Symmetrie (Block 142): löscht auf beiden Seiten der Achse (Strich und Spiegelbild)
+        flaeche = self.symmetrie_falten(strich_maske(punkte, self.einst.pinsel_mm, (k.hoehe, k.breite)), punkte,
+                                        beide=True)
+        if k.radieren_flaeche(flaeche):
             self._korrektur_merken(tx("erfassung.verlauf.radierer"))
             self.neu_rechnen()
         else:
@@ -4552,8 +4681,12 @@ class Hauptfenster(QMainWindow):
         self._messung_items = []
         self._bezug_items = []
         self._fs_linie = None
+        self._fs_halb = None
+        self._fs_spiegel = None
         self._fs_marker = []
         self._fs_zug = None
+        self._sym_zug = None                         # ein Zug überlebt keine Neuzeichnung (Undo, Seite tauschen)
+        self._sym_schieb = False
         self._messungen_zeichnen()
         self.vorschau.abbrechen(bezug=False)
         self._bezug_zeichnen()
@@ -4609,9 +4742,16 @@ class Hauptfenster(QMainWindow):
             if nr - 1 == self.auswahl:
                 self._auswahl_zeichnen(nr, w, hoehe_px)
                 farbe = FARBE_AUSWAHL
-            linie = self._pfad_item(kontur_abtasten(w.kontur), hoehe_px, stift)
-            szene.addItem(linie)
-            if nr - 1 == self.auswahl:
+            if w.symmetrie is not None:
+                # Block 142: Spiegelseite violett gestrichelt, Achse strichpunktiert
+                linie, halb, _achse = self.symmetrie_linien(w, stift, nr - 1 == self.auswahl)
+                if nr - 1 == self.auswahl:
+                    self._fs_halb = halb
+                    self._fs_spiegel = linie
+            else:
+                linie = self._pfad_item(kontur_abtasten(w.kontur), hoehe_px, stift)
+                szene.addItem(linie)
+            if nr - 1 == self.auswahl and w.symmetrie is None:
                 self._fs_linie = linie
             innen_stift = QPen(FARBE_INNEN, 2)
             innen_stift.setCosmetic(True)
@@ -4642,6 +4782,7 @@ class Hauptfenster(QMainWindow):
         self.statusBar().melden(BEREICH_ERFASSUNG, text, art="bereit")
         self.statusBar().zustand_setzen("warnung" if self.ergebnis.warnungen else "bereit", BEREICH_ERFASSUNG)
         self._feinschliff_zeichnen(hoehe_px)
+        self.symmetrie_zeichnen()
 
     def _auswahl_zeichnen(self, nr: int, w, hoehe_px: int) -> None:
         """Gewähltes Werkzeug (Entwurf): gestrichelter Akzentrahmen mit Eckpunkten und Maßschild darüber."""
@@ -4720,7 +4861,8 @@ class Hauptfenster(QMainWindow):
             for nr, w in enumerate(self.ergebnis.werkzeuge, start=1):
                 a = w.abmessungen
                 zusatz = ((tx("erfassung.liste.eigene_regler") if w.profil is not None else "")
-                          + (tx("erfassung.liste.von_hand") if w.hand is not None else "") + grob)
+                          + (tx("erfassung.liste.von_hand") if w.hand is not None else "")
+                          + (tx("erfassung.symmetrie.liste") if w.symmetrie is not None else "") + grob)
                 item = QListWidgetItem(
                     tx("erfassung.liste.zeile", nr=nr, laenge=zahl(a.laenge_mm), breite=zahl(a.breite_mm),
                        raster_l=a.gridfinity_laenge, raster_b=a.gridfinity_breite) + zusatz
@@ -4785,8 +4927,14 @@ class Hauptfenster(QMainWindow):
         w = self._feinschliff_werkzeug()
         self.aktion_kontur_zuruecksetzen.setVisible(w is not None)
         self.aktion_kontur_zuruecksetzen.setEnabled(w is not None and w.hand is not None)
+        # Symmetrie (Block 142): nur an einem Werkzeug mit Achse
+        mit_achse = self.symmetrie_von(self.auswahl) is not None
+        self._symmetrie_aktionen()
+        for aktion in (self.aktion_seite_tauschen, self.aktion_spiegelung_loesen):
+            aktion.setVisible(mit_achse)
         aktionen = [self.aktion_umbenennen, self.aktion_im_export, None, self.modus_aktionen[Modus.FEINSCHLIFF],
-                    self.aktion_kontur_zuruecksetzen, self.aktion_uebertragen, None, self.aktion_uebernehmen]
+                    self.aktion_kontur_zuruecksetzen, self.modus_aktionen[Modus.SYMMETRIE], self.aktion_seite_tauschen,
+                    self.aktion_spiegelung_loesen, self.aktion_uebertragen, None, self.aktion_uebernehmen]
         return km.zeigen(self.liste_werkzeuge, aktionen, self.menue_abfrage)
 
     def _umbenennen_beginnen(self) -> None:
@@ -4844,6 +4992,7 @@ class Hauptfenster(QMainWindow):
             index = None
         if index != self.auswahl:
             self.verlauf.abschliessen()
+            self._sym_klick1 = None                     # halb gezogene Achse gehört zum alten Werkzeug (Block 142)
         self.auswahl = index
         if index is None:
             self._auswahl_punkt = None
@@ -4990,10 +5139,13 @@ class Hauptfenster(QMainWindow):
         w = self._feinschliff_werkzeug()
         if w is None or not 0 <= index < len(w.kontur.segmente):
             return
-        self._fs_zug = punkt_verschieben(w.kontur, index, self._in_mm(x, y))
+        # mit Achse (Block 142) wandert der Spiegelpunkt mit, Punkte auf der Achse bleiben auf ihr
+        self._fs_zug = self.fs_verschieben(w, index, self._in_mm(x, y))
         if self._fs_linie is not None:
             self._fs_linie.setPath(self._pfad(kontur_abtasten(self._fs_zug), self._bild_hoehe()))
-        if index < len(self._fs_marker):
+        if w.symmetrie is not None:
+            self.fs_vorschau(self._fs_zug)
+        elif index < len(self._fs_marker):
             self._fs_marker[index].setPos(x, y)
 
     def feinschliff_loslassen(self) -> None:
@@ -5016,7 +5168,7 @@ class Hauptfenster(QMainWindow):
         if abstand_mm * PX_PRO_MM > 1.5 * radius_px:
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.feinschliff_linie"))
             return
-        self._hand_setzen(self.auswahl, punkt_einfuegen(w.kontur, segment, punkt), tx("erfassung.verlauf.punkt_eingefuegt"))
+        self._hand_setzen(self.auswahl, self.fs_einfuegen(w, segment, punkt), tx("erfassung.verlauf.punkt_eingefuegt"))
 
     def feinschliff_entfernen(self, x: float, y: float, radius_px: float) -> None:
         """Rechtsklick auf einen Punkt: entfernen, die Nachbarn werden mit einer Geraden verbunden."""
@@ -5027,7 +5179,7 @@ class Hauptfenster(QMainWindow):
         if len(w.kontur.segmente) <= 3:
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.feinschliff_drei"))
             return
-        neu = punkt_entfernen(w.kontur, index)
+        neu = self.fs_entfernen(w, index)
         if not kontur_gueltig(neu):
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.feinschliff_ohne_punkt"))
             return
@@ -5057,6 +5209,8 @@ class Hauptfenster(QMainWindow):
         """Hand-Kontur eines Werkzeugs setzen (None: entfernen), als Schritt im Verlauf."""
         v = self.vorbereitet
         w = self.ergebnis.werkzeuge[index]
+        if kontur is not None and w.symmetrie is not None:
+            kontur = self._fs_symmetrisch(w, kontur)        # mit Achse bleibt die Hand-Kontur symmetrisch (Block 142)
         vorher = [h.kopie() for h in v.handkonturen]
         hand = handkontur_fuer(v.handkonturen, w.werkzeug.aussen)
         if kontur is None:

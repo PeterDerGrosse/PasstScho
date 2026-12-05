@@ -1314,3 +1314,38 @@ radius_name = "Rayon aux jonctions des cloisons"
 radius_praefix = "Rayon "
 radius_tipp = "Arrondit les arêtes verticales où les cloisons se rejoignent ; 0 sans arrondi"
 gesetzt = "Cloisons {staerke} mm, rayon {radius} mm."
+
+[mehrfach]
+# Mehrfachauswahl in der Draufsicht (Block 141): Auswahlrahmen, Strg+Klick, Strg+A; Seite „Auswahl · Mehrere“
+name = "Plusieurs"
+titel = { one = "{n} élément sélectionné", other = "{n} éléments sélectionnés" }
+mulden = { one = "{n} encoche", other = "{n} encoches" }
+zapfen = { one = "{n} ergot", other = "{n} ergots" }
+hinweis = "Glisser ou les flèches déplacent tout ensemble (Maj : 0,1 mm, Alt en glissant : libre). Ctrl+clic ajoute ou retire un élément, Ctrl+A sélectionne tout."
+duplizieren_tipp = "Placer une copie de toute la sélection à côté (Ctrl+D)"
+entfernen_tipp = "Supprimer toute la sélection (Suppr)"
+alle = "Tout sélectionner"
+nur_werkzeuge = "Rotation, miroir et alignement ne sont possibles que si seuls des outils sont sélectionnés."
+schritt_verschieben = "Déplacer la sélection"
+schritt_entfernen = "Supprimer la sélection"
+schritt_duplizieren = "Dupliquer la sélection"
+entfernt = { one = "{n} élément supprimé. Annuler avec Ctrl+Z.", other = "{n} éléments supprimés. Annuler avec Ctrl+Z." }
+dupliziert = { one = "{n} élément dupliqué, la copie est sélectionnée.", other = "{n} éléments dupliqués, la copie est sélectionnée." }
+
+[gruppe]
+# Dauerhafte Gruppen in der Draufsicht (Block 141 Spur B): Strg+G, Strg+Umschalt+G, Doppelklick ins Mitglied
+gruppieren = "Grouper"
+aufloesen = "Dissocier"
+gruppieren_tipp = "Réunir la sélection en un groupe, conservé à l'enregistrement (Ctrl+G)"
+aufloesen_tipp = "Dissocier le groupe, les éléments restent sélectionnés (Ctrl+Maj+G)"
+titel = { one = "Groupe de {n} élément", other = "Groupe de {n} éléments" }
+hinweis = "Un clic sélectionne tout le groupe, glisser et les flèches le déplacent. Un double-clic sélectionne un seul membre, Échap à nouveau le groupe."
+nur_einzeln = "Un groupe ne peut être ni tourné, ni mis en miroir, ni aligné. Un double-clic sélectionne un seul membre."
+zu_wenig = "Sélectionnez au moins deux éléments pour grouper."
+schon = "La sélection est déjà un groupe."
+keine = "Aucun groupe sélectionné."
+schritt_gruppieren = "Grouper"
+schritt_aufloesen = "Dissocier"
+gruppiert = { one = "Groupe de {n} élément créé.", other = "Groupe de {n} éléments créé." }
+aufgeloest = { one = "Groupe dissocié.", other = "{n} groupes dissociés." }
+betreten = "Dans le groupe : le membre compte seul. Échap ou un clic à côté sélectionne à nouveau tout le groupe."

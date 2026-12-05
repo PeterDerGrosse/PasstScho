@@ -1356,3 +1356,38 @@ radius_name = "Radius an den Stößen der Trennwände"
 radius_praefix = "Radius "
 radius_tipp = "Rundet die senkrechten Kanten, wo Wände aufeinanderstoßen; 0 ohne Rundung"
 gesetzt = "Trennwände {staerke} mm, Radius {radius} mm."
+
+[mehrfach]
+# Mehrfachauswahl in der Draufsicht (Block 141): Auswahlrahmen, Strg+Klick, Strg+A; Seite „Auswahl · Mehrere“
+name = "Mehrere"
+titel = { one = "{n} Element gewählt", other = "{n} Elemente gewählt" }
+mulden = { one = "{n} Griffmulde", other = "{n} Griffmulden" }
+zapfen = { one = "{n} Zapfen", other = "{n} Zapfen" }
+hinweis = "Ziehen oder Pfeiltasten verschieben alles gemeinsam (Umschalt: 0,1 mm, Alt beim Ziehen: frei). Strg+Klick nimmt ein Element dazu oder heraus, Strg+A wählt alles."
+duplizieren_tipp = "Kopie der ganzen Auswahl daneben legen (Strg+D)"
+entfernen_tipp = "Ganze Auswahl entfernen (Entf)"
+alle = "Alles auswählen"
+nur_werkzeuge = "Drehen, Spiegeln und Ausrichten gehen nur, wenn ausschließlich Werkzeuge gewählt sind."
+schritt_verschieben = "Auswahl verschieben"
+schritt_entfernen = "Auswahl entfernen"
+schritt_duplizieren = "Auswahl duplizieren"
+entfernt = { one = "{n} Element entfernt. Rückgängig mit Strg+Z.", other = "{n} Elemente entfernt. Rückgängig mit Strg+Z." }
+dupliziert = { one = "{n} Element dupliziert, die Kopie ist gewählt.", other = "{n} Elemente dupliziert, die Kopie ist gewählt." }
+
+[gruppe]
+# Dauerhafte Gruppen in der Draufsicht (Block 141 Spur B): Strg+G, Strg+Umschalt+G, Doppelklick ins Mitglied
+gruppieren = "Gruppieren"
+aufloesen = "Gruppe auflösen"
+gruppieren_tipp = "Auswahl zu einer Gruppe zusammenfassen, sie bleibt beim Speichern erhalten (Strg+G)"
+aufloesen_tipp = "Gruppe auflösen, die Elemente bleiben gewählt (Strg+Umschalt+G)"
+titel = { one = "Gruppe mit {n} Element", other = "Gruppe mit {n} Elementen" }
+hinweis = "Klick wählt die ganze Gruppe, Ziehen und Pfeiltasten verschieben sie. Doppelklick wählt ein einzelnes Mitglied, Esc wieder die Gruppe."
+nur_einzeln = "Eine Gruppe lässt sich nicht drehen, spiegeln oder ausrichten. Doppelklick wählt ein einzelnes Mitglied."
+zu_wenig = "Zum Gruppieren mindestens zwei Elemente wählen."
+schon = "Die Auswahl ist schon eine Gruppe."
+keine = "Keine Gruppe gewählt."
+schritt_gruppieren = "Gruppieren"
+schritt_aufloesen = "Gruppe auflösen"
+gruppiert = { one = "Gruppe aus {n} Element angelegt.", other = "Gruppe aus {n} Elementen angelegt." }
+aufgeloest = { one = "Gruppe aufgelöst.", other = "{n} Gruppen aufgelöst." }
+betreten = "In der Gruppe: Das Mitglied gilt einzeln. Esc oder ein Klick daneben wählt wieder die ganze Gruppe."

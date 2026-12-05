@@ -199,7 +199,7 @@ def hohlraeume_gemerkt(einsatz: em.Einsatz, liste: list[em.Tasche], schale: gm.S
     Der Schlüssel enthält das Ergebnis von `sperrflaechen` (dort stecken auch Umrisse aus der Bibliothek, etwa der des
     Codes), `abstand_mm`, die Schale, die Taschen und den Einsatz ohne Name. Das Ergebnis nicht ändern."""
     daten = einsatz.nach_json()
-    for k in ("name", "kennung", "tags", "bemerkung", "zapfen"):
+    for k in ("name", "kennung", "tags", "bemerkung", "zapfen", *em.GRUPPEN_SCHLUESSEL):
         daten.pop(k, None)
     # Laufzeitwerte (globale Farbvorgaben) stehen nicht im JSON
     daten["_lauf"] = [getattr(einsatz, k, None) for k in ("boden_farbig", "boden_einlage", "farbschicht_mm",

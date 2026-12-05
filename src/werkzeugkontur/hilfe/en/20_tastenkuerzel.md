@@ -24,8 +24,9 @@ Some letters mean different things depending on the page, <kbd>F</kbd> for examp
 | <kbd>B</kbd> | Brush |
 | <kbd>M</kbd> | Measure |
 | <kbd>F</kbd> | Outline (fine-tuning) |
+| <kbd>S</kbd> | Mirror (symmetry): edit one half, the other is mirrored (<kbd>Esc</kbd> ends) |
 | <kbd>F2</kbd> | rename the selected tool |
-| <kbd>Esc</kbd> | remove measurement lines, cancel the eyedropper, end fine-tuning |
+| <kbd>Esc</kbd> | remove measurement lines, cancel the eyedropper, end fine-tuning and mirroring |
 
 ## Libraries {#tasten_bibliotheken}
 
@@ -51,14 +52,22 @@ The keys work when the top view or the tool list has the focus. In input fields,
 | <kbd>T</kbd> | Text |
 | <kbd>D</kbd> | Data Matrix code |
 | <kbd>Z</kbd> | Peg (only with “as inlay”) |
-| <kbd>R</kbd> | rotate 90° counterclockwise |
-| <kbd>Shift</kbd>+<kbd>R</kbd> | rotate 90° clockwise |
-| <kbd>S</kbd> | mirror |
+| <kbd>R</kbd> | rotate 90° counterclockwise (not for a mixed selection or group) |
+| <kbd>Shift</kbd>+<kbd>R</kbd> | rotate 90° clockwise (likewise) |
+| <kbd>S</kbd> | mirror (not for a mixed selection or group) |
 | <kbd>Ctrl</kbd>+<kbd>D</kbd> | duplicate |
 | <kbd>Del</kbd> | remove the selected element |
 | <kbd>B</kbd> | show and hide the tool photos |
 | Arrow keys | move the selected tool by 1 mm |
 | <kbd>Shift</kbd>+arrow keys | move by 0.1 mm |
+| Drag on empty space | selection box: to the right only fully enclosed elements, to the left touching is enough |
+| <kbd>Ctrl</kbd>+drag on empty space | selection box adds to the selection |
+| <kbd>Ctrl</kbd>+click | add an element to the selection or remove it |
+| <kbd>Ctrl</kbd>+<kbd>A</kbd> | select all tools, free finger notches, shapes, texts, codes and pegs |
+| Multiple selection: arrow keys, <kbd>Del</kbd>, <kbd>Ctrl</kbd>+<kbd>D</kbd> | act on the whole selection, one step each |
+| <kbd>Ctrl</kbd>+<kbd>G</kbd> | group the selection |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> | ungroup |
+| Double-click on a group member | select only this element, <kbd>Esc</kbd> or a click beside it selects the group again |
 | <kbd>Ctrl</kbd>+<kbd>P</kbd> | Print … |
 | <kbd>Enter</kbd> | finish a split line |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | apply the text in the field |
@@ -112,6 +121,7 @@ In Insert, elements snap when you move and draw them. These keys change that:
 | <kbd>Alt</kbd> at the end of a finger notch | angle snapping only |
 | <kbd>Shift</kbd> at the end of a finger notch | completely free |
 | <kbd>Alt</kbd>+click on a finger notch | grab the tool underneath |
+| <kbd>Alt</kbd> while dragging the mirror axis | without snapping to 0°/90° and the centroid |
 | <kbd>Ctrl</kbd>+click on a divider in the bin | select only this segment |
 | <kbd>Shift</kbd>+drag from a divider in the bin | draw a new divider |
 | <kbd>Alt</kbd> while dragging a divider in the planner | without snapping, in whole mm |

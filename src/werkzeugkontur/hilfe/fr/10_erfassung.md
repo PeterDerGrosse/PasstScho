@@ -2,7 +2,7 @@
 
 Dans la capture, une photo devient le contour à la bonne cote d'un ou de plusieurs outils. Vous ajoutez ce contour à la bibliothèque, le placez directement dans un nouvel insert ou l'exportez en DXF ou SVG, par exemple pour Fusion 360.
 
-Organisation de la page : au centre la photo, à sa gauche la barre d'outils avec « Pointeur », « Pinceau », « Mesurer » et « Contour ». À droite, l'inspecteur guide en trois étapes à travers « Échelle », « Détection » et « Contour » ; en dessous se trouve la liste « OUTILS DANS L'IMAGE » et tout en bas la barre de pied avec l'ajout et l'export.
+Organisation de la page : au centre la photo, à sa gauche la barre d'outils avec « Pointeur », « Pinceau », « Mesurer », « Contour » et « Miroir ». À droite, l'inspecteur guide en trois étapes à travers « Échelle », « Détection » et « Contour » ; en dessous se trouve la liste « OUTILS DANS L'IMAGE » et tout en bas la barre de pied avec l'ajout et l'export.
 
 Un déroulement typique :
 
@@ -166,7 +166,7 @@ L'offset va jusqu'à 2 mm et agit sur l'export, par exemple pour vos propres mod
 
 ## Barre d'outils et souris {#erfassung_werkzeugleiste}
 
-À gauche de l'image se trouvent quatre outils : « Pointeur » (<kbd>V</kbd>), « Pinceau » (<kbd>B</kbd>, voir [Pinceau](#erfassung_pinsel)), « Mesurer » (<kbd>M</kbd>) et « Contour » (<kbd>F</kbd>, la finition).
+À gauche de l'image se trouvent cinq outils : « Pointeur » (<kbd>V</kbd>), « Pinceau » (<kbd>B</kbd>, voir [Pinceau](#erfassung_pinsel)), « Mesurer » (<kbd>M</kbd>), « Contour » (<kbd>F</kbd>, la finition) et « Miroir » (<kbd>S</kbd>, le mode symétrie, voir [Symétrie](#erfassung_symmetrie)).
 
 La molette zoome autour du point sous le pointeur, glisser avec le bouton droit déplace l'image. Un clic sur le pourcentage en bas ajuste l'image entière.
 
@@ -193,6 +193,20 @@ Dernière étape avant l'ajout, le contour peut être retouché à la main. Choi
 - Un clic droit sur une poignée la supprime.
 
 Le contour ajusté reste, même si vous modifiez ensuite des réglages. « Réinitialiser le contour » au-dessus de l'image reprend le contour calculé. « Terminé » ou <kbd>Échap</kbd> termine la finition.
+
+### Symétrie {#erfassung_symmetrie}
+
+{{karte:erfassung_symmetrie}}
+
+Pinces, tournevis et clés sont le plus souvent symétriques. Une ombre ou un reflet d'un seul côté déforme pourtant souvent le contour détecté à cet endroit seulement. Avec « Miroir » (<kbd>S</kbd>), vous ne modifiez qu'une moitié, l'autre est créée en miroir.
+
+- Cliquez sur l'outil. Le programme cherche l'axe pour lequel le contour et son reflet se superposent le mieux. À partir d'environ 90 % de recouvrement, il apparaît en pointillés comme proposition.
+- Un clic sur l'axe en pointillés l'adopte. Rien n'est jamais mis en miroir de lui-même.
+- Si la proposition ne convient pas, tracez votre propre axe en deux clics. Presque horizontal ou vertical (dès 1,5° d'écart), il s'aimante à 0° ou 90° ; s'il passe tout près du centre de gravité, il passe par celui-ci. Avec <kbd>Alt</kbd> en glissant, l'axe reste sans cet aimantage. Vous pouvez ensuite faire glisser les extrémités. Sur la ligne elle-même (le pointeur devient une main), vous déplacez l'axe en parallèle, angle et longueur restent ; il s'aimante alors aussi au centre de gravité, <kbd>Alt</kbd> le désactive.
+
+Le côté de travail est la moitié dont le contour suit le mieux les vrais bords de l'image ; l'autre moitié est dessinée en pointillés violets. Le pinceau et la finition agissent comme d'habitude sur le côté de travail. Si vous peignez sur le côté miroir, le trait arrive en miroir sur le côté de travail. La gomme efface des deux côtés à la fois. En finition, le point miroir suit, les points sur l'axe y restent. Si une extrémité est légèrement de biais par rapport à l'axe, elle devient un V très ouvert avec un point sur l'axe. Un clic droit sur ce point en finition le supprime, l'extrémité est alors droite. Si l'axe coupe le contour plusieurs fois, le plus grand morceau compte ; si une surface notable disparaît, un avertissement s'affiche. Après l'offset, le contour fini est exactement symétrique, les contours intérieurs restent tels qu'ils ont été détectés.
+
+« Inverser le côté » prend l'autre moitié comme côté de travail. Après la finition, ce n'est plus possible, le contour est alors déjà symétrique ; d'abord « Réinitialiser le contour ». « Détacher le miroir » garde le contour en miroir comme contour libre (« à la main ») et supprime l'axe. Les deux se trouvent dans le menu contextuel de l'outil et sous la liste des outils. Chaque action est une étape de l'historique ; « Terminé » ou <kbd>Échap</kbd> termine le mode. L'axe reste attaché à l'outil, aussi dans la bibliothèque : quand vous reprenez l'édition, le miroir s'applique à nouveau.
 
 ## Liste des outils {#erfassung_liste}
 

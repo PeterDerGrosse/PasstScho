@@ -284,3 +284,8 @@ titel = "Darstellung"
 satz = "„Geometrie“ legt Geraden und Kreisbögen an die Kontur, Rundungen bleiben rund. „Polygon“ legt einen Linienzug mit Ecken darauf."
 bild_polygon = "Polygon"
 bild_geometrie = "Geometrie"
+
+[erfassung_symmetrie]   # Block 142: Knopf „Spiegeln“ der Werkzeugleiste (Symmetrie-Modus)
+titel = "Spiegeln · Symmetrie (S)"
+satz = "Für symmetrische Werkzeuge: Achse übernehmen oder mit zwei Klicks ziehen. Du bearbeitest eine Hälfte, die andere wird gespiegelt."
+bild = "Hälfte ziehen · Spiegelbild folgt"

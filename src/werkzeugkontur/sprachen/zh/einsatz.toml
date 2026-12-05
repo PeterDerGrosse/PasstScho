@@ -1308,3 +1308,38 @@ radius_name = "隔板交接处的半径"
 radius_praefix = "半径 "
 radius_tipp = "将隔板相交处的竖直棱边倒圆；0 为不倒圆"
 gesetzt = "隔板 {staerke} mm，半径 {radius} mm。"
+
+[mehrfach]
+# Mehrfachauswahl in der Draufsicht (Block 141): Auswahlrahmen, Strg+Klick, Strg+A; Seite „Auswahl · Mehrere“
+name = "多个"
+titel = { other = "已选 {n} 个元素" }
+mulden = { other = "{n} 个指槽" }
+zapfen = { other = "{n} 个定位销" }
+hinweis = "拖动或方向键一起移动全部（Shift：0.1 mm，拖动时 Alt：自由）。Ctrl+单击添加或移出一个元素，Ctrl+A 全选。"
+duplizieren_tipp = "在旁边放置整个选择的副本（Ctrl+D）"
+entfernen_tipp = "移除整个选择（Delete）"
+alle = "全选"
+nur_werkzeuge = "只有在仅选中工具时，才能旋转、镜像和对齐。"
+schritt_verschieben = "移动所选"
+schritt_entfernen = "移除所选"
+schritt_duplizieren = "复制所选"
+entfernt = { other = "已移除 {n} 个元素。Ctrl+Z 可撤销。" }
+dupliziert = { other = "已复制 {n} 个元素，副本已选中。" }
+
+[gruppe]
+# Dauerhafte Gruppen in der Draufsicht (Block 141 Spur B): Strg+G, Strg+Umschalt+G, Doppelklick ins Mitglied
+gruppieren = "编组"
+aufloesen = "取消编组"
+gruppieren_tipp = "将所选合并为一个编组，保存时保留（Ctrl+G）"
+aufloesen_tipp = "取消编组，元素保持选中（Ctrl+Shift+G）"
+titel = { other = "含 {n} 个元素的编组" }
+hinweis = "单击选中整个编组，拖动和方向键可移动它。双击选中单个成员，Esc 重新选中编组。"
+nur_einzeln = "编组不能旋转、镜像或对齐。双击可选中单个成员。"
+zu_wenig = "编组至少需要选中两个元素。"
+schon = "所选已是一个编组。"
+keine = "未选中编组。"
+schritt_gruppieren = "编组"
+schritt_aufloesen = "取消编组"
+gruppiert = { other = "已创建含 {n} 个元素的编组。" }
+aufgeloest = { other = "已取消 {n} 个编组。" }
+betreten = "在编组内：该成员单独生效。Esc 或单击旁边空白处重新选中整个编组。"

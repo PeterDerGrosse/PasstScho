@@ -54,6 +54,7 @@ DUNKEL = {
     "verlauf_hell": "#e8eaed",    # helles Ende des Helligkeitsverlaufs (bis Block 119: text)
     "radierer": "#a0c8c8c8",      # Radierer-Vorschau in der Erfassung (hellgrau, Deckkraft 160)
     "bezugsstrecke": "#ff5cd6",   # Bezugsstrecke des eigenen Maßstabs (Block 134): Magenta, neben Blau, Grün, Orange
+    "gruppe": "#c38bff",          # Rahmen dauerhafter Gruppen im Einsatz (Block 141): Violett, neben Akzentblau
     "erfolg": "#3ecf8e",
     "erfolg_hell": "#7fe3b5",     # Abzeichen „neu“
     "ausschnitt": "#22e06b",      # Ausschnittkontur in der Einsatz-Draufsicht: kräftiger als erfolg (Block 111)
@@ -110,6 +111,7 @@ HELL = {
     "verlauf_hell": "#ffffff",
     "radierer": "#a0c8c8c8",
     "bezugsstrecke": "#b0189a",
+    "gruppe": "#7a32c4",
     "erfolg": "#136640",
     "erfolg_hell": "#136640",
     "ausschnitt": "#0f8a3e",
@@ -358,6 +360,8 @@ SYMBOLE = {
     "pinsel": '<path d="m14 4 6 6-9 9H5v-6z"/><path d="m12 6 6 6"/>',
     "messen": '<path d="m3 17 14-14 4 4L7 21z"/><path d="m8 10 2 2M11 7l2 2M5 13l2 2"/>',
     "feinschliff": '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 17c6-1 4-9 10-10"/>',
+    # Symmetrie (Block 142): gestrichelte Achse, links ein Umriss, rechts sein Spiegelbild
+    "symmetrie": '<path d="M12 2v20" stroke-dasharray="2 2.5"/><path d="M9 5 4 18h5z"/><path d="M15 5l5 13h-5z"/>',
     "auge": '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     "ki": '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
     "haken": '<path d="m5 12 5 5 9-10"/>',

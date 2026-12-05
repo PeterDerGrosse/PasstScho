@@ -304,6 +304,7 @@ def test_alle_aus_auch_an_fehlendem_werkzeug_und_auswahl_bleibt(fenster):
     pid = a.hinzufuegen("stab")
     p = a.einsatz.platzierung(pid)
     ids = _raster(a, 3)
+    assert a.gruppe_aufloesen()                        # Raster ist seit Block 141 eine Gruppe: einzeln wählen
     am_werkzeug = a.form_anlegen(em.FORM_KREIS, (p.x_mm, p.y_mm), 6.0)
     b.knopf_alle_an.click()
     assert em.form_suchen(a.einsatz, am_werkzeug)[0].farbiger_boden

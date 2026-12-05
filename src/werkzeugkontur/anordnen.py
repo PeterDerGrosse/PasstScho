@@ -12,6 +12,9 @@ Vorgehen:
 - Freie Mulden, Formen und Beschriftungen bleiben als Gruppe zusammen (ein Raster aus Bit-Löchern zerfällt nicht)
   und werden nur verschoben. Liegt eine solche Gruppe an einer Tasche (näher als der Steg), hängt sie für das
   Anordnen an diesem Werkzeug; dann wird das Werkzeug nur verschoben, nicht gedreht.
+- Dauerhafte Gruppen (Block 141 Spur B, `Einsatz.gruppen`) sind ein starrer Block: alle Mitglieder samt dem, was an
+  ihren Werkzeugen hängt, werden gemeinsam verschoben, nie gedreht und nicht einzeln umsortiert. Zapfen zählen nicht
+  (sie wandern in der Oberfläche mit ihrem Träger oder ihrer Gruppe).
 - Gepackt wird auf einem Raster von 0,5 mm: Jeder Grundriss wird um den halben Steg aufgeweitet, die Fläche des Bins
   um den halben Steg eingezogen (mit den abgerundeten Ecken). Grundrisse, die sich auf dem Raster nicht berühren,
   halten also den Steg ein. Das Teil kommt an die unterste, dann linkeste freie Stelle (bottom-left), die größten
@@ -72,6 +75,7 @@ class _Teil:
     bezug: tuple[float, float] = (0.0, 0.0)           # nur verschieben: Bezug vor dem Anordnen
     lagen: list[_Lage] = field(default_factory=list)
     flaeche: float = 0.0                 # Pixel der größten Maske, zum Sortieren
+    weitere: list = field(default_factory=list)       # Gruppe (Block 141): weitere Werkzeuge, starr mitverschoben
 
 
 # Grundrisse
@@ -178,15 +182,37 @@ def _gruppieren(objekte: list[tuple[object, np.ndarray]]) -> list[list[int]]:
     return list(gruppen.values())
 
 
+def _werkzeug_im_bin(einsatz: em.Einsatz, t: em.Tasche) -> list[np.ndarray]:
+    """Grundriss eines Werkzeugs in seiner jetzigen Lage im Bin: Tasche mit Offset und was an ihm hängt."""
+    p = t.platzierung
+    polygone = [em.offset_umriss(t.punkte, t.rest_offset_mm) if t.rest_offset_mm > 0 else t.punkte]
+    polygone += [em.mulde_umriss(m) for m in em.mulden_aufloesen(einsatz, [t]) if m.platzierung_id == p.id]
+    polygone += [f.umriss() for f in em.formen_aufloesen(einsatz, [t])
+                 if f.platzierung_id == p.id and not f.erhoehend and not f.wirkungslos]
+    if p.beschriftungen:
+        polygone += [x.umriss() for x in em.beschriftungen_aufloesen(einsatz, [t], ebenen=False)
+                     if x.platzierung_id == p.id]
+    return polygone
+
+
 def _teile(einsatz: em.Einsatz, eintraege: dict, reserve_px: int) -> list[_Teil]:
     liste, _ = em.taschen(einsatz, eintraege)
     aufweitung = einsatz.steg_mm / 2
     nach_id = {t.platzierung.id: t for t in liste}
-    # freie Gruppen zuordnen: an einer Tasche hängen oder eigene Teile
     objekte = _freie_objekte(einsatz, liste)
+    # dauerhafte Gruppen (Block 141 Spur B): je Gruppe Werkzeuge und freie Objekte, starr als ein Teil
+    gruppe_von: dict[tuple[str, str], int] = {}
+    for k, g in enumerate(einsatz.gruppen):
+        for art, kennung in g.mitglieder:
+            if art != "zapfen":
+                gruppe_von[("tasche" if art == "tasche" else "frei", kennung)] = k
+    im_verbund = {i for i, (o, _u) in enumerate(objekte) if ("frei", o.id) in gruppe_von}
+    # freie Gruppen zuordnen: an einer Tasche hängen oder eigene Teile
     anhang: dict[str, list[int]] = {}
     eigene: list[list[int]] = []
-    for gruppe in _gruppieren(objekte):
+    ohne = [i for i in range(len(objekte)) if i not in im_verbund]
+    for teilgruppe in _gruppieren([objekte[i] for i in ohne]):
+        gruppe = [ohne[i] for i in teilgruppe]
         ziel = None
         for t in liste:
             tasche = em.offset_umriss(t.punkte, t.rest_offset_mm) if t.rest_offset_mm > 0 else t.punkte
@@ -199,19 +225,21 @@ def _teile(einsatz: em.Einsatz, eintraege: dict, reserve_px: int) -> list[_Teil]
         else:
             anhang.setdefault(ziel, []).extend(gruppe)
     teile = []
+    verbund: dict[int, dict] = {}                 # Gruppe -> Werkzeuge und freie Objekte
     for p in einsatz.werkzeuge:
+        k = gruppe_von.get(("tasche", p.id))
+        if k is not None:
+            verbund.setdefault(k, {"werkzeuge": [], "frei": []})["werkzeuge"].append(p)
+    for i in sorted(im_verbund):
+        verbund.setdefault(gruppe_von[("frei", objekte[i][0].id)], {"werkzeuge": [], "frei": []})["frei"].append(i)
+    for p in einsatz.werkzeuge:
+        if ("tasche", p.id) in gruppe_von:
+            continue
         t = nach_id[p.id]
         teil = _Teil(t.eintrag.name, p)
         if p.id in anhang:
             # starr: bisherige Drehung, Grundriss im Bin relativ zur bisherigen Lage
-            polygone = [em.offset_umriss(t.punkte, t.rest_offset_mm) if t.rest_offset_mm > 0 else t.punkte]
-            polygone += [em.mulde_umriss(m) for m in em.mulden_aufloesen(einsatz, [t]) if m.platzierung_id == p.id]
-            polygone += [f.umriss() for f in em.formen_aufloesen(einsatz, [t])
-                         if f.platzierung_id == p.id and not f.erhoehend and not f.wirkungslos]
-            if p.beschriftungen:
-                polygone += [x.umriss() for x in em.beschriftungen_aufloesen(einsatz, [t], ebenen=False)
-                             if x.platzierung_id == p.id]
-            polygone += [objekte[i][1] for i in anhang[p.id]]
+            polygone = _werkzeug_im_bin(einsatz, t) + [objekte[i][1] for i in anhang[p.id]]
             teil.frei = [objekte[i][0] for i in anhang[p.id]]
             teil.bezug = (p.x_mm, p.y_mm)
             rel = [q - teil.bezug for q in polygone]
@@ -225,6 +253,21 @@ def _teile(einsatz: em.Einsatz, eintraege: dict, reserve_px: int) -> list[_Teil]
             erlaubt = [w for w in winkel if _lesbar(w, schriften)] or winkel
             for w in erlaubt:
                 teil.lagen.append(_Lage(w, *_maske([_drehen(q, w) for q in polygone], aufweitung, reserve_px)))
+        teile.append(teil)
+    for k in sorted(verbund):
+        werkzeuge, frei = verbund[k]["werkzeuge"], list(verbund[k]["frei"])
+        polygone = []
+        for p in werkzeuge:
+            polygone += _werkzeug_im_bin(einsatz, nach_id[p.id])
+            frei += anhang.get(p.id, [])
+        polygone += [objekte[i][1] for i in frei]
+        if not polygone:
+            continue
+        bezug = (werkzeuge[0].x_mm, werkzeuge[0].y_mm) if werkzeuge else tuple(
+            float(v) for v in np.vstack(polygone).min(axis=0))
+        teil = _Teil("Gruppe", werkzeuge[0] if werkzeuge else None, [objekte[i][0] for i in frei], bezug,
+                     weitere=werkzeuge[1:])
+        teil.lagen.append(_Lage(None, *_maske([q - bezug for q in polygone], aufweitung, reserve_px)))
         teile.append(teil)
     for gruppe in eigene:
         polygone = [objekte[i][1] for i in gruppe]
@@ -355,8 +398,8 @@ def _anwenden(einsatz: em.Einsatz, teile: list[_Teil], wahl: list[tuple[_Lage, f
             p.drehung_grad = round(lage.winkel % 360.0, 6)
             continue
         dx, dy = tx - teil.bezug[0], ty - teil.bezug[1]
-        if p is not None:
-            p.x_mm, p.y_mm = round(p.x_mm + dx, 3), round(p.y_mm + dy, 3)
+        for q in ([p] if p is not None else []) + list(teil.weitere):
+            q.x_mm, q.y_mm = round(q.x_mm + dx, 3), round(q.y_mm + dy, 3)
         for o in teil.frei:
             if isinstance(o, em.Griffmulde):
                 o.x1_mm, o.x2_mm = round(o.x1_mm + dx, 3), round(o.x2_mm + dx, 3)
@@ -472,7 +515,8 @@ def _teile_zuordnen(kopie: em.Einsatz, teile: list[_Teil]) -> list[_Teil]:
     werkzeuge = {p.id: p for p in kopie.werkzeuge}
     frei = {o.id: o for o in [*kopie.mulden, *kopie.formen, *kopie.beschriftungen]}
     return [_Teil(t.name, None if t.platzierung is None else werkzeuge[t.platzierung.id],
-                  [frei[o.id] for o in t.frei], t.bezug, t.lagen, t.flaeche) for t in teile]
+                  [frei[o.id] for o in t.frei], t.bezug, t.lagen, t.flaeche, [werkzeuge[q.id] for q in t.weitere])
+            for t in teile]
 
 
 def anordnen(einsatz: em.Einsatz, bibliothek, druckbett: em.Druckbett = em.H2D_EINE_DUESE) -> Ergebnis:

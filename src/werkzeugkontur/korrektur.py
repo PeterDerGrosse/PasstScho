@@ -207,9 +207,17 @@ class Korrektur:
         """Pinselstrich entlang der Punkte mit rundem Pinsel."""
         return self._anwenden(strich_maske(punkte_px, radius_mm, (self.hoehe, self.breite)), ziel)
 
+    def flaeche_anwenden(self, flaeche: np.ndarray, ziel: Ziel = Ziel.WERKZEUG) -> bool:
+        """Fertige Strichfläche (255, Anzeigeraster) als ein Schritt, etwa an einer Achse gefaltet (Block 142)."""
+        return self._anwenden(flaeche, ziel)
+
     def radieren(self, punkte_px: list[tuple[float, float]] | np.ndarray, radius_mm: float) -> bool:
         """Korrekturen entlang des Strichs entfernen (beide Masken). False, wenn dort nichts war."""
-        bereich = self._in_bezug(strich_maske(punkte_px, radius_mm, (self.hoehe, self.breite)))
+        return self.radieren_flaeche(strich_maske(punkte_px, radius_mm, (self.hoehe, self.breite)))
+
+    def radieren_flaeche(self, flaeche: np.ndarray) -> bool:
+        """Korrekturen in der Fläche (255, Anzeigeraster) entfernen; False, wenn dort nichts war."""
+        bereich = self._in_bezug(flaeche)
         if bereich is None:
             return False
         y0, y1, x0, x1, betroffen = bereich

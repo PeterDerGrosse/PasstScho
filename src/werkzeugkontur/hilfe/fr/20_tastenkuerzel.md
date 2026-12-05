@@ -24,8 +24,9 @@ Certaines lettres ont un sens différent selon la page, <kbd>F</kbd> par exemple
 | <kbd>B</kbd> | Pinceau |
 | <kbd>M</kbd> | Mesurer |
 | <kbd>F</kbd> | Contour (finition) |
+| <kbd>S</kbd> | Miroir (symétrie) : modifier une moitié, l'autre est mise en miroir (<kbd>Échap</kbd> termine) |
 | <kbd>F2</kbd> | renommer l'outil sélectionné |
-| <kbd>Échap</kbd> | supprimer les segments de mesure, annuler la pipette, terminer la finition |
+| <kbd>Échap</kbd> | supprimer les segments de mesure, annuler la pipette, terminer la finition et le miroir |
 
 ## Bibliothèques {#tasten_bibliotheken}
 
@@ -51,14 +52,22 @@ Les touches agissent quand la vue de dessus ou la liste d'outils a le focus. Dan
 | <kbd>T</kbd> | Texte |
 | <kbd>D</kbd> | Code Data Matrix |
 | <kbd>Z</kbd> | Ergot (seulement avec « en incrustation ») |
-| <kbd>R</kbd> | tourner de 90° dans le sens inverse des aiguilles d'une montre |
-| <kbd>Maj</kbd>+<kbd>R</kbd> | tourner de 90° dans le sens des aiguilles d'une montre |
-| <kbd>S</kbd> | miroir |
+| <kbd>R</kbd> | tourner de 90° dans le sens inverse des aiguilles d'une montre (pas pour une sélection mixte ni un groupe) |
+| <kbd>Maj</kbd>+<kbd>R</kbd> | tourner de 90° dans le sens des aiguilles d'une montre (idem) |
+| <kbd>S</kbd> | miroir (pas pour une sélection mixte ni un groupe) |
 | <kbd>Ctrl</kbd>+<kbd>D</kbd> | dupliquer |
 | <kbd>Suppr</kbd> | retirer l'élément sélectionné |
 | <kbd>B</kbd> | afficher ou masquer les photos des outils |
 | Flèches | déplacer l'outil sélectionné de 1 mm |
 | <kbd>Maj</kbd>+flèches | déplacer de 0,1 mm |
+| Glisser sur une surface vide | cadre de sélection : vers la droite seulement ce qui est entièrement entouré, vers la gauche le contact suffit |
+| <kbd>Ctrl</kbd>+glisser sur une surface vide | le cadre de sélection ajoute à la sélection |
+| <kbd>Ctrl</kbd>+clic | ajouter un élément à la sélection ou l'en retirer |
+| <kbd>Ctrl</kbd>+<kbd>A</kbd> | sélectionner tous les outils, encoches libres, formes, textes, codes et ergots |
+| Sélection multiple : flèches, <kbd>Suppr</kbd>, <kbd>Ctrl</kbd>+<kbd>D</kbd> | agissent sur toute la sélection, une étape chacune |
+| <kbd>Ctrl</kbd>+<kbd>G</kbd> | grouper la sélection |
+| <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>G</kbd> | dissocier le groupe |
+| Double-clic sur un membre d'un groupe | sélectionner seulement cet élément, <kbd>Échap</kbd> ou un clic à côté sélectionne à nouveau le groupe |
 | <kbd>Ctrl</kbd>+<kbd>P</kbd> | Imprimer… |
 | <kbd>Entrée</kbd> | terminer la ligne de coupe |
 | <kbd>Ctrl</kbd>+<kbd>Entrée</kbd> | valider le texte du champ |
@@ -112,6 +121,7 @@ Dans l'Insert, les éléments s'aimantent quand on les déplace ou les trace. Ce
 | <kbd>Alt</kbd> à l'extrémité d'une encoche | seulement l'aimantation d'angle |
 | <kbd>Maj</kbd> à l'extrémité d'une encoche | entièrement libre |
 | <kbd>Alt</kbd>+clic sur une encoche | saisir l'outil en dessous |
+| <kbd>Alt</kbd> en glissant l'axe de symétrie | sans aimantation à 0°/90° ni au centre de gravité |
 | <kbd>Ctrl</kbd>+clic sur une cloison dans le bac | sélectionner seulement ce segment |
 | <kbd>Maj</kbd>+glisser depuis une cloison dans le bac | tracer une nouvelle cloison |
 | <kbd>Alt</kbd> en glissant une cloison dans le planificateur | sans aimantation, au mm entier |

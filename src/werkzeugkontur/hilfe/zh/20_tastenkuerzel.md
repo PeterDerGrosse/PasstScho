@@ -24,8 +24,9 @@
 | <kbd>B</kbd> | 画笔 |
 | <kbd>M</kbd> | 测量 |
 | <kbd>F</kbd> | 轮廓（精修） |
+| <kbd>S</kbd> | 镜像（对称）：编辑一半，另一半镜像生成（<kbd>Esc</kbd> 结束） |
 | <kbd>F2</kbd> | 重命名所选工具 |
-| <kbd>Esc</kbd> | 移除测量线段，取消取色器，结束精修 |
+| <kbd>Esc</kbd> | 移除测量线段，取消取色器，结束精修和镜像 |
 
 ## 库 {#tasten_bibliotheken}
 
@@ -51,14 +52,22 @@
 | <kbd>T</kbd> | 文本 |
 | <kbd>D</kbd> | Data Matrix 码 |
 | <kbd>Z</kbd> | 定位销（仅限“作为嵌片”） |
-| <kbd>R</kbd> | 逆时针旋转 90° |
-| <kbd>Shift</kbd>+<kbd>R</kbd> | 顺时针旋转 90° |
-| <kbd>S</kbd> | 镜像 |
+| <kbd>R</kbd> | 逆时针旋转 90°（混合选择或编组时不可用） |
+| <kbd>Shift</kbd>+<kbd>R</kbd> | 顺时针旋转 90°（同上） |
+| <kbd>S</kbd> | 镜像（混合选择或编组时不可用） |
 | <kbd>Ctrl</kbd>+<kbd>D</kbd> | 复制 |
 | <kbd>Delete</kbd> | 移除所选元素 |
 | <kbd>B</kbd> | 显示或隐藏工具照片 |
 | 方向键 | 将所选工具移动 1 mm |
 | <kbd>Shift</kbd>+方向键 | 移动 0.1 mm |
+| 在空白处拖动 | 选择框：向右只选完全框住的元素，向左碰到即可 |
+| <kbd>Ctrl</kbd>+在空白处拖动 | 选择框添加到当前选择 |
+| <kbd>Ctrl</kbd>+单击 | 将元素添加到选择或从中移出 |
+| <kbd>Ctrl</kbd>+<kbd>A</kbd> | 选中所有工具、独立指槽、形状、文本、码和定位销 |
+| 多选时：方向键、<kbd>Delete</kbd>、<kbd>Ctrl</kbd>+<kbd>D</kbd> | 作用于整个选择，每次一步 |
+| <kbd>Ctrl</kbd>+<kbd>G</kbd> | 将所选编组 |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> | 取消编组 |
+| 双击编组中的成员 | 只选中该元素，<kbd>Esc</kbd> 或单击旁边空白处重新选中编组 |
 | <kbd>Ctrl</kbd>+<kbd>P</kbd> | 打印… |
 | <kbd>Enter</kbd> | 完成分割线 |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | 采用输入框中的文本 |
@@ -112,6 +121,7 @@
 | 在指槽端点上按 <kbd>Alt</kbd> | 只保留按角度吸附 |
 | 在指槽端点上按 <kbd>Shift</kbd> | 完全自由 |
 | <kbd>Alt</kbd>+点击指槽 | 抓取下面的工具 |
+| 拖动镜像轴线时按 <kbd>Alt</kbd> | 不吸附到 0°/90° 和重心 |
 | <kbd>Ctrl</kbd>+点击收纳盒中的隔板 | 只选择这一段 |
 | 从收纳盒中的隔板 <kbd>Shift</kbd>+拖动 | 绘制新隔板 |
 | 在规划器中拖动隔板时按 <kbd>Alt</kbd> | 不吸附，按整毫米 |

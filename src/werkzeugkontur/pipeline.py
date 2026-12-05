@@ -56,9 +56,10 @@ from .erkennung import (
 from .export import ExportInhalt, dxf_schreiben, svg_schreiben
 from .geometrie import (
     Abmessungen, Darstellung, Kontur, Segment, abmessungen, kontur_abtasten, kontur_gueltig, kontur_kopie,
-    mm_nach_px, offset_punkte, px_nach_mm, vereinfachen,
+    mm_nach_px, offset_punkte, px_nach_mm, selbstschnitte, vereinfachen,
 )
 from .korrektur import Korrektur, umfeld_maske
+from .symmetrie import Symmetrie, kontur_spiegeln, symmetrie_fuer
 from . import verfeinerung
 from .sprache import tx, zahl
 
@@ -347,6 +348,7 @@ class Vorbereitet:
     warnungen: list[str] = field(default_factory=list)
     profile: list[Profil] = field(default_factory=list)                  # eigene Regler je Werkzeug (F49)
     handkonturen: list[Handkontur] = field(default_factory=list)         # Feinschliff je Werkzeug (F59)
+    symmetrien: list[Symmetrie] = field(default_factory=list)            # Spiegelachse je Werkzeug (Block 142)
     namen: list[Werkzeugname] = field(default_factory=list)              # eigene Namen aus der Erfassung
     hinweise: Hinweise | None = None   # Karten für werkzeugmaske; None: werkzeugmaske rechnet sie selbst
     cache_fein: dict = field(default_factory=dict)   # GrabCut-Ergebnisse je Werkzeug (verfeinerung)
@@ -385,6 +387,7 @@ class WerkzeugErgebnis:
     profil: Profil | None = None           # gesetzt, wenn es eigene Regler sind
     aussen_fein_px: np.ndarray | None = None   # Außenkontur nach dem Kantennachzug (float, Pixel), Grundlage von roh_mm
     hand: Handkontur | None = None             # gesetzt, wenn die Kontur von Hand angepasst ist (F59)
+    symmetrie: Symmetrie | None = None         # gesetzt, wenn die Kontur an einer Achse gespiegelt ist (Block 142)
 
     @property
     def aktiv(self) -> bool:
@@ -546,6 +549,8 @@ def neu_skalieren(v: Vorbereitet, strecke: Strecke | None, strecke_mm: float | N
     for hand in v.handkonturen:
         hand.punkt = punkt(hand.punkt)
         hand.kontur = Kontur([replace(seg, start=mm(seg.start), ende=mm(seg.ende)) for seg in hand.kontur.segmente])
+    for sym in v.symmetrien:
+        sym.punkt, sym.a0, sym.a1 = punkt(sym.punkt), punkt(sym.a0), punkt(sym.a1)
     return kx
 
 
@@ -717,8 +722,24 @@ def analysieren(vorbereitet: Vorbereitet, einstellungen: Einstellungen,
             # Feinschliff (F59): die Hand-Kontur gilt, unabhängig von Offset, Toleranz und Darstellung.
             hand, kontur = hand_wirksam[id(w)]
             masse = abmessungen(kontur_abtasten(kontur))
+        sym = symmetrie_fuer(vorbereitet.symmetrien, w.aussen)
+        if sym is not None:
+            # Symmetrie (Block 142): ganz am Ende an der fertigen Kontur spiegeln, damit sie exakt symmetrisch ist
+            # (Kontur und Rohkontur beide oder keine: nie eine ungespiegelte Rohkontur mit Achse in die Bibliothek)
+            bericht: dict = {}
+            gespiegelt = symmetrisch_machen(kontur, sym, hoehe_px, bericht)
+            roh_gespiegelt = symmetrisch_machen(rohkontur, sym, hoehe_px) if gespiegelt is not None else None
+            if gespiegelt is None or roh_gespiegelt is None:
+                warnungen.append(tx("erfassung.symmetrie.warnung", nr=nr))
+                sym = None
+            else:
+                kontur, rohkontur = gespiegelt, roh_gespiegelt
+                masse = abmessungen(kontur_abtasten(kontur))
+                if bericht.get("verworfen", 0.0) > SCHLEIFEN_WARNUNG_ANTEIL:
+                    warnungen.append(tx("erfassung.symmetrie.warnung_schleifen", nr=nr,
+                                        prozent=zahl(100 * bericht["verworfen"], 0)))
         ergebnisse.append(WerkzeugErgebnis(w, roh_mm, kontur, rohkontur, innen, masse, e, profil,
-                                           aussen_px, hand))
+                                           aussen_px, hand, sym))
         if w.beruehrt_rand:
             warnungen.append(tx("erkennung.warnung.blattrand", nr=nr))
         if w.beruehrt_quadrat:
@@ -727,6 +748,25 @@ def analysieren(vorbereitet: Vorbereitet, einstellungen: Einstellungen,
         warnungen.append(tx("erkennung.warnung.kein_werkzeug"))
     return Ergebnis(vorbereitet, einstellungen, maske, ergebnisse, warnungen, stufe, laufzeit_fein, laufzeit_nachzug,
                     laufzeit_vereinfachen)
+
+
+# Schneidet die Achse den Umriss mehrfach und fällt beim Spiegeln mehr als dieser Flächenanteil weg: Warnung
+SCHLEIFEN_WARNUNG_ANTEIL = 0.02
+
+
+def _gespiegelt_gueltig(kontur: Kontur) -> bool:
+    """Wie `kontur_gueltig`, aber zwei Bögen genügen (Kreis im Geometrie-Modus, wie `kontur_aus_json`)."""
+    if len(kontur.segmente) == 2 and any(s.ist_bogen for s in kontur.segmente):
+        return not selbstschnitte(kontur_abtasten(kontur))
+    return kontur_gueltig(kontur)
+
+
+def symmetrisch_machen(kontur: Kontur, sym: Symmetrie, hoehe_px: int, bericht: dict | None = None) -> Kontur | None:
+    """Kontur an der Achse von `sym` halbieren, die Arbeitsseite spiegeln (Block 142). None, wenn das nicht geht
+    (Achse schneidet die Kontur nicht) oder das Ergebnis sich selbst kreuzt. `bericht` wie bei `kontur_spiegeln`."""
+    a0, a1, seite = sym.achse_mm(hoehe_px)
+    neu = kontur_spiegeln(kontur, a0, a1, seite, bericht=bericht)
+    return neu if neu is not None and _gespiegelt_gueltig(neu) else None
 
 
 def _umriss_vereinfachen(maske: np.ndarray, werkzeuge: list[Werkzeug], wirksam, allgemein: WerkzeugEinstellungen,

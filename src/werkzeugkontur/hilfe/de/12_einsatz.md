@@ -29,6 +29,30 @@ Taschen, die den Mindeststeg unterschreiten oder aus dem Bin ragen, werden rot, 
 
 Ändert sich ein Werkzeug in der Bibliothek, etwa durch ein neues Foto, fragt der Einsatz beim Öffnen, ob er den neuen Stand übernehmen soll. Werkzeuge mit altem Stand tragen „(alter Stand)“; Rechtsklick, „Stand der Bibliothek übernehmen“ holt den neuen.
 
+## Mehrfachauswahl {#einsatz_mehrfachauswahl}
+
+Mehrere Elemente wählst du mit einem Rahmen: auf der leeren Fläche mit der linken Maustaste ziehen. Wie in Fusion 360 zählt die Richtung. Von links nach rechts ist der Rahmen durchgezogen und wählt nur, was ganz darin liegt; ein Werkzeug zählt mit seiner Tasche samt Offset. Von rechts nach links ist er gestrichelt, dann reicht es, wenn er ein Element berührt. Im Bin mit Fächern wählt ein Klick weiter das Fach, erst Ziehen zieht den Rahmen auf. Mit <kbd>Umschalt</kbd> gibt es keinen Rahmen, dort zeichnet Ziehen an einer Wand weiter eine neue.
+
+Gewählt werden Werkzeuge, freie Griffmulden, Formen, Texte, Codes und Zapfen. Wände, Fächer, Schnittlinien und Zonen gehören nicht dazu. Was an einem Werkzeug hängt, also Linien, Zonen, Codes und angehängte Formen, Mulden und Texte, geht mit dem Werkzeug mit.
+
+Ein Rahmen ersetzt die bisherige Auswahl, mit <kbd>Strg</kbd> kommt er dazu. <kbd>Strg</kbd>+Klick nimmt ein einzelnes Element dazu oder wieder heraus, auch einen Code oder eine Form am Werkzeug. <kbd>Strg</kbd>+<kbd>A</kbd> wählt alles.
+
+Ziehen an einem gewählten Element verschiebt die ganze Auswahl. Mit <kbd>Strg</kbd> an einem Werkzeug gezogen, kommt es dazu und zieht mit. Sie rastet mit ihrem gemeinsamen Hüllrechteck ein, <kbd>Alt</kbd> hält frei. Die Pfeiltasten verschieben um 1 mm, mit <kbd>Umschalt</kbd> um 0,1 mm. <kbd>Entf</kbd> entfernt alles Gewählte, <kbd>Strg</kbd>+<kbd>D</kbd> legt eine Kopie 10 mm nach rechts unten und wählt sie. Jede dieser Aktionen ist ein Schritt für Rückgängig. Ein Klick ohne Ziehen auf ein gewähltes Element wählt nur noch dieses.
+
+Sind mehrere Elemente gewählt und nicht nur Werkzeuge, zeigt der Reiter „Auswahl · Mehrere“ die Zahl je Art mit „Duplizieren“ und „Entfernen“, und das Rechtsklickmenü bietet nur diese beiden. Drehen, Spiegeln und Ausrichten gibt es für eine solche Auswahl nicht, die Statuszeile sagt das. Zapfen werden nur mit ihrer Tasche oder Form kopiert. Sind nur Werkzeuge gewählt, bleibt alles wie gewohnt, mit Drehen, Spiegeln und „Ausrichten“.
+
+## Gruppen {#einsatz_gruppen}
+
+Elemente, die immer zusammen bleiben sollen, fasst du zu einer Gruppe zusammen: auswählen, dann <kbd>Strg</kbd>+<kbd>G</kbd> oder „Gruppieren“ im Rechtsklickmenü. In eine Gruppe kommen Werkzeuge, freie Griffmulden, Formen, Texte, Codes und Zapfen. Was an einem Werkzeug hängt, gehört über das Werkzeug dazu. Die Gruppe wird mit dem Einsatz gespeichert.
+
+Um jede Gruppe steht ein gestrichelter violetter Rahmen mit 2 mm Abstand. Ein Klick auf ein Mitglied wählt die ganze Gruppe, der Rahmen wird dann durchgezogen und dicker. Ziehen und die Pfeiltasten verschieben die Gruppe als Ganzes, jeweils in einem Schritt. <kbd>Strg</kbd>+Klick nimmt die ganze Gruppe dazu oder heraus. Ein Auswahlrahmen fängt die ganze Gruppe, sobald er ein Mitglied fängt.
+
+Mit einem Doppelklick auf ein Mitglied gehst du in die Gruppe: Dann ist nur dieses Element gewählt, mit seinen Griffen und seinem Rechtsklickmenü, und du kannst es allein verschieben. <kbd>Esc</kbd> oder ein Klick daneben wählt wieder die ganze Gruppe, ein weiterer Klick daneben hebt die Auswahl auf.
+
+Gruppen sind flach. Gruppierst du eine Auswahl, in der schon Gruppen stecken, entsteht eine einzige neue Gruppe. Jedes Element gehört höchstens zu einer Gruppe. Bleibt nach dem Entfernen nur ein Mitglied übrig, löst sich die Gruppe auf. Zapfen bleiben Mitglied, auch wenn sie gerade nicht zu sehen sind, weil der farbige Boden nicht „als Einlage“ gedruckt wird; sie wandern mit der Gruppe. <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>G</kbd> oder „Gruppe auflösen“ löst sie von Hand, die Elemente bleiben gewählt.
+
+<kbd>Entf</kbd> entfernt alle Mitglieder, <kbd>Strg</kbd>+<kbd>D</kbd> legt eine Kopie an, die wieder eine Gruppe ist. „Anordnen“ verschiebt eine Gruppe als festen Block und dreht sie nicht. Drehen, Spiegeln und Ausrichten gibt es für Gruppen nicht. Ein neues „Raster …“ ist gleich eine Gruppe. Die Rahmen siehst du nur in der Draufsicht, nicht in der 3D-Vorschau, im Export, im PDF oder im Vorschaubild.
+
 ## Reiter „Einsatz“ {#einsatz_reiter}
 
 Der Reiter „Einsatz“ hat die Gruppen „Größe und Höhe“, „Farben“, „Fuß“, „Taschen“, „Überstand und Unterseite“, „Fächer“, „Anzeige“, „Beschriftung“ und „Werkzeuge im Einsatz“. Jede Gruppe lässt sich einklappen und zeigt dann eine Kurzfassung im Kopf.
@@ -305,7 +329,7 @@ Eine Mulde an einem Werkzeug wandert mit ihm. Bleibt neben der Mulde ein Steg sc
 
 {{karte:kreis}}
 
-Ein Klick setzt Ø 10 mm. Für viele gleiche Löcher, etwa Bits, ist „Raster …“ bequemer: Es legt in einem Schritt Spalten × Reihen gleicher Formen an, mit Spiel und Steg dazwischen. Vorbelegt sind zehn Sechskante mit 6,35 mm für 1/4"-Bits.
+Ein Klick setzt Ø 10 mm. Für viele gleiche Löcher, etwa Bits, ist „Raster …“ bequemer: Es legt in einem Schritt Spalten × Reihen gleicher Formen an, mit Spiel und Steg dazwischen. Vorbelegt sind zehn Sechskante mit 6,35 mm für 1/4"-Bits. Das neue Raster ist eine [Gruppe](#einsatz_gruppen), die du bei Bedarf auflöst.
 
 Für alle Formen gilt: Liegt die Mitte über einem Werkzeug, hängt die Form an ihm und wandert mit. Ihre „Höhe relativ“ zählt dann ab dem Taschenboden, negativ tiefer, positiv als Sockel. Ohne Werkzeug darunter liegt die Form frei, zählt ab der Oberkante, bekommt oben die Fase und geht nur nach unten. Im Bin mit Fächern zählt sie ab dem Fachboden und darf auch erhöhen, siehe [Formen, Texte und Codes im Fach](#form_hoehe). Die Draufsicht färbt Formen nach Tiefe. Reicht eine Form zu tief oder ein Sockel über die Oberkante, wird sie begrenzt und gelb gestrichelt.
 

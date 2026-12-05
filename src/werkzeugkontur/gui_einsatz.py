@@ -131,6 +131,7 @@ from PySide6.QtWidgets import (
     QGraphicsItem,
     QGraphicsPathItem,
     QGraphicsPixmapItem,
+    QGraphicsRectItem,
     QGraphicsScene,
     QGraphicsSimpleTextItem,
     QGraphicsView,
@@ -283,7 +284,8 @@ def auswahl_namen() -> dict[str, str]:
             "form": tx("einsatz.auswahl.form"), "zone": tx("einsatz.auswahl.zone"),
             "linie": tx("einsatz.auswahl.linie"),
             "text": tx("einsatz.auswahl.text"), "code": tx("einsatz.auswahl.code"), "wand": tx("einsatz.auswahl.wand"),
-            "fach": tx("einsatz.auswahl.fach"), "zapfen": tx("einsatz.auswahl.zapfen")}
+            "fach": tx("einsatz.auswahl.fach"), "zapfen": tx("einsatz.auswahl.zapfen"),
+            "mehrfach": tx("einsatz.mehrfach.name")}
 
 
 def wand_namen() -> dict[str, str]:
@@ -2026,6 +2028,65 @@ class ZapfenItem(QGraphicsItem):
         p.drawLine(QPointF(0, -d), QPointF(0, d))
 
 
+# Mehrfachauswahl (Block 141): Arten, die ein Auswahlrahmen, Strg+Klick und Strg+A gemeinsam wählen. Wände, Fächer,
+# Schnittlinien, Zonen und Öffnungen gehören nicht dazu; Linien und Zonen hängen am Werkzeug und reisen mit ihm.
+AUSWAHL_ARTEN = ("tasche", "mulde", "form", "text", "zapfen")
+
+
+def auswahl_paar(item: QGraphicsItem) -> tuple[str, object] | None:
+    """Art und Kennung eines Items der Mehrfachauswahl, wie `Draufsicht.element_unter` sie nennt (Zapfen: Index),
+    sonst None (Vorschau beim Aufziehen, Linie, Zone, Hilfs-Items)."""
+    if isinstance(item, TaschenItem):
+        return "tasche", item.id
+    if getattr(item, "vorschau", False):
+        return None
+    if isinstance(item, MuldeItem):
+        return "mulde", item.id
+    if isinstance(item, FormItem):
+        return "form", item.id
+    if isinstance(item, TextItem):
+        return "text", item.id
+    if isinstance(item, ZapfenItem):
+        return "zapfen", item.index
+    return None
+
+
+def auswahl_sortiert(paare) -> list[tuple[str, object]]:
+    """Paare ohne Doppelte in fester Reihenfolge: nach Art, dann Kennung."""
+    return sorted(set(paare), key=lambda p: (AUSWAHL_ARTEN.index(p[0]), str(p[1])))
+
+
+# Gruppen (Block 141 Spur B): Abstand des Gruppenrahmens um das Hüllrechteck der Mitglieder (mm) und Strichstärken
+GRUPPENRAHMEN_ABSTAND_MM = 2.0
+GRUPPENRAHMEN_STRICH = 1.2
+GRUPPENRAHMEN_STRICH_GEWAEHLT = 2.4
+
+
+class GruppenRahmen(QGraphicsRectItem):
+    """Rahmen einer dauerhaften Gruppe in der Draufsicht (Block 141 Spur B): gestrichelt in der Gruppenfarbe, gewählt
+    durchgezogen und dicker. Nur Anzeige: leere Form, damit Klicks, Zeiger und Tooltips durchgehen."""
+
+    def __init__(self, kennung: str) -> None:
+        super().__init__()
+        self.kennung = kennung
+        self.gewaehlt = False
+        self.setAcceptedMouseButtons(Qt.NoButton)
+        self.setAcceptHoverEvents(False)
+        self.setBrush(Qt.NoBrush)
+        self.setZValue(19)
+        self.gewaehlt_setzen(False)
+
+    def gewaehlt_setzen(self, gewaehlt: bool) -> None:
+        self.gewaehlt = bool(gewaehlt)
+        stift = QPen(farbe("gruppe"), GRUPPENRAHMEN_STRICH_GEWAEHLT if gewaehlt else GRUPPENRAHMEN_STRICH,
+                     Qt.SolidLine if gewaehlt else Qt.DashLine)
+        stift.setCosmetic(True)
+        self.setPen(stift)
+
+    def shape(self) -> QPainterPath:  # noqa: D102
+        return QPainterPath()
+
+
 class Draufsicht(QGraphicsView):
     """Bin von oben. Nimmt Bibliothekseinträge an, meldet Ziehen und Pfeiltasten an die Ansicht."""
 
@@ -2077,6 +2138,14 @@ class Draufsicht(QGraphicsView):
     wand_modus_geaendert = Signal(object)        # Werkzeug „Wand“: sp.X (senkrecht), sp.Y (waagrecht) oder None
     wand_doppelklick = Signal(str)
     wand_hinweis = Signal(str)                   # Text für die Statuszeile
+    # Mehrfachauswahl (Block 141): Auswahlrahmen losgelassen (Paare (Art, id), Strg: dazu) und gemeinsames Ziehen
+    # der Auswahl losgelassen (Versatz in mm, y nach oben)
+    auswahl_gerahmt = Signal(list, bool)
+    auswahl_gezogen = Signal(float, float)
+    # Gruppen (Block 141 Spur B): Auswahl ersetzen (Klick oder Strg+Klick auf ein Mitglied) und Doppelklick auf ein
+    # Mitglied einer Gruppe (Paar (Art, id))
+    auswahl_gewuenscht = Signal(list)
+    gruppe_doppelklick = Signal(object)
 
     def __init__(self) -> None:
         super().__init__()
@@ -2163,6 +2232,19 @@ class Draufsicht(QGraphicsView):
         self._rast_zug: dict | None = None
         self._rast_anzeige: RastAnzeige | None = None
         self._raster_punkte: RasterPunkte | None = None
+        # Mehrfachauswahl (Block 141): laufender Auswahlrahmen und laufendes gemeinsames Ziehen der Auswahl
+        self._auswahlrahmen: dict | None = None
+        self._sammel: dict | None = None
+        self._strg_druck: dict | None = None        # Strg+Druck auf ein Werkzeug: Klick schaltet, Ziehen zieht alle
+        # Gruppen (Block 141 Spur B, setzt die Ansicht aus dem Modell): Kennung -> Paare der sichtbaren Mitglieder in
+        # der Szene; `elementgruppen` ohne die Gruppe, in die man per Doppelklick gegangen ist. Nicht zu verwechseln
+        # mit `gruppen` (GruppenItem, Taschenumrisse samt Anhang, Block 103)
+        self.alle_gruppen: dict[str, frozenset] = {}
+        self.elementgruppen: dict[str, frozenset] = {}
+        self._gruppen_rahmen: dict[str, GruppenRahmen] = {}
+        # Klick ins Leere (ohne Strg, ohne Rahmen): die Ansicht kann ihn abfangen (True), etwa um aus einer
+        # betretenen Gruppe wieder die ganze Gruppe zu wählen
+        self.leerklick: Callable[[], bool] | None = None
 
     def oeffnung_unter(self, punkt: QPointF) -> em.Oeffnung | None:
         """Öffnung, deren Kante an diesem Punkt der Szene liegt: auf der Fase außen um die Öffnung (mindestens
@@ -2322,7 +2404,8 @@ class Draufsicht(QGraphicsView):
         """Mausweg `v` (Szene) beim Verschieben eines Elements um das Einrasten seines Hüllrechtecks ergänzt."""
         if rast is None:
             return v
-        erg = self.rasten(ra.verschoben(rast["huelle"], v.x(), -v.y()), rast["bezuege"], frei)
+        erg = self.rasten(ra.verschoben(rast["huelle"], v.x(), -v.y()), rast["bezuege"], frei,
+                          tasche=bool(rast.get("tasche")))
         return v + QPointF(erg.dx, -erg.dy)
 
     def punkt_rasten(self, punkt: QPointF, frei: bool = False, bezuege: ra.Bezuege | None = None) -> QPointF:
@@ -2396,6 +2479,8 @@ class Draufsicht(QGraphicsView):
         self._form_griffe = []
         self._linien_griffe = []
         self._text_griffe = []
+        if self.gruppe_aktiv():                     # Mehrfachauswahl (Block 141): keine Griffe, Ziehen bewegt alle
+            return
         texte = [i for i in self.szene.selectedItems() if isinstance(i, TextItem)]
         if len(texte) == 1:
             t = texte[0]
@@ -3502,6 +3587,9 @@ class Draufsicht(QGraphicsView):
         if kandidaten:
             self._wand_neu = {"kandidaten": kandidaten, "maus": QPointF(maus), "start": (x, y), "feld": None}
             return True
+        if not umschalt:                            # Block 141: Klick wählt das Fach beim Loslassen, Ziehen rahmt
+            self._rahmen_starten(maus, strg, fach=True)
+            return True
         self.fach_angeklickt.emit(self.fach_unter(maus) or "")
         return True
 
@@ -3581,6 +3669,300 @@ class Draufsicht(QGraphicsView):
             else:
                 self.wand_gezeichnet.emit(neu["feld"], neu["achse"], neu["pos"])
 
+    # Auswahlrahmen und Mehrfachauswahl (Block 141)
+
+    def auswahl_items(self) -> list[QGraphicsItem]:
+        """Gewählte Items der Mehrfachauswahl (Werkzeuge, Griffmulden, Formen, Texte, Codes, Zapfen)."""
+        return [i for i in self.szene.selectedItems() if auswahl_paar(i) is not None]
+
+    def gruppe_aktiv(self) -> bool:
+        """Mehr als ein Element gewählt und nicht nur Werkzeuge oder eine Gruppe dabei: Ziehen eines gewählten bewegt
+        alle gemeinsam, ohne Griffe. Mehrere Werkzeuge allein ohne Gruppe zieht weiter Qt (wie bisher)."""
+        items = self.auswahl_items()
+        if not items:
+            return False
+        paare = {auswahl_paar(i) for i in items}
+        if any(m & paare for m in self.elementgruppen.values()):
+            return True                             # auch eine Gruppe mit nur einem sichtbaren Mitglied
+        return len(items) > 1 and not all(isinstance(i, TaschenItem) for i in items)
+
+    # Gruppen (Block 141 Spur B)
+
+    def gruppe_von(self, item: QGraphicsItem) -> frozenset | None:
+        """Paare der Gruppe, zu der das Item gehört (nicht die betretene), sonst None."""
+        paar = auswahl_paar(item) if item is not None else None
+        if paar is None:
+            return None
+        return next((m for m in self.elementgruppen.values() if paar in m), None)
+
+    def _gruppe_greifen(self, item: QGraphicsItem) -> bool:
+        """Druck ohne Strg auf ein Mitglied einer Gruppe: die ganze Gruppe wählen (ist das Mitglied schon gewählt,
+        bleibt die Auswahl, etwa Gruppe samt weiteren Elementen). True: Mitglied einer Gruppe."""
+        m = self.gruppe_von(item)
+        if m is None:
+            return False
+        if not item.isSelected():
+            self.auswahl_gewuenscht.emit(list(m))
+        return self._gueltig(item) and item.isSelected()
+
+    def _gruppe_umschalten(self, item: QGraphicsItem) -> bool:
+        """Strg+Klick auf ein Mitglied: die ganze Gruppe dazu oder weg. True: Mitglied einer Gruppe."""
+        m = self.gruppe_von(item)
+        if m is None:
+            return False
+        paare = {auswahl_paar(i) for i in self.auswahl_items()}
+        self.auswahl_gewuenscht.emit(list(paare - m if item.isSelected() else paare | m))
+        return True
+
+    def _umschalten(self, item: QGraphicsItem) -> None:
+        """Strg+Klick: ein Element oder seine ganze Gruppe zur Auswahl hinzu oder heraus."""
+        if not self._gruppe_umschalten(item):
+            item.setSelected(not item.isSelected())
+
+    def _mitglied_unter(self, maus: QPointF) -> QGraphicsItem | None:
+        """Mitglied einer Gruppe unter der Maus (Zapfen, Mulde, Form, Text, Code oder Werkzeug), sonst None. Was an
+        einem Werkzeug hängt, ist kein Mitglied: ein Doppelklick darauf trifft das Werkzeug darunter und betritt es
+        (so gewollt), liegt keines darunter, gilt er nicht der Gruppe."""
+        kandidaten = [self.zapfen_unter(maus), self._muldenitem_unter(maus)]
+        punkt = self.mapToScene(maus.toPoint())
+        kandidaten += [i for i in self.szene.items(punkt) if isinstance(i, TaschenItem)][:1]
+        return next((i for i in kandidaten if i is not None and self.gruppe_von(i) is not None), None)
+
+    def gruppen_rahmen_zeichnen(self, gewaehlt=()) -> None:
+        """Rahmen aller Gruppen neu: 2 mm um das Hüllrechteck der sichtbaren Mitglieder (Werkzeug mit Tasche samt
+        Offset). Gewählte Gruppen durchgezogen und dicker."""
+        for r in self._gruppen_rahmen.values():
+            if self._gueltig(r):
+                self.szene.removeItem(r)
+        self._gruppen_rahmen = {}
+        for kennung in self.alle_gruppen:
+            r = GruppenRahmen(kennung)
+            self.szene.addItem(r)
+            self._gruppen_rahmen[kennung] = r
+        self.gruppen_rahmen_aktualisieren(gewaehlt)
+
+    def gruppen_rahmen_aktualisieren(self, gewaehlt=None) -> None:
+        """Lage der Gruppenrahmen nach den Items (auch beim Ziehen), mit `gewaehlt` auch die Strichart."""
+        if not self._gruppen_rahmen:
+            return
+        items: dict[tuple, QGraphicsItem] = {}
+        for i in self.szene.items():
+            paar = auswahl_paar(i)
+            if paar is not None and i.isVisible() and getattr(i, "platzierung_id", None) is None:
+                items[paar] = i
+        for kennung, r in self._gruppen_rahmen.items():
+            if not self._gueltig(r):
+                continue
+            pfade = [self._rahmen_pfad(items[p]).boundingRect() for p in self.alle_gruppen.get(kennung, ())
+                     if p in items]
+            if not pfade:
+                r.setVisible(False)
+                continue
+            rechteck = pfade[0]
+            for q in pfade[1:]:
+                rechteck = rechteck.united(q)
+            a = GRUPPENRAHMEN_ABSTAND_MM
+            r.setRect(rechteck.adjusted(-a, -a, a, a))
+            r.setVisible(True)
+            if gewaehlt is not None:
+                r.gewaehlt_setzen(kennung in gewaehlt)
+
+    @property
+    def gruppen_rahmen(self) -> dict[str, GruppenRahmen]:
+        """Gezeichnete Gruppenrahmen je Kennung (für Tests und Prüfbilder)."""
+        return {k: r for k, r in self._gruppen_rahmen.items() if self._gueltig(r)}
+
+    @staticmethod
+    def _rahmen_pfad(item: QGraphicsItem) -> QPainterPath:
+        """Umriss eines Elements in der Szene für den Auswahlrahmen: Werkzeug mit seiner Tasche samt Offset (`shape`),
+        Zapfen mit seinem Kreis (ohne die größere Trefferfläche), sonst die Form des Items."""
+        if isinstance(item, ZapfenItem):
+            pfad = QPainterPath()
+            pfad.addEllipse(item.scenePos(), item.r, item.r)
+            return pfad
+        return item.mapToScene(item.shape())
+
+    def elemente_im_rahmen(self, rechteck: QRectF, ganz: bool) -> list[tuple[str, object]]:
+        """Elemente im Auswahlrahmen (Szene) wie in Fusion 360: `ganz` (von links nach rechts gezogen) nur ganz
+        umschlossene, sonst reicht Berührung. Werkzeuge, freie Griffmulden, Formen, Texte, Codes und Zapfen; was an
+        einem Werkzeug hängt, reist mit ihm und zählt nicht einzeln."""
+        paare = []
+        for i in self.szene.items():
+            paar = auswahl_paar(i)
+            if paar is None or getattr(i, "platzierung_id", None) is not None or not i.isVisible():
+                continue
+            pfad = self._rahmen_pfad(i)
+            if pfad.isEmpty():
+                continue
+            if rechteck.contains(pfad.boundingRect()) if ganz else pfad.intersects(rechteck):
+                paare.append(paar)
+        return auswahl_sortiert(paare)
+
+    def _rahmen_starten(self, maus: QPointF, strg: bool, fach: bool = False) -> None:
+        """Druck auf die leere Fläche (im Bin mit Fächern: ins Fach): erst Ziehen über KLICK_PX zieht den Rahmen auf,
+        ein Klick ohne Ziehen bleibt ein Klick (Fach wählen bzw. Auswahl aufheben)."""
+        self._auswahlrahmen = {"druck": QPointF(maus), "anker": self._szene(maus), "strg": bool(strg), "fach": fach,
+                               "aktiv": False, "item": None}
+
+    def _rahmen_rechteck(self, maus: QPointF) -> tuple[QRectF, bool]:
+        a, b = self._auswahlrahmen["anker"], self._szene(maus)     # Anker in der Szene: Zoom beim Aufziehen
+        return QRectF(a, b).normalized(), b.x() >= a.x()
+
+    @property
+    def auswahlrahmen(self) -> QGraphicsRectItem | None:
+        """Gezeichneter Auswahlrahmen, solange er aufgezogen wird (für Tests und Prüfbilder)."""
+        r = self._auswahlrahmen
+        return r["item"] if r is not None and self._gueltig(r["item"]) else None
+
+    def _rahmen_bewegen(self, maus: QPointF) -> None:
+        r = self._auswahlrahmen
+        if not r["aktiv"]:
+            d = maus - r["druck"]
+            if math.hypot(d.x(), d.y()) <= KLICK_PX:
+                return
+            r["aktiv"] = True
+        rechteck, ganz = self._rahmen_rechteck(maus)
+        item = r["item"]
+        if not self._gueltig(item):
+            item = r["item"] = QGraphicsRectItem()
+            item.setZValue(20)
+            item.setAcceptedMouseButtons(Qt.NoButton)
+            self.szene.addItem(item)
+        # von links nach rechts durchgezogen (nur ganz umschlossene), von rechts nach links gestrichelt (Berührung)
+        stift = QPen(farbe("akzent"), 1.0, Qt.SolidLine if ganz else Qt.DashLine)
+        stift.setCosmetic(True)
+        item.setPen(stift)
+        item.setBrush(farbe("akzent", 40 if ganz else 24))
+        item.setRect(rechteck)
+
+    def _rahmen_abbrechen(self) -> None:
+        r, self._auswahlrahmen = self._auswahlrahmen, None
+        if r is not None and self._gueltig(r["item"]):
+            self.szene.removeItem(r["item"])
+
+    def _rahmen_los(self, maus: QPointF) -> None:
+        r = self._auswahlrahmen
+        rechteck, ganz = self._rahmen_rechteck(maus)
+        self._rahmen_abbrechen()
+        if r["aktiv"]:
+            self.auswahl_gerahmt.emit(self.elemente_im_rahmen(rechteck, ganz), r["strg"])
+        elif not r["strg"] and self.leerklick is not None and self.leerklick():
+            pass                                    # abgefangen (Gruppe, Block 141 Spur B)
+        elif r["fach"] and self.fach_unter(r["druck"]) is not None:    # nur geklickt: Fach wählen wie bisher
+            self.fach_angeklickt.emit(self.fach_unter(r["druck"]))
+        elif r["fach"] and not r["strg"]:           # Klick neben den Bin: Auswahl aufheben
+            self.fach_angeklickt.emit("")
+            self.szene.clearSelection()
+        elif not r["strg"]:                         # Klick auf die leere Fläche: Auswahl aufheben (wie Qt)
+            self.szene.clearSelection()
+
+    def _sammel_huelle(self, item: QGraphicsItem) -> ra.Rechteck:
+        if isinstance(item, ZapfenItem):
+            return _modell_rechteck(self._rahmen_pfad(item).boundingRect())
+        return self.huelle(item)
+
+    def _sammel_starten(self, treffer: QGraphicsItem, punkt: QPointF, maus: QPointF) -> None:
+        """Druck auf ein gewähltes Element einer Mehrfachauswahl: Ziehen bewegt alle gewählten gemeinsam. Gerastet
+        wird das Hüllrechteck der ganzen Auswahl (S96), Alt hält frei. Was an einem gewählten Werkzeug hängt, zieht
+        als Kind mit."""
+        auswahl = self.auswahl_items()
+        werkzeuge = [i for i in auswahl if isinstance(i, TaschenItem)]
+        items = [i for i in auswahl if not any(w.isAncestorOf(i) for w in werkzeuge)]
+        self._sammel = {"items": items, "pos0": [QPointF(i.pos()) for i in items], "maus": self._szene(maus),
+                        "druck": QPointF(maus), "bewegt": False, "treffer": treffer, "v": QPointF(),
+                        "rast": {"huelle": ra.huelle(self._sammel_huelle(i) for i in items),
+                                 "bezuege": self.rast_bezuege(auswahl), "tasche": bool(werkzeuge)}}
+
+    def _sammel_bewegen(self, maus: QPointF, frei: bool) -> None:
+        z = self._sammel
+        if not z["bewegt"]:
+            d = maus - z["druck"]
+            if math.hypot(d.x(), d.y()) <= KLICK_PX:
+                return
+            z["bewegt"] = True
+        v = self._zug_rasten(z["rast"], self._szene(maus) - z["maus"], frei)
+        z["v"] = v
+        ids = []
+        for i, p in zip(z["items"], z["pos0"]):
+            if self._gueltig(i):
+                i.setPos(p + v)
+                if isinstance(i, TaschenItem):
+                    ids.append(i.id)
+        if ids:
+            self._gruppen_loesen(ids, v)
+        self.gruppen_rahmen_aktualisieren()
+
+    def _sammel_zurueck(self) -> None:
+        z, self._sammel = self._sammel, None
+        self._rast_ende()
+        if z is None:
+            return
+        for i, p in zip(z["items"], z["pos0"]):
+            if self._gueltig(i):
+                i.setPos(p)
+        self._gruppen_zurueck()
+        self.gruppen_rahmen_aktualisieren()
+
+    def _sammel_los(self) -> None:
+        z = self._sammel
+        v = z["v"]
+        if z["bewegt"] and (abs(v.x()) > 1e-6 or abs(v.y()) > 1e-6):
+            self._sammel = None
+            self._rast_ende()
+            self.auswahl_gezogen.emit(v.x(), -v.y())
+            return
+        self._sammel_zurueck()
+        if not z["bewegt"] and self._gueltig(z["treffer"]):
+            m = self.gruppe_von(z["treffer"])
+            if m is not None:                       # Mitglied einer Gruppe (Spur B): nur noch die Gruppe
+                self.auswahl_gewuenscht.emit(list(m))
+            else:
+                self._nur_waehlen(z["treffer"])     # Klick ohne Ziehen auf ein gewähltes Element: nur noch dieses
+
+    def _zuege_abbrechen(self) -> bool:
+        """Laufenden Auswahlrahmen, gemeinsames Ziehen oder Strg+Druck abbrechen (Esc, verlorenes Loslassen).
+        True: es lief etwas."""
+        lief = self._auswahlrahmen is not None or self._sammel is not None or self._strg_druck is not None
+        if lief:
+            self._rahmen_abbrechen()
+            if self._sammel is not None:
+                self._sammel_zurueck()
+            self._strg_druck = None
+        return lief
+
+    def _strg_bewegen(self, maus: QPointF) -> None:
+        """Strg+Druck auf ein Werkzeug (Block 141): erst Ziehen über KLICK_PX nimmt es dazu und zieht die ganze
+        Auswahl, gemischt oder nicht, gemeinsam."""
+        z = self._strg_druck
+        d = maus - z["druck"]
+        if math.hypot(d.x(), d.y()) <= KLICK_PX:
+            return
+        self._strg_druck = None
+        item = z["item"]
+        if not self._gueltig(item):
+            return
+        if not item.isSelected():
+            self._umschalten(item)                  # mit seiner Gruppe (Spur B)
+        if self._gueltig(item) and item.isSelected():
+            self._sammel_starten(item, self.mapToScene(z["druck"].toPoint()), z["druck"])
+            self._sammel["bewegt"] = True
+
+    def _strg_los(self) -> None:
+        """Strg+Klick ohne Ziehen auf ein Werkzeug: zur Auswahl hinzu oder heraus (mit seiner Gruppe)."""
+        z, self._strg_druck = self._strg_druck, None
+        if self._gueltig(z["item"]):
+            self._umschalten(z["item"])
+
+    def _nur_waehlen(self, item: QGraphicsItem) -> None:
+        art, id = auswahl_paar(item)
+        signal = {"mulde": self.mulde_angeklickt, "form": self.form_angeklickt, "text": self.text_angeklickt,
+                  "zapfen": self.zapfen_angeklickt}.get(art)
+        if signal is not None:
+            signal.emit(id)
+        else:
+            self.szene.clearSelection()
+            item.setSelected(True)
+
     # Maus
 
     def element_unter(self, maus: QPointF) -> tuple[str, str] | None:
@@ -3625,6 +4007,10 @@ class Draufsicht(QGraphicsView):
         event.accept()                          # das Menü öffnet der Rechtsklick ohne Ziehen (`rechtsklick`)
 
     def mousePressEvent(self, event) -> None:  # noqa: N802
+        if event.button() == Qt.RightButton and (self._auswahlrahmen is not None or self._sammel is not None):
+            event.accept()                          # Rechtsklick während Rahmen oder gemeinsamem Ziehen: nichts
+            return
+        self._zuege_abbrechen()                     # hängengebliebener Rahmen oder Zug (Loslassen verpasst)
         self._klick = None
         if event.button() == Qt.RightButton:
             # Rechtsklick wählt nichts über die Szene, sonst ginge eine Mehrfachauswahl verloren (S88)
@@ -3651,6 +4037,19 @@ class Draufsicht(QGraphicsView):
             # Zapfen (Block 131): ein vorhandener wird gezogen, auch im Zapfenmodus; sonst setzt der Modus einen. Der
             # Klick rastet nicht: Raster oder Fluchten schöben ihn leicht aus dem kleinen farbigen Bereich
             zapfen = self.zapfen_unter(maus)
+            strg = bool(event.modifiers() & Qt.ControlModifier)
+            if zapfen is not None and strg:         # Strg+Klick: zur Auswahl hinzu oder heraus (Block 141)
+                self._umschalten(zapfen)
+                event.accept()
+                return
+            if zapfen is not None and self._gruppe_greifen(zapfen):    # ganze Gruppe wählen und ziehen (Spur B)
+                self._sammel_starten(zapfen, punkt, QPointF(maus))
+                event.accept()
+                return
+            if zapfen is not None and zapfen.isSelected() and self.gruppe_aktiv():
+                self._sammel_starten(zapfen, punkt, QPointF(maus))     # die ganze Auswahl zieht mit (Block 141)
+                event.accept()
+                return
             if zapfen is not None:
                 self.zapfen_angeklickt.emit(zapfen.index)
                 if self._gueltig(zapfen):
@@ -3703,7 +4102,7 @@ class Draufsicht(QGraphicsView):
                 if self._wand_druck(QPointF(maus), bool(mod & Qt.ControlModifier), bool(mod & Qt.ShiftModifier)):
                     event.accept()
                     return
-            if self._griff_druck(maus, punkt, event.modifiers()):
+            if not strg and self._griff_druck(maus, punkt, event.modifiers()):
                 event.accept()
                 return
             ueber_griff = self.griff is not None and self.itemAt(maus.toPoint()) is self.griff
@@ -3730,6 +4129,18 @@ class Draufsicht(QGraphicsView):
             if (isinstance(item, MuldeItem) and event.modifiers() & Qt.AltModifier
                     and self._werkzeug_unter_mulde(maus, item)):
                 item = None                             # Alt: das Werkzeug darunter greifen (Block 103)
+            if item is not None and not ueber_griff and strg and not alt:
+                self._umschalten(item)                  # Strg+Klick: zur Auswahl hinzu oder heraus (Block 141)
+                event.accept()
+                return
+            if item is not None and not ueber_griff and self._gruppe_greifen(item):
+                self._sammel_starten(item, punkt, QPointF(maus))       # ganze Gruppe wählen und ziehen (Spur B)
+                event.accept()
+                return
+            if item is not None and not ueber_griff and item.isSelected() and self.gruppe_aktiv():
+                self._sammel_starten(item, punkt, QPointF(maus))       # die ganze Auswahl zieht mit (Block 141)
+                event.accept()
+                return
             if item is not None and not ueber_griff:
                 if isinstance(item, TextItem):
                     self.text_angeklickt.emit(item.id)    # wählt ihn (ohne Neuaufbau), Ziehen verschiebt ihn
@@ -3748,9 +4159,37 @@ class Draufsicht(QGraphicsView):
         if event.button() == Qt.LeftButton and self._werkzeuggriff_druck(QPointF(event.position())):
             event.accept()
             return
+        if event.button() == Qt.LeftButton and self._leer_oder_gruppe(event):
+            event.accept()
+            return
         if event.button() == Qt.LeftButton:
             self._klick = {"start": QPointF(event.position()), "werkzeug": self._aktives_werkzeug(), "bewegt": False}
         super().mousePressEvent(event)
+
+    def _leer_oder_gruppe(self, event) -> bool:
+        """Linksdruck, den sonst Qt bekäme (Block 141): auf ein gewähltes Werkzeug einer gemischten Auswahl beginnt
+        das gemeinsame Ziehen, auf die leere Fläche (ohne Umschalt) der Auswahlrahmen. True: verbraucht."""
+        mod = event.modifiers()
+        maus = QPointF(event.position())
+        punkt = self.mapToScene(maus.toPoint())
+        treffer = next((i for i in self.szene.items(punkt) if i.flags() & QGraphicsItem.ItemIsSelectable), None)
+        if isinstance(treffer, TaschenItem) and not mod & Qt.ControlModifier and self._gruppe_greifen(treffer):
+            self._sammel_starten(treffer, punkt, maus)              # ganze Gruppe wählen und ziehen (Spur B)
+            return True
+        if (isinstance(treffer, TaschenItem) and treffer.isSelected() and not mod & Qt.ControlModifier
+                and self.gruppe_aktiv()):
+            self._sammel_starten(treffer, punkt, maus)
+            return True
+        if (isinstance(treffer, TaschenItem) and mod & Qt.ControlModifier
+                and (any(not isinstance(i, TaschenItem) for i in self.auswahl_items())
+                     or self.gruppe_von(treffer) is not None or self.gruppe_aktiv())):
+            # Strg auf ein Werkzeug bei einer Auswahl mit anderen Arten: Qt zöge sonst nur die Werkzeuge
+            self._strg_druck = {"item": treffer, "druck": QPointF(maus)}
+            return True
+        if treffer is None and not mod & Qt.ShiftModifier:
+            self._rahmen_starten(maus, bool(mod & Qt.ControlModifier))
+            return True
+        return False
 
     def _werkzeuggriff_druck(self, maus: QPointF) -> bool:
         """Druck auf den Drehgriff des gewählten Werkzeugs: Drehen beginnt, geschlossene Hand."""
@@ -3773,6 +4212,8 @@ class Draufsicht(QGraphicsView):
         einer Form, eines Texts oder einer Mulde endet, der Zeiger zeigt sofort wieder, was unter der Maus liegt."""
         self._rast_ende()
         self._zapfen_zug = None
+        self._sammel = self._strg_druck = None      # Items der alten Szene (Block 141)
+        self._gruppen_rahmen = {}                   # mit der Szene geleert (Spur B)
         if self._form_griff is None and self._text_griff is None and self._mulde_griff is None:
             return
         self._form_griff = self._text_griff = self._mulde_griff = None
@@ -3862,6 +4303,22 @@ class Draufsicht(QGraphicsView):
         if self._rechts_ziehen.aktiv and self._rechts_ziehen.zug(event.position()):
             event.accept()
             return
+        if ((self._auswahlrahmen is not None or self._sammel is not None or self._strg_druck is not None)
+                and not event.buttons() & Qt.LeftButton):
+            self._zuege_abbrechen()                 # Loslassen ging verloren (etwa außerhalb des Fensters)
+        if self._strg_druck is not None:            # Strg+Druck auf ein Werkzeug (Block 141)
+            self._strg_bewegen(QPointF(event.position()))
+            if self._sammel is None:
+                event.accept()
+                return
+        if self._auswahlrahmen is not None:         # Auswahlrahmen (Block 141)
+            self._rahmen_bewegen(QPointF(event.position()))
+            event.accept()
+            return
+        if self._sammel is not None:                # Mehrfachauswahl gemeinsam ziehen, Alt frei (Block 141, S96)
+            self._sammel_bewegen(QPointF(event.position()), bool(event.modifiers() & Qt.AltModifier))
+            event.accept()
+            return
         if self._wand_zug is not None:              # Trennwand: Alt rastet frei in ganzen mm
             self._wand_zug_bewegen(QPointF(event.position()), bool(event.modifiers() & Qt.AltModifier))
             return
@@ -3935,6 +4392,7 @@ class Draufsicht(QGraphicsView):
                 self._gruppen_loesen([i.id for i in bewegt], d)
                 self._live = True
                 self.gezogen_live.emit([i.id for i in bewegt], d.x(), -d.y())
+                self.gruppen_rahmen_aktualisieren()  # Gruppenrahmen ziehen mit (Block 141 Spur B)
 
     def einpassen(self, rahmen: QRectF | None = None) -> None:
         if rahmen is not None:
@@ -4036,6 +4494,19 @@ class Draufsicht(QGraphicsView):
                         self._linie_beenden()
                     else:
                         self.rechtsklick.emit(QPointF(event.position()))
+            return
+        if self._strg_druck is not None and event.button() == Qt.LeftButton:
+            self._strg_los()
+            event.accept()
+            return
+        if self._auswahlrahmen is not None and event.button() == Qt.LeftButton:
+            self._rahmen_los(QPointF(event.position()))
+            event.accept()
+            return
+        if self._sammel is not None and event.button() == Qt.LeftButton:
+            self._sammel_los()
+            self._zeiger_nach_ziehen(QPointF(event.position()))
+            event.accept()
             return
         if self._wand_zug is not None or self._wand_neu is not None:
             self._wand_los()
@@ -4166,6 +4637,9 @@ class Draufsicht(QGraphicsView):
             self._linie_beenden()                   # der Punkt kam mit dem ersten Klick
             event.accept()
             return
+        if event.button() == Qt.LeftButton and self._gruppe_doppelklick(QPointF(event.position())):
+            event.accept()
+            return
         if self.plan is not None and event.button() == Qt.LeftButton:
             wand = self.wand_unter(QPointF(event.position()))
             if wand is not None:
@@ -4174,7 +4648,24 @@ class Draufsicht(QGraphicsView):
             return
         super().mouseDoubleClickEvent(event)
 
+    def _gruppe_doppelklick(self, maus: QPointF) -> bool:
+        """Doppelklick auf ein Mitglied einer Gruppe (Spur B): nur dieses wählen („in die Gruppe gehen“). Im Bin mit
+        Fächern geht eine Wand unter der Maus vor, außer ein Element liegt davor (wie beim Klick)."""
+        if self.plan is not None and self.wand_unter(maus) is not None and not self._element_vor_wand(maus):
+            return False
+        item = self._mitglied_unter(maus)
+        if item is None:
+            return False
+        self._zuege_abbrechen()
+        self.gruppe_doppelklick.emit(auswahl_paar(item))
+        return True
+
     def keyPressEvent(self, event) -> None:  # noqa: N802
+        if event.key() == Qt.Key_Escape and (self._auswahlrahmen is not None or self._sammel is not None
+                                             or self._strg_druck is not None):
+            self._zuege_abbrechen()
+            event.accept()
+            return
         if event.key() == Qt.Key_Escape and (self._wand_zug is not None or self._wand_neu is not None):
             self._wand_abbrechen()
             event.accept()
@@ -4740,6 +5231,8 @@ class EinsatzAnsicht(QWidget):
         # gewählter Zapfen (Block 131): Index in `einsatz.zapfen`; schließt alle anderen aus
         self.zapfen_gewaehlt: int | None = None
         self.zapfen_items: dict[int, ZapfenItem] = {}
+        # Gruppe, in die man per Doppelklick gegangen ist (Block 141 Spur B): ihre Mitglieder gelten einzeln
+        self._gruppe_betreten: str | None = None
         # Fächer (Block 89): angeklickte Wand (mit `wand_einzeln` nur dieses Stück, sonst samt fluchtenden Stücken)
         # oder gewähltes Fach; schließen alle anderen aus
         self.wand_gewaehlt: str | None = None
@@ -5288,6 +5781,11 @@ class EinsatzAnsicht(QWidget):
         self.draufsicht.esc_gedrueckt.connect(self._zurueck_zum_werkzeug)
         self.draufsicht.oeffnung_angeklickt.connect(lambda kennung, mehr: self.oeffnung_waehlen(kennung, mehr))
         self.draufsicht.szene.selectionChanged.connect(self._szene_auswahl)
+        self.draufsicht.auswahl_gerahmt.connect(lambda paare, dazu: self._gerahmt(paare, dazu))
+        self.draufsicht.auswahl_gewuenscht.connect(lambda paare: self.auswahl_setzen(paare))
+        self.draufsicht.gruppe_doppelklick.connect(lambda paar: self.gruppe_betreten(paar))
+        self.draufsicht.leerklick = self._leerklick
+        self.draufsicht.auswahl_gezogen.connect(lambda dx, dy: self.auswahl_verschieben(dx, dy))
         self.draufsicht.rechtsklick.connect(lambda maus: self.draufsicht_menue(maus))
         self.draufsicht.wand_angeklickt.connect(lambda id, strg: self.wand_waehlen(id, einzeln=strg))
         self.draufsicht.fach_angeklickt.connect(lambda id: self.fach_waehlen(id or None))
@@ -5733,11 +6231,49 @@ class EinsatzAnsicht(QWidget):
         seite("code").addWidget(self._codebereich())
         seite("wand").addWidget(self._wandbereich())
         seite("zapfen").addLayout(self._zapfenbereich())
+        self._mehrfachseite(seite("mehrfach"))
         auswahl_spalte.addStretch(1)
         self._auswahl_schluessel: tuple | None = None
         self._reiter_halten = False            # Auswahl aus der Tabelle: Reiter bleibt (Review 116)
         self._auswahl_seite_setzen("nichts")
         return self.inspektor
+
+    def _mehrfachseite(self, spalte: QVBoxLayout) -> None:
+        """Seite „Mehrere“ (Block 141): gemischte Auswahl mit Zahl je Art und den gemeinsamen Aktionen."""
+        self.label_mehrfach = KurzLabel("")
+        spalte.addLayout(self._kopfzeile(self.label_mehrfach, tx("einsatz.mehrfach.name")))
+        self.label_mehrfach_info = QLabel("")
+        self.label_mehrfach_info.setWordWrap(True)
+        spalte.addWidget(self.label_mehrfach_info)
+        zeile = QHBoxLayout()
+        zeile.setSpacing(8)
+        self.knopf_mehrfach_duplizieren = QPushButton(tx("einsatz.werkzeugseite.duplizieren"))
+        self.knopf_mehrfach_duplizieren.setToolTip(tx("einsatz.mehrfach.duplizieren_tipp"))
+        self.knopf_mehrfach_duplizieren.clicked.connect(lambda: self.aktion_duplizieren.trigger())
+        self.knopf_mehrfach_entfernen = gefahr_knopf(tx("einsatz.werkzeugseite.entfernen"))
+        self.knopf_mehrfach_entfernen.setToolTip(tx("einsatz.mehrfach.entfernen_tipp"))
+        self.knopf_mehrfach_entfernen.clicked.connect(lambda: self.aktion_entfernen.trigger())
+        zeile.addWidget(self.knopf_mehrfach_duplizieren, 1)
+        zeile.addWidget(self.knopf_mehrfach_entfernen, 1)
+        # Gruppen (Block 141 Spur B)
+        gruppe = QHBoxLayout()
+        gruppe.setSpacing(8)
+        self.knopf_gruppieren = QPushButton(tx("einsatz.gruppe.gruppieren"))
+        self.knopf_gruppieren.setToolTip(tx("einsatz.gruppe.gruppieren_tipp"))
+        self.knopf_gruppieren.clicked.connect(lambda: self.aktion_gruppieren.trigger())
+        self.knopf_gruppe_aufloesen = QPushButton(tx("einsatz.gruppe.aufloesen"))
+        self.knopf_gruppe_aufloesen.setToolTip(tx("einsatz.gruppe.aufloesen_tipp"))
+        self.knopf_gruppe_aufloesen.clicked.connect(lambda: self.aktion_gruppe_aufloesen.trigger())
+        gruppe.addWidget(self.knopf_gruppieren, 1)
+        gruppe.addWidget(self.knopf_gruppe_aufloesen, 1)
+        spalte.addLayout(gruppe)
+        spalte.addLayout(zeile)
+        hinweis = QLabel(tx("einsatz.mehrfach.hinweis"))
+        hinweis.setProperty("rolle", "gedaempft")
+        hinweis.setWordWrap(True)
+        self.label_mehrfach_hinweis = hinweis
+        spalte.addSpacing(6)
+        spalte.addWidget(hinweis)
 
     def _kopfzeile(self, label: QLabel, art: str) -> QHBoxLayout:
         """Name des gewählten Objekts (15 px, fett) mit Abzeichen der Art (Entwurf Einsatz_Auswahl)."""
@@ -6378,7 +6914,8 @@ class EinsatzAnsicht(QWidget):
             self.tabelle.addAction(a)
             return a
         self.aktion_entfernen = aktion(tx("einsatz.aktionen.entfernen"), QKeySequence.Delete,
-                                       lambda: self.zapfen_entfernen() if self.zapfen_gewaehlt is not None else
+                                       lambda: self.auswahl_entfernen() if self._mehrfach_aktiv() else
+                                       self.zapfen_entfernen() if self.zapfen_gewaehlt is not None else
                                        self.wand_entfernen() if self.wand_gewaehlt else
                                        self.text_entfernen() if self.text_gewaehlt else
                                        self.mulde_entfernen() if self.mulde_gewaehlt else
@@ -6404,7 +6941,14 @@ class EinsatzAnsicht(QWidget):
         # Zapfen (Block 131): Werkzeug mit Z, nur bei „als Einlage“ frei (`_zapfen_sichtbar`)
         self.aktion_zapfen = aktion(tx("einsatz.aktionen.zapfen_setzen"), ZAPFEN_TASTE,
                                     lambda: self.draufsicht.zapfen_modus_setzen(not self.draufsicht.zapfen_modus))
-        self.aktion_duplizieren = aktion(tx("einsatz.aktionen.duplizieren"), "Ctrl+D", lambda: self.duplizieren())
+        self.aktion_duplizieren = aktion(tx("einsatz.aktionen.duplizieren"), "Ctrl+D",
+                                         lambda: self.auswahl_duplizieren() if self._mehrfach_aktiv() else
+                                         self.duplizieren())
+        # Strg+A (Block 141): alle Werkzeuge, freien Griffmulden, Formen, Texte, Codes und Zapfen
+        self.aktion_alle = aktion(tx("einsatz.mehrfach.alle"), QKeySequence.SelectAll, self.alles_waehlen)
+        # Gruppen (Block 141 Spur B): Strg+G, Strg+Umschalt+G
+        self.aktion_gruppieren = aktion(tx("einsatz.gruppe.gruppieren"), "Ctrl+G", self.gruppieren)
+        self.aktion_gruppe_aufloesen = aktion(tx("einsatz.gruppe.aufloesen"), "Ctrl+Shift+G", self.gruppe_aufloesen)
         self.aktion_links = aktion(tx("einsatz.aktionen.drehen_90grad_links"), "R", lambda: self.drehen(90.0))
         self.aktion_rechts = aktion(tx("einsatz.aktionen.drehen_90grad_rechts"), "Shift+R", lambda: self.drehen(-90.0))
         self.aktion_spiegeln = aktion(tx("einsatz.aktionen.spiegeln"), "S", lambda: self.spiegeln())
@@ -6540,6 +7084,18 @@ class EinsatzAnsicht(QWidget):
         setzen, Anordnen, Fotos zeigen, Speichern, Drucken …, Exportieren …, PDF 1:1 …, Kopie exportieren …,
         Rückgängig, Wiederholen."""
         art, id = treffer if treffer is not None else (None, None)
+        if art in AUSWAHL_ARTEN and id is not None:
+            m = self._gruppe_von_paar((art, id))
+            if m is not None and (art, id) not in self.auswahl_paare():
+                self.auswahl_setzen(m)              # Rechtsklick auf ein Mitglied wählt die Gruppe (Spur B)
+        if art in AUSWAHL_ARTEN and (art, id) in self.auswahl_paare() and self._mehrfach_aktiv():
+            # Mehrfachauswahl (Block 141): nur, was für alle gilt; Gruppen (Spur B) auflösen oder neu gruppieren
+            gruppe = []
+            if self._gruppe_genau() is None:
+                gruppe.append(self.aktion_gruppieren)
+            if self._gruppen_gewaehlt():
+                gruppe.append(self.aktion_gruppe_aufloesen)
+            return [*gruppe, None, self.aktion_duplizieren, None, self.aktion_entfernen]
         if art == "zapfen":
             if self.zapfen_gewaehlt != id:
                 self.zapfen_waehlen(id)
@@ -6559,7 +7115,7 @@ class EinsatzAnsicht(QWidget):
             return [*self.aktion_wand_hier.values(), None, *self._fach_elemente_aktionen(), None,
                     self.aktion_faecher_gleich, *zapfen, None, self.menue_scoop]
         if art == "tasche":
-            ids = self._ziel_ids()
+            ids = self._ziel_ids(melden=False)
             if id not in ids:
                 self.waehlen(id)
                 ids = [id]
@@ -6568,7 +7124,7 @@ class EinsatzAnsicht(QWidget):
             if len(ids) > 1:                        # Ausrichten und Verteilen (S96), Verteilen ab drei
                 for a in self.aktionen_verteilen.values():
                     a.setEnabled(len(ids) >= 3)
-                aktionen += [None, self.menue_ausrichten]
+                aktionen += [None, self.menue_ausrichten, self.aktion_gruppieren]
             if len(ids) == 1:
                 aktionen += [None, self.aktion_auf_standard, self.aktion_als_standard, None, self.aktion_linie]
             if self._alte_kennungen(ids):
@@ -6611,13 +7167,13 @@ class EinsatzAnsicht(QWidget):
             # Werkzeug „Zapfen“ gilt auch im Bin mit Fächern (Block 135; Block 132 hatte es gesperrt), Formen, Texte
             # und Codes seit Block 136
             return [*self._fach_elemente_aktionen(), None, *zapfen, self.aktion_faecher_gleich,
-                    self.aktion_standardbin, self.aktion_einsatz_standard, None,
+                    self.aktion_standardbin, self.aktion_einsatz_standard, None, self.aktion_alle, None,
                     self.aktion_speichern,
                     self.aktion_drucken, self.aktion_exportieren, self.aktion_pdf, self.aktion_kopie, None,
                     *self.verlauf_aktionen]
         return [self.aktion_mulde, self.aktion_kreis, self.aktion_rechteck, self.aktion_langloch,
                 self.aktion_sechskant, self.aktion_text, self.aktion_code, self.aktion_linie, None, *zapfen,
-                self.aktion_anordnen, self.aktion_bilder, None, self.aktion_standardbin, self.aktion_einsatz_standard, None,
+                self.aktion_anordnen, self.aktion_bilder, self.aktion_alle, None, self.aktion_standardbin, self.aktion_einsatz_standard, None,
                 self.aktion_speichern, self.aktion_drucken, self.aktion_exportieren, self.aktion_pdf,
                 self.aktion_kopie, None, *self.verlauf_aktionen]
 
@@ -6761,6 +7317,7 @@ class EinsatzAnsicht(QWidget):
         self.einsatz = em.einsatz_neu()
         self.pfad = None
         self._gespeichert = self.einsatz.nach_json()
+        self._auswahl_vergessen()
         self.gewaehlt = self.mulde_gewaehlt = self.form_gewaehlt = self.linie_gewaehlt = self.zone_gewaehlt = None
         self.text_gewaehlt = self.zapfen_gewaehlt = None
         self.verlauf.leeren()
@@ -7197,24 +7754,21 @@ class EinsatzAnsicht(QWidget):
 
     def farben_neu(self) -> None:
         """Farbmodus gewechselt (Block 120): Die Szene setzt einige Stifte beim Aufbau (Raster, Bin, Schraffur,
-        Beschriftungen), deshalb neu aufbauen. Die Auswahl bleibt, auch eine Mehrfachauswahl, und eine ausstehende
-        Live-Prüfung läuft danach weiter."""
-        markiert = {(type(i).__name__, getattr(i, "id", None)) for i in self.draufsicht.szene.selectedItems()}
+        Beschriftungen), deshalb neu aufbauen. Die Auswahl bleibt, auch eine Mehrfachauswahl (`_szene_fuellen`), und
+        eine ausstehende Live-Prüfung läuft danach weiter."""
         auftrag = self._live_auftrag
         self._szene_fuellen()
-        if len(markiert) > 1:
-            self._sperre = True
-            try:
-                for i in self.draufsicht.szene.items():
-                    if (type(i).__name__, getattr(i, "id", None)) in markiert:
-                        i.setSelected(True)
-            finally:
-                self._sperre = False
         if auftrag is not None:
             self._live_anstossen(auftrag)
 
     def _szene_fuellen(self) -> None:
         s = self.draufsicht.szene
+        # eine Mehrfachauswahl übersteht den Neuaufbau (Block 141: zweiter Pfeil, Duplikat, Rückgängig); was es nicht
+        # mehr gibt, fällt heraus. Einzelne Auswahlen stellen die Felder `*_gewaehlt` wieder her.
+        markiert = set(self.auswahl_paare()) if shiboken6.isValid(s) else set()
+        zapfen_vorher, self._zapfen_anzahl = getattr(self, "_zapfen_anzahl", None), len(self.einsatz.zapfen)
+        if zapfen_vorher != self._zapfen_anzahl:    # Zapfen haben nur ihren Index: nach Setzen oder Löschen falsch
+            markiert = {p for p in markiert if p[0] != "zapfen"}
         self._live_uhr.stop()                       # eine ausstehende Live-Prüfung gehört zur alten Szene
         self._live_auftrag = None
         if self._live_text:                         # Lagehinweis vom Ziehen einer Form oder eines Texts (Block 136)
@@ -7294,6 +7848,17 @@ class EinsatzAnsicht(QWidget):
             self.draufsicht.bin_setzen(e.koerper_rahmen, (0.0, 0.0))
             self.draufsicht.einsatz_setzen(e.groesse_automatisch, e.steg_mm)
             self._rastleiste_sperren()
+            if len(markiert) > 1:
+                for i in s.items():
+                    if auswahl_paar(i) in markiert:
+                        i.setSelected(True)
+                self._felder_aus_auswahl()
+            # Gruppen (Block 141 Spur B): aus dem Modell, Rahmen immer sichtbar, die Auswahl umfasst ganze Gruppen
+            self._gruppen_an_draufsicht()
+            self.draufsicht.gruppen_rahmen_zeichnen()
+            if self._gruppen_ergaenzen():
+                self._felder_aus_auswahl()
+            self._gruppen_rahmen_stil()
         finally:
             self._sperre = False
         self.draufsicht.griff_aktualisieren()
@@ -7726,7 +8291,9 @@ class EinsatzAnsicht(QWidget):
 
     def _auswahl_art(self) -> tuple[str, object]:
         """Art und Kennung der Auswahl, in derselben Reihenfolge wie Entfernen; die Art wählt die Seite im Reiter
-        „Auswahl“ (wand, fach, oeffnung, text, code, mulde, form, linie, zone, werkzeug, nichts)."""
+        „Auswahl“ (mehrfach, wand, fach, oeffnung, text, code, mulde, form, linie, zone, werkzeug, nichts)."""
+        if self._mehrfach_aktiv():                  # auch mehrere gleicher Art, nur nicht Werkzeuge allein
+            return "mehrfach", tuple(self.auswahl_paare())
         if self.wand_gewaehlt is not None and self.wand_ids():
             return "wand", (self.wand_gewaehlt, self.wand_einzeln)
         if self.fach_gewaehlt is not None and self.plan_aktuell() is not None:
@@ -7766,6 +8333,8 @@ class EinsatzAnsicht(QWidget):
         elif art == "fach":
             self.label_wand_titel.setText(tx("einsatz.auswahl_seite_zeigen.fach"))
         self.scoop_bereich.setVisible(art == "fach")
+        if art == "mehrfach":
+            self._mehrfach_fuellen(kennung)
         namen = auswahl_namen()
         self.chip_wand.setText(namen[art] if art in ("wand", "fach") else namen["wand"])
         self.chip_zone.setText(namen[art] if art in ("zone", "linie") else namen["zone"])
@@ -8008,18 +8577,14 @@ class EinsatzAnsicht(QWidget):
         try:
             for index, item in self.zapfen_items.items():
                 item.setSelected(index == self.zapfen_gewaehlt)
-            for item_id, item in self.items.items():
-                item.setSelected(item_id == self.gewaehlt)
-            for item_id, item in self.mulden_items.items():
-                item.setSelected(item_id == self.mulde_gewaehlt)
-            for item_id, item in self.form_items.items():
-                item.setSelected(item_id == self.form_gewaehlt)
-            for item_id, item in self.linien_items.items():
-                item.setSelected(item_id == self.linie_gewaehlt)
-            for item_id, item in self.zonen_items.items():
-                item.setSelected(item_id == self.zone_gewaehlt)
-            for item_id, item in self.text_items.items():
-                item.setSelected(item_id == self.text_gewaehlt)
+            for gewaehlt, items in ((self.gewaehlt, self.items), (self.mulde_gewaehlt, self.mulden_items),
+                                    (self.form_gewaehlt, self.form_items), (self.linie_gewaehlt, self.linien_items),
+                                    (self.zone_gewaehlt, self.zonen_items), (self.text_gewaehlt, self.text_items)):
+                for item_id, item in items.items():
+                    item.setSelected(item_id == gewaehlt)
+            if self._gruppen_ergaenzen():           # ein Mitglied gewählt: die ganze Gruppe (Spur B)
+                self._felder_aus_auswahl()
+            self._gruppen_rahmen_stil()
         finally:
             self._sperre = False
         self._oeffnungen_zeichnen()
@@ -8215,7 +8780,13 @@ class EinsatzAnsicht(QWidget):
 
     def _zurueck_zum_werkzeug(self) -> None:
         """Esc: von der gewählten Zone oder Linie zurück zu ihrem Werkzeug; gewählte Öffnungen, Wand oder Fach
-        abwählen."""
+        abwählen; aus einer betretenen Gruppe heraus wieder die ganze Gruppe wählen (Block 141 Spur B)."""
+        if self._gruppe_betreten is not None:
+            kennung = self._gruppe_betreten
+            self._gruppe_betreten = None
+            self._gruppen_an_draufsicht()
+            self.auswahl_setzen(self.draufsicht.alle_gruppen.get(kennung, ()))
+            return
         if self.wand_gewaehlt is not None or self.fach_gewaehlt is not None:
             self._faecher_abwaehlen()
             self._auswahl_zeigen()
@@ -8235,6 +8806,7 @@ class EinsatzAnsicht(QWidget):
     def _szene_auswahl(self) -> None:
         if self._sperre or not shiboken6.isValid(self.draufsicht.szene):   # Szene meldet sich auch beim Abbau
             return
+        self._gruppen_ergaenzen()                   # ein Mitglied gewählt: die ganze Gruppe (Spur B)
         auswahl = self.draufsicht.szene.selectedItems()
         arten = {"tasche": [i.id for i in auswahl if isinstance(i, TaschenItem)],
                  "mulde": [i.id for i in auswahl if isinstance(i, MuldeItem)],
@@ -8247,10 +8819,15 @@ class EinsatzAnsicht(QWidget):
                   "linie": self.linie_gewaehlt, "zone": self.zone_gewaehlt, "text": self.text_gewaehlt,
                   "zapfen": self.zapfen_gewaehlt}
         belegt = [k for k, v in arten.items() if v]
+        # Block 141: Werkzeuge, Griffmulden, Formen, Texte, Codes und Zapfen lassen sich gemischt wählen
+        gemischt = len(belegt) > 1 and set(belegt) <= set(AUSWAHL_ARTEN)
+        faecher_vorher = self.wand_gewaehlt is not None or self.fach_gewaehlt is not None
         if belegt:
             self.oeffnung_ids = set()
             self._faecher_abwaehlen()
-        if len(belegt) > 1:                         # schließen sich aus: das neu Hinzugekommene gilt
+            if faecher_vorher:
+                self._faecher_zeigen()
+        if len(belegt) > 1 and not gemischt:        # schließen sich aus: das neu Hinzugekommene gilt
             neu = [k for k in belegt if vorher[k] not in arten[k]] or belegt[:1]
             for k in belegt:
                 if k != neu[0]:
@@ -8263,6 +8840,9 @@ class EinsatzAnsicht(QWidget):
         self.zone_gewaehlt = arten["zone"][0] if arten["zone"] else None
         self.text_gewaehlt = arten["text"][0] if arten["text"] else None
         self.zapfen_gewaehlt = arten["zapfen"][0] if arten["zapfen"] else None
+        if gemischt:                                # Seite „Mehrere“, keine Felder eines einzelnen Elements
+            self.gewaehlt = self.mulde_gewaehlt = self.form_gewaehlt = self.text_gewaehlt = None
+            self.zapfen_gewaehlt = None
         self._sperre = True
         try:
             for item in auswahl:
@@ -8282,6 +8862,7 @@ class EinsatzAnsicht(QWidget):
                     item.setSelected(False)
         finally:
             self._sperre = False
+        self._gruppen_rahmen_stil()
         self._oeffnungen_zeichnen()
         self.draufsicht.griff_aktualisieren()
         self._tabelle_fuellen()
@@ -8300,12 +8881,450 @@ class EinsatzAnsicht(QWidget):
             finally:
                 self._reiter_halten = False
 
-    def _ziel_ids(self) -> list[str]:
-        """Gewählte Platzierungen: in der Szene markierte, sonst die eine gewählte."""
+    def _ziel_ids(self, melden: bool = True) -> list[str]:
+        """Gewählte Platzierungen: in der Szene markierte, sonst die eine gewählte. Bei einer Mehrfachauswahl mit
+        anderen Arten (Block 141) keine: Drehen, Spiegeln, Ausrichten und Co. gelten nur für Werkzeuge allein."""
+        if self._mehrfach_aktiv():
+            if melden:
+                self._melden(tx("einsatz.gruppe.nur_einzeln") if self._gruppen_gewaehlt()
+                             else tx("einsatz.mehrfach.nur_werkzeuge"))
+            return []
         ids = [i.id for i in self.draufsicht.szene.selectedItems() if isinstance(i, TaschenItem)]
         if not ids and self.gewaehlt is not None:
             ids = [self.gewaehlt]
         return ids
+
+    # Mehrfachauswahl (Block 141): Auswahlrahmen, Strg+Klick, Strg+A, gemeinsam Verschieben, Entfernen, Duplizieren
+
+    def auswahl_paare(self) -> list[tuple[str, object]]:
+        """Zentrale Liste der Auswahl: gewählte Werkzeuge, Griffmulden, Formen, Texte, Codes und Zapfen der Draufsicht
+        als (Art, id) mit Art aus `AUSWAHL_ARTEN` (Zapfen: Index). Wände, Fächer, Linien, Zonen und Öffnungen stehen
+        nicht darin. Gruppen (Spur b141b) setzen hierauf auf."""
+        return auswahl_sortiert(p for i in self.draufsicht.szene.selectedItems() if (p := auswahl_paar(i)) is not None)
+
+    def _felder_aus_auswahl(self) -> None:
+        """`*_gewaehlt` nach der Auswahl der Szene (nach dem Wiederherstellen einer Mehrfachauswahl, von der etwas
+        weggefallen sein kann): gemischt alle None, sonst das bisherige Element, wenn es noch gewählt ist, oder das
+        erste. Linien und Zonen gehören nie zu einer Mehrfachauswahl."""
+        paare = self.auswahl_paare()
+        gemischt = len({art for art, _id in paare}) > 1
+        felder = {"tasche": "gewaehlt", "mulde": "mulde_gewaehlt", "form": "form_gewaehlt", "text": "text_gewaehlt",
+                  "zapfen": "zapfen_gewaehlt"}
+        for art, feld in felder.items():
+            ids = [id for a, id in paare if a == art]
+            setattr(self, feld, None if gemischt or not ids else getattr(self, feld) if getattr(self, feld) in ids
+                    else ids[0])
+        self.linie_gewaehlt = self.zone_gewaehlt = None
+
+    def _mehrfach_aktiv(self) -> bool:
+        """Gemeinsame Aktionen (Pfeile, Entf, Strg+D, Menü): mindestens zwei Elemente, nicht nur Werkzeuge oder eine
+        Gruppe dabei (Spur B, auch aus Werkzeugen allein). Mehrere Werkzeuge allein ohne Gruppe laufen wie bisher über
+        ihre eigenen Wege (Drehen, Spiegeln, Ausrichten …)."""
+        paare = self.auswahl_paare()
+        if paare and self._gruppen_gewaehlt():      # auch mit nur einem sichtbaren Mitglied (versteckte Zapfen)
+            return True
+        return len(paare) > 1 and any(art != "tasche" for art, _id in paare)
+
+    def _auswahl_vergessen(self) -> None:
+        """Auswahl der Szene aufheben, ohne Felder nachzuziehen (neuer Einsatz, Entfernen)."""
+        self._sperre = True
+        try:
+            self.draufsicht.szene.clearSelection()
+        finally:
+            self._sperre = False
+        self.gewaehlt = self.mulde_gewaehlt = self.form_gewaehlt = self.text_gewaehlt = self.zapfen_gewaehlt = None
+        self._gruppe_betreten = None
+
+    def auswahl_setzen(self, paare, hinzu: bool = False) -> None:
+        """Mehrfachauswahl setzen (Auswahlrahmen, Strg+A, Duplikat): `hinzu` (Strg) nimmt dazu, sonst ersetzt sie die
+        Auswahl samt Wand, Fach und Öffnungen. Linien und Zonen fallen immer heraus."""
+        vorhanden = {p for i in self.draufsicht.szene.items() if (p := auswahl_paar(i)) is not None}
+        ziel = {tuple(p) for p in paare if tuple(p) in vorhanden}
+        if hinzu:
+            ziel |= set(self.auswahl_paare())
+        else:
+            self.oeffnung_ids = set()
+            self._faecher_abwaehlen()
+        self._sperre = True
+        try:
+            for i in self.draufsicht.szene.items():
+                paar = auswahl_paar(i)
+                if paar is not None or i.isSelected():
+                    i.setSelected(paar in ziel)
+        finally:
+            self._sperre = False
+        if not ziel:
+            self.gewaehlt = self.mulde_gewaehlt = self.form_gewaehlt = self.text_gewaehlt = None
+            self.linie_gewaehlt = self.zone_gewaehlt = self.zapfen_gewaehlt = None
+        self._szene_auswahl()
+        self._faecher_zeigen()
+
+    def alles_waehlen(self) -> None:
+        """Strg+A: alle Werkzeuge, freien Griffmulden, Formen, Texte, Codes und Zapfen; keine Wände und Fächer, und was
+        an einem Werkzeug hängt, reist mit ihm."""
+        paare = [p for i in self.draufsicht.szene.items()
+                 if (p := auswahl_paar(i)) is not None and getattr(i, "platzierung_id", None) is None and i.isVisible()]
+        self.auswahl_setzen(paare)
+
+    def _auswahl_normiert(self, paare=None) -> list[tuple[str, object]]:
+        """Auswahl ohne Griffmulden, Formen und Texte, die an einem ebenfalls gewählten Werkzeug hängen: sie reisen mit
+        dem Werkzeug und würden sonst doppelt verschoben oder kopiert. Zapfen außerhalb der Liste fallen weg."""
+        paare = auswahl_sortiert(self.auswahl_paare() if paare is None else (tuple(p) for p in paare))
+        # versteckte Zapfen einer gewählten Gruppe (Farbboden nicht „als Einlage“) gehören dazu (Block 141 Spur B)
+        dazu = {p for k, m in getattr(self, "_gruppen_voll", {}).items()
+                if k != self._gruppe_betreten and m & set(paare) for p in m if p[0] == "zapfen"}
+        if dazu - set(paare):
+            paare = auswahl_sortiert([*paare, *dazu])
+        werkzeuge = {id for art, id in paare if art == "tasche"}
+        haengt = ({("mulde", m.id): m.platzierung_id for m in self.mulden_liste}
+                  | {("form", f.id): f.platzierung_id for f in self.formen_liste}
+                  | {("text", x.id): x.platzierung_id for x in self.texte_liste})
+        return [(art, id) for art, id in paare
+                if not (art == "zapfen" and not 0 <= id < len(self.einsatz.zapfen))
+                and (haengt.get((art, id)) is None or haengt[(art, id)] not in werkzeuge)]
+
+    def _auswahl_teile(self, paare) -> tuple[set, list, list, list, set]:
+        auswahl = set(paare)
+        return ({id for art, id in paare if art == "tasche"},
+                [m for m in self.mulden_liste if ("mulde", m.id) in auswahl],
+                [f for f in self.formen_liste if ("form", f.id) in auswahl],
+                [x for x in self.texte_liste if ("text", x.id) in auswahl],
+                {id for art, id in paare if art == "zapfen"})
+
+    def auswahl_verschieben(self, dx_mm: float, dy_mm: float, paare=None, kennung: object = None) -> bool:
+        """Ganze Mehrfachauswahl um (dx, dy) mm verschieben, ein Schritt im Verlauf (Ziehen, Pfeiltasten). Zapfen in
+        bewegten Taschen und Formen wandern mit, gewählte Zapfen um denselben Versatz."""
+        paare = self._auswahl_normiert(paare)
+        if not paare or (abs(dx_mm) < 1e-9 and abs(dy_mm) < 1e-9):
+            self._anzeigen()
+            return False
+        eintraege = self._eintraege()
+        werkzeuge, mulden, formen, texte, zapfen = self._auswahl_teile(paare)
+        traeger = {i: t for i, t in self._zapfen_traeger().items() if i not in zapfen} if zapfen else {}
+
+        def verschoben(punkt) -> tuple[float, float]:
+            return punkt[0] + dx_mm, punkt[1] + dy_mm
+
+        def wirkung(e: Einsatz) -> None:
+            # erst was am Werkzeug hängen kann (rechnet mit dessen alter Lage), dann die Werkzeuge
+            for m in mulden:
+                em.mulde_achse_setzen(e, eintraege, m.id, verschoben(m.a), verschoben(m.b))
+            for f in formen:
+                em.form_lage_setzen(e, eintraege, f.id, verschoben(f.mitte))
+            for x in texte:
+                em.beschriftung_lage_setzen(e, eintraege, x.id, verschoben(x.mitte))
+            for p in e.werkzeuge:
+                if p.id in werkzeuge:
+                    p.x_mm = round(p.x_mm + dx_mm, 3)
+                    p.y_mm = round(p.y_mm + dy_mm, 3)
+            if zapfen:                              # `_aendern` führt nur nach, wenn kein Zapfen selbst geändert ist
+                self._zapfen_nachfuehren(e, traeger)
+                e.zapfen = [(round(z[0] + dx_mm, 3), round(z[1] + dy_mm, 3)) if i in zapfen else z
+                            for i, z in enumerate(e.zapfen)]
+        if not self._aendern(tx("einsatz.mehrfach.schritt_verschieben"), wirkung, kennung, GROESSE_LAGE):
+            self._anzeigen()                        # Items zurück an ihren Platz
+            return False
+        return True
+
+    def auswahl_entfernen(self, paare=None) -> bool:
+        """Ganze Mehrfachauswahl entfernen, ein Schritt; Zapfen in entfernten Taschen gehen mit (wie `entfernen`)."""
+        paare = self._auswahl_normiert(paare)
+        if not paare:
+            return False
+        werkzeuge, mulden, formen, texte, zapfen = self._auswahl_teile(paare)
+        if werkzeuge:
+            zapfen |= {i for i, (_art, _tid, pid, _l) in self._zapfen_traeger().items() if pid in werkzeuge}
+
+        def wirkung(e: Einsatz) -> None:
+            for m in mulden:
+                em.mulde_entfernen(e, m.id)
+            for f in formen:
+                em.form_entfernen(e, f.id)
+            for x in texte:
+                em.beschriftung_entfernen(e, x.id)
+            e.werkzeuge = [p for p in e.werkzeuge if p.id not in werkzeuge]
+            if zapfen:
+                e.zapfen = [z for i, z in enumerate(e.zapfen) if i not in zapfen]
+        if self._aendern(tx("einsatz.mehrfach.schritt_entfernen"), wirkung,
+                         groesse=GROESSE_MITTIG if werkzeuge else GROESSE_LAGE):
+            self._auswahl_vergessen()               # erst nach dem Schritt: scheitert er, bleibt die Auswahl
+            self._auswahl_zeigen()
+            self._melden(tx("einsatz.mehrfach.entfernt", n=len(paare)))
+            return True
+        return False
+
+    def auswahl_duplizieren(self, paare=None) -> list[tuple[str, object]]:
+        """Kopie der ganzen Mehrfachauswahl, um VERSATZ_DUPLIKAT_MM nach rechts unten versetzt, ein Schritt. Kopien
+        hängen, wo die Originale hängen; danach ist die Kopie gewählt."""
+        paare = self._auswahl_normiert(paare)
+        if not paare:
+            return []
+        eintraege = self._eintraege()
+        werkzeuge, mulden, formen, texte, zapfen = self._auswahl_teile(paare)
+        v = (VERSATZ_DUPLIKAT_MM, -VERSATZ_DUPLIKAT_MM)
+        kopien = [self.einsatz.platzierung(i).kopie(x_mm=self.einsatz.platzierung(i).x_mm + v[0],
+                                                    y_mm=self.einsatz.platzierung(i).y_mm + v[1])
+                  for i in sorted(werkzeuge, key=lambda i: [p.id for p in self.einsatz.werkzeuge].index(i))]
+        # Zapfen gehen nur mit ihrem Träger mit (Tasche oder Form, die mitkopiert wird), freie gewählte für sich;
+        # Zapfen in kopierten Taschen und Formen kommen mit, auch ungewählt
+        traeger = self._zapfen_traeger()
+        form_ids = {f.id for f in formen}
+        # Zapfen einer mitkopierten Gruppe kommen immer mit, das Duplikat ist wieder eine Gruppe (Block 141 Spur B)
+        paarmenge = set(paare)
+        in_gruppe = {k for g, m in getattr(self, "_gruppen_voll", {}).items()
+                     if g != self._gruppe_betreten and m <= paarmenge for art, k in m if art == "zapfen"}
+
+        def mit(i: int) -> bool:
+            if i in in_gruppe:
+                return True
+            t = traeger.get(i)
+            if t is None:
+                return i in zapfen
+            art, tid, pid, _lage = t
+            return pid in werkzeuge or (art == "form" and tid in form_ids)
+        punkte = [(i, self.einsatz.zapfen[i], i in zapfen) for i in range(len(self.einsatz.zapfen)) if mit(i)]
+        neu: list[tuple[str, object]] = []
+        originale = set(self._mitglieder_modell(paare))
+        werkzeug_kopien = [(i, k) for i, k in zip(sorted(werkzeuge, key=lambda i: [p.id for p in
+                                                                                  self.einsatz.werkzeuge].index(i)),
+                                                  kopien)]
+
+        def versetzt(punkt) -> tuple[float, float]:
+            return punkt[0] + v[0], punkt[1] + v[1]
+
+        def wirkung(e: Einsatz) -> None:
+            neu.clear()
+            abbild: dict[tuple[str, str], tuple[str, str]] = {}     # Gruppen (Spur B): Original -> Kopie
+            for m in mulden:
+                g, p = em.mulde_suchen(e, m.id)
+                k = g.kopie()
+                (e.mulden if p is None else p.mulden).append(k)
+                em.mulde_achse_setzen(e, eintraege, k.id, versetzt(m.a), versetzt(m.b))
+                neu.append(("mulde", k.id))
+                abbild[("mulde", m.id)] = ("mulde", k.id)
+            for f in formen:
+                g, p = em.form_suchen(e, f.id)
+                k = g.kopie()
+                (e.formen if p is None else p.formen).append(k)
+                em.form_lage_setzen(e, eintraege, k.id, versetzt(f.mitte))
+                neu.append(("form", k.id))
+                abbild[("form", f.id)] = ("form", k.id)
+            for x in texte:
+                g, p = em.beschriftung_suchen(e, x.id)
+                k = g.kopie()
+                (e.beschriftungen if p is None else p.beschriftungen).append(k)
+                em.beschriftung_lage_setzen(e, eintraege, k.id, versetzt(x.mitte))
+                neu.append(("text", k.id))
+                abbild[("text", x.id)] = ("text", k.id)
+            for i, k in werkzeug_kopien:
+                e.werkzeuge.append(replace(k))
+                neu.append(("tasche", k.id))
+                abbild[("tasche", i)] = ("tasche", k.id)
+            em.zapfen_ids_abgleichen(e)
+            z_vorher, ids_vorher = list(e.zapfen), list(e.zapfen_ids)
+            for _i, punkt, gewaehlt in punkte:
+                if gewaehlt:
+                    neu.append(("zapfen", len(e.zapfen)))
+                e.zapfen.append((round(punkt[0] + v[0], 3), round(punkt[1] + v[1], 3)))
+            em.zapfen_ids_abgleichen(e, z_vorher, ids_vorher)
+            for n, (i, _punkt, _g) in enumerate(punkte):
+                abbild[("zapfen", ids_vorher[i])] = ("zapfen", e.zapfen_ids[len(z_vorher) + n])
+            # Duplikat einer Gruppe ist wieder eine Gruppe (Block 141 Spur B)
+            for g in list(e.gruppen):
+                if g.mitglieder and all(m in originale for m in g.mitglieder):
+                    kopie = [abbild[m] for m in g.mitglieder if m in abbild]
+                    if len(kopie) >= 2:
+                        e.gruppen.append(em.Elementgruppe(kopie))
+        if not self._aendern(tx("einsatz.mehrfach.schritt_duplizieren"), wirkung, groesse=GROESSE_LAGE):
+            return []
+        self.auswahl_setzen(neu)
+        self._melden(tx("einsatz.mehrfach.dupliziert", n=len(neu)))
+        return list(neu)
+
+    def _mehrfach_fuellen(self, paare) -> None:
+        """Seite „Mehrere“: Zahl der gewählten Elemente je Art (Block 141)."""
+        paare = list(paare or ())
+        n = {art: sum(1 for a, _id in paare if a == art) for art in AUSWAHL_ARTEN}
+        codes = sum(1 for a, id in paare if a == "text" and any(x.id == id and x.code for x in self.texte_liste))
+        teile = [tx("einsatz.anzahl.werkzeuge", n=n["tasche"]) if n["tasche"] else "",
+                 tx("einsatz.mehrfach.mulden", n=n["mulde"]) if n["mulde"] else "",
+                 tx("einsatz.anzahl.formen", n=n["form"]) if n["form"] else "",
+                 tx("einsatz.anzahl.texte", n=n["text"] - codes) if n["text"] - codes else "",
+                 tx("einsatz.anzahl.codes", n=codes) if codes else "",
+                 tx("einsatz.mehrfach.zapfen", n=n["zapfen"]) if n["zapfen"] else ""]
+        genau = self._gruppe_genau()
+        self.label_mehrfach.setText(tx("einsatz.gruppe.titel", n=len(paare)) if genau is not None
+                                    else tx("einsatz.mehrfach.titel", n=len(paare)))
+        self.label_mehrfach_info.setText(tx("befunde.trenner").join(t for t in teile if t))
+        # Gruppen (Block 141 Spur B): „Gruppieren“ ohne genau eine Gruppe, „Gruppe auflösen“, wenn eine dabei ist
+        self.knopf_gruppieren.setVisible(genau is None)
+        self.knopf_gruppe_aufloesen.setVisible(bool(self._gruppen_gewaehlt()))
+        self.label_mehrfach_hinweis.setText(tx("einsatz.gruppe.hinweis") if genau is not None
+                                            else tx("einsatz.mehrfach.hinweis"))
+
+    # Gruppen (Block 141 Spur B): dauerhaft im Modell (`Einsatz.gruppen`), die Auswahl folgt daraus
+
+    def _gruppen_szene(self) -> dict[str, frozenset]:
+        """Gruppen des Modells als Paare der sichtbaren Mitglieder in der Szene (Zapfen über ihren Index). Eine Gruppe
+        gilt, wenn sie mindestens zwei Mitglieder hat, die es gibt (versteckte Zapfen zählen, ein in der Bibliothek
+        fehlendes Werkzeug nicht), und eines davon sichtbar ist. `_gruppen_voll`: mit den versteckten Zapfen."""
+        em.zapfen_ids_abgleichen(self.einsatz)
+        index = {k: i for i, k in enumerate(self.einsatz.zapfen_ids)}
+        da = {p for i in self.draufsicht.szene.items() if (p := auswahl_paar(i)) is not None and i.isVisible()
+              and getattr(i, "platzierung_id", None) is None}
+        gruppen, self._gruppen_voll = {}, {}
+        for g in self.einsatz.gruppen:
+            # Gruppenstatus nach dem Modell: Zapfen zählen auch versteckt, Werkzeuge ohne Bild (fehlen in der
+            # Bibliothek) nicht; gewählt und gerahmt wird, was sichtbar ist (auch nur ein Mitglied)
+            voll = frozenset(p for art, k in g.mitglieder
+                             for p in [("zapfen", index.get(k)) if art == "zapfen" else (art, k)]
+                             if p in da or (art == "zapfen" and p[1] is not None))
+            if len(voll) >= 2 and voll & da:
+                gruppen[g.id] = voll & da
+                self._gruppen_voll[g.id] = voll
+        return gruppen
+
+    def _gruppen_an_draufsicht(self) -> None:
+        """Gruppen an die Draufsicht; eine betretene Gruppe, die es nicht mehr gibt, ist verlassen."""
+        gruppen = self._gruppen_szene()
+        if self._gruppe_betreten not in gruppen:
+            self._gruppe_betreten = None
+        self.draufsicht.alle_gruppen = gruppen
+        self.draufsicht.elementgruppen = {k: m for k, m in gruppen.items() if k != self._gruppe_betreten}
+
+    def _gruppe_von_paar(self, paar) -> frozenset | None:
+        return next((m for m in self.draufsicht.elementgruppen.values() if tuple(paar) in m), None)
+
+    def _gruppen_ergaenzen(self) -> bool:
+        """Auswahl auf ganze Gruppen erweitern: ist ein Mitglied gewählt, sind es alle (außer in der betretenen Gruppe).
+        Verlässt die Auswahl die betretene Gruppe (oder ist leer), gilt sie wieder als Ganzes. True: erweitert."""
+        paare = set(self.auswahl_paare())
+        if self._gruppe_betreten is not None:
+            m = self.draufsicht.alle_gruppen.get(self._gruppe_betreten)
+            if m is None or not paare or not paare <= m:
+                self._gruppe_betreten = None
+                self.draufsicht.elementgruppen = dict(self.draufsicht.alle_gruppen)
+        ziel = set(paare)
+        for m in self.draufsicht.elementgruppen.values():
+            if m & paare:
+                ziel |= m
+        if ziel == paare:
+            return False
+        sperre, self._sperre = self._sperre, True
+        try:
+            for i in self.draufsicht.szene.items():
+                if auswahl_paar(i) in ziel and not i.isSelected():
+                    i.setSelected(True)
+        finally:
+            self._sperre = sperre
+        return True
+
+    def _gruppen_gewaehlt(self) -> list[str]:
+        """Kennungen der gewählten Gruppen (alle Mitglieder gewählt, nicht die betretene)."""
+        paare = set(self.auswahl_paare())
+        return [k for k, m in self.draufsicht.elementgruppen.items() if m <= paare]
+
+    def _gruppe_genau(self) -> str | None:
+        """Kennung der Gruppe, wenn die Auswahl genau eine Gruppe ist, sonst None."""
+        paare = set(self.auswahl_paare())
+        return next((k for k, m in self.draufsicht.elementgruppen.items() if m == paare), None)
+
+    def _gruppen_rahmen_stil(self) -> None:
+        self.draufsicht.gruppen_rahmen_aktualisieren(set(self._gruppen_gewaehlt()))
+
+    def _mitglieder_modell(self, paare) -> list[tuple[str, str]]:
+        """Paare der Szene als Mitglieder im Modell (Zapfen: Index -> stabile Kennung)."""
+        em.zapfen_ids_abgleichen(self.einsatz)
+        ids = self.einsatz.zapfen_ids
+        return [("zapfen", ids[k]) if art == "zapfen" else (art, k) for art, k in paare
+                if art != "zapfen" or 0 <= k < len(ids)]
+
+    def _leerklick(self) -> bool:
+        """Klick ins Leere bei betretener Gruppe: wieder die ganze Gruppe wählen (Peter, 04.12.2026); erst der nächste
+        Klick ins Leere hebt die Auswahl auf."""
+        if self._gruppe_betreten is None:
+            return False
+        kennung = self._gruppe_betreten
+        self._gruppe_betreten = None
+        self._gruppen_an_draufsicht()
+        self.auswahl_setzen(self.draufsicht.alle_gruppen.get(kennung, ()))
+        return True
+
+    def _gerahmt(self, paare, dazu: bool) -> None:
+        """Auswahlrahmen losgelassen: ein Rahmen verlässt eine betretene Gruppe und fängt Gruppen ganz."""
+        if self._gruppe_betreten is not None:
+            self._gruppe_betreten = None
+            self._gruppen_an_draufsicht()
+        self.auswahl_setzen(paare, dazu)
+
+    def gruppieren(self, paare=None) -> str | None:
+        """Strg+G: aus der Auswahl eine Gruppe anlegen, ein Schritt. Enthaltene Gruppen gehen darin auf (flach); was an
+        einem gewählten Werkzeug hängt, reist mit ihm und ist kein eigenes Mitglied. Danach ist die Gruppe gewählt."""
+        paare = self._auswahl_normiert(paare)
+        vorhanden = em.gruppen_vorhanden(self.einsatz)          # Angehängtes ist kein Mitglied
+        mitglieder = [m for m in self._mitglieder_modell(paare) if m in vorhanden]
+        if len(mitglieder) < 2:
+            self._melden(tx("einsatz.gruppe.zu_wenig"))
+            return None
+        if any(set(mitglieder) <= set(g.mitglieder) for g in self.einsatz.gruppen):
+            self._melden(tx("einsatz.gruppe.schon"))    # schon (in) einer Gruppe: kein leerer Schritt
+            return None
+        neu: list[str] = []
+
+        def wirkung(e: Einsatz) -> None:
+            neu.clear()
+            g = em.gruppe_anlegen(e, mitglieder)
+            if g is not None:
+                neu.append(g.id)
+        if not self._aendern(tx("einsatz.gruppe.schritt_gruppieren"), wirkung) or not neu:
+            return None
+        self._gruppe_betreten = None
+        self._gruppen_an_draufsicht()
+        self.auswahl_setzen(self.draufsicht.alle_gruppen.get(neu[0], paare))
+        self._melden(tx("einsatz.gruppe.gruppiert", n=len(self.draufsicht.alle_gruppen.get(neu[0], paare))))
+        return neu[0]
+
+    def gruppe_aufloesen(self, kennungen=None) -> bool:
+        """Strg+Umschalt+G: gewählte Gruppen auflösen (auch die betretene), ein Schritt. Die Elemente bleiben gewählt."""
+        kennungen = list(kennungen or self._gruppen_gewaehlt()
+                         or ([self._gruppe_betreten] if self._gruppe_betreten else []))
+        if not kennungen:
+            self._melden(tx("einsatz.gruppe.keine"))
+            return False
+        paare = set(self.auswahl_paare())
+        for k in kennungen:
+            paare |= set(self.draufsicht.alle_gruppen.get(k, ()))
+
+        def wirkung(e: Einsatz) -> None:
+            for k in kennungen:
+                em.gruppe_aufloesen(e, k)
+        if not self._aendern(tx("einsatz.gruppe.schritt_aufloesen"), wirkung):
+            return False
+        self._gruppe_betreten = None
+        self._gruppen_an_draufsicht()
+        self.auswahl_setzen(paare)
+        self._melden(tx("einsatz.gruppe.aufgeloest", n=len(kennungen)))
+        return True
+
+    def gruppe_betreten(self, paar) -> bool:
+        """Doppelklick auf ein Mitglied: nur dieses wählen; Griffe, Ziehen und Menü gelten dann für das Element allein,
+        bis Esc oder ein Klick außerhalb der Gruppe."""
+        paar = tuple(paar)
+        kennung = next((k for k, m in self.draufsicht.elementgruppen.items() if paar in m), None)
+        if kennung is None:
+            return False
+        self._gruppe_betreten = kennung
+        self._gruppen_an_draufsicht()
+        art, id = paar
+        {"tasche": self.waehlen, "mulde": self.mulde_waehlen, "form": self.form_waehlen, "text": self.text_waehlen,
+         "zapfen": self.zapfen_waehlen}[art](id)
+        self._melden(tx("einsatz.gruppe.betreten"))
+        return True
+
+    @property
+    def gruppe_betreten_kennung(self) -> str | None:
+        """Kennung der per Doppelklick betretenen Gruppe (für Tests)."""
+        return self._gruppe_betreten
 
     # Live-Prüfung beim Ziehen und Drehen
 
@@ -8512,11 +9531,16 @@ class EinsatzAnsicht(QWidget):
         nur, wenn sich die Größe ändert oder sie sonst nicht in den Bin passen.
         """
         vorher = self.einsatz.nach_json()
-        zapfen_vorher = list(self.einsatz.zapfen)
+        em.zapfen_ids_abgleichen(self.einsatz)
+        zapfen_vorher, ids_vorher = list(self.einsatz.zapfen), list(self.einsatz.zapfen_ids)
         traeger = self._zapfen_traeger() if zapfen_vorher else {}
         wirkung(self.einsatz)
         if traeger and self.einsatz.zapfen == zapfen_vorher:     # Zapfen selbst geändert: die Wirkung gilt
             self._zapfen_nachfuehren(self.einsatz, traeger)
+        # Gruppen (Block 141 Spur B): Kennungen der Zapfen nachziehen, Weggefallenes aus den Gruppen, unter zwei
+        # Mitgliedern auflösen, im selben Schritt
+        em.zapfen_ids_abgleichen(self.einsatz, zapfen_vorher, ids_vorher)
+        em.gruppen_bereinigen(self.einsatz)
         em.staende_ergaenzen(self.einsatz, self._eintraege())     # neue Platzierungen bekommen ihren Stand (Block 109)
         if groesse is not None and self.einsatz.groesse_automatisch:
             em.groesse_anpassen(self.einsatz, self._eintraege(), mittig=groesse == GROESSE_MITTIG)
@@ -8552,15 +9576,47 @@ class EinsatzAnsicht(QWidget):
             self._melden(tx("einsatz.anordnen.bibliothek_nicht_geladen"))
             return False
         ergebnis: list[an.Ergebnis] = []
+
+        def wirkung(e: Einsatz) -> None:
+            # Gruppen (Block 141 Spur B) bleiben starr: freie Zapfen einer Gruppe wandern um deren Versatz mit
+            bezug = self._gruppen_bezug(e)
+            traeger = self._zapfen_traeger() if e.zapfen else {}
+            ergebnis.append(an.anordnen(e, self._eintraege(), self.druckbett))
+            versatz = {k: (b[0] - bezug[k][0], b[1] - bezug[k][1]) for k, b in self._gruppen_bezug(e).items()
+                       if k in bezug}
+            em.zapfen_ids_abgleichen(e)
+            index = {z: i for i, z in enumerate(e.zapfen_ids)}
+            schieben = {}
+            for g in e.gruppen:
+                d = versatz.get(g.id)
+                for art, k in g.mitglieder:
+                    if art == "zapfen" and d is not None and k in index and index[k] not in traeger:
+                        schieben[index[k]] = d
+            if any(abs(d[0]) > 1e-9 or abs(d[1]) > 1e-9 for d in schieben.values()):
+                self._zapfen_nachfuehren(e, traeger)    # `_aendern` führt nicht mehr nach, die Zapfen ändern sich
+                e.zapfen = [(round(z[0] + schieben[i][0], 3), round(z[1] + schieben[i][1], 3)) if i in schieben
+                            else z for i, z in enumerate(e.zapfen)]
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
-            geaendert = self._aendern(tx("einsatz.schritt.anordnen"),
-                                      lambda e: ergebnis.append(an.anordnen(e, self._eintraege(),
-                                                                                        self.druckbett)))
+            geaendert = self._aendern(tx("einsatz.schritt.anordnen"), wirkung)
         finally:
             QApplication.restoreOverrideCursor()
         self._melden(ergebnis[0].text if ergebnis else tx("einsatz.anordnen.nichts_angeordnet"))
         return geaendert
+
+    @staticmethod
+    def _gruppen_bezug(e: Einsatz) -> dict[str, tuple[float, float]]:
+        """Je Gruppe die Lage ihres ersten Mitglieds, das kein Zapfen ist (Anordnen verschiebt die Gruppe starr)."""
+        lagen = {("tasche", p.id): (p.x_mm, p.y_mm) for p in e.werkzeuge}
+        lagen |= {("mulde", m.id): (m.x1_mm, m.y1_mm) for m in e.mulden}
+        lagen |= {(("form", o.id)): (o.x_mm, o.y_mm) for o in e.formen}
+        lagen |= {("text", o.id): (o.x_mm, o.y_mm) for o in e.beschriftungen}
+        bezug = {}
+        for g in e.gruppen:
+            erstes = next((lagen[m] for m in g.mitglieder if m in lagen), None)
+            if erstes is not None:
+                bezug[g.id] = erstes
+        return bezug
 
     def rueckgaengig(self) -> Schritt | None:
         return self._schritt(self.verlauf.rueckgaengig, tx("einsatz.rueckgaengig.rueckgaengig"),
@@ -9564,7 +10620,11 @@ class EinsatzAnsicht(QWidget):
 
     def _pfeil(self, dx_mm: float, dy_mm: float) -> None:
         """Pfeiltasten verschieben, was gewählt ist: Werkzeuge oder die Griffmulde (eine verankerte bleibt am
-        Werkzeug und rückt auf ihm) oder den gewählten Zapfen."""
+        Werkzeug und rückt auf ihm) oder den gewählten Zapfen; eine Mehrfachauswahl gemeinsam (Block 141)."""
+        if self._mehrfach_aktiv():
+            paare = self.auswahl_paare()
+            self.auswahl_verschieben(dx_mm, dy_mm, paare, ("pfeil_auswahl", tuple(map(str, paare))))
+            return
         i = self.zapfen_gewaehlt
         if i is not None and 0 <= i < len(self.einsatz.zapfen):
             x, y = self.einsatz.zapfen[i]
@@ -10021,7 +11081,8 @@ class EinsatzAnsicht(QWidget):
         """Raster aus `spalten` × `reihen` gleichen Formen anlegen, ein Schritt. Jedes Maß bekommt das Spiel dazu,
         der Mittenabstand ist die Ausdehnung plus `steg_mm` (Standard: Steg des Einsatzes). Ohne `mitte` liegt das
         Raster in einem leeren Einsatz mittig, sonst rechts neben dem Inhalt. `farbiger_boden`: Kästchen jeder Form
-        (Block 129). Danach sind alle Formen des Rasters gewählt; es bleiben eigene Formen."""
+        (Block 129). Danach sind alle Formen des Rasters gewählt; es bleiben eigene Formen, ab zwei freien bilden sie eine
+        Gruppe (Block 141 Spur B), die sich auflösen lässt."""
         if self.bib is None:
             self._melden(tx("einsatz.raster_anlegen.bibliothek_nicht_geladen"))
             return []
@@ -10039,6 +11100,9 @@ class EinsatzAnsicht(QWidget):
             m = mitte if mitte is not None else em.raster_mitte_vorschlagen(e, self._eintraege(), gesamt_x, gesamt_y)
             neu.extend(em.raster_anlegen(e, self._eintraege(), art, breite_mm, laenge_mm, spalten, reihen, ax, ay,
                                          spiel_mm, m, farbiger_boden=bool(farbiger_boden)))
+            frei = [("form", f.id) for f, p in neu if p is None]
+            if len(frei) >= 2:                      # ein neues Raster ist eine Gruppe (Block 141 Spur B)
+                em.gruppe_anlegen(e, frei)
         try:
             geaendert = self._aendern(tx("einsatz.schritt.raster", spalten=spalten, reihen=reihen,
                                          form=em.form_namen().get(art, tx("einsatz.form_anlegen.form"))), wirkung,
@@ -10376,7 +11440,10 @@ class EinsatzAnsicht(QWidget):
             return 0
 
         def wirkung(e: Einsatz) -> None:
-            e.zapfen = [(float(x), float(y)) for x, y in punkte]
+            neu = [(float(x), float(y)) for x, y in punkte]
+            if neu != e.zapfen:                     # neue Zapfen, neue Kennungen: Gruppen verlieren die alten
+                e.zapfen = neu
+                e.zapfen_ids = [em._neue_id() for _ in neu]
 
         if not self._aendern(tx("einsatz.schritt.zapfen_automatisch"), wirkung):
             self._melden(tx("einsatz.zapfen.automatisch_schon"))
@@ -10477,6 +11544,7 @@ class EinsatzAnsicht(QWidget):
         self.einsatz = em.einsatz_neu()     # mit den Vorgaben (S93); Standard-Bin und Einsatz aus Werkzeugen auch
         self.pfad = None
         self._gespeichert = self.einsatz.nach_json()
+        self._auswahl_vergessen()
         self.gewaehlt = self.zapfen_gewaehlt = None
         self._faecher_abwaehlen()
         self.verlauf.leeren()
@@ -10687,6 +11755,7 @@ class EinsatzAnsicht(QWidget):
             return False
         self.einsatz = einsatz
         self.pfad = pfad
+        self._auswahl_vergessen()
         # alte Einsätze ohne übernommenen Stand (Block 109): still mit dem aktuellen füllen, gilt nicht als Änderung
         em.staende_ergaenzen(einsatz, self._eintraege())
         self._gespeichert = einsatz.nach_json()

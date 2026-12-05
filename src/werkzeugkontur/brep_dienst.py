@@ -71,7 +71,8 @@ def stand_schluessel(einsatz, eintraege) -> str:
     globalen Werte Farbschicht und Spiel, bei „mitgedruckt“ mit Griffmulden (Block 132) die Schichtdicke."""
     from . import einsatzmodell as em
     daten = einsatz.nach_json()
-    for feld in ("name", "kennung", "tags"):          # Tags (Block 104) ändern die Geometrie nicht
+    # Tags (Block 104) und Gruppen (Block 141) ändern die Geometrie nicht
+    for feld in ("name", "kennung", "tags", *em.GRUPPEN_SCHLUESSEL):
         daten.pop(feld, None)
     for w in daten.get("werkzeuge", []):
         w.pop("stand", None)                         # steckt im wirksamen Eintrag unten

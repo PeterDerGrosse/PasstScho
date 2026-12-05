@@ -1346,6 +1346,15 @@ class Einsatz:
     # geladen aus einer Datei mit Überstand nach den alten Regeln (Fase, Pfeil); nur für den Hinweis beim Öffnen,
     # wird nicht geschrieben
     ueberstand_alt: bool = field(default=False, compare=False, repr=False)
+    # dauerhafte Gruppen (Block 141 Spur B, `Elementgruppe`): flach, jedes Element höchstens in einer. Nur im JSON,
+    # wenn es welche gibt; ändern die Geometrie nicht (fallen aus den Schlüsseln der Körper)
+    gruppen: list["Elementgruppe"] = field(default_factory=list)
+    # stabile Kennung je Zapfen, gleich lang wie `zapfen` (Block 141 Spur B: Gruppen verweisen darauf). Im JSON nur,
+    # wenn eine Gruppe einen Zapfen enthält; fehlt sie, gilt „z1“, „z2“ … nach der Reihenfolge
+    zapfen_ids: list[str] = field(default_factory=list, compare=False, repr=False)
+
+    def __post_init__(self) -> None:
+        zapfen_ids_abgleichen(self)
 
     @property
     def zweifarbig(self) -> bool:
@@ -1459,6 +1468,7 @@ class Einsatz:
             d["zapfen"] = [[round(float(x), 3), round(float(y), 3)] for x, y in self.zapfen]
         if self.label_separat:
             d["label_separat"] = True
+        d |= gruppen_nach_json(self)
         return d
 
     @classmethod
@@ -1501,6 +1511,12 @@ class Einsatz:
             raise ValueError(tx("befunde.datei.breite_tiefe_hoehe_muessen"))
         if d.get(fc.SCHLUESSEL) is not None:
             e.faecher = fc.plan_aus_json(d[fc.SCHLUESSEL], e)
+        roh_ids = d.get("zapfen_ids")
+        if (isinstance(roh_ids, list) and len(roh_ids) == len(e.zapfen) and all(isinstance(i, str) and i for i in roh_ids)
+                and len(set(roh_ids)) == len(roh_ids)):
+            e.zapfen_ids = list(roh_ids)
+        e.gruppen = gruppen_aus_json(d.get("gruppen"))
+        gruppen_bereinigen(e)
         return e
 
 
@@ -1527,6 +1543,145 @@ def zapfen_aus_json(roh) -> list[tuple[float, float]]:
                 and all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in p)):
             ergebnis.append((float(p[0]), float(p[1])))
     return ergebnis
+
+
+# Gruppen im Einsatz (Block 141 Spur B)
+
+GRUPPEN_ARTEN = ("tasche", "mulde", "form", "text", "zapfen")     # wie `gui_einsatz.AUSWAHL_ARTEN`
+GRUPPEN_SCHLUESSEL = ("gruppen", "zapfen_ids")                   # ändern die Geometrie nicht
+
+
+@dataclass
+class Elementgruppe:
+    """Dauerhafte Gruppe im Einsatz (Block 141 Spur B): Mitglieder als (Art, Kennung) mit Art aus GRUPPEN_ARTEN,
+    Werkzeuge über die id der Platzierung, freie Griffmulden, Formen, Texte und Codes über ihre id, Zapfen über
+    `Einsatz.zapfen_ids`. Was an einem Werkzeug hängt, ist kein eigenes Mitglied."""
+
+    mitglieder: list[tuple[str, str]] = field(default_factory=list)
+    id: str = field(default_factory=_neue_id)
+
+    def nach_json(self) -> dict:
+        return {"id": self.id, "mitglieder": [[art, kennung] for art, kennung in self.mitglieder]}
+
+
+def gruppen_aus_json(roh) -> list[Elementgruppe]:
+    """Gruppen aus der Datei: unlesbare Einträge fallen still weg (prüft `gruppen_bereinigen` weiter)."""
+    gruppen = []
+    for g in roh if isinstance(roh, list) else []:
+        if not isinstance(g, dict) or not isinstance(g.get("mitglieder"), list):
+            continue
+        mitglieder = [(m[0], m[1]) for m in g["mitglieder"]
+                      if isinstance(m, (list, tuple)) and len(m) == 2 and m[0] in GRUPPEN_ARTEN
+                      and isinstance(m[1], str) and m[1]]
+        kennung = g.get("id")
+        gruppen.append(Elementgruppe(mitglieder, kennung) if isinstance(kennung, str) and kennung
+                       else Elementgruppe(mitglieder))
+    return gruppen
+
+
+def gruppen_nach_json(e: Einsatz) -> dict:
+    """„gruppen“ nur, wenn es welche gibt, „zapfen_ids“ nur, wenn eine Gruppe einen Zapfen enthält: ältere Dateien
+    bleiben Zeichen für Zeichen gleich."""
+    if not e.gruppen:
+        return {}
+    d = {"gruppen": [g.nach_json() for g in e.gruppen]}
+    if any(art == "zapfen" for g in e.gruppen for art, _k in g.mitglieder):
+        zapfen_ids_abgleichen(e)
+        d["zapfen_ids"] = list(e.zapfen_ids)
+    return d
+
+
+def zapfen_ids_abgleichen(e: Einsatz, vorher: list | None = None, ids_vorher: list[str] | None = None) -> None:
+    """`zapfen_ids` passend zu `zapfen` halten. Mit dem Stand vor einer Änderung (`vorher`, `ids_vorher`): gleiche
+    Zahl behält die Kennungen nach der Stelle (Verschieben), sonst gehen sie der Reihe nach an Zapfen an derselben
+    Stelle (Entfernen, Anhängen), übrige bekommen neue. Ohne Vorstand nur ergänzen oder kürzen."""
+    n = len(e.zapfen)
+    if vorher is not None and ids_vorher is not None and len(ids_vorher) == len(vorher):
+        if e.zapfen_ids != ids_vorher and len(e.zapfen_ids) == n:
+            pass                                    # die Änderung hat die Kennungen selbst gesetzt
+        elif n == len(vorher):
+            e.zapfen_ids = list(ids_vorher)
+        else:
+            ids, j = [], 0
+            for p in e.zapfen:
+                k = next((k for k in range(j, len(vorher))
+                          if abs(vorher[k][0] - p[0]) < 1e-6 and abs(vorher[k][1] - p[1]) < 1e-6), None)
+                if k is None:
+                    ids.append(None)
+                else:
+                    ids.append(ids_vorher[k])
+                    j = k + 1
+            e.zapfen_ids = ids
+    ids = list(e.zapfen_ids[:n])
+    vergeben = {i for i in ids if i}
+    for k in range(n):
+        if k >= len(ids):
+            ids.append(None)
+        if not ids[k] or ids.count(ids[k]) > 1 and ids.index(ids[k]) != k:
+            neu = f"z{k + 1}"
+            while neu in vergeben:
+                neu = _neue_id()
+            ids[k] = neu
+            vergeben.add(neu)
+    e.zapfen_ids = ids
+
+
+def gruppen_vorhanden(e: Einsatz) -> set[tuple[str, str]]:
+    """Alle Elemente, die Mitglied einer Gruppe sein können: Werkzeuge, freie Griffmulden, Formen, Texte und Codes,
+    Zapfen."""
+    zapfen_ids_abgleichen(e)
+    return ({("tasche", p.id) for p in e.werkzeuge} | {("mulde", m.id) for m in e.mulden}
+            | {("form", f.id) for f in e.formen} | {("text", b.id) for b in e.beschriftungen}
+            | {("zapfen", i) for i in e.zapfen_ids})
+
+
+def gruppen_bereinigen(e: Einsatz) -> None:
+    """Nach jeder Änderung: Mitglieder, die es nicht mehr gibt (entfernt, an ein Werkzeug gehängt), fallen still weg;
+    jedes Element bleibt nur in der ersten Gruppe; Gruppen unter zwei Mitgliedern lösen sich auf."""
+    vorhanden = gruppen_vorhanden(e)
+    belegt: set[tuple[str, str]] = set()
+    neu = []
+    ids: set[str] = set()
+    for g in e.gruppen:
+        mitglieder = []
+        for m in g.mitglieder:
+            m = (m[0], m[1])
+            if m in vorhanden and m not in belegt:
+                mitglieder.append(m)
+                belegt.add(m)
+        if len(mitglieder) >= 2:
+            if g.id in ids:
+                g.id = _neue_id()
+            ids.add(g.id)
+            g.mitglieder = mitglieder
+            neu.append(g)
+    e.gruppen = neu
+
+
+def gruppe_von(e: Einsatz, art: str, kennung: str) -> Elementgruppe | None:
+    return next((g for g in e.gruppen if (art, kennung) in g.mitglieder), None)
+
+
+def gruppe_anlegen(e: Einsatz, mitglieder) -> Elementgruppe | None:
+    """Neue flache Gruppe aus `mitglieder`: Gruppen, die eines davon enthalten, gehen ganz in ihr auf. None, wenn
+    weniger als zwei gültige Mitglieder bleiben."""
+    vorhanden = gruppen_vorhanden(e)
+    wahl = [m for m in dict.fromkeys((a, k) for a, k in mitglieder) if m in vorhanden]
+    alte = [g for g in e.gruppen if any(m in g.mitglieder for m in wahl)]
+    for g in alte:
+        wahl += [m for m in g.mitglieder if m not in wahl and m in vorhanden]
+    if len(wahl) < 2:
+        return None
+    e.gruppen = [g for g in e.gruppen if g not in alte]
+    g = Elementgruppe(wahl)
+    e.gruppen.append(g)
+    return g
+
+
+def gruppe_aufloesen(e: Einsatz, kennung: str) -> bool:
+    vorher = len(e.gruppen)
+    e.gruppen = [g for g in e.gruppen if g.id != kennung]
+    return len(e.gruppen) != vorher
 
 
 def unterseite_aus_json(roh) -> dict[str, str]:

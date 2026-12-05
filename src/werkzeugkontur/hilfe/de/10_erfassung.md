@@ -2,7 +2,7 @@
 
 In der Erfassung wird aus einem Foto der maßhaltige Umriss eines oder mehrerer Werkzeuge. Den Umriss übernimmst du in die Bibliothek, legst ihn direkt in einen neuen Einsatz oder exportierst ihn als DXF oder SVG, etwa für Fusion 360.
 
-Aufbau der Seite: In der Mitte liegt das Foto, links daneben die Werkzeugleiste mit „Zeiger“, „Pinsel“, „Messen“ und „Kontur“. Rechts führt der Inspektor in drei Schritten durch „Maßstab“, „Erkennung“ und „Kontur“, darunter steht die Liste „WERKZEUGE IM BILD“ und ganz unten die Fußleiste mit Übernahme und Export.
+Aufbau der Seite: In der Mitte liegt das Foto, links daneben die Werkzeugleiste mit „Zeiger“, „Pinsel“, „Messen“, „Kontur“ und „Spiegeln“. Rechts führt der Inspektor in drei Schritten durch „Maßstab“, „Erkennung“ und „Kontur“, darunter steht die Liste „WERKZEUGE IM BILD“ und ganz unten die Fußleiste mit Übernahme und Export.
 
 Ein typischer Ablauf:
 
@@ -166,7 +166,7 @@ Der Offset reicht bis 2 mm und wirkt auf den Export, etwa für eigene CAD-Modell
 
 ## Werkzeugleiste und Maus {#erfassung_werkzeugleiste}
 
-Links neben dem Bild stehen vier Werkzeuge: „Zeiger“ (<kbd>V</kbd>), „Pinsel“ (<kbd>B</kbd>, siehe [Pinsel](#erfassung_pinsel)), „Messen“ (<kbd>M</kbd>) und „Kontur“ (<kbd>F</kbd>, der Feinschliff).
+Links neben dem Bild stehen fünf Werkzeuge: „Zeiger“ (<kbd>V</kbd>), „Pinsel“ (<kbd>B</kbd>, siehe [Pinsel](#erfassung_pinsel)), „Messen“ (<kbd>M</kbd>), „Kontur“ (<kbd>F</kbd>, der Feinschliff) und „Spiegeln“ (<kbd>S</kbd>, der Symmetrie-Modus, siehe [Symmetrie](#erfassung_symmetrie)).
 
 Das Mausrad zoomt um die Stelle unter dem Mauszeiger, Ziehen mit der rechten Maustaste verschiebt das Bild. Ein Klick auf den Prozentwert unten passt das ganze Bild ein.
 
@@ -193,6 +193,20 @@ Als letzter Schritt vor der Übernahme lässt sich der Umriss von Hand nachziehe
 - Rechtsklick auf einen Marker entfernt ihn.
 
 Die angepasste Kontur bleibt, auch wenn du danach Regler verstellst. „Kontur zurücksetzen“ über dem Bild nimmt wieder die gerechnete. „Fertig“ oder <kbd>Esc</kbd> beendet den Feinschliff.
+
+### Symmetrie {#erfassung_symmetrie}
+
+{{karte:erfassung_symmetrie}}
+
+Zangen, Schraubendreher und Schlüssel sind meist spiegelgleich. Ein Schatten oder eine Spiegelung auf einer Seite verbiegt die erkannte Kontur aber oft nur dort. Mit „Spiegeln“ (<kbd>S</kbd>) bearbeitest du nur eine Hälfte, die andere entsteht gespiegelt.
+
+- Klick das Werkzeug an. Das Programm sucht die Achse, an der Umriss und Spiegelbild am besten übereinander liegen. Ab etwa 90 % Deckung erscheint sie gestrichelt als Vorschlag.
+- Ein Klick auf die gestrichelte Achse übernimmt sie. Von selbst wird nie gespiegelt.
+- Passt der Vorschlag nicht, ziehst du mit zwei Klicks eine eigene Achse. Fast waagrecht oder senkrecht (ab 1,5° Abweichung) rastet sie auf 0° oder 90° ein, knapp am Schwerpunkt vorbei läuft sie durch ihn. Mit <kbd>Alt</kbd> beim Ziehen bleibt die Achse ohne diesen Fang. Die Endpunkte lassen sich danach ziehen. An der Linie selbst (Zeiger wird zur Hand) verschiebst du die Achse parallel, Winkel und Länge bleiben; auch dabei rastet sie am Schwerpunkt ein, <kbd>Alt</kbd> schaltet das ab.
+
+Als Arbeitsseite gilt die Hälfte, deren Kontur besser an echten Bildkanten liegt; die andere Hälfte ist violett gestrichelt gezeichnet. Pinsel und Feinschliff wirken wie gewohnt auf die Arbeitsseite. Malst du auf der Spiegelseite, landet der Strich gespiegelt auf der Arbeitsseite. Der Radierer löscht auf beiden Seiten zugleich. Im Feinschliff wandert der Spiegelpunkt mit, Punkte auf der Achse bleiben auf ihr. Steht ein Ende leicht schief zur Achse, wird daraus ein flaches V mit einem Punkt auf der Achse. Ein Rechtsklick auf diesen Punkt im Feinschliff entfernt ihn, dann ist das Ende gerade. Schneidet die Achse den Umriss mehrfach, gilt das größte Stück; fällt dabei spürbar Fläche weg, steht eine Warnung da. Die fertige Kontur ist nach dem Offset genau symmetrisch, Innenkonturen bleiben, wie sie erkannt sind.
+
+„Seite tauschen“ nimmt die andere Hälfte als Arbeitsseite. Nach dem Feinschliff geht das nicht mehr, die Kontur ist dann schon symmetrisch; erst „Kontur zurücksetzen“. „Spiegelung lösen“ behält die gespiegelte Kontur als freie Kontur („von Hand“) und nimmt die Achse weg. Beides steht im Rechtsklickmenü des Werkzeugs und unter der Werkzeugliste. Jede Aktion ist ein Schritt im Verlauf; „Fertig“ oder <kbd>Esc</kbd> beendet den Modus. Die Achse bleibt beim Werkzeug, auch in der Bibliothek: Beim Weiterbearbeiten wird wieder gespiegelt.
 
 ## Werkzeugliste {#erfassung_liste}
 

@@ -1311,3 +1311,38 @@ radius_name = "Radius at the divider joints"
 radius_praefix = "Radius "
 radius_tipp = "Rounds the vertical edges where dividers meet; 0 for no rounding"
 gesetzt = "Dividers {staerke} mm, radius {radius} mm."
+
+[mehrfach]
+# Mehrfachauswahl in der Draufsicht (Block 141): Auswahlrahmen, Strg+Klick, Strg+A; Seite „Auswahl · Mehrere“
+name = "Multiple"
+titel = { one = "{n} element selected", other = "{n} elements selected" }
+mulden = { one = "{n} finger notch", other = "{n} finger notches" }
+zapfen = { one = "{n} peg", other = "{n} pegs" }
+hinweis = "Dragging or arrow keys move everything together (Shift: 0.1 mm, Alt while dragging: free). Ctrl+click adds or removes an element, Ctrl+A selects all."
+duplizieren_tipp = "Place a copy of the whole selection next to it (Ctrl+D)"
+entfernen_tipp = "Remove the whole selection (Del)"
+alle = "Select all"
+nur_werkzeuge = "Rotate, mirror and align only work when nothing but tools is selected."
+schritt_verschieben = "Move selection"
+schritt_entfernen = "Remove selection"
+schritt_duplizieren = "Duplicate selection"
+entfernt = { one = "{n} element removed. Undo with Ctrl+Z.", other = "{n} elements removed. Undo with Ctrl+Z." }
+dupliziert = { one = "{n} element duplicated, the copy is selected.", other = "{n} elements duplicated, the copy is selected." }
+
+[gruppe]
+# Dauerhafte Gruppen in der Draufsicht (Block 141 Spur B): Strg+G, Strg+Umschalt+G, Doppelklick ins Mitglied
+gruppieren = "Group"
+aufloesen = "Ungroup"
+gruppieren_tipp = "Combine the selection into a group, it is kept when saving (Ctrl+G)"
+aufloesen_tipp = "Ungroup, the elements stay selected (Ctrl+Shift+G)"
+titel = { one = "Group with {n} element", other = "Group with {n} elements" }
+hinweis = "A click selects the whole group, dragging and arrow keys move it. Double-click selects a single member, Esc the group again."
+nur_einzeln = "A group cannot be rotated, mirrored or aligned. Double-click selects a single member."
+zu_wenig = "Select at least two elements to group."
+schon = "The selection is already a group."
+keine = "No group selected."
+schritt_gruppieren = "Group"
+schritt_aufloesen = "Ungroup"
+gruppiert = { one = "Group of {n} element created.", other = "Group of {n} elements created." }
+aufgeloest = { one = "Group ungrouped.", other = "{n} groups ungrouped." }
+betreten = "Inside the group: the member counts on its own. Esc or a click beside it selects the whole group again."

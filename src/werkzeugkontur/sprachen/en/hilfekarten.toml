@@ -281,3 +281,8 @@ titel = "Display"
 satz = "“Geometry” fits straight lines and arcs to the outline, curves stay round. “Polygon” places a polyline with corners on it."
 bild_polygon = "Polygon"
 bild_geometrie = "Geometry"
+
+[erfassung_symmetrie]   # Block 142: Knopf „Spiegeln“ der Werkzeugleiste (Symmetrie-Modus)
+titel = "Mirror · Symmetry (S)"
+satz = "For symmetric tools: accept the axis or draw it with two clicks. You edit one half, the other is mirrored."
+bild = "Drag one half · mirror image follows"

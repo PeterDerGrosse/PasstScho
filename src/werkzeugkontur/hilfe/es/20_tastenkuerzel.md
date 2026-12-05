@@ -24,8 +24,9 @@ Algunas letras significan algo distinto según la página: <kbd>F</kbd>, por eje
 | <kbd>B</kbd> | Pincel |
 | <kbd>M</kbd> | Medir |
 | <kbd>F</kbd> | Contorno (ajuste fino) |
+| <kbd>S</kbd> | Reflejar (simetría): editar una mitad, la otra se refleja (<kbd>Esc</kbd> termina) |
 | <kbd>F2</kbd> | renombrar la herramienta elegida |
-| <kbd>Esc</kbd> | quitar los tramos medidos, cancelar el cuentagotas, terminar el ajuste fino |
+| <kbd>Esc</kbd> | quitar los tramos medidos, cancelar el cuentagotas, terminar el ajuste fino y el reflejo |
 
 ## Bibliotecas {#tasten_bibliotheken}
 
@@ -51,14 +52,22 @@ Las teclas funcionan cuando la vista superior o la lista de herramientas tienen 
 | <kbd>T</kbd> | Texto |
 | <kbd>D</kbd> | Código Data Matrix |
 | <kbd>Z</kbd> | Espiga (solo con «como incrustación») |
-| <kbd>R</kbd> | girar 90° en sentido antihorario |
-| <kbd>Mayús</kbd>+<kbd>R</kbd> | girar 90° en sentido horario |
-| <kbd>S</kbd> | reflejar |
+| <kbd>R</kbd> | girar 90° en sentido antihorario (no con selección mixta ni grupo) |
+| <kbd>Mayús</kbd>+<kbd>R</kbd> | girar 90° en sentido horario (igual) |
+| <kbd>S</kbd> | reflejar (no con selección mixta ni grupo) |
 | <kbd>Ctrl</kbd>+<kbd>D</kbd> | duplicar |
 | <kbd>Supr</kbd> | quitar el elemento elegido |
 | <kbd>B</kbd> | mostrar y ocultar las fotos de las herramientas |
 | Flechas | mover la herramienta elegida 1 mm |
 | <kbd>Mayús</kbd>+flechas | mover 0,1 mm |
+| Arrastrar sobre una zona vacía | marco de selección: hacia la derecha solo lo que queda dentro por completo, hacia la izquierda basta con tocar |
+| <kbd>Ctrl</kbd>+arrastrar sobre una zona vacía | el marco de selección se suma a la selección |
+| <kbd>Ctrl</kbd>+clic | añadir un elemento a la selección o quitarlo |
+| <kbd>Ctrl</kbd>+<kbd>A</kbd> | elegir todas las herramientas, muescas para dedos libres, formas, textos, códigos y espigas |
+| Selección múltiple: flechas, <kbd>Supr</kbd>, <kbd>Ctrl</kbd>+<kbd>D</kbd> | actúan sobre toda la selección, un paso cada una |
+| <kbd>Ctrl</kbd>+<kbd>G</kbd> | agrupar la selección |
+| <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>G</kbd> | desagrupar |
+| Doble clic en un miembro de un grupo | elegir solo ese elemento; <kbd>Esc</kbd> o un clic al lado vuelve a elegir el grupo |
 | <kbd>Ctrl</kbd>+<kbd>P</kbd> | Imprimir… |
 | <kbd>Intro</kbd> | terminar la línea de corte |
 | <kbd>Ctrl</kbd>+<kbd>Intro</kbd> | aplicar el texto del campo |
@@ -112,6 +121,7 @@ En el inserto, los elementos se ajustan al moverlos y al crearlos. Estas teclas 
 | <kbd>Alt</kbd> en el extremo de una muesca para dedos | solo el ajuste de ángulo |
 | <kbd>Mayús</kbd> en el extremo de una muesca para dedos | totalmente libre |
 | <kbd>Alt</kbd>+clic en una muesca para dedos | agarrar la herramienta que hay debajo |
+| <kbd>Alt</kbd> al arrastrar el eje de simetría | sin ajuste a 0°/90° ni al centro de gravedad |
 | <kbd>Ctrl</kbd>+clic en un separador del bin | elegir solo este tramo |
 | <kbd>Mayús</kbd>+arrastrar desde un separador del bin | dibujar un separador nuevo |
 | <kbd>Alt</kbd> al arrastrar un separador en el planificador | sin ajuste, en mm enteros |

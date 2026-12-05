@@ -284,3 +284,8 @@ titel = "Représentation"
 satz = "« Géométrie » ajuste des droites et des arcs de cercle au contour, les arrondis restent ronds. « Polygone » y pose une polyligne avec des angles."
 bild_polygon = "Polygone"
 bild_geometrie = "Géométrie"
+
+[erfassung_symmetrie]   # Block 142: Knopf „Spiegeln“ der Werkzeugleiste (Symmetrie-Modus)
+titel = "Miroir · Symétrie (S)"
+satz = "Pour les outils symétriques : adoptez l'axe ou tracez-le en deux clics. Vous modifiez une moitié, l'autre est mise en miroir."
+bild = "Glisser une moitié · le reflet suit"

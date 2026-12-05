@@ -59,6 +59,7 @@ def _waehlen(a, ids):
 def test_kaestchen_einzeln_mit_rueckgaengig(ansicht):
     a = ansicht
     ids = _raster(a, 2)
+    assert a.gruppe_aufloesen()                        # Raster ist seit Block 141 eine Gruppe: einzeln wählen
     a.form_waehlen(ids[0])
     k = a.schalter_form_farbig
     assert k.isEnabled() and k.checkState() == Qt.Unchecked and k.text() == "Farbiger Boden"
