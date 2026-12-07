@@ -143,6 +143,7 @@ kontur_tipp = "Gespeicherte Kontur, maßstäblich"
 # hinter den Maßen, mit „ · “ angehängt
 hand_kontur = "Hand-Kontur (enthält {offset} mm Offset)"
 innenkonturen = { one = "{n} Innenkontur", other = "{n} Innenkonturen" }
+linie = "mit Linienebene"      # Block 144: das Werkzeug hat eine Linie (in der Vorschau Lime)
 # Platzhalter der Katalogfelder und Kurzfassung der Gruppe Katalog
 nicht_verknuepft = "nicht verknüpft"
 # Kurzfassung der Gruppe Verwendet in

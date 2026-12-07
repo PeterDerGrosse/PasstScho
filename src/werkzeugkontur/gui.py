@@ -13,6 +13,7 @@ Reitern Werkzeuge aus gui_bibliothek.py und Einsätze), Einsatz (gui_einsatz.py)
 
 from __future__ import annotations
 
+import html
 import json
 import sys
 from dataclasses import asdict, replace
@@ -26,7 +27,7 @@ import numpy as np
 import shiboken6
 from werkzeugkontur.gui_ansicht import RechtsZiehen, benutzer_bewegt_setzen
 from werkzeugkontur import gui_ansicht
-from PySide6.QtCore import QEvent, QLocale, QPointF, QRect, QRectF, QSize, QStandardPaths, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QLineF, QLocale, QPointF, QRect, QRectF, QSize, QStandardPaths, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QAction,
     QActionGroup,
@@ -34,6 +35,7 @@ from PySide6.QtGui import (
     QColor,
     QFont,
     QFontMetrics,
+    QFontMetricsF,
     QGuiApplication,
     QIcon,
     QImage,
@@ -80,6 +82,7 @@ from PySide6.QtWidgets import (
     QStatusBar,
     QStyle,
     QStyleOptionViewItem,
+    QToolTip,
     QVBoxLayout,
     QWidget,
 )
@@ -123,6 +126,15 @@ from .pipeline import (
     empfindlichkeit_scannen,
     neu_skalieren,
     vorbereiten,
+    LINIE_NICHT_GEFUNDEN,
+    LINIE_SCHLEIFEN,
+    LINIE_SYMMETRIE,
+    LINIE_ZERFALLEN,
+    Linienebene,
+    linie_fuer,
+    linienebene_anlegen,
+    linienebene_entfernen,
+    werkzeug_bereich_px,
 )
 from .bausteine import (
     ROLLE_MASSE,
@@ -138,11 +150,20 @@ from .bausteine import (
     Massschild,
     WerkzeugKarte,
     Werkzeugliste,
+    ExpertenLink,
+    Kippschalter,
     Ziehpunkt,
+    experten_einschalter_setzen,
+    experten_hinweise_aktualisieren,
+    experten_melder,
+    expertenmodus_aktiv,
+    expertenmodus_anwenden,
     gruppen_zustand,
     hauptaktion,
+    huelle,
     knopf,
     neu_polieren,
+    nur_experte,
     schwebe_rahmen,
     trenner,
 )
@@ -153,7 +174,9 @@ from .bibliothek import (
     Bibliothek,
     BibliotheksFehler,
     Eintrag,
+    foto_pruefsumme,
     freier_name,
+    ist_abgelegt,
     ist_ohne_kategorie,
     kategorie_anzeige,
     kontur_im_foto,
@@ -184,17 +207,18 @@ from .sicherung import ausfuehren as sicherung_ausfuehren
 from . import stil
 from .stil import BREITE_INSPEKTOR, DUNKEL, FARBEN, farbe, logo_pixmap, stylesheet, symbol
 from .stil import anwenden as stil_anwenden
+from .stil import farbe as stil_farbe
 from .katalog import KatalogEintrag
 from .gui_tags import TagEditor
 from .katalogliste import Katalogliste, artikelnummern_mit_gespeicherten, tagliste
 from .katalogliste import listenwerte as katalog_listenwerte
 from .uebernahme import (
     Uebernahmeangaben, bildausschnitt, eintrag_aus_erkennung, einstellungen_aus_herkunft, kontur_abweichung_mm,
-    namensvorschlag, werkzeug_zur_kontur,
+    linie_abgleichen, linie_wiederherstellen, namensvorschlag, werkzeug_zur_kontur,
 )
 from .protokoll import log, schritt
 from .verlauf import Schritt, Verlauf
-from .gui_symmetrie import SymmetrieErfassung
+from .gui_symmetrie import SymmetrieErfassung, _SpiegelPfad
 from .symmetrie import Symmetrie, seite_aus_mm
 
 ABWEICHUNG_WEITER_MM = 0.5   # erkannte Kontur weicht beim Weiterbearbeiten mehr ab: die gespeicherte gilt (Block 95)
@@ -235,22 +259,73 @@ BEREICH_SCHUBLADE = 3          # Schubladenplaner (S50)
 EXPORT_MERKSCHLUESSEL = "export_erfassung"     # Wahl im Export-Dialog der Erfassung (Block 114)
 
 
+# Linienebene in der Werkzeugkarte (Block 144): Ebenenzeilen nur im Expertenmodus, im einfachen Modus ein Abzeichen
+ROLLE_EBENEN = Qt.UserRole + 50      # dict: tasche (Kurzinfo), linie (Kurzinfo oder None), aktiv ("tasche"/"linie"/None)
+ROLLE_LINIE_ABZEICHEN = Qt.UserRole + 51   # True: Abzeichen „Linie“ (einfacher Modus, Linie vorhanden)
+EBENE_TASCHE = "tasche"
+EBENE_LINIE = "linie"
+EBENE_ANLEGEN = "anlegen"            # Zeile „+ Linienebene anlegen“
+
+
 class ErfassungsKarte(WerkzeugKarte):
     """Werkzeugkarte der Erfassung (Block 114): abgewählte Werkzeuge gedimmt (Entwurf: Deckkraft 0,6); den Text
     „nicht im Export“ setzt die Liste in ROLLE_MASSE. Die Karte in Zeile `feld_zeile` ist um FELD höher; darin liegt
-    das Namensfeld (`ErfassungsListe`)."""
+    das Namensfeld (`ErfassungsListe`).
+
+    Block 144: Mit ROLLE_EBENEN bekommt die Karte unter Name und Maßen die Ebenenzeilen „Tasche“ und „Linie“ (oder
+    „+ Linienebene anlegen“), je ZEILE hoch; das Namensfeld rückt darunter. ROLLE_LINIE_ABZEICHEN zeichnet links
+    neben der Gridfinity-Größe das Abzeichen „Linie“ mit eigenem Tooltip. Alle Maße kommen aus `zeilen` und
+    `abzeichen_linie`, die Zeichnen, Klick, Kontextmenü und Tooltip gemeinsam nutzen."""
 
     FELD = 46
+    ZEILE = 28
+    ZEILEN_RAND = 6
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.feld_zeile = -1
 
+    def ebenen_hoehe(self, index) -> int:
+        return 2 * self.ZEILE + self.ZEILEN_RAND if index.data(ROLLE_EBENEN) else 0
+
+    def hoehe(self, index) -> int:
+        return (self.HOEHE + self.ABSTAND + self.ebenen_hoehe(index)
+                + (self.FELD if index.row() == self.feld_zeile else 0))
+
     def sizeHint(self, option, index) -> QSize:  # noqa: N802
         groesse = super().sizeHint(option, index)
-        if index.row() == self.feld_zeile:
-            groesse.setHeight(groesse.height() + self.FELD)
+        groesse.setHeight(self.hoehe(index))
         return groesse
+
+    def zeilen(self, rect, index) -> list[tuple[str, QRectF]]:
+        """Ebenenzeilen der Karte in `rect`: (Art, Rechteck), Art EBENE_TASCHE, EBENE_LINIE oder EBENE_ANLEGEN."""
+        daten = index.data(ROLLE_EBENEN)
+        if not daten:
+            return []
+        oben = rect.y() + self.HOEHE - self.ABSTAND - 2
+        arten = (EBENE_TASCHE, EBENE_LINIE if daten.get("linie") is not None else EBENE_ANLEGEN)
+        return [(art, QRectF(rect.x() + 12, oben + i * self.ZEILE, rect.width() - 24, self.ZEILE - 2))
+                for i, art in enumerate(arten)]
+
+    def zeile_bei(self, rect, index, pos) -> str | None:
+        for art, r in self.zeilen(rect, index):
+            if r.contains(QPointF(pos)):
+                return art
+        return None
+
+    def abzeichen_linie(self, option, index) -> QRectF | None:
+        """Rechteck des Abzeichens „Linie“ links neben der Gridfinity-Größe, None ohne Abzeichen."""
+        if not index.data(ROLLE_LINIE_ABZEICHEN):
+            return None
+        karte = self._karte(QRect(option.rect.x(), option.rect.y(), option.rect.width(), self.HOEHE + self.ABSTAND))
+        schrift = QFont(option.font)
+        schrift.setPixelSize(12)
+        schrift.setBold(True)
+        fm = QFontMetricsF(schrift)
+        raster = index.data(ROLLE_RASTER) or ""
+        rechts = karte.right() - 14 - ((fm.horizontalAdvance(raster) + 16 + 6) if raster else 0)
+        breite = fm.horizontalAdvance(tx("erfassung.ebene.abzeichen")) + 14
+        return QRectF(rechts - breite, karte.top() + 10, breite, 20)        # in der Zeile des Namens
 
     def paint(self, p: QPainter, option, index) -> None:
         wert = index.data(Qt.CheckStateRole)
@@ -258,20 +333,87 @@ class ErfassungsKarte(WerkzeugKarte):
         p.save()
         if not an:
             p.setOpacity(0.6)
-        if index.row() != self.feld_zeile:
+        hoch = index.row() == self.feld_zeile or self.ebenen_hoehe(index) > 0
+        if not hoch:
             super().paint(p, option, index)
         else:
             # hohe Karte selbst zeichnen, den oberen Teil (Haken, Name, Maße) zeichnet die normale Karte darüber;
             # ihr unterer Rand fällt unter den Schnitt
             p.setRenderHint(QPainter.Antialiasing)
+            gewaehlt = bool(option.state & QStyle.State_Selected) or index.row() == self.feld_zeile
             fokus = bool(option.state & QStyle.State_HasFocus) and option.widget is not None \
                 and option.widget.hasFocus()
-            p.setPen(QPen(farbe("akzent"), 2 if fokus else 1))
+            p.setPen(QPen(farbe("akzent") if gewaehlt or fokus else farbe("rahmen_karte"), 2 if fokus else 1))
             p.setBrush(farbe("karte_hover") if option.state & QStyle.State_MouseOver else farbe("karte"))
             p.drawRoundedRect(QRectF(option.rect).adjusted(0.5, 0.5, -0.5, -self.ABSTAND - 0.5), 12, 12)
+            p.save()
             p.setClipRect(QRect(option.rect.x(), option.rect.y(), option.rect.width(), self.HOEHE - 12))
             super().paint(p, self._oben(option), index)
+            p.restore()
+            self._zeilen_zeichnen(p, option, index)
+        self._abzeichen_zeichnen(p, option, index)
         p.restore()
+
+    def _zeilen_zeichnen(self, p: QPainter, option, index) -> None:
+        daten = index.data(ROLLE_EBENEN)
+        if not daten:
+            return
+        p.setRenderHint(QPainter.Antialiasing)
+        schrift = QFont(option.font)
+        schrift.setPixelSize(13)
+        klein = QFont(option.font)
+        klein.setPixelSize(12)
+        for art, r in self.zeilen(option.rect, index):
+            aktiv = daten.get("aktiv") == art
+            if aktiv:
+                p.setPen(Qt.NoPen)
+                p.setBrush(farbe("panel"))
+                p.drawRoundedRect(r, 7, 7)
+            if art == EBENE_ANLEGEN:
+                p.setFont(schrift)
+                p.setPen(farbe("link"))
+                p.drawText(r.adjusted(10, 0, -8, 0), Qt.AlignLeft | Qt.AlignVCenter, tx("erfassung.ebene.anlegen"))
+                continue
+            # Farbmarke der Ebene: Tasche orange, Linie Lime mit dunklem Saum (wie im Bild)
+            marke = QRectF(r.left() + 10, r.center().y() - 1.5, 16, 3)
+            if art == EBENE_LINIE:
+                p.setPen(QPen(FARBE_LINIE_SAUM, 1))
+                p.setBrush(FARBE_LINIE)
+            else:
+                p.setPen(Qt.NoPen)
+                p.setBrush(FARBE_KONTUR)
+            p.drawRoundedRect(marke, 1.5, 1.5)
+            p.setFont(schrift)
+            p.setPen(farbe("akzent") if aktiv else farbe("text"))
+            name = tx("erfassung.ebene.tasche" if art == EBENE_TASCHE else "erfassung.ebene.linie")
+            links = marke.right() + 8
+            namensbreite = QFontMetricsF(schrift).horizontalAdvance(name)
+            p.drawText(QRectF(links, r.top(), namensbreite + 2, r.height()), Qt.AlignLeft | Qt.AlignVCenter, name)
+            info = daten.get(art) or ""
+            if info:
+                p.setFont(klein)
+                p.setPen(farbe("text_gedaempft"))
+                rest = QRectF(links + namensbreite + 12, r.top(), r.right() - 8 - (links + namensbreite + 12),
+                              r.height())
+                p.drawText(rest, Qt.AlignRight | Qt.AlignVCenter,
+                           QFontMetricsF(klein).elidedText(info, Qt.ElideRight, max(0.0, rest.width())))
+
+    def _abzeichen_zeichnen(self, p: QPainter, option, index) -> None:
+        r = self.abzeichen_linie(option, index)
+        if r is None:
+            return
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        p.setBrush(farbe("karte"))                  # deckt einen langen Namen ab
+        p.drawRect(r.adjusted(-6, 0, 0, 0))
+        p.setBrush(farbe("panel"))
+        p.drawRoundedRect(r, 6, 6)
+        schrift = QFont(option.font)
+        schrift.setPixelSize(12)
+        schrift.setBold(True)
+        p.setFont(schrift)
+        p.setPen(farbe("linie"))
+        p.drawText(r, Qt.AlignCenter, tx("erfassung.ebene.abzeichen"))
 
     def _oben(self, option) -> QStyleOptionViewItem:
         """Option mit dem oberen Teil der hohen Karte (so hoch wie eine normale Karte): Haken, Name und Maße liegen
@@ -280,16 +422,37 @@ class ErfassungsKarte(WerkzeugKarte):
         oben.rect = QRect(option.rect.x(), option.rect.y(), option.rect.width(), self.HOEHE + self.ABSTAND)
         return oben
 
+    def helpEvent(self, event, view, option, index) -> bool:  # noqa: N802
+        """Tooltip des Abzeichens „Linie“; sonst der der Karte."""
+        r = self.abzeichen_linie(option, index)
+        if r is not None and r.contains(QPointF(event.pos())):
+            QToolTip.showText(event.globalPos(), tx("erfassung.ebene.abzeichen_tipp"), view)
+            return True
+        return super().helpEvent(event, view, option, index)
+
     def editorEvent(self, event, model, option, index) -> bool:  # noqa: N802
-        """Klick auf den Haken: in der hohen Karte mit demselben Rechteck wie beim Zeichnen prüfen (Review F1)."""
-        if index.row() == self.feld_zeile:
+        """Klick auf eine Ebenenzeile meldet die Liste (nach dem Ereignis, die Liste wird dabei neu gefüllt); Klick
+        auf den Haken: in der hohen Karte mit demselben Rechteck wie beim Zeichnen prüfen (Review F1)."""
+        if event.type() in (QEvent.MouseButtonPress, QEvent.MouseButtonRelease, QEvent.MouseButtonDblClick) \
+                and event.button() == Qt.LeftButton:
+            art = self.zeile_bei(option.rect, index, event.position())
+            if art is not None:
+                liste = self.parent()
+                if event.type() == QEvent.MouseButtonRelease and isinstance(liste, ErfassungsListe):
+                    zeile = index.row()
+                    QTimer.singleShot(0, lambda: liste.ebene_geklickt.emit(zeile, art))
+                return True
+        if index.row() == self.feld_zeile or self.ebenen_hoehe(index) > 0:
             option = self._oben(option)
         return super().editorEvent(event, model, option, index)
 
 
 class ErfassungsListe(Werkzeugliste):
     """Werkzeugkarten der Erfassung mit dem Namensfeld in der gewählten Karte (Entwurf). Das Feld ist ein Kind des
-    Viewports und liegt im unteren Teil der hohen Karte; ohne Auswahl ist es ausgeblendet."""
+    Viewports und liegt im unteren Teil der hohen Karte; ohne Auswahl ist es ausgeblendet. `ebene_geklickt` meldet
+    einen Klick auf eine Ebenenzeile (Zeile, Art; Block 144)."""
+
+    ebene_geklickt = Signal(int, str)
 
     def __init__(self) -> None:
         self.feld: QLineEdit | None = None
@@ -303,10 +466,19 @@ class ErfassungsListe(Werkzeugliste):
         feld.hide()
 
     def hoehe_anpassen(self) -> None:
-        super().hoehe_anpassen()
         karte = getattr(self, "karte", None)
-        if karte is not None and 0 <= karte.feld_zeile < self.count():
-            self.setFixedHeight(self.height() + ErfassungsKarte.FELD)
+        if karte is None or self.count() == 0:
+            super().hoehe_anpassen()
+            return
+        self.setFixedHeight(sum(karte.hoehe(self.model().index(i, 0)) for i in range(self.count())))
+
+    def ebene_bei(self, pos) -> tuple[int, str | None] | None:
+        """(Zeile, Art der Ebenenzeile oder None) unter `pos` im Viewport, None neben den Karten."""
+        item = self.itemAt(pos)
+        if item is None:
+            return None
+        zeile = self.row(item)
+        return zeile, self.karte.zeile_bei(self.visualItemRect(item), self.model().index(zeile, 0), pos)
 
     def feld_zeile_setzen(self, zeile: int) -> None:
         """Namensfeld in die Karte `zeile` legen (-1: ausblenden)."""
@@ -323,7 +495,8 @@ class ErfassungsListe(Werkzeugliste):
             self.feld.hide()
             return
         r = self.visualItemRect(self.item(zeile))
-        self.feld.setGeometry(r.x() + 14, r.y() + WerkzeugKarte.HOEHE - 6, r.width() - 28, 36)
+        unten = self.karte.ebenen_hoehe(self.model().index(zeile, 0))
+        self.feld.setGeometry(r.x() + 14, r.y() + WerkzeugKarte.HOEHE - 6 + unten, r.width() - 28, 36)
         self.feld.show()
         self.feld.raise_()
 
@@ -475,6 +648,12 @@ FARBE_AUSWAHL = QColor(DUNKEL["akzent"])
 FARBE_SCHILD_TEXT = QColor(DUNKEL["auf_akzent"])
 FARBE_WARNUNG = DUNKEL["warnung"]
 FARBE_FLAECHE_DECKKRAFT = 51                    # erkannte Fläche: 80 % Transparenz
+# Linienebene (Block 144): Lime mit dünnem dunklem Saum, lesbar auf Papier und auf dem Orange der Tasche; die nicht
+# gewählte Ebene eines Werkzeugs erscheint mit EBENE_BLASS Deckkraft
+FARBE_LINIE = QColor(DUNKEL["linie"])
+FARBE_LINIE_SAUM = QColor("#1b2600")
+EBENE_BLASS = 0.45
+LINK_VERWAIST = "linien_verwaist"           # Link im Hinweis der Seitenleiste: verwaiste Linienebenen entfernen
 FARBE_RADIERER = QColor(DUNKEL["radierer"])
 # Overlay der Korrekturen, BGRA
 FARBE_KORREKTUR_WERKZEUG = (60, 200, 60, 90)
@@ -1737,6 +1916,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         # Bibliotheksordners wird gleich gespeichert, damit sie nur einmal läuft; ihr Hinweis kommt nach dem Start.
         uebernahme = SCHLUESSEL_ALT_BIBLIOTHEK in self.extra
         self.optionen, self.ablage_hinweis = optionen_laden(self.extra, dokumente_ordner())
+        # Expertenmodus (Block 144) vor dem Aufbau der Seiten: angemeldete Elemente entstehen gleich im richtigen Zustand
+        expertenmodus_anwenden(self.optionen.expertenmodus)
         self._farbvorgaben_setzen()      # vor dem ersten Einsatz (Block 93)
         if uebernahme:
             einstellungen_speichern(self.einst, self.extra, self.einstellungsdatei)
@@ -1747,6 +1928,10 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.quadrat_wahl_aktiv = False
         self.auswahl: int | None = None                 # Index des gewählten Werkzeugs (eigene Regler)
         self._auswahl_punkt: tuple[float, float] | None = None   # um die Auswahl nach dem Neurechnen wiederzufinden
+        # Linienebene (Block 144): True, wenn am gewählten Werkzeug die Ebene „Linie“ gewählt ist (nur im
+        # Expertenmodus wirksam, sonst gilt immer die Tasche); Anker der ausdrücklich entfernten Linienebenen
+        self._ebene_linie = False
+        self._linien_entfernt: list[tuple[float, float]] = []
         self.messungen: list[tuple[tuple[float, float], tuple[float, float]]] = []   # Strecken in Pixeln (F53)
         self._messung_items: list = []
         self._symmetrie_init()                          # Symmetrie-Modus (Block 142)
@@ -1852,6 +2037,9 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             lambda pfad, felder: self.einsatz_ansicht.datei_geaendert(Path(pfad), felder))
         self.einsaetze_ansicht.datei_entfernt.connect(lambda pfad: self.einsatz_ansicht.datei_entfernt(Path(pfad)))
         self.einsatz_ansicht.gespeichert.connect(self._einsatz_gespeichert)
+        # Link „Expertenwerte aktiv: …“ unten im Reiter Einsatz schaltet den Expertenmodus ein (Block 144)
+        self.einsatz_ansicht.experte_einschalten = lambda: self.expertenmodus_setzen(True)
+        experten_einschalter_setzen(lambda: self.expertenmodus_setzen(True))   # Links „… im Expertenmodus“
         self.schubladen_ansicht = SchubladenAnsicht()
         self.schubladen_ansicht.eintraege_quelle = self._bibliothekseintraege
         self.bibliothek_dienst.geaendert.connect(self.einsaetze_ansicht.bibliothek_geaendert)
@@ -2113,6 +2301,14 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             zeile.addWidget(k)
         self._kopf_trenner = trenner(senkrecht=True)
         zeile.addWidget(self._kopf_trenner)
+        # Expertenmodus (Block 144): Schnellschalter neben dem Zahnrad, gleich wie Optionen › Allgemein, sofort gespeichert
+        self.knopf_experte = Kippschalter(tx("erfassung.kopf.experte"))
+        self.knopf_experte.setChecked(self.optionen.expertenmodus)
+        self.knopf_experte.setToolTip(tx("erfassung.kopf.experte_tipp"))
+        self.knopf_experte.setAccessibleName(tx("erfassung.kopf.experte_zugang"))
+        self.knopf_experte.setFocusPolicy(Qt.TabFocus)
+        self.knopf_experte.toggled.connect(self.expertenmodus_setzen)
+        zeile.addWidget(self.knopf_experte)
         self.knopf_optionen = QToolButton()
         self.knopf_optionen.setIcon(symbol("einstellungen", farbe_an=None, groesse=18))
         self.knopf_optionen.setIconSize(QSize(18, 18))
@@ -2176,6 +2372,10 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             knopf.setAccessibleName(aktion.text())
             spalte.addWidget(knopf, 0, Qt.AlignHCenter)
             self.werkzeug_knoepfe[modus] = knopf
+        # Expertenmodus (Block 144): Spiegeln/Symmetrie anlegen nur im Expertenmodus; der Knopf folgt seiner Aktion
+        # nicht von selbst. Bestehende Spiegelungen bleiben als Vorschau sichtbar
+        nur_experte(self.modus_aktionen[Modus.SYMMETRIE])
+        nur_experte(self.werkzeug_knoepfe[Modus.SYMMETRIE])
         return leiste
 
     def _hilfekarten_erfassung(self) -> None:
@@ -2511,6 +2711,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         alt_offen = bool(self.extra.pop("erweitert_offen", False))
         self.gruppe_erweitert = Gruppe(tx("erfassung.erkennung.erweitert"), tx("erfassung.erkennung.erweitert_info"), alt_offen,
                                        schluessel="erfassung.erweitert")
+        self._erweitert_kurz()                                     # einfacher Modus: nur „Lücken“ (Block 144)
         self.knopf_erweitert = self.gruppe_erweitert.kopf          # Name bis Block 113, Klick klappt
         self.rahmen_erweitert = self.gruppe_erweitert.inhalt
         erw = self.gruppe_erweitert.inhalt_layout
@@ -2519,9 +2720,15 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             tx("erfassung.erkennung.luecken"), 0.0, 10.0, 0.1, 1, tx("erfassung.mm"), null_text=tx("erfassung.aus"),
             hinweis=tx("erfassung.erkennung.luecken_tipp"))
         erw.addWidget(self.feld_luecken)
+        # Helligkeitsbereich samt Bereich und Pipette und „Innenkonturen ausgeben“ nur im Expertenmodus (Block 144)
+        self.rahmen_helligkeit_innen = QWidget()
+        hell = QVBoxLayout(self.rahmen_helligkeit_innen)
+        hell.setContentsMargins(0, 0, 0, 0)
+        hell.setSpacing(14)
+        erw.addWidget(self.rahmen_helligkeit_innen)
         self.schalter_helligkeit = QCheckBox(tx("erfassung.erkennung.helligkeit"))
         self.schalter_helligkeit.setToolTip(tx("erfassung.erkennung.helligkeit_tipp"))
-        erw.addWidget(self.schalter_helligkeit)
+        hell.addWidget(self.schalter_helligkeit)
         self.label_helligkeit = QLabel(tx("erfassung.aus"))
         self.label_helligkeit.setProperty("rolle", "wert")
         self.knopf_pipette = QPushButton(symbol("pipette", groesse=14), tx("erfassung.erkennung.pipette"))
@@ -2536,13 +2743,15 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         zeile.addStretch(1)
         zeile.addWidget(self.label_helligkeit)
         zeile.addWidget(self.knopf_pipette)
-        erw.addLayout(zeile)
+        hell.addLayout(zeile)
         self.bereichsleiste = Helligkeitsbereich()
         self.bereichsleiste.setToolTip(tx("erfassung.erkennung.bereichsleiste_tipp"))
         self.bereichsleiste.setAccessibleName(tx("erfassung.erkennung.bereichsleiste_zugang"))
-        erw.addWidget(self.bereichsleiste)
+        hell.addWidget(self.bereichsleiste)
         self.schalter_innen = QCheckBox(tx("erfassung.erkennung.innen"))
-        erw.addWidget(self.schalter_innen)
+        hell.addWidget(self.schalter_innen)
+        nur_experte(self.rahmen_helligkeit_innen,
+                    abweichend=lambda: self.schalter_helligkeit.isChecked() or self.schalter_innen.isChecked())
         self.knopf_uebertragen = QPushButton(tx("erfassung.erkennung.uebertragen"))
         self.knopf_uebertragen.setProperty("rolle", "karte_klein")
         self._sperrgrund(self.knopf_uebertragen, False, tx("erfassung.erkennung.uebertragen_tipp"),
@@ -2585,7 +2794,10 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             knopf_.setProperty("rolle", "segment")
             self.gruppe_darstellung.addButton(knopf_)
             zeile.addWidget(knopf_, 1)
-        box.addWidget(segmente)
+        # Darstellung Polygon/Geometrie nur im Expertenmodus (Block 144); der Wert wirkt weiter
+        self.zeile_darstellung = huelle(segmente)
+        box.addWidget(self.zeile_darstellung)
+        nur_experte(self.zeile_darstellung, abweichend=lambda: not self.radio_geometrie.isChecked())
         spalte.addWidget(abschnitt)
         self.abschnitte = (self.gruppe_massstab, self.gruppe_erkennung, self.gruppe_kontur)
         for a in self.abschnitte:
@@ -2594,6 +2806,16 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             zeile = a.kopf.layout()
             zeile.setStretchFactor(a.label_titel, 0)
             zeile.setStretchFactor(a.label_info, 1)
+        # Block 144: Kennzeichnung „gilt für: Linie“ im Kopf von ② und ③, nur bei gewählter Linienebene
+        self.label_gilt_erkennung, self.label_gilt_kontur = gilt = (QLabel(tx("erfassung.ebene.gilt_linie")),
+                                                                     QLabel(tx("erfassung.ebene.gilt_linie")))
+        for a, label in zip((self.gruppe_erkennung, self.gruppe_kontur), gilt):
+            label.setAttribute(Qt.WA_TransparentForMouseEvents)
+            label.setWordWrap(False)
+            label.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)     # nie umbrechen, der Titel kürzt sich
+            label.setToolTip(tx("erfassung.ebene.gilt_linie_tipp"))
+            a.kopf.layout().insertWidget(a.kopf.layout().indexOf(a.label_info), label)
+            label.hide()
         self._gemerkter_index = offen
 
         # Warnungen
@@ -2604,6 +2826,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.label_warnungen = QLabel("")
         self.label_warnungen.setWordWrap(True)
         self.label_warnungen.setProperty("rolle", "warnung")
+        self.label_warnungen.linkActivated.connect(
+            lambda ziel: self.verwaiste_linien_entfernen() if ziel == LINK_VERWAIST else None)
         zeile.addWidget(self.label_warnungen)
         self.rahmen_warnungen.hide()
         spalte.addWidget(self.rahmen_warnungen)
@@ -2629,9 +2853,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.liste_werkzeuge.currentRowChanged.connect(self._listenauswahl_geaendert)
         # Rechtsklickmenü der Werkzeugliste (S88): wählt das Werkzeug, dann seine Aktionen (`werkzeug_menue`)
         self.liste_werkzeuge.setContextMenuPolicy(Qt.CustomContextMenu)
-        self.liste_werkzeuge.customContextMenuRequested.connect(
-            lambda pos: self.werkzeug_menue(self.liste_werkzeuge.row(self.liste_werkzeuge.itemAt(pos))
-                                            if self.liste_werkzeuge.itemAt(pos) is not None else None))
+        self.liste_werkzeuge.customContextMenuRequested.connect(self._listenmenue)
+        self.liste_werkzeuge.ebene_geklickt.connect(self._ebenenzeile_geklickt)
         self.menue_abfrage = None       # Texte -> gewählter Text oder None; None zeigt das echte Menü, für Tests
         self.aktion_umbenennen = QAction(tx("erfassung.liste.umbenennen"), self.liste_werkzeuge)
         self.aktion_umbenennen.setShortcut(QKeySequence(Qt.Key_F2))
@@ -2651,6 +2874,16 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
                                                tipp=tx("erfassung.symmetrie.seite_tauschen_tipp"))
         self.aktion_spiegelung_loesen = km.aktion(self, tx("erfassung.symmetrie.loesen"), self.spiegelung_loesen,
                                                   tipp=tx("erfassung.symmetrie.loesen_tipp"))
+        # Linienebene (Block 144): im Rechtsklick der Werkzeugkarte, nur im Expertenmodus
+        self.aktion_linie_anlegen = nur_experte(km.aktion(self, tx("erfassung.ebene.anlegen_aktion"),
+                                                          lambda: self.linienebene_anlegen(),
+                                                          tipp=tx("erfassung.ebene.anlegen_tipp")))
+        self.aktion_linie_entfernen = nur_experte(km.aktion(self, tx("erfassung.ebene.entfernen"),
+                                                            lambda: self.linienebene_entfernen(),
+                                                            tipp=tx("erfassung.ebene.entfernen_tipp")))
+        self.aktion_linie_verwaist = km.aktion(self, tx("erfassung.ebene.verwaist_entfernen"),
+                                               lambda: self.verwaiste_linien_entfernen(),
+                                               tipp=tx("erfassung.ebene.verwaist_entfernen_tipp"))
         # Rechtsklick auf eine Messstrecke (F53, F60)
         self.aktion_als_bezug = km.aktion(self, tx("erfassung.messung.als_bezug"), self.als_bezugsstrecke_verwenden)
         self.aktion_messung_entfernen = km.aktion(self, tx("erfassung.messung.entfernen"), self._menue_messung_entfernen)
@@ -2689,7 +2922,15 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.knopf_spiegelung_loesen.clicked.connect(lambda: self.aktion_spiegelung_loesen.trigger())
         sym_zeile.addWidget(self.knopf_seite_tauschen, 1)
         sym_zeile.addWidget(self.knopf_spiegelung_loesen, 1)
-        sym_spalte.addLayout(sym_zeile)
+        # „Seite tauschen“ und „Spiegelung lösen“ nur im Expertenmodus (Block 144); die Info bleibt
+        self.zeile_symmetrie_knoepfe = huelle(sym_zeile)
+        sym_spalte.addWidget(self.zeile_symmetrie_knoepfe)
+        nur_experte(self.zeile_symmetrie_knoepfe)
+        # im einfachen Modus statt der Knöpfe: „Gespiegelt · Bearbeiten im Expertenmodus“, Link schaltet ihn ein
+        self.label_symmetrie_experte = ExpertenLink(tx("erfassung.symmetrie.experte_hinweis"),
+                                                    tx("erfassung.symmetrie.experte_hinweis_tipp"))
+        sym_spalte.addWidget(self.label_symmetrie_experte)
+        self.label_symmetrie_experte.setVisible(not expertenmodus_aktiv())
         spalte.addWidget(self.rahmen_symmetrie)
         self.rahmen_symmetrie.hide()
 
@@ -2831,6 +3072,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             self.gruppe_massstab.info_setzen(tx("erfassung.massstab.info_vorab"))
             self.gruppe_erkennung.info_setzen(tx("erfassung.erkennung.info_nach"))
             self.gruppe_kontur.info_setzen(tx("erfassung.erkennung.info_nach"))
+        experten_hinweise_aktualisieren()      # „● angepasst“ an ② Erweitert und ③ (Block 144)
 
     # Einstellungen <-> Regler
 
@@ -2848,8 +3090,52 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             return None
         return profil_fuer(self.vorbereitet.profile, kontur)
 
+    # Linienebene (Block 144): Die Ebene wird jedes Mal über den Anker im Werkzeug der Tasche gesucht (wie das
+    # Profil), nicht über das zwischengespeicherte Ergebnis.
+
+    def linienebene_von(self, index: int | None) -> Linienebene | None:
+        """Linienebene des Werkzeugs `index`, sonst None."""
+        if (index is None or self.ergebnis is None or self.vorbereitet is None
+                or not 0 <= index < len(self.ergebnis.werkzeuge)):
+            return None
+        return linie_fuer(self.vorbereitet.linien, self.ergebnis.werkzeuge[index].werkzeug.aussen)
+
+    def linie_gewaehlt(self) -> bool:
+        """Ist am gewählten Werkzeug die Ebene „Linie“ gewählt? Nur im Expertenmodus; im einfachen Modus gelten
+        Regler, Pinsel und Feinschliff immer der Tasche."""
+        return (self._ebene_linie and expertenmodus_aktiv() and self.auswahl is not None
+                and self.linienebene_von(self.auswahl) is not None)
+
+    def _gewaehlte_linienebene(self) -> Linienebene | None:
+        return self.linienebene_von(self.auswahl) if self.linie_gewaehlt() else None
+
+    def _aktive_korrektur(self):
+        """Pinselstriche der gewählten Ebene: Linienkorrektur, wenn die Linie gewählt ist, sonst die der Tasche."""
+        return self.vorbereitet.linienkorrektur() if self.linie_gewaehlt() else self.vorbereitet.korrektur
+
+    def ebene_waehlen(self, index: int, linie: bool) -> bool:
+        """Werkzeug `index` wählen und darin die Ebene Tasche (False) oder Linie (True). Die Linie nur im
+        Expertenmodus und nur, wenn es sie gibt."""
+        if self.ergebnis is None or not 0 <= index < len(self.ergebnis.werkzeuge):
+            return False
+        linie = bool(linie) and expertenmodus_aktiv() and self.linienebene_von(index) is not None
+        if index != self.auswahl:
+            self.werkzeug_auswaehlen(index, linie=linie)
+        elif linie != self._ebene_linie:
+            self.verlauf.abschliessen()             # ein Reglerzug gilt einer Ebene
+            self._ebene_linie = linie
+            self._sym_klick1 = None
+            self._sym_vorschlag = None              # der Achsvorschlag gilt der Kontur der anderen Ebene
+            self._regler_aus_einstellungen()
+            self._anzeige_aktualisieren()
+        return True
+
     def _wirksame(self) -> WerkzeugEinstellungen:
-        """Die Regler, die in der Seitenleiste stehen: eigene des gewählten Werkzeugs oder die allgemeinen."""
+        """Die Regler, die in der Seitenleiste stehen: die der gewählten Linienebene, eigene des gewählten Werkzeugs
+        oder die allgemeinen."""
+        ebene = self._gewaehlte_linienebene()
+        if ebene is not None:
+            return replace(ebene.einstellungen)
         profil = self._gewaehltes_profil()
         return replace(profil.einstellungen) if profil is not None else WerkzeugEinstellungen.aus(self.einst)
 
@@ -2870,6 +3156,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.feld_umriss.setValue(w.umriss_schliessen_mm)
         self.feld_toleranz.setValue(w.toleranz_mm)
         self.feld_offset.setValue(w.offset_mm)
+        self._offset_beschriften()
         (self.radio_geometrie if w.darstellung is Darstellung.GEOMETRIE else self.radio_polygon).setChecked(True)
         self.feld_pinsel.setValue(e.pinsel_mm)
         self._reglersperre = False
@@ -2895,6 +3182,12 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             offset_mm=self.feld_offset.value(),
             darstellung=Darstellung.GEOMETRIE if self.radio_geometrie.isChecked() else Darstellung.POLYGON,
         )
+        ebene = self._gewaehlte_linienebene()
+        if ebene is not None:                       # Linienebene (Block 144): eigene Regler, Offset ist der Einzug
+            if ebene.hand is not None:              # die Hand-Kontur enthält ihren Einzug; er bleibt, wie er war
+                teil.offset_mm = ebene.einstellungen.offset_mm
+            ebene.einstellungen = teil
+            return
         kontur = self._gewaehlte_kontur()
         if kontur is None or self.vorbereitet is None:
             teil.anwenden(e)
@@ -2935,11 +3228,40 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             self.gruppe_erkennung.setTitle(tx("erfassung.erkennung.titel"))
             self.gruppe_kontur.setTitle(tx("erfassung.kontur.titel"))
         mehrere = self.ergebnis is not None and len(self.ergebnis.werkzeuge) >= 2
-        # Sperrgrund je Fall: Mit nur einem erkannten Werkzeug hilft auch eine Auswahl nicht
+        linie = self.linie_gewaehlt()
+        # Block 144: „gilt für: Linie“ in den Köpfen von ② und ③, solange die Linienebene gewählt ist; „gilt für:
+        # Tasche“, wenn das gewählte Werkzeug eine Linienebene hat, aber die Tasche gewählt ist
+        tasche = (not linie and expertenmodus_aktiv() and self.auswahl is not None
+                  and self.linienebene_von(self.auswahl) is not None)
+        for label in (self.label_gilt_erkennung, self.label_gilt_kontur):
+            label.setText(tx("erfassung.ebene.gilt_linie" if linie else "erfassung.ebene.gilt_tasche"))
+            label.setToolTip(tx("erfassung.ebene.gilt_linie_tipp" if linie else "erfassung.ebene.gilt_tasche_tipp"))
+            label.setStyleSheet(f"color: {farbe('linie' if linie else 'kontur').name()}; font-weight: 600;")
+            label.setVisible(linie or tasche)
+        # Sperrgrund je Fall: Mit nur einem erkannten Werkzeug hilft auch eine Auswahl nicht; die Regler einer
+        # Linienebene gelten nie für die Taschen der anderen
         grund = (tx("erfassung.erkennung.uebertragen_zu_wenige") if not mehrere
+                 else tx("erfassung.erkennung.uebertragen_linie") if linie
                  else tx("erfassung.erkennung.uebertragen_ohne_auswahl"))
-        self._sperrgrund(self.knopf_uebertragen, self.auswahl is not None and mehrere,
+        self._sperrgrund(self.knopf_uebertragen, self.auswahl is not None and mehrere and not linie,
                          tx("erfassung.erkennung.uebertragen_tipp"), grund)
+
+    def _offset_beschriften(self) -> None:
+        """Der Offset-Regler der Linienebene wirkt nach innen (Block 144): dort heißt er „Einzug“."""
+        linie = self.linie_gewaehlt()
+        name = tx("erfassung.kontur.einzug" if linie else "erfassung.kontur.offset")
+        self.feld_offset.label_name.setText(name)
+        self.feld_offset.slider.setAccessibleName(name)
+        self.feld_offset.setToolTip(tx("erfassung.kontur.einzug_tipp" if linie else "erfassung.kontur.offset_tipp"))
+        # Hand-Kontur der Linie: sie enthält ihren Einzug schon, der Regler wirkt nicht. Gesperrt, damit der gespeicherte
+        # Einzug (`einzug_enthalten_mm`) der bleibt, mit dem die Kontur entstand
+        ebene = self._gewaehlte_linienebene()
+        hand = ebene is not None and ebene.hand is not None
+        self.feld_offset.slider.setEnabled(not hand)
+        self.feld_offset._anzeigen()
+        if hand:
+            self.feld_offset.label_wert.setText(tx("erfassung.kontur.einzug_hand"))
+            self.feld_offset.setToolTip(tx("erfassung.kontur.einzug_hand_tipp"))
 
     def _pipette_umgeschaltet(self, an: bool) -> None:
         self.modus_setzen(Modus.HELLIGKEIT if an else Modus.ZEIGER)
@@ -3382,15 +3704,20 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
 
     # Verlauf (F34): jede Aktion als Schritt mit Zurück und Vor
 
-    def _zustand(self) -> tuple[Einstellungen, list[Profil]]:
-        profile = [p.kopie() for p in self.vorbereitet.profile] if self.vorbereitet is not None else []
-        return replace(self.einst), profile
+    def _zustand(self) -> tuple[Einstellungen, list[Profil], list[Linienebene]]:
+        """Regler-Zustand: allgemeine Einstellungen, eigene Regler je Werkzeug und die Linienebenen (Block 144; als
+        Kopien, ihre Regler gehören dazu)."""
+        v = self.vorbereitet
+        profile = [p.kopie() for p in v.profile] if v is not None else []
+        linien = [l.kopie() for l in v.linien] if v is not None else []
+        return replace(self.einst), profile, linien
 
-    def _zustand_setzen(self, zustand: tuple[Einstellungen, list[Profil]]) -> None:
-        einst, profile = zustand
+    def _zustand_setzen(self, zustand: tuple[Einstellungen, list[Profil], list[Linienebene]]) -> None:
+        einst, profile, linien = zustand
         self.einst = replace(einst)
         if self.vorbereitet is not None:
             self.vorbereitet.profile[:] = [p.kopie() for p in profile]
+            self.vorbereitet.linien[:] = [l.kopie() for l in linien]
         self._regler_aus_einstellungen()
 
     def _merken(self, name: str, zurueck, vor, kennung: object = None, rechnen: bool = True) -> None:
@@ -3407,9 +3734,10 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.verlauf.merken(Schritt(name, mit_nachlauf(zurueck), mit_nachlauf(vor), kennung))
         self._verlauf_knoepfe()
 
-    def _korrektur_merken(self, name: str) -> None:
-        """Korrekturschritt (Pinsel, Lasso, Pipette): die Korrektur rollt selbst zurück und vor."""
-        k = self.vorbereitet.korrektur
+    def _korrektur_merken(self, name: str, k=None) -> None:
+        """Korrekturschritt (Pinsel, Lasso, Pipette): die Korrektur rollt selbst zurück und vor. `k`: die Korrektur,
+        in die gemalt wurde (Linienebene, Block 144), sonst die der Tasche."""
+        k = self.vorbereitet.korrektur if k is None else k
         self._merken(name, k.rueckgaengig, k.wiederholen)
 
     def _verlauf_knoepfe(self) -> None:
@@ -3804,6 +4132,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.optionen = replace(neu, hauptordner=self.optionen.hauptordner)
         if self.optionen.farbmodus != o.farbmodus:
             self.farbmodus_anwenden(self.optionen.farbmodus)
+        if self.optionen.expertenmodus != expertenmodus_aktiv():
+            self._expertenmodus_umschalten(self.optionen.expertenmodus)
         if self.optionen.standard_drucker != vorher:
             self._drucker_verteilen()       # setzt auch die Farbvorgaben
         elif ((o.bodenart, o.farbschicht_mm, o.einlage_spiel_mm, o.einsatz_vorgaben)
@@ -3817,6 +4147,46 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         if self.optionen.sprache != o.sprache and sprache.bestimmen(self.extra) != sprache.aktiv():
             self.hinweis_anzeigen(tx("allgemein.sprache.neustart_titel"), tx("allgemein.sprache.neustart"))
         return True
+
+    def expertenmodus_setzen(self, an: bool) -> None:
+        """Expertenmodus ein oder aus (Block 144): Schnellschalter in der Kopfleiste, Link im Einsatz. Wirkt sofort
+        in allen Bereichen und wird gleich gespeichert (wie Optionen › Allgemein)."""
+        an = bool(an)
+        if an != expertenmodus_aktiv():
+            self._expertenmodus_umschalten(an)
+        else:
+            self._experte_knopf_setzen(an)
+        if self.optionen.expertenmodus != an:
+            self._optionen_speichern(expertenmodus=an)
+
+    def _erweitert_kurz(self) -> None:
+        """Kurzfassung der Erweiterten Einstellungen: im einfachen Modus nur, was dort sichtbar ist (Block 144)."""
+        self.gruppe_erweitert.kurz_setzen(tx("erfassung.erkennung.erweitert_info" if expertenmodus_aktiv()
+                                             else "erfassung.erkennung.erweitert_info_einfach"))
+
+    def _experte_knopf_setzen(self, an: bool) -> None:
+        if self.knopf_experte.isChecked() != an:
+            self.knopf_experte.blockSignals(True)
+            self.knopf_experte.setChecked(an)
+            self.knopf_experte.blockSignals(False)
+
+    def _expertenmodus_umschalten(self, an: bool) -> None:
+        """Oberfläche umschalten, ohne zu speichern. Im einfachen Modus enden Symmetrie-Modus und Pipette; die
+        Seiten mit eigener Sichtbarkeitslogik folgen über `experten_melder`."""
+        if not an and self.vorschau.modus in (Modus.SYMMETRIE, Modus.HELLIGKEIT):
+            self.modus_setzen(Modus.ZEIGER)
+        expertenmodus_anwenden(an)
+        self._experte_knopf_setzen(an)
+        if not an and self._ebene_linie:            # einfacher Modus: Regler und Pinsel gelten der Tasche (Block 144)
+            self.verlauf.abschliessen()
+            self._ebene_linie = False
+            self._regler_aus_einstellungen()
+        if self.ergebnis is not None:
+            self._anzeige_aktualisieren()           # Ebenenzeilen, Abzeichen und Linie im Bild
+        self._symmetrie_knoepfe()
+        self._erweitert_kurz()
+        self.statusBar().melden(self.bereiche.currentIndex(), tx("erfassung.status.experte_an" if an
+                                                                   else "erfassung.status.experte_aus"))
 
     def farbmodus_anwenden(self, name: str | None = None) -> None:
         """Farbmodus wechseln (Block 120), ohne Neustart: Tokens tauschen, beide Stylesheets und das Logo neu setzen,
@@ -4010,12 +4380,13 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             v.profile[:] = [p for p in v.profile if p is not profil]
             v.handkonturen[:] = [h for h in v.handkonturen if h is not hand]
             v.symmetrien[:] = [s for s in v.symmetrien if s is not sym]
+            v.linien[:] = [l for l in v.linien if l is not ebene]
             self.neu_rechnen()
             QMessageBox.warning(self, tx("erfassung.meldung.kontur_fehlt_titel"), text)
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.kontur_nicht_uebernommen", name=name))
             return False
 
-        profil = hand = sym = None
+        profil = hand = sym = ebene = None
         im_foto = kontur_im_foto(eintrag)                   # ohne den Versatz vom Angleichen beim Ersetzen
         index = werkzeug_zur_kontur(self.ergebnis.werkzeuge, im_foto, v.entzerrt.bild.shape[:2])
         if index is None:
@@ -4036,6 +4407,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             sym = Symmetrie(anker, (float(a0[0]), float(a0[1])), (float(a1[0]), float(a1[1])),
                             seite_aus_mm(seite_mm))
             v.symmetrien.append(sym)
+        # Block 144: die Linienebene am selben Anker, ebenfalls vor dem Rechnen
+        ebene = linie_wiederherstellen(v, eintrag, anker, WerkzeugEinstellungen.aus(self.einst))
         self.neu_rechnen(Stufe.FEIN)
         index = self._werkzeug_bei(*anker)
         if index is None or (hand is not None and self.ergebnis.werkzeuge[index].hand is not hand):
@@ -4055,6 +4428,19 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
                 w.kontur, w.hand = kontur_kopie(kontur), hand
                 w.abmessungen = abmessungen(kontur_abtasten(kontur))
                 hinweise.append(tx("erfassung.status.abweichung", wert=zahl(abweichung)))
+        if ebene is not None:
+            # Weicht die gerechnete Linie ab (oder fehlt sie), gilt die gespeicherte als Hand-Kontur der Linie
+            abweichung = linie_abgleichen(v, w, eintrag, ABWEICHUNG_WEITER_MM)
+            if abweichung is not None:
+                if np.isfinite(abweichung):
+                    hinweise.append(tx("erfassung.status.linie_abweichung", wert=zahl(abweichung)))
+                else:                                       # Linie im Foto nicht gefunden: die gespeicherte gilt
+                    hinweise.append(tx("erfassung.status.linie_nicht_gefunden"))
+                self.neu_rechnen(Stufe.FEIN)
+                index = self._werkzeug_bei(*anker)
+                if index is None:
+                    return abbrechen(tx("erfassung.meldung.kontur_nicht_wieder", name=name))
+                w = self.ergebnis.werkzeuge[index]
         if name_fuer(v.namen, w.werkzeug.aussen) is None:
             v.namen.append(Werkzeugname(anker, name))
         self.werkzeug_auswaehlen(index)
@@ -4105,16 +4491,20 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         if self.ergebnis is None or self.ersetzen_ziel is None:
             return False
         self._fein_sicherstellen()
+        if not self._verwaiste_linien_ok([index]):
+            return False
         self._korrektur_sichern()
         ansicht = self.bibliothek_ansicht
         if ansicht.bib is None or ansicht.ablage != self.ablage:
             ansicht.laden(self.ablage, einlesen=False)
         neu, bild = eintrag_aus_erkennung(self.ergebnis, index)
+        alt = ansicht.bib.eintraege.get(self.ersetzen_ziel) if ansicht.bib is not None else None
+        entfernt, neues_foto = self._linie_ueberschreiben(alt, neu, index)
         # vor dem Schreiben in die Gruppe „Diese Sitzung“ (S77), damit das Signal sie schon mitbringt
         dienst = self.bibliothek_dienst
         vorher = list(dienst.sitzung)
         dienst.sitzung_merken([self.ersetzen_ziel], melden=False)
-        if not ansicht.eintrag_ersetzen(self.ersetzen_ziel, neu, bild):
+        if not ansicht.eintrag_ersetzen(self.ersetzen_ziel, neu, bild, linie_entfernt=entfernt):
             dienst.sitzung[:] = vorher
             QMessageBox.warning(self, tx("erfassung.meldung.neu_erfassen_fehlgeschlagen"), ansicht.letzte_meldung)
             self._ersetzen_anzeigen()                   # Ziel inzwischen gelöscht: zurück zum normalen Übernehmen
@@ -4123,7 +4513,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self._ersetzen_anzeigen()
         self.bereich_setzen(BEREICH_BIBLIOTHEK)
         ansicht.eintrag_waehlen(kennung)
-        self.statusBar().showMessage(ansicht.letzte_meldung)
+        self.statusBar().showMessage(saetze(ansicht.letzte_meldung,
+                                            tx("erfassung.status.linie_neues_foto") if neues_foto else ""))
         return True
 
     # Über PasstScho, Versionssuche, Spendenhinweis (Block 138)
@@ -4230,6 +4621,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
                      kennung=("regler", id(self.sender())))
         self._gilt_anzeigen()
         self._helligkeit_beschriften()
+        experten_hinweise_aktualisieren()
         if self.vorbereitet is not None:
             self._veraltet_setzen(True)
 
@@ -4337,6 +4729,17 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         vorher = self._zustand()
         k = v.korrektur
         mit_korrektur = not k.leer
+        # Block 144: Linienebenen samt ihren Pinselstrichen fallen nur im Expertenmodus weg; im einfachen Modus sind
+        # sie nicht bearbeitbar und bleiben, wie sie sind
+        experte = expertenmodus_aktiv()
+        linien_standard = [] if experte else [l.kopie() for l in v.linien]
+        # je behaltener Linie der Umriss ihres Werkzeugs: ohne die eigenen Regler der Tasche (etwa Gummiband) kann
+        # der Anker danach neben dem Werkzeug liegen, dann wird er im selben Werkzeug neu gesetzt
+        linien_werkzeug = ([] if experte or self.ergebnis is None else
+                           [(w.linienebene.punkt, w.werkzeug.aussen.copy()) for w in self.ergebnis.werkzeuge
+                            if w.linienebene is not None])
+        kl = v.korrektur_linie
+        mit_linienkorrektur = experte and kl is not None and not kl.leer
         messungen_vorher = list(self.messungen)
         hand_vorher = [h.kopie() for h in v.handkonturen]
         sym_vorher = [s.kopie() for s in v.symmetrien]
@@ -4351,7 +4754,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
                 return quadrat_vorher is quadrat_standard
             return bool(np.allclose(quadrat_vorher.ecken, quadrat_standard.ecken, atol=1.0))
 
-        if (vorher == (standard, []) and not mit_korrektur and not messungen_vorher and not ausgeschlossen
+        if (vorher == (standard, [], linien_standard) and not mit_korrektur and not mit_linienkorrektur and not messungen_vorher
+                and not ausgeschlossen
                 and not hand_vorher and not sym_vorher and gleiches_quadrat()):
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.schon_standard"))
             return
@@ -4364,6 +4768,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         def anwenden(erstmals: bool = False) -> None:
             if mit_korrektur:
                 k.loeschen() if erstmals else k.wiederholen()
+            if mit_linienkorrektur:
+                kl.loeschen() if erstmals else kl.wiederholen()
             v.quadrat = quadrat_standard
             v.quadrat_klick = None                   # Standard: automatisch gefundenes Quadrat
             v.handkonturen.clear()
@@ -4371,12 +4777,16 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             self.messungen.clear()
             self._messungen_zeichnen()
             aktiv_setzen([])                         # vor dem Rechnen: neu_rechnen übernimmt die Auswahl
-            self._zustand_setzen((standard, []))
+            self._zustand_setzen((standard, [], linien_standard))
             self.neu_rechnen()
+            if linien_werkzeug and self._linien_neu_verankern(linien_werkzeug):
+                self.neu_rechnen()
 
         def zurueck() -> None:
             if mit_korrektur:
                 k.rueckgaengig()
+            if mit_linienkorrektur:
+                kl.rueckgaengig()
             v.quadrat = quadrat_vorher
             v.quadrat_klick = klick_vorher
             v.handkonturen[:] = [h.kopie() for h in hand_vorher]
@@ -4394,8 +4804,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
 
     def auf_alle_uebertragen(self) -> None:
         """Regler des gewählten Werkzeugs gelten für alle (F50); eigene Regler aller Werkzeuge fallen weg."""
-        if self.vorbereitet is None or self.ergebnis is None or self.auswahl is None:
-            return
+        if self.vorbereitet is None or self.ergebnis is None or self.auswahl is None or self.linie_gewaehlt():
+            return                                  # Regler einer Linienebene gelten nie für alle Taschen (Block 144)
         vorher = self._zustand()
         quelle = self._wirksame()
         einst = replace(self.einst)
@@ -4503,6 +4913,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.ergebnis = None
         self.auswahl = None
         self._auswahl_punkt = None
+        self._ebene_linie = False
+        self._linien_entfernt = []
         self.verlauf.leeren()
         if self.bereiche.currentIndex() != BEREICH_ERFASSUNG:
             self.bereich_setzen(BEREICH_ERFASSUNG)      # ein geöffnetes Foto zeigt immer die Erfassung
@@ -4609,26 +5021,39 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         if self.vorbereitet.massstab_fehlt:
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.erst_massstab"))
             return
-        k = self.vorbereitet.korrektur
+        k = self._aktive_korrektur()                # Linienebene gewählt: in die Korrektur der Linie (Block 144)
         # Symmetrie (Block 142): was auf der Spiegelseite gemalt ist, landet gespiegelt auf der Arbeitsseite
         flaeche = self.symmetrie_falten(strich_maske(punkte, self.einst.pinsel_mm, (k.hoehe, k.breite)), punkte)
+        flaeche = self._linienbereich(flaeche)
         if k.flaeche_anwenden(flaeche, Ziel.WERKZEUG):
-            self._korrektur_merken(tx("erfassung.verlauf.pinsel"))
+            self._korrektur_merken(tx("erfassung.verlauf.pinsel"), k)
             self.neu_rechnen()
 
     def radieren(self, punkte: list[tuple[float, float]]) -> None:
         """Radierer (rechte Maustaste): entfernt Pinselstriche unter dem Strich."""
         if self.vorbereitet is None or self.vorbereitet.massstab_fehlt:
             return
-        k = self.vorbereitet.korrektur
+        k = self._aktive_korrektur()
         # Symmetrie (Block 142): löscht auf beiden Seiten der Achse (Strich und Spiegelbild)
         flaeche = self.symmetrie_falten(strich_maske(punkte, self.einst.pinsel_mm, (k.hoehe, k.breite)), punkte,
                                         beide=True)
+        flaeche = self._linienbereich(flaeche)
         if k.radieren_flaeche(flaeche):
-            self._korrektur_merken(tx("erfassung.verlauf.radierer"))
+            self._korrektur_merken(tx("erfassung.verlauf.radierer"), k)
             self.neu_rechnen()
         else:
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.radierer_leer"))
+
+    def _linienbereich(self, flaeche: np.ndarray) -> np.ndarray:
+        """Ist die Linie gewählt, wirken Pinsel und Radierer nur im Bereich des gewählten Werkzeugs
+        (`korrektur.werkzeug_bereich`, Block 144): was darüber hinausgeht, fällt weg. Die Linienkorrektur ist eine für
+        alle Werkzeuge; so landet nichts im Bereich eines Nachbarn."""
+        if not self.linie_gewaehlt() or self.ergebnis is None:
+            return flaeche
+        bereich = werkzeug_bereich_px(self.ergebnis, self.auswahl)
+        if bereich.shape != flaeche.shape:
+            return flaeche
+        return cv2.bitwise_and(flaeche, bereich)
 
     def rueckgaengig(self) -> None:
         ansicht = self._bereich_ansicht()
@@ -4659,7 +5084,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.vorschau.korrektur_item = None
         if self.vorbereitet is None or not self.aktion_korrekturen_zeigen.isChecked():
             return
-        k = self.vorbereitet.korrektur
+        k = self._aktive_korrektur()                # die Striche der gewählten Ebene (Block 144)
         if k.leer:
             return
         item = szene.addPixmap(_korrektur_zu_pixmap(k.werkzeug, k.papier))
@@ -4731,7 +5156,9 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             self._label_rolle(self.label_quadrat, "wert")
         self.label_entzerrung.setText(self.vorbereitet.entzerrt.info or "–")
 
+        linie_gewaehlt = self.linie_gewaehlt()
         for nr, w in enumerate(self.ergebnis.werkzeuge, start=1):
+            vorher_items = set(szene.items())
             farbe = FARBE_KONTUR if w.aktiv else FARBE_INAKTIV
             szene.addItem(self._flaeche_item(w.werkzeug.aussen, w.werkzeug.innen, farbe))
             stift = QPen(farbe, 2.5)
@@ -4745,13 +5172,13 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             if w.symmetrie is not None:
                 # Block 142: Spiegelseite violett gestrichelt, Achse strichpunktiert
                 linie, halb, _achse = self.symmetrie_linien(w, stift, nr - 1 == self.auswahl)
-                if nr - 1 == self.auswahl:
+                if nr - 1 == self.auswahl and not linie_gewaehlt:
                     self._fs_halb = halb
                     self._fs_spiegel = linie
             else:
                 linie = self._pfad_item(kontur_abtasten(w.kontur), hoehe_px, stift)
                 szene.addItem(linie)
-            if nr - 1 == self.auswahl and w.symmetrie is None:
+            if nr - 1 == self.auswahl and w.symmetrie is None and not linie_gewaehlt:
                 self._fs_linie = linie
             innen_stift = QPen(FARBE_INNEN, 2)
             innen_stift.setCosmetic(True)
@@ -4766,12 +5193,31 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             text.setPos(px[:, 0].min(), px[:, 1].min() - 80)
             text.setZValue(2)
             szene.addItem(text)
+            # Linienebene (Block 144): die gewählte Ebene kräftig, die andere blass
+            linie_aktiv = nr - 1 == self.auswahl and linie_gewaehlt
+            if linie_aktiv:
+                for item in set(szene.items()) - vorher_items:
+                    if item.zValue() < 3:               # Auswahlrahmen, Schild und Eckpunkte bleiben kräftig
+                        item.setOpacity(EBENE_BLASS)
+            if w.linienebene is not None and w.linie is not None:
+                linie_items = self._linie_zeichnen(w.linie, hoehe_px, linie_aktiv)
+                if linie_aktiv:
+                    self._fs_linie, self._fs_halb, self._fs_spiegel = linie_items
 
         self._liste_fuellen()
-        self.label_warnungen.setText("\n".join(self.ergebnis.warnungen))
-        self.rahmen_warnungen.setVisible(bool(self.ergebnis.warnungen))
+        warnungen = [*self.ergebnis.warnungen, *self._linien_hinweise()]
+        if self.ergebnis.linien_verwaist and expertenmodus_aktiv():   # Block 144: verwaiste per Link entfernen
+            self.label_warnungen.setTextFormat(Qt.RichText)
+            self.label_warnungen.setText("<br>".join(html.escape(t) for t in warnungen)
+                                         + f' <a href="{LINK_VERWAIST}" style="color: {stil_farbe('link').name()};">'
+                                         + html.escape(tx("erfassung.ebene.verwaist_entfernen_link")) + "</a>")
+        else:
+            self.label_warnungen.setTextFormat(Qt.PlainText)
+            self.label_warnungen.setText("\n".join(warnungen))
+        self.rahmen_warnungen.setVisible(bool(warnungen))
         self._verlauf_knoepfe()
         self._gilt_anzeigen()
+        self._offset_beschriften()
         self._zusammenfassungen()
         anzahl = len(self.ergebnis.werkzeuge)
         text = tx("erfassung.status.bereit", n=anzahl)
@@ -4780,9 +5226,71 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         if quadrat is not None and quadrat.warnung(self.einst.quadrat_soll_mm) is None:
             text += tx("erfassung.status.massstab_geprueft")
         self.statusBar().melden(BEREICH_ERFASSUNG, text, art="bereit")
-        self.statusBar().zustand_setzen("warnung" if self.ergebnis.warnungen else "bereit", BEREICH_ERFASSUNG)
+        self.statusBar().zustand_setzen("warnung" if warnungen else "bereit", BEREICH_ERFASSUNG)
         self._feinschliff_zeichnen(hoehe_px)
         self.symmetrie_zeichnen()
+
+    def _linie_zeichnen(self, l, hoehe_px: int, aktiv: bool) -> tuple:
+        """Linie eines Werkzeugs (Block 144) in Lime auf dunklem Saum; nicht gewählt blass, im einfachen Modus als
+        gestrichelte Vorschau. Mit Achse die Spiegelhälfte gestrichelt, dazu bei gewählter Linie die Achse. Liefert
+        (Linie, Arbeitshälfte, Spiegelhälfte) für den Feinschliff wie bei der Tasche: ohne Achse nur die Linie, mit
+        Achse nur die beiden Hälften."""
+        szene = self.vorschau.szene
+        experte = expertenmodus_aktiv()
+
+        def stifte(gestrichelt: bool) -> tuple[QPen, QPen]:
+            saum = QPen(FARBE_LINIE_SAUM, 4.5)
+            lime = QPen(FARBE_LINIE, 2.5)
+            for s in (saum, lime):
+                s.setCosmetic(True)
+                s.setJoinStyle(Qt.RoundJoin)
+                s.setCapStyle(Qt.RoundCap)
+            if gestrichelt:
+                lime.setDashPattern([3, 2.2])
+                saum.setDashPattern([3 * 2.5 / 4.5, 2.2 * 2.5 / 4.5])   # gleiche Teilung bei breiterem Stift
+            return saum, lime
+
+        def pfad_item(pfad: QPainterPath, gestrichelt: bool, z: float) -> _SpiegelPfad:
+            saum, lime = stifte(gestrichelt)
+            unterlage = QGraphicsPathItem(pfad)
+            unterlage.setPen(saum)
+            unterlage.setZValue(z - 0.05)
+            szene.addItem(unterlage)
+            item = _SpiegelPfad(pfad, unterlage)
+            item.setPen(lime)
+            item.setZValue(z)
+            szene.addItem(item)
+            for i in (unterlage, item):
+                i.setOpacity(1.0 if aktiv or not experte else EBENE_BLASS + 0.2)
+            return item
+
+        if l.symmetrie is None:
+            return pfad_item(self._pfad(kontur_abtasten(l.kontur), hoehe_px), not experte, 2.4), None, None
+        arbeit, spiegel = self._halbpfad(l.kontur, l.symmetrie)
+        spiegel_item = pfad_item(spiegel, True, 2.35)
+        arbeit_item = pfad_item(arbeit, not experte, 2.4)
+        if aktiv:
+            achse = szene.addLine(QLineF(QPointF(*l.symmetrie.a0), QPointF(*l.symmetrie.a1)),
+                                  self._achsenstift(True, aktiv=True))
+            achse.setZValue(3)
+        return None, arbeit_item, spiegel_item
+
+    def _linien_hinweise(self) -> list[str]:
+        """Texte zu den Kennungen der Linienebenen (Block 144) für die Warnungen der Seitenleiste."""
+        texte = []
+        schluessel = {LINIE_NICHT_GEFUNDEN: "erfassung.ebene.hinweis_nicht_gefunden",
+                      LINIE_ZERFALLEN: "erfassung.ebene.hinweis_zerfallen",
+                      LINIE_SYMMETRIE: "erfassung.ebene.hinweis_symmetrie",
+                      LINIE_SCHLEIFEN: "erfassung.ebene.hinweis_schleifen"}
+        for i, w in enumerate(self.ergebnis.werkzeuge):
+            if w.linienebene is None:
+                continue
+            for kennung in dict.fromkeys(w.linie_hinweise):
+                if kennung in schluessel:
+                    texte.append(tx(schluessel[kennung], name=self._werkzeugname(i)))
+        if self.ergebnis.linien_verwaist:
+            texte.append(tx("erfassung.ebene.hinweis_verwaist", n=len(self.ergebnis.linien_verwaist)))
+        return texte
 
     def _auswahl_zeichnen(self, nr: int, w, hoehe_px: int) -> None:
         """Gewähltes Werkzeug (Entwurf): gestrichelter Akzentrahmen mit Eckpunkten und Maßschild darüber."""
@@ -4804,9 +5312,11 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             ecke.setPos(x, y)
             szene.addItem(ecke)
         a = w.abmessungen
-        schild = Massschild(tx("erfassung.bild.werkzeug_schild", name=self._werkzeugname(nr - 1),
-                               laenge=zahl(a.laenge_mm), breite=zahl(a.breite_mm)),
-                            FARBE_AUSWAHL, FARBE_SCHILD_TEXT)
+        text = tx("erfassung.bild.werkzeug_schild", name=self._werkzeugname(nr - 1), laenge=zahl(a.laenge_mm),
+                  breite=zahl(a.breite_mm))
+        if self.linie_gewaehlt():                   # beim Pinseln nicht in der falschen Ebene arbeiten (Block 144)
+            text += tx("erfassung.ebene.schild")
+        schild = Massschild(text, FARBE_AUSWAHL, FARBE_SCHILD_TEXT)
         schild.setPos(x0, y0)
         szene.addItem(schild)
 
@@ -4874,6 +5384,11 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
                              + zusatz if w.aktiv else tx("erfassung.liste.nicht_im_export"))
                 item.setData(ROLLE_RASTER, tx("erfassung.liste.raster", raster_l=a.gridfinity_laenge,
                                               raster_b=a.gridfinity_breite))
+                # Block 144: Ebenenzeilen im Expertenmodus, sonst bei vorhandener Linie das Abzeichen „Linie“
+                if expertenmodus_aktiv():
+                    item.setData(ROLLE_EBENEN, self._ebenen_daten(nr - 1))
+                elif self.linienebene_von(nr - 1) is not None:
+                    item.setData(ROLLE_LINIE_ABZEICHEN, True)
                 item.setToolTip(item.text())
                 self.liste_werkzeuge.addItem(item)
             if self.auswahl is not None and self.auswahl < self.liste_werkzeuge.count():
@@ -4885,6 +5400,38 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.liste_werkzeuge.blockSignals(False)
         self._exportknopf_anpassen()
         self._namensfeld_anpassen()
+
+    @staticmethod
+    def _umriss_kurz(e: WerkzeugEinstellungen) -> str:
+        if e.umriss_schliessen_mm >= UMRISS_MAX_MM - 1e-9:
+            return tx("erfassung.kontur.gummiband")
+        if e.umriss_schliessen_mm > 0:
+            return tx("erfassung.ebene.umriss", wert=zahl(e.umriss_schliessen_mm))
+        return ""
+
+    def _ebenen_daten(self, index: int) -> dict:
+        """Daten der Ebenenzeilen einer Werkzeugkarte (Block 144): Kurzinfo der Tasche (Umriss, von Hand,
+        gespiegelt), der Linie (dazu Einzug, „nicht gefunden“) oder None ohne Linie, und die gewählte Ebene."""
+        w = self.ergebnis.werkzeuge[index]
+        trenner = tx("erfassung.ebene.trenner")
+        tasche = [self._umriss_kurz(w.einstellungen), tx("erfassung.ebene.von_hand") if w.hand is not None else "",
+                  tx("erfassung.ebene.gespiegelt") if w.symmetrie is not None else ""]
+        daten = {EBENE_TASCHE: trenner.join(t for t in tasche if t), EBENE_LINIE: None, "aktiv": None}
+        ebene = self.linienebene_von(index)
+        if ebene is not None:
+            l = w.linie if w.linienebene is not None else None
+            if l is None:
+                teile = [tx("erfassung.ebene.nicht_gefunden")]
+            else:
+                einzug = max(0.0, ebene.einstellungen.offset_mm)
+                teile = [self._umriss_kurz(ebene.einstellungen),
+                         tx("erfassung.ebene.einzug_kurz", wert=zahl(einzug)) if einzug > 0 else "",
+                         tx("erfassung.ebene.von_hand") if l.hand is not None else "",
+                         tx("erfassung.ebene.gespiegelt") if l.symmetrie is not None else ""]
+            daten[EBENE_LINIE] = trenner.join(t for t in teile if t) or tx("erfassung.ebene.eigene_regler")
+        if index == self.auswahl:
+            daten["aktiv"] = EBENE_LINIE if self.linie_gewaehlt() else EBENE_TASCHE
+        return daten
 
     def _werkzeugname(self, index: int) -> str:
         """Eigener Name aus der Erfassung, sonst „Werkzeug Nr“ wie in der Liste."""
@@ -4908,7 +5455,24 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.feld_werkzeugname.blockSignals(False)
         self.liste_werkzeuge.feld_zeile_setzen(self.auswahl if da else -1)
 
-    def werkzeug_menue(self, index: int | None = None) -> str | None:
+    def _listenmenue(self, pos) -> str | None:
+        """Rechtsklick in der Werkzeugliste: auf eine Ebenenzeile wählt diese Ebene (Block 144), dann das Menü."""
+        treffer = self.liste_werkzeuge.ebene_bei(pos)
+        if treffer is None:
+            return self.werkzeug_menue(None)
+        zeile, art = treffer
+        if art in (EBENE_TASCHE, EBENE_LINIE):
+            self.ebene_waehlen(zeile, art == EBENE_LINIE)
+        return self.werkzeug_menue(zeile, ebene=art)
+
+    def _ebenenzeile_geklickt(self, zeile: int, art: str) -> None:
+        """Klick auf eine Ebenenzeile der Werkzeugkarte (Block 144): Ebene wählen oder Linienebene anlegen."""
+        if art == EBENE_ANLEGEN:
+            self.linienebene_anlegen(zeile)
+        else:
+            self.ebene_waehlen(zeile, art == EBENE_LINIE)
+
+    def werkzeug_menue(self, index: int | None = None, ebene: str | None = None) -> str | None:
         """Rechtsklick in der Werkzeugliste (S88): wählt das Werkzeug unter der Maus, dann Umbenennen …,
         Exportieren (Haken), Kontur (Feinschliff), im Feinschliff Kontur zurücksetzen, Einstellungen auf alle Objekte
         übertragen und In Bibliothek übernehmen (oder „Ersetzt …“). Text und Zustand kommen von den Knöpfen."""
@@ -4916,8 +5480,11 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             return None
         if index is not None and index != self.auswahl:
             self.liste_werkzeuge.setCurrentRow(index)
+        verwaist = bool(self.ergebnis.linien_verwaist) and expertenmodus_aktiv()   # Block 144: auch ohne Auswahl
+        self.aktion_linie_verwaist.setVisible(verwaist)
         if self.auswahl is None:
-            return None
+            return km.zeigen(self.liste_werkzeuge, [self.aktion_linie_verwaist], self.menue_abfrage) if verwaist \
+                else None
         self.aktion_im_export.setChecked(bool(self.ergebnis.werkzeuge[self.auswahl].werkzeug.aktiv))
         # im Menü ohne Zahl (es gilt dem einen Werkzeug), beim Neu erfassen „Ersetzt …“ wie der Knopf
         self.aktion_uebernehmen.setText(self.knopf_bibliothek.text() if self.ersetzen_ziel is not None
@@ -4931,11 +5498,190 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         mit_achse = self.symmetrie_von(self.auswahl) is not None
         self._symmetrie_aktionen()
         for aktion in (self.aktion_seite_tauschen, self.aktion_spiegelung_loesen):
-            aktion.setVisible(mit_achse)
+            aktion.setVisible(mit_achse and expertenmodus_aktiv())     # Block 144: nur im Expertenmodus
+        # Linienebene (Block 144): Anlegen ohne Linie, Entfernen an der Karte oder der Zeile „Linie“, nicht an „Tasche“
+        mit_linie = self.linienebene_von(self.auswahl) is not None
+        self.aktion_linie_anlegen.setVisible(expertenmodus_aktiv() and not mit_linie)
+        self.aktion_linie_entfernen.setVisible(expertenmodus_aktiv() and mit_linie and ebene != EBENE_TASCHE)
         aktionen = [self.aktion_umbenennen, self.aktion_im_export, None, self.modus_aktionen[Modus.FEINSCHLIFF],
                     self.aktion_kontur_zuruecksetzen, self.modus_aktionen[Modus.SYMMETRIE], self.aktion_seite_tauschen,
-                    self.aktion_spiegelung_loesen, self.aktion_uebertragen, None, self.aktion_uebernehmen]
+                    self.aktion_spiegelung_loesen, self.aktion_uebertragen, None, self.aktion_linie_anlegen,
+                    self.aktion_linie_entfernen, self.aktion_linie_verwaist, None, self.aktion_uebernehmen]
         return km.zeigen(self.liste_werkzeuge, aktionen, self.menue_abfrage)
+
+    # Linienebene anlegen und entfernen (Block 144)
+
+    def _linien_stand(self) -> tuple[list[Linienebene], list[tuple[float, float]]]:
+        return [l.kopie() for l in self.vorbereitet.linien], list(self._linien_entfernt)
+
+    def _linien_stand_setzen(self, stand) -> None:
+        linien, entfernt = stand
+        self.vorbereitet.linien[:] = [l.kopie() for l in linien]
+        self._linien_entfernt[:] = entfernt
+
+    def _linien_index(self, index: int | None) -> int | None:
+        index = self.auswahl if index is None else index
+        if self.ergebnis is None or self.vorbereitet is None or index is None \
+                or not 0 <= index < len(self.ergebnis.werkzeuge):
+            return None
+        return index
+
+    def linienebene_anlegen(self, index: int | None = None) -> bool:
+        """„+ Linienebene anlegen“ am Werkzeug `index` (ohne: das gewählte): der Stand der Tasche ist der Startpunkt
+        (pipeline.linienebene_anlegen), danach ist die Linie gewählt. Ein Schritt im Verlauf; die Linienkorrektur
+        rollt nur mit, wenn sie dabei einen Schritt bekam."""
+        index = self._linien_index(index)
+        if index is None:
+            return False
+        if self.veraltet:                           # vom aktuellen Stand der Tasche kopieren
+            self.verlauf.abschliessen()
+            self.neu_rechnen()
+            index = self._linien_index(index)
+            if index is None:
+                return False
+        if self.linienebene_von(index) is not None:
+            return False
+        vorher = self._linien_stand()
+        aussen = self.ergebnis.werkzeuge[index].werkzeug.aussen
+        aenderung = linienebene_anlegen(self.ergebnis, index)
+        if aenderung is None:
+            return False
+        # wieder angelegt: ein früheres „Entfernen“ an diesem Werkzeug gilt nicht mehr (im selben Schritt, undo-fähig)
+        self._linien_entfernt[:] = [p for p in self._linien_entfernt
+                                    if cv2.pointPolygonTest(aussen, (float(p[0]), float(p[1])), False) < 0]
+        name = self._werkzeugname(index)
+        self._linien_schritt(tx("erfassung.verlauf.linie_angelegt"), vorher, aenderung.korrekturschritt)
+        if index != self.auswahl:
+            self.werkzeug_auswaehlen(index, linie=True)
+        self._ebene_linie = True
+        self.neu_rechnen()
+        self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.linie_angelegt", name=name))
+        return True
+
+    def linienebene_entfernen(self, index: int | None = None) -> bool:
+        """„Linienebene entfernen“ am Werkzeug `index` (ohne: das gewählte). Ein Schritt im Verlauf. Gilt beim
+        Übernehmen als ausdrücklich entfernt: „Ersetzt …“ löscht dann auch die gespeicherte Linie."""
+        index = self._linien_index(index)
+        if index is None or self.linienebene_von(index) is None:
+            return False
+        vorher = self._linien_stand()
+        aenderung = linienebene_entfernen(self.ergebnis, index)
+        if aenderung is None:
+            return False
+        self._linien_entfernt.append(aenderung.ebene.punkt)
+        name = self._werkzeugname(index)
+        self._linien_schritt(tx("erfassung.verlauf.linie_entfernt"), vorher, aenderung.korrekturschritt)
+        if index == self.auswahl:
+            self._ebene_linie = False
+        self.neu_rechnen()
+        self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.linie_entfernt", name=name))
+        return True
+
+    def _linien_schritt(self, name: str, vorher, korrekturschritt: bool) -> None:
+        nachher = self._linien_stand()
+        k = self.vorbereitet.linienkorrektur()
+
+        def zurueck() -> None:
+            self._linien_stand_setzen(vorher)
+            if korrekturschritt:
+                k.rueckgaengig()
+
+        def vor() -> None:
+            self._linien_stand_setzen(nachher)
+            if korrekturschritt:
+                k.wiederholen()
+
+        self._merken(name, zurueck, vor)
+        self.verlauf.abschliessen()
+
+    def verwaiste_linien_entfernen(self) -> bool:
+        """Linienebenen, deren Anker kein Werkzeug mehr trifft (`Ergebnis.linien_verwaist`), entfernen: Kontextmenü der
+        Werkzeugliste oder Link im Hinweis der Seitenleiste. Ein Schritt im Verlauf. Die Linienkorrektur bleibt (sie
+        gehört zum Bereich eines Werkzeugs, nicht zum Anker), eine gespeicherte Linie in der Bibliothek ebenso."""
+        if self.ergebnis is None or self.vorbereitet is None or not self.ergebnis.linien_verwaist                 or not expertenmodus_aktiv():
+            return False
+        weg = [l.punkt for l in self.ergebnis.linien_verwaist]
+        vorher = self._linien_stand()
+        self.vorbereitet.linien[:] = [l for l in self.vorbereitet.linien if l.punkt not in weg]
+        self._linien_schritt(tx("erfassung.verlauf.linie_verwaist_entfernt"), vorher, False)
+        self.neu_rechnen()
+        self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.linie_verwaist_entfernt", n=len(weg)))
+        return True
+
+    def _linien_neu_verankern(self, zuordnung: list[tuple[tuple[float, float], np.ndarray]]) -> bool:
+        """Verwaiste Linienebenen wieder an ihr Werkzeug hängen: `zuordnung` nennt je Anker den Pixelumriss des
+        Werkzeugs, zu dem die Ebene vorher gehörte. Ein Werkzeug ohne Linie, dessen Innenpunkt in diesem Umriss liegt,
+        bekommt den Anker. True, wenn sich ein Anker geändert hat (dann neu rechnen)."""
+        if self.ergebnis is None or self.vorbereitet is None or not self.ergebnis.linien_verwaist:
+            return False
+        verwaist = {l.punkt for l in self.ergebnis.linien_verwaist}
+        belegt: set[int] = {i for i, w in enumerate(self.ergebnis.werkzeuge) if w.linienebene is not None}
+        geaendert = False
+        for punkt, alt in zuordnung:
+            if punkt not in verwaist:
+                continue
+            ebene = next((l for l in self.vorbereitet.linien if l.punkt == punkt), None)
+            if ebene is None:
+                continue
+            for i, w in enumerate(self.ergebnis.werkzeuge):
+                if i in belegt:
+                    continue
+                innen = punkt_im_werkzeug(w.werkzeug.aussen)
+                if cv2.pointPolygonTest(alt, (float(innen[0]), float(innen[1])), False) >= 0:
+                    ebene.punkt = (float(innen[0]), float(innen[1]))
+                    belegt.add(i)
+                    geaendert = True
+                    break
+        return geaendert
+
+    def _verwaist_betroffen(self) -> set[int]:
+        """Werkzeuge, zu denen eine verwaiste Linienebene gehören dürfte: je Anker das nächstgelegene Werkzeug."""
+        betroffen: set[int] = set()
+        if self.ergebnis is None or not self.ergebnis.werkzeuge:
+            return betroffen
+        for l in self.ergebnis.linien_verwaist:
+            p = (float(l.punkt[0]), float(l.punkt[1]))
+            abstand = [cv2.pointPolygonTest(w.werkzeug.aussen, p, True) for w in self.ergebnis.werkzeuge]
+            betroffen.add(int(np.argmax(abstand)))
+        return betroffen
+
+    def _gleiches_foto(self, alt: Eintrag) -> bool:
+        """Stammt der Eintrag `alt` aus dem offenen Foto? Gleicher Pfad oder gleicher Inhalt; die Kopie unter `Fotos/`
+        liegt in einem Ordner mit der Prüfsumme als Namen (Block 110), ein Vergleich mit dem Original geht also auch."""
+        if self.vorbereitet is None:
+            return False
+        offen = Path(self.vorbereitet.pfad)
+        alt_pfad = alt.fotopfad
+        try:
+            if alt_pfad is not None and alt_pfad.resolve() == offen.resolve():
+                return True
+            if ist_abgelegt(alt.herkunft.bild):
+                teile = [t for t in alt.herkunft.bild.replace("\\", "/").split("/") if t]
+                return len(teile) > 1 and foto_pruefsumme(offen).casefold() == teile[1].casefold()
+            if alt_pfad is not None and alt_pfad.is_file():
+                return foto_pruefsumme(alt_pfad) == foto_pruefsumme(offen)
+        except OSError:
+            pass
+        return False
+
+    def _linie_ueberschreiben(self, alt: Eintrag | None, neu: Eintrag, index: int) -> tuple[bool, bool]:
+        """Was wird beim Überschreiben von `alt` aus Werkzeug `index` aus der gespeicherten Linie? Liefert
+        (linie_entfernt, wegen neuem Foto). Ausdrücklich entfernt: weg. Ohne neue Linie aus einem ANDEREN Foto: die alte
+        Linie passt nicht mehr zur neuen Kontur und fällt weg. Beim Weiterbearbeiten desselben Fotos bleibt sie."""
+        if self.linie_entfernt(index):
+            return True, False
+        if alt is not None and alt.linie is not None and neu.linie is None and not self._gleiches_foto(alt):
+            return True, True
+        return False, False
+
+    def linie_entfernt(self, index: int) -> bool:
+        """Wurde die Linienebene von Werkzeug `index` in dieser Erfassung ausdrücklich entfernt (und nicht wieder
+        angelegt)? Eine verwaiste oder leere Linienebene zählt nicht."""
+        if self.ergebnis is None or not 0 <= index < len(self.ergebnis.werkzeuge) \
+                or self.linienebene_von(index) is not None:
+            return False
+        aussen = self.ergebnis.werkzeuge[index].werkzeug.aussen
+        return any(cv2.pointPolygonTest(aussen, (float(x), float(y)), False) >= 0 for x, y in self._linien_entfernt)
 
     def _umbenennen_beginnen(self) -> None:
         if self.feld_werkzeugname.isEnabled():
@@ -4986,13 +5732,19 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             return
         self.werkzeug_auswaehlen(zeile if zeile >= 0 else None)
 
-    def werkzeug_auswaehlen(self, index: int | None) -> None:
-        """Werkzeug wählen, die Regler zeigen dann seine Werte (None hebt die Auswahl auf)."""
+    def werkzeug_auswaehlen(self, index: int | None, linie: bool | None = None) -> None:
+        """Werkzeug wählen, die Regler zeigen dann seine Werte (None hebt die Auswahl auf). `linie`: Ebene Linie
+        (True) oder Tasche (False) wählen (Block 144); None lässt sie beim selben Werkzeug und nimmt bei einem
+        anderen die Tasche."""
         if self.ergebnis is None or (index is not None and not 0 <= index < len(self.ergebnis.werkzeuge)):
             index = None
         if index != self.auswahl:
             self.verlauf.abschliessen()
             self._sym_klick1 = None                     # halb gezogene Achse gehört zum alten Werkzeug (Block 142)
+            if linie is None:
+                linie = False
+        if linie is not None:
+            self._ebene_linie = bool(linie) and index is not None
         self.auswahl = index
         if index is None:
             self._auswahl_punkt = None
@@ -5065,12 +5817,16 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
     # Feinschliff (F59): Eckpunkte der fertigen Kontur von Hand ziehen
 
     def _feinschliff_werkzeug(self):
-        """Ergebnis des gewählten Werkzeugs, solange der Feinschliff läuft, sonst None."""
+        """Ergebnis des gewählten Werkzeugs, solange der Feinschliff läuft, sonst None. Mit gewählter Linie das
+        Ergebnis der Linie (Block 144; None, wenn sie nichts gefunden hat)."""
         if self.vorschau.modus is not Modus.FEINSCHLIFF or self.ergebnis is None or self.auswahl is None:
             return None
         if not 0 <= self.auswahl < len(self.ergebnis.werkzeuge):
             return None
-        return self.ergebnis.werkzeuge[self.auswahl]
+        w = self.ergebnis.werkzeuge[self.auswahl]
+        if self.linie_gewaehlt():
+            return w.linie if w.linienebene is not None else None
+        return w
 
     def _feinschliff_beginnen(self) -> None:
         """Modus an: fein rechnen (die Marker sitzen auf der fertigen Kontur), ein einzelnes Werkzeug gleich wählen."""
@@ -5207,6 +5963,9 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
 
     def _hand_setzen(self, index: int, kontur: Kontur | None, name: str) -> None:
         """Hand-Kontur eines Werkzeugs setzen (None: entfernen), als Schritt im Verlauf."""
+        if index == self.auswahl and self.linie_gewaehlt():
+            self._linie_hand_setzen(index, kontur, name)
+            return
         v = self.vorbereitet
         w = self.ergebnis.werkzeuge[index]
         if kontur is not None and w.symmetrie is not None:
@@ -5243,6 +6002,40 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             self._anzeige_aktualisieren()
         self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.feinschliff_schritt", schritt=name))
 
+    def _linie_hand_setzen(self, index: int, kontur: Kontur | None, name: str) -> None:
+        """Hand-Kontur der Linienebene von Werkzeug `index` setzen (None: entfernen), als Schritt im Verlauf
+        (Block 144). Die Kontur ist die fertige Linie samt Einzug; ihr Pinselstand gehört zur Linienkorrektur."""
+        v = self.vorbereitet
+        ebene = self.linienebene_von(index)
+        l = self.ergebnis.werkzeuge[index].linie
+        if ebene is None:
+            return
+        if kontur is not None and l is not None and l.symmetrie is not None:
+            kontur = self._fs_symmetrisch(l, kontur)
+        k = v.linienkorrektur()
+        vorher = self._linien_stand()
+        if kontur is None:
+            if ebene.hand is None:
+                return
+            ebene.hand = None
+        elif ebene.hand is None:
+            ebene.hand = Handkontur(ebene.punkt, kontur_kopie(kontur), k.stand())
+        else:
+            ebene.hand.kontur = kontur_kopie(kontur)
+            if not k.stand_gleich(ebene.hand.pinsel_stand):
+                ebene.hand.pinsel_stand = k.stand()
+        nachher = self._linien_stand()
+        self._merken(name, lambda: self._linien_stand_setzen(vorher), lambda: self._linien_stand_setzen(nachher))
+        self.verlauf.abschliessen()
+        if kontur is None or l is None:
+            self.neu_rechnen(Stufe.FEIN)
+        else:
+            l.kontur = kontur_kopie(kontur)
+            l.abmessungen = abmessungen(kontur_abtasten(l.kontur))
+            l.hand = ebene.hand
+            self._anzeige_aktualisieren()
+        self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.feinschliff_schritt", schritt=name))
+
     # Werkzeugbibliothek (Suite S1, S2, S15)
 
     def _bibliothek_indizes(self) -> list[int]:
@@ -5263,6 +6056,9 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
                                                               name=self._ersetzen_name()))
                 return
             self.eintrag_ersetzen(indizes[0])
+            return
+        self._fein_sicherstellen()
+        if not self._verwaiste_linien_ok(indizes):
             return
         angaben = self._uebernahme_angaben(indizes)
         if angaben is not None:
@@ -5313,6 +6109,9 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             a.laden(self.ablage, einlesen=False)
         if not a.verwerfen_ok():
             return False
+        self._fein_sicherstellen()
+        if not self._verwaiste_linien_ok(indizes):
+            return False
         angaben = self._uebernahme_angaben(indizes)
         if angaben is None:
             return False
@@ -5326,6 +6125,20 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.bereich_setzen(BEREICH_EINSATZ)
         self.statusBar().showMessage(saetze(meldung, a.letzte_meldung))
         return True
+
+    def _verwaiste_linien_ok(self, indizes: list[int]) -> bool:
+        """Vor dem Übernehmen (Block 144): Gibt es Linienebenen, deren Anker kein Werkzeug mehr trifft, würde deren
+        Linie nicht gespeichert oder aktualisiert. Rückfrage nur, wenn eines der übernommenen Werkzeuge `indizes` das
+        nächstgelegene zu so einem Anker ist (`_verwaist_betroffen`); True heißt übernehmen."""
+        if self.ergebnis is None or not self.ergebnis.linien_verwaist:
+            return True
+        if not self._verwaist_betroffen() & set(indizes):
+            return True
+        n = len(self.ergebnis.linien_verwaist)
+        antwort = QMessageBox.question(self, tx("erfassung.meldung.linie_verwaist_titel"),
+                                       tx("erfassung.meldung.linie_verwaist", n=n),
+                                       QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel)
+        return antwort == QMessageBox.Yes
 
     def _bibliothek(self) -> Bibliothek | None:
         """Die gemeinsame Bibliothek des Hauptordners (S76), bei Bedarf jetzt geladen; None, wenn nicht erreichbar."""
@@ -5380,6 +6193,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         neue_kategorien: list[str] = []
         ueberschrieben: list[str] = []
         uebersprungen: list[str] = []
+        linie_weg: list[str] = []                        # Block 144: alte Linie entfernt, weil das Foto neu ist
         dienst = self.bibliothek_dienst
         bib = self._bibliothek()
         if bib is None:
@@ -5393,17 +6207,17 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
                         bib.kategorie_anlegen(a.kategorie)
                         neue_kategorien.append(a.kategorie)
                 kandidaten = [(*eintrag_aus_erkennung(self.ergebnis, i, a.name.strip() or None, a.kategorie,
-                                                      a.hoehe_mm, a.katalogdaten(), a.tags), a)
+                                                      a.hoehe_mm, a.katalogdaten(), a.tags), a, i)
                               for i, a in zip(indizes, angaben)]
                 # Wie viele Namen kollidieren (auch untereinander): danach richtet sich „Für alle weiteren“
                 belegt = {namensschluessel(e.name) for e in bib.eintraege.values()}
                 offen = 0
-                for eintrag, _bild, _angaben in kandidaten:
+                for eintrag, _bild, _angaben, _i in kandidaten:
                     schluessel = namensschluessel(eintrag.name)
                     offen += schluessel in belegt
                     belegt.add(schluessel)
                 fuer_alle: str | None = None
-                for eintrag, bild, a in kandidaten:
+                for eintrag, bild, a, i in kandidaten:
                     vorhanden = bib.mit_namen(eintrag.name)
                     if vorhanden is None:
                         gespeichert.append(bib.speichern(eintrag, bild))
@@ -5417,7 +6231,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
                         if alle:
                             fuer_alle = antwort
                     if antwort == UEBERSCHREIBEN:
-                        ersetzt = self._ueberschreiben(vorhanden.kennung, eintrag, bild, a)
+                        entfernt, neues_foto = self._linie_ueberschreiben(vorhanden, eintrag, i)
+                        ersetzt = self._ueberschreiben(vorhanden.kennung, eintrag, bild, a, entfernt)
                         if ersetzt is None:
                             uebersprungen.append(eintrag.name)
                         else:
@@ -5425,6 +6240,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
                             gespeichert.append(ersetzt)
                             dienst.sitzung_merken([ersetzt.kennung], melden=False)
                             ueberschrieben.append(ersetzt.name)
+                            if neues_foto:
+                                linie_weg.append(ersetzt.name)
                     elif antwort == ALS_NEU:
                         eintrag.name = freier_name(eintrag.name, (e.name for e in bib.eintraege.values()))
                         gespeichert.append(bib.speichern(eintrag, bild))
@@ -5443,6 +6260,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             teile.append(tx("erfassung.uebernahme.uebernommen", namen=liste(neu_namen)))
         if ueberschrieben:
             teile.append(tx("erfassung.uebernahme.ueberschrieben", namen=liste(ueberschrieben)))
+        if linie_weg:
+            teile.append(tx("erfassung.uebernahme.linie_neues_foto", namen=liste(linie_weg)))
         if uebersprungen:
             teile.append(tx("erfassung.uebernahme.nicht_uebernommen", namen=liste(uebersprungen)))
         if teile:
@@ -5450,7 +6269,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         return gespeichert
 
     def _ueberschreiben(self, kennung: str, eintrag: Eintrag, bild: np.ndarray | None,
-                        angaben: Uebernahmeangaben) -> Eintrag | None:
+                        angaben: Uebernahmeangaben, linie_entfernt: bool = False) -> Eintrag | None:
         """Vorhandenen Eintrag über den Weg von „Neu erfassen“ ersetzen: ein Schritt im Bibliotheksverlauf.
         Ausgefüllte Angaben gewinnen, leere lassen den alten Wert; „Ohne Kategorie“ zählt als leer."""
         ansicht = self.bibliothek_ansicht
@@ -5459,7 +6278,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             ansicht.laden(self.ablage, einlesen=False)   # dieselbe Bibliothek wie die Übernahme (S76)
         if not ansicht.eintrag_ersetzen(kennung, eintrag, bild, kategorie, tx("erfassung.verlauf.ueberschreiben"),
                                         angaben.hoehe_mm, angaben.katalogdaten(), angaben.tags,
-                                        art="uebernommen"):
+                                        art="uebernommen", linie_entfernt=linie_entfernt):
             QMessageBox.warning(self, tx("erfassung.meldung.ueberschreiben_fehlgeschlagen"), ansicht.letzte_meldung)
             return None
         return ansicht.bib.eintraege[kennung]

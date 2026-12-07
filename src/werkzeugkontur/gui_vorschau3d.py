@@ -147,12 +147,19 @@ def _geometrie_stand(einsatz: Einsatz, eintraege: dict) -> tuple[str, dict]:
     return json.dumps(daten, sort_keys=True, default=str), benutzt
 
 
+def _linie(e) -> tuple | None:
+    """Was von der Linienebene den Körper bestimmt (Block 144): Kontur und Einzug; None ohne Linie."""
+    linie = getattr(e, "linie", None)
+    return None if linie is None else (linie.kontur, float(linie.einzug_enthalten_mm))
+
+
 def _gleiche_eintraege(a: dict, b: dict) -> bool:
     if a.keys() != b.keys():
         return False
     try:
-        return all((e.aussen, e.innen, e.hoehe_mm, e.offset_enthalten_mm) ==
-                   (b[k].aussen, b[k].innen, b[k].hoehe_mm, b[k].offset_enthalten_mm) for k, e in a.items())
+        return all((e.aussen, e.innen, e.hoehe_mm, e.offset_enthalten_mm, _linie(e)) ==
+                   (b[k].aussen, b[k].innen, b[k].hoehe_mm, b[k].offset_enthalten_mm, _linie(b[k]))
+                   for k, e in a.items())
     except (AttributeError, ValueError):          # z. B. Arrays in einer Kontur: lieber neu rechnen
         return False
 

@@ -12,6 +12,16 @@ Beim nächsten Öffnen kommt der zuletzt gewählte Bereich, bis PasstScho beende
 
 „Sprache“ stellt die Oberfläche auf Deutsch, English, Français, Español oder 中文. Die Wahl gilt nach einem Neustart von PasstScho. „Wie Windows“ nimmt die Anzeigesprache von Windows; gibt es dafür keine Übersetzung, Englisch. Fehlt eine Seite dieser Hilfe in der gewählten Sprache, zeigt die Hilfe die deutsche Fassung mit Hinweis.
 
+### Expertenmodus {#optionen_experte}
+
+„Expertenmodus: alle Einstellungen zeigen“ unter „Oberfläche“ blendet die Feineinstellungen ein. Denselben Schalter gibt es als „Experte“ oben rechts neben dem Zahnrad; er wirkt sofort und wird gleich gespeichert. Ab Werk ist der Modus aus.
+
+Ohne Expertenmodus fehlen unter anderem Helligkeitsbereich und Innenkonturen, die Darstellung Polygon/Geometrie, das Anlegen von Spiegelungen, im Einsatz Stapellippe, Fuß, Überstand, Steg, Boden, Farbschicht und Spiel, Langloch, Sechskant, Schnittlinie und Code sowie bei der Grundplatte Spiel, Lochmaße und Raster. Ausgeblendete Werte gelten weiter. Vorhandene Langlöcher, Codes oder Schnittlinien bleiben auswählbar, verschiebbar und löschbar; neu anlegen geht nur im Expertenmodus, auch die Tastenkürzel dafür.
+
+Weicht ein ausgeblendeter Wert vom Standard ab, zeigt die Gruppe „● angepasst“. Unten im Reiter Einsatz nennt dann „Expertenwerte aktiv: …“ die Gruppen, dazu Werkzeugtaschen, Öffnungen, Griffmulden oder Formen mit eigenen Werten; ein Klick darauf schaltet den Expertenmodus ein. Ist ein solches Element gewählt, steht auf seiner Seite „● angepasst – im Expertenmodus bearbeiten“. Ein gespiegeltes Werkzeug zeigt in der Erfassung „Gespiegelt · Bearbeiten im Expertenmodus“.
+
+Der Dialog „Raster …“ bietet im einfachen Modus nur Kreis und Rechteck, ohne „Farbiger Boden“.
+
 ### Internet und Hinweise {#optionen_internet}
 
 PasstScho fragt beim Start höchstens einmal am Tag bei GitHub nach, ob es eine neue Version gibt. Das ist die einzige Internetverbindung des Programms. Gesendet wird nur diese Anfrage an die öffentliche Seite der Releases, ohne Konto und ohne Daten über dich oder deine Dateien. Gibt es eine neuere Version, erscheint unten rechts der Hinweis „PasstScho x.y ist da“ mit „Zur Download-Seite“. Installiert wird nichts von selbst. Ohne Internet bleibt alles still.

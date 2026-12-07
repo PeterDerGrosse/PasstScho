@@ -9,7 +9,11 @@ stehen im Rechtsklickmenü und in der Seitenleiste. Jede Aktion ist ein Schritt 
 
 `SymmetrieErfassung` ist eine Mischklasse für `gui.Hauptfenster` (kein QObject); sie benutzt dessen Zustand
 (`vorbereitet`, `ergebnis`, `auswahl`, `vorschau`, `verlauf`) und Methoden (`_merken`, `neu_rechnen`, `werkzeug_auswaehlen`,
-`_anzeige_aktualisieren`, `_werkzeug_bei`, `_werkzeugname`).
+`_anzeige_aktualisieren`, `_werkzeug_bei`, `_werkzeugname`, `linie_gewaehlt`, `_gewaehlte_linienebene`).
+
+Linienebene (Block 144): Ist am gewählten Werkzeug die Linie gewählt, gilt alles der Linie. Die Achse liegt dann an der
+Linienebene (`Linienebene.symmetrie`), Geometrie und Hand-Kontur kommen aus dem Ergebnis der Linie (`_sym_ziel`). Das
+Werkzeug selbst (Anker, Treffer im Bild) bleibt das der Tasche.
 """
 
 from __future__ import annotations
@@ -25,7 +29,7 @@ from PySide6.QtWidgets import QGraphicsLineItem, QGraphicsPathItem
 from . import PX_PRO_MM
 from . import gui_kontextmenue as km
 from . import symmetrie as sy
-from .bausteine import Ziehpunkt
+from .bausteine import Ziehpunkt, expertenmodus_aktiv
 from .bibliothek import schwerpunkt_und_achse
 from .geometrie import (Kontur, kontur_abtasten, kontur_kopie, mm_nach_px, punkt_einfuegen, punkt_entfernen,
                         punkt_verschieben, segment_bei)
@@ -83,17 +87,29 @@ class SymmetrieErfassung:
             return None
         return self.ergebnis.werkzeuge[self.auswahl]
 
+    def _sym_ziel(self):
+        """Ergebnis der gewählten Ebene: die Linie (None, wenn sie nichts gefunden hat) oder die Tasche (Block 144)."""
+        w = self._sym_gewaehlt()
+        if w is None or not self.linie_gewaehlt():
+            return w
+        return w.linie if w.linienebene is not None else None
+
     def symmetrie_von(self, index: int) -> sy.Symmetrie | None:
-        """Symmetrie des Werkzeugs `index` (gesetzt, auch wenn die Spiegelung gerade nicht geht)."""
+        """Symmetrie des Werkzeugs `index` (gesetzt, auch wenn die Spiegelung gerade nicht geht); am gewählten
+        Werkzeug mit gewählter Linie die Achse der Linienebene (Block 144)."""
         if self.ergebnis is None or self.vorbereitet is None or not 0 <= index < len(self.ergebnis.werkzeuge):
             return None
+        if index == self.auswahl and self.linie_gewaehlt():
+            return self._gewaehlte_linienebene().symmetrie
         return sy.symmetrie_fuer(self.vorbereitet.symmetrien, self.ergebnis.werkzeuge[index].werkzeug.aussen)
 
     def _fang_px(self) -> float:
         return FANG_PX / max(self.vorschau.transform().m11(), 1e-6)
 
-    def _schwerpunkt_px(self, w) -> tuple[float, float]:
+    def _schwerpunkt_px(self, w) -> tuple[float, float] | None:
         """Flächenschwerpunkt des ungespiegelten Umrisses (die gespiegelte Kontur hat ihn immer auf der Achse)."""
+        if w is None:
+            return None
         umriss = w.aussen_fein_px if w.aussen_fein_px is not None else w.werkzeug.aussen
         p = np.asarray(umriss, dtype=np.float32).reshape(-1, 2)
         m = cv2.moments(p)
@@ -129,16 +145,17 @@ class SymmetrieErfassung:
     def _symmetrie_vorschlagen(self) -> None:
         """Achse mit bester Deckung am gewählten Werkzeug suchen (Start: Schwerpunkt und Hauptachse)."""
         w = self._sym_gewaehlt()
-        if w is None:
+        ziel = self._sym_ziel()                     # Linie oder Tasche (Block 144)
+        if w is None or ziel is None:
             self._sym_vorschlag = None
             return
         if self._sym_vorschlag is not None and self._werkzeug_bei(*self._sym_vorschlag[0]) == self.auswahl:
             return
         anker = punkt_im_werkzeug(w.werkzeug.aussen)
-        (cx, cy), winkel = schwerpunkt_und_achse(w.kontur)
+        (cx, cy), winkel = schwerpunkt_und_achse(ziel.kontur)
         mitte = mm_nach_px(np.array([[cx, cy]]), self._bild_hoehe())[0]
         winkel_px = None if winkel is None else (-winkel) % 180.0      # y zeigt im Bild nach unten
-        self._sym_vorschlag = (anker, sy.achse_suchen(w.werkzeug.aussen, (float(mitte[0]), float(mitte[1])),
+        self._sym_vorschlag = (anker, sy.achse_suchen(ziel.werkzeug.aussen, (float(mitte[0]), float(mitte[1])),
                                                       winkel_px))
 
     def _symmetrie_melden(self) -> None:
@@ -171,11 +188,13 @@ class SymmetrieErfassung:
         """Seitenleiste: Zeile „Symmetrie“ nur am gewählten Werkzeug mit Achse."""
         if not hasattr(self, "rahmen_symmetrie"):
             return
-        da = self._sym_gewaehlt() is not None and self.symmetrie_von(self.auswahl) is not None
+        da = self._sym_ziel() is not None and self.symmetrie_von(self.auswahl) is not None
         self.rahmen_symmetrie.setVisible(da)
+        # Block 144: im einfachen Modus statt „Seite tauschen / Spiegelung lösen“ der Link in den Expertenmodus
+        self.label_symmetrie_experte.setVisible(not expertenmodus_aktiv())
         if da:
             sym = self.symmetrie_von(self.auswahl)
-            w = self._sym_gewaehlt()
+            w = self._sym_ziel()
             frei = w.hand is None
             self.knopf_seite_tauschen.setEnabled(frei)
             self.knopf_seite_tauschen.setToolTip(tx("erfassung.symmetrie.seite_tauschen_tipp" if frei
@@ -235,8 +254,7 @@ class SymmetrieErfassung:
                 self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.symmetrie.status_zu_kurz"))
                 self._symmetrie_melden()
                 return
-            w = self._sym_gewaehlt()
-            a0, a1 = sy.achse_fangen(p0, (x, y), self._schwerpunkt_px(w), fang, bewegt=1, frei=frei)
+            a0, a1 = sy.achse_fangen(p0, (x, y), self._schwerpunkt_px(self._sym_ziel()), fang, bewegt=1, frei=frei)
             alt = self.symmetrie_von(self.auswahl)
             seite = None if alt is None else self._seite_fuer(alt, a0, a1)
             self.symmetrie_setzen(self.auswahl, a0, a1, seite=seite, name=tx("erfassung.symmetrie.verlauf_eigene"))
@@ -267,8 +285,7 @@ class SymmetrieErfassung:
         """Maus ohne Taste: die halb gezogene Achse folgt (mit Fang)."""
         if self._sym_klick1 is None or self._sym_gummi is None:
             return
-        w = self._sym_gewaehlt()
-        schwer = self._schwerpunkt_px(w) if w is not None else None
+        schwer = self._schwerpunkt_px(self._sym_ziel())
         a0, a1 = sy.achse_fangen(self._sym_klick1, (x, y), schwer, self._fang_px(), bewegt=1, frei=frei)
         self._sym_gummi.setLine(QLineF(QPointF(*a0), QPointF(*a1)))
 
@@ -293,7 +310,7 @@ class SymmetrieErfassung:
             return
         fest = sym.a1 if index == 0 else sym.a0
         p0, p1 = ((x, y), fest) if index == 0 else (fest, (x, y))
-        a0, a1 = sy.achse_fangen(p0, p1, self._schwerpunkt_px(self._sym_gewaehlt()), self._fang_px(), bewegt=index,
+        a0, a1 = sy.achse_fangen(p0, p1, self._schwerpunkt_px(self._sym_ziel()), self._fang_px(), bewegt=index,
                                 frei=frei)
         self._sym_zug = (a0, a1)
         self._sym_schieb = False
@@ -313,7 +330,7 @@ class SymmetrieErfassung:
             return
         _o, _u, n = sy._achse(sym.a0, sym.a1)
         versatz = float(np.dot(np.array([x - start[0], y - start[1]]), n))
-        a0, a1 = sy.achse_schieben(sym.a0, sym.a1, versatz, self._schwerpunkt_px(self._sym_gewaehlt()),
+        a0, a1 = sy.achse_schieben(sym.a0, sym.a1, versatz, self._schwerpunkt_px(self._sym_ziel()),
                                    self._fang_px(), frei)
         self._sym_zug = (a0, a1)
         self._sym_schieb = True
@@ -347,28 +364,35 @@ class SymmetrieErfassung:
         if self.auswahl is None:
             return None
         self._symmetrie_aktionen()
+        for aktion in (self.aktion_seite_tauschen, self.aktion_spiegelung_loesen):
+            aktion.setVisible(True)          # das Menü der Liste blendet sie ohne Achse oder im einfachen Modus aus
         return km.zeigen(self.vorschau, [self.aktion_seite_tauschen, self.aktion_spiegelung_loesen],
                          self.menue_abfrage)
 
     def _symmetrie_aktionen(self) -> None:
         da = self.auswahl is not None and self.symmetrie_von(self.auswahl) is not None
-        w = self._sym_gewaehlt()
+        w = self._sym_ziel()
         self.aktion_seite_tauschen.setEnabled(da and w is not None and w.hand is None)
         self.aktion_spiegelung_loesen.setEnabled(da)
 
     # Aktionen (je ein Schritt im Verlauf)
 
-    def _symmetrien_merken(self, name: str, vorher: list[sy.Symmetrie], hand_vorher=None) -> None:
+    def _symmetrien_merken(self, name: str, vorher: list[sy.Symmetrie], hand_vorher=None, linien_vorher=None) -> None:
+        """Schritt im Verlauf: Achsen, bei Bedarf Hand-Konturen und Linienebenen (Block 144) als Kopien."""
         v = self.vorbereitet
         nachher = [s.kopie() for s in v.symmetrien]
         hand_nachher = [h.kopie() for h in v.handkonturen] if hand_vorher is not None else None
+        linien_nachher = [l.kopie() for l in v.linien] if linien_vorher is not None else None
 
-        def setzen(stand: list[sy.Symmetrie], hand) -> None:
+        def setzen(stand: list[sy.Symmetrie], hand, linien) -> None:
             v.symmetrien[:] = [s.kopie() for s in stand]
             if hand is not None:
                 v.handkonturen[:] = [h.kopie() for h in hand]
+            if linien is not None:
+                v.linien[:] = [l.kopie() for l in linien]
 
-        self._merken(name, lambda: setzen(vorher, hand_vorher), lambda: setzen(nachher, hand_nachher))
+        self._merken(name, lambda: setzen(vorher, hand_vorher, linien_vorher),
+                     lambda: setzen(nachher, hand_nachher, linien_nachher))
         self.verlauf.abschliessen()
 
     def symmetrie_setzen(self, index: int, a0, a1, seite: int | None = None, deckung: float | None = None,
@@ -380,6 +404,11 @@ class SymmetrieErfassung:
         if v is None or self.ergebnis is None or not 0 <= index < len(self.ergebnis.werkzeuge):
             return None
         w = self.ergebnis.werkzeuge[index]
+        ebene = self._gewaehlte_linienebene() if index == self.auswahl else None
+        if ebene is not None:                       # Achse der Linie (Block 144): Geometrie aus deren Ergebnis
+            w = self._sym_ziel()
+            if w is None:
+                return None
         a0 = (float(a0[0]), float(a0[1]))
         a1 = (float(a1[0]), float(a1[1]))
         umriss = w.aussen_fein_px if w.aussen_fein_px is not None else w.werkzeug.aussen
@@ -391,17 +420,26 @@ class SymmetrieErfassung:
         if deckung is None:
             deckung = sy.deckung(w.werkzeug.aussen, a0, a1)
         vorher = [s.kopie() for s in v.symmetrien]
-        sym = sy.symmetrie_fuer(v.symmetrien, w.werkzeug.aussen)
-        if sym is None:
-            sym = sy.Symmetrie(punkt_im_werkzeug(w.werkzeug.aussen), a0, a1, int(seite), float(deckung))
-            v.symmetrien.append(sym)
+        linien_vorher = [l.kopie() for l in v.linien]
+        if ebene is not None:
+            sym = ebene.symmetrie
+            if sym is None:
+                sym = ebene.symmetrie = sy.Symmetrie(ebene.punkt, a0, a1, int(seite), float(deckung))
+            else:
+                sym.a0, sym.a1, sym.seite, sym.deckung = a0, a1, int(seite), float(deckung)
         else:
-            sym.a0, sym.a1, sym.seite, sym.deckung = a0, a1, int(seite), float(deckung)
+            sym = sy.symmetrie_fuer(v.symmetrien, w.werkzeug.aussen)
+            if sym is None:
+                sym = sy.Symmetrie(punkt_im_werkzeug(w.werkzeug.aussen), a0, a1, int(seite), float(deckung))
+                v.symmetrien.append(sym)
+            else:
+                sym.a0, sym.a1, sym.seite, sym.deckung = a0, a1, int(seite), float(deckung)
         schritt("Erfassung", "Symmetrie setzen")
-        self._symmetrien_merken(name or tx("erfassung.symmetrie.verlauf_eigene"), vorher)
+        self._symmetrien_merken(name or tx("erfassung.symmetrie.verlauf_eigene"), vorher,
+                                linien_vorher=linien_vorher if ebene is not None else None)
         self.neu_rechnen(Stufe.FEIN)
         self._symmetrie_melden()
-        w = self._sym_gewaehlt()
+        w = self._sym_ziel()
         if w is not None and w.symmetrie is None:
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.symmetrie.status_geht_nicht"), art="warnung")
         else:
@@ -418,15 +456,16 @@ class SymmetrieErfassung:
         sym = self.symmetrie_von(self.auswahl)
         if sym is None:
             return False
-        w = self._sym_gewaehlt()
+        w = self._sym_ziel()
         if w is not None and w.hand is not None:
             # eine Hand-Kontur (Feinschliff) ist schon symmetrisch: tauschen ergäbe dieselbe Kontur
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.symmetrie.status_seite_gesperrt"),
                                     art="warnung")
             return False
         vorher = [s.kopie() for s in self.vorbereitet.symmetrien]
+        linien_vorher = [l.kopie() for l in self.vorbereitet.linien] if self.linie_gewaehlt() else None
         sym.seite = -sym.seite
-        self._symmetrien_merken(tx("erfassung.symmetrie.verlauf_seite"), vorher)
+        self._symmetrien_merken(tx("erfassung.symmetrie.verlauf_seite"), vorher, linien_vorher=linien_vorher)
         self.neu_rechnen(Stufe.FEIN)
         self._symmetrie_melden()
         self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.symmetrie.status_seite"))
@@ -442,6 +481,28 @@ class SymmetrieErfassung:
         sym = self.symmetrie_von(self.auswahl)
         if sym is None:
             return False
+        ebene = self._gewaehlte_linienebene()
+        if ebene is not None:                       # Linie (Block 144): die gespiegelte Linie wird ihre Hand-Kontur
+            l = self._sym_ziel()
+            if l is None:
+                return False
+            linien_vorher = [x.kopie() for x in v.linien]
+            k = v.linienkorrektur()
+            if ebene.hand is None:
+                ebene.hand = Handkontur(ebene.punkt, kontur_kopie(l.kontur), k.stand())
+            else:
+                ebene.hand.kontur = kontur_kopie(l.kontur)
+                if not k.stand_gleich(ebene.hand.pinsel_stand):
+                    ebene.hand.pinsel_stand = k.stand()
+            ebene.symmetrie = None
+            self._symmetrien_merken(tx("erfassung.symmetrie.verlauf_loesen"), [s.kopie() for s in v.symmetrien],
+                                    linien_vorher=linien_vorher)
+            l.symmetrie, l.hand = None, ebene.hand
+            self._anzeige_aktualisieren()
+            self._symmetrie_melden()
+            self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.symmetrie.status_geloest",
+                                                          name=self._werkzeugname(self.auswahl)))
+            return True
         vorher = [s.kopie() for s in v.symmetrien]
         hand_vorher = [h.kopie() for h in v.handkonturen]
         hand = handkontur_fuer(v.handkonturen, w.werkzeug.aussen)
@@ -466,15 +527,21 @@ class SymmetrieErfassung:
     def symmetrie_falten(self, flaeche: np.ndarray, punkte, beide: bool = False) -> np.ndarray:
         """Pinselfläche (Anzeigeraster) an der Achse des Werkzeugs falten, an dem der Strich liegt. `beide`
         (Radierer): Strich und Spiegelbild zusammen, damit er auf beiden Seiten löscht."""
-        if self.ergebnis is None or self.vorbereitet is None or not self.vorbereitet.symmetrien:
+        if self.ergebnis is None or self.vorbereitet is None:
             return flaeche
         p = np.asarray(punkte, dtype=float).reshape(-1, 2)
         if len(p) == 0:
             return flaeche
+        # Linie gewählt (Block 144): nur die Achse der Linienebene des gewählten Werkzeugs zählt
+        ebene = self._gewaehlte_linienebene()
+        if ebene is not None:
+            paare = [(self.ergebnis.werkzeuge[self.auswahl], ebene.symmetrie)]
+        else:
+            paare = [(w, sy.symmetrie_fuer(self.vorbereitet.symmetrien, w.werkzeug.aussen))
+                     for w in self.ergebnis.werkzeuge]
         grenze = -5.0 * PX_PRO_MM
         bester = None
-        for w in self.ergebnis.werkzeuge:
-            sym = sy.symmetrie_fuer(self.vorbereitet.symmetrien, w.werkzeug.aussen)
+        for w, sym in paare:
             if sym is None:
                 continue
             nah = max(cv2.pointPolygonTest(w.werkzeug.aussen, (float(x), float(y)), True) for x, y in p)

@@ -214,6 +214,20 @@ El lado de trabajo es la mitad cuyo contorno se ajusta mejor a los bordes reales
 
 Un clic derecho en una tarjeta ofrece «Renombrar…», «Exportar» (como la casilla), «Contorno», «Aplicar ajustes a todos los objetos» y añadir a la biblioteca.
 
+### Capa de línea {#erfassung_linienebene}
+
+Con «Elástico», el hueco se convierte en una envolvente lisa y la silueta real de la herramienta se pierde. La capa de línea la conserva: junto al hueco, cada herramienta puede tener una segunda capa «Línea». En el inserto pasa como línea fina al fondo de color del hueco; en DXF y SVG está en la capa «Linie». La capa de línea solo existe en el modo experto.
+
+- «+ Crear capa de línea» en la tarjeta de la herramienta (o en el menú del clic derecho) toma el estado del hueco como punto de partida: reguladores, trazos de pincel en la zona de la herramienta, ajuste fino y eje. Después, las dos capas son independientes.
+- La tarjeta muestra entonces las filas «Hueco» y «Línea» con una información breve. Un clic elige la capa. Los pasos «Detección» y «Contorno» llevan entonces «para: línea», y reguladores, pincel, ajuste fino y reflejo solo actúan sobre la línea. Con el hueco elegido pone «para: hueco». El rótulo sobre la herramienta indica «capa Línea». Pincel y borrador de la línea solo actúan alrededor de la herramienta elegida; lo que llega a la zona de una vecina se descarta.
+- En la imagen, el hueco es naranja y la línea verde lima con un borde oscuro. La capa no elegida aparece pálida. Una línea reflejada muestra su mitad reflejada a trazos.
+- Para la línea, el offset se llama «Retranqueo hacia dentro»: hace la línea más pequeña, nunca más grande. Recién creada, está sobre el borde de la herramienta (retranqueo 0), aunque el hueco tenga offset. Tras el ajuste fino, la línea es un contorno a mano y ya contiene su retranqueo; el regulador queda bloqueado y muestra «a mano – sin efecto».
+- «Quitar capa de línea» está en el clic derecho sobre la fila «Línea» o sobre la tarjeta. También quita los trazos de pincel de la línea en esta herramienta. Igual que crearla, es un paso del historial.
+
+Si la línea no encuentra nada, se divide en varias partes o no se puede reflejar, aparece un aviso sobre la lista de herramientas. Si el ancla de una capa de línea ya no coincide con ninguna herramienta, por ejemplo tras cambiar la sensibilidad, PasstScho pregunta antes de añadir la herramienta más cercana: esa línea no se guardaría ni se actualizaría. Vuelve a funcionar en cuanto se detecta de nuevo la herramienta. «Quitar» tras el aviso o «Quitar capas de línea huérfanas» en el clic derecho sobre la lista de herramientas la quita.
+
+En el modo simple faltan las filas de capa y la opción de crear. Una línea existente sigue activa, la tarjeta lleva la insignia «Línea» y la imagen la muestra a trazos. Reguladores y pincel se aplican entonces siempre al hueco, y «Restablecer todo» deja las capas de línea como están.
+
 ## Añadir a la biblioteca {#erfassung_uebernehmen}
 
 La acción principal de la barra inferior se llama «Añadir N herramientas a la biblioteca», con el número de herramientas. Toma la herramienta elegida o, sin selección, todas las marcadas.
@@ -226,7 +240,7 @@ En el diálogo «Añadir a la biblioteca» hay una fila por herramienta con «No
 - La categoría, el fabricante y los tags salen de listas. Si escribes un valor nuevo, PasstScho pregunta si debe crearlo.
 - «Altura» es el grosor en el punto más grueso, medido con un calibre. De ella sale la profundidad del hueco. Vacío significa: se pregunta en el primer inserto.
 
-Si el nombre ya existe, PasstScho pregunta: «Sobrescribir» sustituye el contorno, la imagen y el origen; «Como herramienta nueva» crea una segunda entrada. Al sobrescribir ganan los campos rellenos y los vacíos dejan los valores antiguos. Los insertos con esta herramienta reciben el contorno nuevo.
+Si el nombre ya existe, PasstScho pregunta: «Sobrescribir» sustituye el contorno, la imagen, el origen y una línea (sin línea en Captura se mantiene la guardada, salvo que hayas quitado la capa de línea o la herramienta venga de otra foto; entonces la barra de estado dice «Capa de línea de la entrada antigua quitada»); «Como herramienta nueva» crea una segunda entrada. Al sobrescribir ganan los campos rellenos y los vacíos dejan los valores antiguos. Los insertos con esta herramienta reciben el contorno nuevo.
 
 «Nuevo inserto desde Captura» va un paso más allá: primero aparece el mismo diálogo y después las herramientas quedan en la biblioteca y, a la vez, una debajo de otra en un inserto nuevo aún sin guardar.
 
@@ -244,6 +258,6 @@ El DXF tiene el origen en la esquina de la hoja que en la foto queda abajo a la 
 
 ## Seguir editando y volver a capturar {#erfassung_neu_erfassen}
 
-Un doble clic en una herramienta en Bibliotecas › Herramientas carga su foto de origen en Captura. El contorno guardado aparece entonces como contorno a mano en el ajuste fino; los marcadores y el pincel lo siguen modificando. La acción principal se llama ahora «Sustituye a…» con el nombre de la herramienta y guarda en la misma entrada. Si falta la foto o la detección no vuelve a encontrar la herramienta en ella, un mensaje lo indica y la biblioteca no cambia.
+Un doble clic en una herramienta en Bibliotecas › Herramientas carga su foto de origen en Captura. El contorno guardado aparece entonces como contorno a mano en el ajuste fino; los marcadores y el pincel lo siguen modificando. Una [capa de línea](#erfassung_linienebene) vuelve con sus reguladores; si la línea detectada de nuevo difiere o la detección no la encuentra, la guardada cuenta como contorno a mano de la línea. La acción principal se llama ahora «Sustituye a…» con el nombre de la herramienta y guarda en la misma entrada. Si falta la foto o la detección no vuelve a encontrar la herramienta en ella, un mensaje lo indica y la biblioteca no cambia.
 
 Una foto nueva para una herramienta existente se añade sin más con el mismo nombre, eligiendo «Sobrescribir». El contorno nuevo se desplaza sobre el antiguo según su centro de gravedad, para que las muescas para dedos, las formas y las zonas de los insertos sigan en su sitio. No se gira nada: si la herramienta está al revés en la foto nueva, PasstScho indica el ángulo y conviene revisar los insertos.

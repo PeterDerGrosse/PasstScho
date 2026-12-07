@@ -213,6 +213,7 @@ zapfen = "Peg: click in a colored area places a peg Ø 2 mm on the inlay. Esc fi
 
 # Step names in the history (Undo/Redo)
 [schritt]
+werkzeuglinie = "Change tool line"   # Schritt im Verlauf: Linie eines Werkzeugs an, aus, Breite, Abstand (Block 144)
 trennwand = "Change dividers"
 scoop = "Change scoop"
 ausrichten = "Align"
@@ -372,7 +373,7 @@ offset_werkzeugs = "Offset of the tool"
 tiefe = "Depth"
 offset = "Offset"
 standard = "Reset to default"
-eigene_tiefe_eigenen_offset_tipp = "Discard the tool's custom depth and offset"
+eigene_tiefe_eigenen_offset_tipp = "Discard the tool's custom depth, offset and tool line"
 standard_werkzeugs_speichern = "Save as tool default"
 formen_schnittlinien_zonen_texte_tipp = "Save shapes, split lines, zones and texts as the tool's default (S38)"
 duplizieren = "Duplicate"
@@ -543,6 +544,8 @@ bisher = "previously {wert}"
 gesperrt_faecher_tipp = "A bin with compartments does not pass this on; the previous default stays"
 gesperrt_ohne_faecher_tipp = "Only a bin with compartments passes on the dividers; the previous default stays"
 trennwand = "{staerke} mm, radius {radius} mm"
+# Wert der Zeile Werkzeuglinie (Block 144); {an} ist „an“ oder „aus“, {breite} und {abstand} Zahlen in mm
+werkzeuglinie = "{an}, width {breite} mm, distance {abstand} mm"
 schrift_einfarbig_tipp = "Only adjusted to the one-color printer; unchecked, the default stays"
 alle = "All"
 keine = "None"
@@ -581,7 +584,7 @@ fotos_zeigen = "Show photos"
 speichern = "Save"
 drucken = "Print …"
 standard = "Reset to default"
-eigene_tiefe_eigenen_offset_tipp = "Discard the tool's custom depth and offset"
+eigene_tiefe_eigenen_offset_tipp = "Discard the tool's custom depth, offset and tool line"
 standard_werkzeugs_speichern = "Save as tool default"
 stand_bibliothek_uebernehmen = "Apply library version"
 werkzeug_alter_stand_aktuellen_tipp = "Tool marked “(old version)”: apply the current library version (Block 109)"
@@ -1110,6 +1113,10 @@ schrift_hoehe = "Text height"
 schrift_farbig = "Text in second color"
 boden_sparen = "Saver floor"
 label_separat = "Separate label"
+# Werkzeuglinie (Block 144), Namen der Schritte im Verlauf
+werkzeuglinie = "Tool line"
+linie_breite = "Tool line width"
+linie_abstand = "Tool line distance"
 
 # Direction of a divider or a split line segment; lowercase, mid-sentence
 [richtung]
@@ -1197,6 +1204,30 @@ abstaende = "Equal spacing"
 abstaende_tipp = "The gap to the neighbor snaps to the gap of another pair"
 abstand = "{wert} mm"
 gesperrt_automatik = "Locked with “Auto size”: the bin grows with its content, so the grid has no anchor"
+
+# Werkzeuglinie im farbigen Taschenboden (Block 144): Gruppe „Taschen“ und „Tasche dieses Werkzeugs“ im Reiter
+# „Auswahl“, nur im Expertenmodus. Beschriftungen links in der Spalte der Feldnamen (etwa 96 px), Tooltips höchstens
+# 90 Zeichen in einer Zeile
+[werkzeuglinie]
+titel = "Tool line"   # Beschriftung der Zeile mit dem Schalter
+an = "on"                 # Text am Schalter
+breite = "Width"         # Beschriftung, eingerückt unter „Werkzeuglinie“ gemeint
+abstand = "Distance"
+# gedämpft rechts neben dem Schalter: für wie viele Werkzeuge im Einsatz die Linie überhaupt wirkt ({anzahl} von {n})
+anzahl = { one = "{anzahl} of {n} tool", other = "{anzahl} of {n} tools" }
+anzahl_tipp = "Tools with a line layer; the switch only affects them"
+breite_zugang = "Tool line width"   # Name für Screenreader
+abstand_zugang = "Tool line distance from the line outline"
+werkzeug_zugang = "Tool line of this tool"
+breite_werkzeug_zugang = "Tool line width of this tool"
+abstand_werkzeug_zugang = "Tool line distance of this tool"
+titel_tipp = "Real tool outline as a line in the base color in the colored floor"
+werkzeug_tipp = "Line of this tool on or off; bold: custom value instead of default"
+breite_tipp = "Width of the line, inward from the distance"
+abstand_tipp = "Inset of the line from the line outline, at least 0.1 mm"
+nur_farbig_tipp = "Only with an integrated colored floor"   # Grund der Sperre bei Farbiger Boden „aus“ oder „als Einlage“
+# gelber Hinweis unter den Feldern (380 px, bricht um); {breite} und {mindest} sind Zahlen in mm
+schmal = "▲ Width {breite} mm is below the printer's minimum module ({mindest} mm). It is printed anyway."
 
 # Farbiger Boden in drei Stufen (Block 131, S99): Zeile in der Gruppe „Taschen“ und im Standard-Bin-Dialog
 [farbboden]
@@ -1346,3 +1377,18 @@ schritt_aufloesen = "Ungroup"
 gruppiert = { one = "Group of {n} element created.", other = "Group of {n} elements created." }
 aufgeloest = { one = "Group ungrouped.", other = "{n} groups ungrouped." }
 betreten = "Inside the group: the member counts on its own. Esc or a click beside it selects the whole group again."
+
+# Expertenmodus (Block 144): Zeile unten im Reiter „Einsatz“ (Inspektor 380 px, bricht um), nur im einfachen Modus,
+# wenn in einer Gruppe ein ausgeblendeter Wert vom Standard abweicht. Link, schaltet den Expertenmodus ein.
+# {gruppen}: Namen der Gruppen mit Komma, z. B. „Taschen, Fuß“
+[experte]
+hinweis = "Expert values active: {gruppen}"
+hinweis_tipp = "Groups with hidden custom values; a click turns on expert mode"
+# Namen für Elemente mit eigenen Werten in {gruppen} der Zeile oben (kurz, mit Komma aufgezählt)
+werkzeugtaschen = "Tool pockets"
+oeffnungen = "Openings (chamfer)"
+griffmulden = "Finger notches"
+formen = "Shapes"
+# Zeile auf der Seite des gewählten Werkzeugs, der Griffmulde, Form oder Öffnung im einfachen Modus, Link (380 px)
+element = "● customized – edit in expert mode"
+element_tipp = "A custom value applies here that only expert mode shows; a click turns it on"

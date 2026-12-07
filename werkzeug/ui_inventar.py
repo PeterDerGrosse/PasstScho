@@ -605,6 +605,8 @@ def main(argv: list[str] | None = None) -> int:
         from PySide6.QtWidgets import QApplication
         from werkzeugkontur.gui import Hauptfenster
         app = QApplication.instance() or QApplication([])
+        # Expertenmodus an (Block 144), wie in tests/conftest.py: das Inventar erfasst alle Elemente
+        (tmp / "einstellungen.json").write_text(json.dumps({"expertenmodus": True}), encoding="utf-8")
         fenster = Hauptfenster(einstellungsdatei=tmp / "einstellungen.json")
         fenster.hauptordner_setzen(tmp / "Ablage")
         alle_bereiche_zeigen(fenster, app)

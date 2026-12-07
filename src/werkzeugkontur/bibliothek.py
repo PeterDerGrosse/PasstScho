@@ -12,6 +12,7 @@ Ablage im Bibliotheksordner, lesbar ohne das Programm:
             <Prüfsumme>/       die ersten 12 Zeichen von SHA-256 über den Inhalt des Fotos (Block 110)
                 <Originalname>             Kopie des Herkunftsfotos, Dateiname wie im Original
                 <Stamm>.korrektur.png      Pinselstriche der Erfassung, falls es welche gab
+                <Stamm>.korrektur_linie.png  Pinselstriche der Linienebene (Block 144), falls es welche gab
 
 Konturen stehen in mm (Nullpunkt unten links, y nach oben) als Liste von Eckpunkten
 mit Bulge, wie `geometrie.Kontur`. Gespeichert wird die Kontur ohne den Offset der
@@ -42,6 +43,12 @@ unter gleichem Namen liegt nur einmal da. Ältere Einträge mit absolutem Pfad z
 (`Bibliothek._foto_nachziehen`); fehlt das Foto, bleibt der Eintrag, wie er ist. Lesen geht immer über
 `Eintrag.fotopfad`, absolute Pfade bleiben gültig. Fotos werden nie automatisch gelöscht: Rückgängig nach dem Löschen
 eines Werkzeugs braucht sie.
+
+Linienebene (Block 144): `linie` ist ein optionaler Block mit der echten Werkzeugkontur, die der Einsatz als Linie in
+den farbigen Boden druckt (`Linie`). Ihre Kontur steht im selben Rahmen wie `aussen` (mm des entzerrten Fotos samt
+`herkunft.versatz_mm`), auch wo sie über die Tasche hinausragt; sie hat eigene Regler und eine eigene Symmetrieachse.
+Fehlt der Block oder ist er unbrauchbar, hat der Eintrag keine Linie. `FORMAT` bleibt 1: wie `tags` und `symmetrie` ist
+der Block ein Zusatz, den ältere Programme überlesen.
 
 Neu erfassen (S13) richtet die neue Kontur über den Flächenschwerpunkt an der alten aus (`angleichen`): die Kontur
 steht in mm des Fotos, ohne Ausrichtung lägen Standard und verankerte Elemente der Einsätze um den Versatz des
@@ -166,6 +173,8 @@ def angleichen(alt: Kontur, neu: "Eintrag") -> tuple[tuple[float, float], float 
     vx, vy = neu.herkunft.versatz_mm
     neu.herkunft = replace(neu.herkunft, versatz_mm=(vx + dx, vy + dy))   # das Foto liegt weiter, wo es lag
     neu.innen = [_verschieben(k, dx, dy) for k in neu.innen]
+    if neu.linie is not None:                        # Block 144: die Linie bleibt deckungsgleich mit der Tasche
+        neu.linie = replace(neu.linie, kontur=_verschieben(neu.linie.kontur, dx, dy))
     if neu.bildlage is not None:
         neu.bildlage = Bildlage(round(neu.bildlage.links_mm + dx, 4), round(neu.bildlage.unten_mm + dy, 4),
                                 neu.bildlage.px_pro_mm)
@@ -176,10 +185,37 @@ def angleichen(alt: Kontur, neu: "Eintrag") -> tuple[tuple[float, float], float 
     return (dx, dy), drehung
 
 
+# Was eine neue Erfassung an einem vorhandenen Eintrag ersetzt (Neu erfassen S13, Weiterbearbeiten Block 95)
+ERFASSUNGSFELDER = ("aussen", "innen", "hand", "offset_enthalten_mm", "herkunft", "bildlage", "linie")
+
+
+def erfassung_uebernehmen(ziel: "Eintrag", neu: "Eintrag", linie_entfernt: bool = False) -> None:
+    """Kontur, Innenkonturen, Hand-Vermerk, Herkunft, Bildlage und Linienebene (Block 144) aus `neu` in `ziel`
+    (`ERFASSUNGSFELDER`); Name, Kategorie, Höhe, Katalog, Standard, Tags und Kennung bleiben.
+
+    Linie: Bringt `neu` eine, ersetzt sie die alte. Bringt `neu` keine, bleibt die alte, außer die Linienebene wurde in
+    der Erfassung ausdrücklich entfernt (`linie_entfernt`). Eine Linienebene, die nichts gefunden hat oder deren Anker
+    kein Werkzeug mehr trifft (`pipeline.Ergebnis.linien_verwaist`), löscht so keine gespeicherte Linie."""
+    ziel.aussen, ziel.innen = neu.aussen, list(neu.innen)
+    ziel.hand, ziel.offset_enthalten_mm = neu.hand, neu.offset_enthalten_mm
+    ziel.herkunft, ziel.bildlage = neu.herkunft, neu.bildlage
+    if neu.linie is not None or linie_entfernt:
+        ziel.linie = neu.linie
+
+
 def kontur_im_foto(eintrag: "Eintrag") -> Kontur:
     """Außenkontur in mm des entzerrten Herkunftsfotos: die gespeicherte ohne den Versatz vom Angleichen."""
     dx, dy = eintrag.herkunft.versatz_mm
     return kontur_kopie(eintrag.aussen) if not (dx or dy) else _verschieben(eintrag.aussen, -dx, -dy)
+
+
+def linie_im_foto(eintrag: "Eintrag") -> Kontur | None:
+    """Kontur der Linienebene in mm des entzerrten Herkunftsfotos (Block 144), wie `kontur_im_foto`; None ohne Linie."""
+    if eintrag.linie is None:
+        return None
+    dx, dy = eintrag.herkunft.versatz_mm
+    k = eintrag.linie.kontur
+    return kontur_kopie(k) if not (dx or dy) else _verschieben(k, -dx, -dy)
 
 
 def _versatz_aus_json(daten) -> tuple[float, float]:
@@ -339,6 +375,54 @@ def _strecke_mm_aus_json(daten) -> float | None:
     return wert if np.isfinite(wert) and wert > 0 else None
 
 
+def _symmetrie_nach_json(symmetrie) -> dict:
+    # ungerundet: die gespeicherte Kontur ist an genau dieser Achse symmetrisch
+    return {"achse": [[float(x), float(y)] for x, y in symmetrie[:2]], "seite": int(symmetrie[2])}
+
+
+@dataclass
+class Linie:
+    """Linienebene eines Werkzeugs (Block 144): die echte Kontur, die der Einsatz als Linie in den Boden druckt.
+
+    `kontur` steht im Rahmen der Außenkontur (`Eintrag.aussen`: mm des entzerrten Fotos samt `herkunft.versatz_mm`)
+    und ist die fertige Linie: Der Offset der Linienebene wirkt nach innen und ist schon enthalten, als
+    `einzug_enthalten_mm` (positiv: die Linie liegt so weit innerhalb der Werkzeugkante, negativ: außerhalb). Das gilt
+    für erkannte und Hand-Konturen (`hand`) gleich; anders als bei der Tasche kommt im Einsatz nur noch der „Abstand“
+    nach innen dazu. `einstellungen` sind die Regler der Linienebene (Schreibweise wie `Herkunft.einstellungen`,
+    `offset_mm` ist dort der Einzug), `symmetrie` ihre Achse in mm des Fotos ohne Versatz samt Arbeitsseite (wie
+    `Herkunft.symmetrie`)."""
+
+    kontur: Kontur
+    hand: bool = False
+    einzug_enthalten_mm: float = 0.0
+    einstellungen: dict = field(default_factory=dict)
+    symmetrie: tuple[tuple[float, float], tuple[float, float], int] | None = None
+
+    def nach_json(self) -> dict:
+        daten = {"kontur": kontur_nach_json(self.kontur), "hand": self.hand,
+                 "einzug_enthalten_mm": self.einzug_enthalten_mm, "einstellungen": copy.deepcopy(self.einstellungen)}
+        if self.symmetrie is not None:
+            daten["symmetrie"] = _symmetrie_nach_json(self.symmetrie)
+        return daten
+
+    @classmethod
+    def aus_json(cls, daten) -> "Linie | None":
+        """None, wenn der Block fehlt oder unbrauchbar ist: der Eintrag gilt dann als ohne Linie."""
+        if not isinstance(daten, dict):
+            return None
+        try:
+            kontur = kontur_aus_json(daten["kontur"])
+            offset = float(daten.get("einzug_enthalten_mm", 0.0) or 0.0)
+        except (KeyError, TypeError, ValueError):
+            return None
+        if not np.isfinite(offset) or offset < 0:       # der Einzug wirkt nur nach innen
+            return None
+        einstellungen = daten.get("einstellungen")
+        return cls(kontur, daten.get("hand") is True, offset,
+                   copy.deepcopy(einstellungen) if isinstance(einstellungen, dict) else {},
+                   _symmetrie_aus_json(daten.get("symmetrie")))
+
+
 @dataclass
 class Bildlage:
     """Wo `bild.png` liegt: linke untere Ecke des Bildes (Pixelkante, nicht Pixelmitte) in mm, in Koordinaten
@@ -383,6 +467,7 @@ class Eintrag:
     standard: dict | None = None             # Formen, Schnittlinien, Zonen für neue Platzierungen (S38)
     tags: list[str] = field(default_factory=list)   # freie Schlagwörter (S11a), nie „neu“
     neu_ausgeblendet: bool = False           # Chip „neu“ von Hand vorzeitig ausgeblendet (S11b)
+    linie: Linie | None = None               # Linienebene (Block 144), None ohne
     kennung: str = field(default_factory=lambda: uuid.uuid4().hex[:8])
     ordner: Path | None = field(default=None, compare=False)   # gesetzt nach Laden oder Speichern
 
@@ -438,9 +523,7 @@ class Eintrag:
                             if self.herkunft.strecke is not None else {}),
                          **({"strecke_mm": self.herkunft.strecke_mm} if self.herkunft.strecke_mm is not None
                             else {}),
-                         # ungerundet: die gespeicherte Kontur ist an genau dieser Achse symmetrisch
-                         **({"symmetrie": {"achse": [[float(x), float(y)] for x, y in self.herkunft.symmetrie[:2]],
-                                           "seite": int(self.herkunft.symmetrie[2])}}
+                         **({"symmetrie": _symmetrie_nach_json(self.herkunft.symmetrie)}
                             if self.herkunft.symmetrie is not None else {})},
             "katalog": None if self.katalog is None else {
                 "hersteller": self.katalog.hersteller, "artikelnummer": self.katalog.artikelnummer,
@@ -452,6 +535,8 @@ class Eintrag:
             daten["tags"] = list(self.tags)
         if self.neu_ausgeblendet:
             daten["neu_ausgeblendet"] = True
+        if self.linie is not None:
+            daten["linie"] = self.linie.nach_json()
         return daten
 
     @property
@@ -503,6 +588,7 @@ class Eintrag:
             standard=copy.deepcopy(daten["standard"]) if isinstance(daten.get("standard"), dict) else None,
             tags=tags_bereinigen(daten.get("tags")),
             neu_ausgeblendet=daten.get("neu_ausgeblendet") is True,
+            linie=Linie.aus_json(daten.get("linie")),
             kennung=daten["kennung"],
         )
 
@@ -641,7 +727,8 @@ def foto_ablegen(bibliotheksordner: Path, bild: str, pruefsummen: dict | None = 
     Prüfsumme, keine Kopie auf sich selbst. Gibt es die Kopie schon, bleibt sie. Die Korrektur daneben
     (`<Stamm>.korrektur.png`) wird überschrieben, wenn das Original eine hat; mit `korrektur_immer=False` (Nachziehen)
     nur, wenn die Fotokopie neu ist oder die Korrektur des Originals jünger. Scheitert nur die Korrektur, zählt das Foto
-    trotzdem als abgelegt. Wirft OSError, wenn das Foto fehlt oder sich nicht kopieren lässt. `pruefsummen` merkt sich
+    trotzdem als abgelegt. Die Korrektur der Linienebene (`<Stamm>.korrektur_linie.png`, Block 144) kommt genauso mit.
+    Wirft OSError, wenn das Foto fehlt oder sich nicht kopieren lässt. `pruefsummen` merkt sich
     die Prüfsumme je Quellpfad, Änderungszeit und Größe."""
     if not bild or ist_abgelegt(bild):
         return bild
@@ -675,13 +762,13 @@ def _foto_kopieren(quelle: Path, fotos: Path, pruefsummen: dict | None, korrektu
     neu = not ziel.exists()
     if neu:
         _datei_kopieren(quelle, ziel)
-    korrektur, korrektur_ziel = Korrektur.dateipfad(quelle), Korrektur.dateipfad(ziel)
-    try:
-        if korrektur.is_file() and (korrektur_immer or neu or not korrektur_ziel.exists()
-                                    or korrektur.stat().st_mtime_ns > korrektur_ziel.stat().st_mtime_ns):
-            _datei_kopieren(korrektur, korrektur_ziel)
-    except OSError as fehler:
-        log.warning("Bibliothek: Korrektur zu %s nicht kopiert: %s", quelle, fehler)
+    for korrektur, korrektur_ziel in zip(Korrektur.dateipfade(quelle), Korrektur.dateipfade(ziel)):
+        try:
+            if korrektur.is_file() and (korrektur_immer or neu or not korrektur_ziel.exists()
+                                        or korrektur.stat().st_mtime_ns > korrektur_ziel.stat().st_mtime_ns):
+                _datei_kopieren(korrektur, korrektur_ziel)
+        except OSError as fehler:
+            log.warning("Bibliothek: Korrektur %s zu %s nicht kopiert: %s", korrektur.name, quelle, fehler)
     return f"{ORDNER_FOTOS}/{summe}/{quelle.name}"
 
 
@@ -737,7 +824,8 @@ def unbenutzte_fotos(bibliotheksordner: Path, weitere_ordner=(), verweise=()) ->
     Gelesen wird frisch von der Platte: jede `werkzeug.json` der Bibliothek und jede JSON unter `weitere_ordner`
     (Einsätze mit übernommenem Stand, Block 109). `verweise` sind Pfade, die das Programm nur im Speicher hält: Fotos
     aus dem Verlauf (Rückgängig nach dem Löschen legt den Eintrag mit demselben `herkunft.bild` wieder an) und das
-    offene Foto der Erfassung. Die Korrektur `<Stamm>.korrektur.png` folgt ihrem Foto. Dateien direkt in `Fotos/`
+    offene Foto der Erfassung. Die Korrekturen `<Stamm>.korrektur.png` und `<Stamm>.korrektur_linie.png` (Block 144)
+    folgen ihrem Foto. Dateien direkt in `Fotos/`
     oder in anderen Unterordnern sind fremd und bleiben unberührt."""
     bib = Path(bibliotheksordner)
     fund = Fotofund()
@@ -774,7 +862,7 @@ def unbenutzte_fotos(bibliotheksordner: Path, weitere_ordner=(), verweise=()) ->
                 continue
             if pfad is not None:
                 genutzt.add(_pfad_schluessel(pfad))
-    korrekturen = {_pfad_schluessel(Korrektur.dateipfad(p)) for p in genutzt}
+    korrekturen = {_pfad_schluessel(k) for p in genutzt for k in Korrektur.dateipfade(p)}
     try:
         hash_ordner = sorted(o for o in fotos.iterdir()
                              if o.is_dir() and _HASH_ORDNER.fullmatch(o.name.casefold()))

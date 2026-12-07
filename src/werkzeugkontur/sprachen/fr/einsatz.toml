@@ -216,6 +216,7 @@ zapfen = "Ergot : un clic dans une surface colorée place un ergot Ø 2 mm sur 
 
 # Namen der Schritte im Verlauf (Rückgängig/Wiederholen)
 [schritt]
+werkzeuglinie = "Modifier la ligne d'outil"   # Schritt im Verlauf: Linie eines Werkzeugs an, aus, Breite, Abstand (Block 144)
 trennwand = "Modifier les cloisons"
 scoop = "Modifier le scoop"
 ausrichten = "Aligner"
@@ -375,7 +376,7 @@ offset_werkzeugs = "Offset de l'outil"
 tiefe = "Profondeur"
 offset = "Offset"
 standard = "Par défaut"
-eigene_tiefe_eigenen_offset_tipp = "Abandonner la profondeur et l'offset propres de l'outil"
+eigene_tiefe_eigenen_offset_tipp = "Abandonner la profondeur, l'offset et la ligne d'outil propres de l'outil"
 standard_werkzeugs_speichern = "Enregistrer comme défaut de l'outil"
 formen_schnittlinien_zonen_texte_tipp = "Enregistrer formes, lignes de coupe, zones et textes par défaut pour l'outil (S38)"
 duplizieren = "Dupliquer"
@@ -546,6 +547,8 @@ bisher = "avant : {wert}"
 gesperrt_faecher_tipp = "Un bac à compartiments ne transmet pas ceci ; la valeur par défaut reste"
 gesperrt_ohne_faecher_tipp = "Seul un bac à compartiments transmet les cloisons ; la valeur par défaut reste"
 trennwand = "{staerke} mm, rayon {radius} mm"
+# Wert der Zeile Werkzeuglinie (Block 144); {an} ist „an“ oder „aus“, {breite} und {abstand} Zahlen in mm
+werkzeuglinie = "{an}, largeur {breite} mm, distance {abstand} mm"
 schrift_einfarbig_tipp = "Seulement adapté à l'imprimante en une couleur ; non coché, la valeur par défaut reste"
 alle = "Tous"
 keine = "Aucun"
@@ -584,7 +587,7 @@ fotos_zeigen = "Afficher les photos"
 speichern = "Enregistrer"
 drucken = "Imprimer…"
 standard = "Par défaut"
-eigene_tiefe_eigenen_offset_tipp = "Abandonner la profondeur et l'offset propres de l'outil"
+eigene_tiefe_eigenen_offset_tipp = "Abandonner la profondeur, l'offset et la ligne d'outil propres de l'outil"
 standard_werkzeugs_speichern = "Enregistrer comme défaut de l'outil"
 stand_bibliothek_uebernehmen = "Reprendre la version de la bibliothèque"
 werkzeug_alter_stand_aktuellen_tipp = "Outil marqué « (ancienne version) » : reprendre la version actuelle de la bibliothèque (Block 109)"
@@ -1113,6 +1116,10 @@ schrift_hoehe = "Hauteur du texte"
 schrift_farbig = "Texte dans la deuxième couleur"
 boden_sparen = "Fond allégé"
 label_separat = "Étiquette séparée"
+# Werkzeuglinie (Block 144), Namen der Schritte im Verlauf
+werkzeuglinie = "Ligne d'outil"
+linie_breite = "Largeur de la ligne d'outil"
+linie_abstand = "Distance de la ligne d'outil"
 
 # Richtung einer Wand oder eines Stücks einer Schnittlinie; klein, mitten im Satz
 [richtung]
@@ -1200,6 +1207,30 @@ abstaende = "Espacement égal"
 abstaende_tipp = "L'écart au voisin s'aimante sur celui d'une autre paire"
 abstand = "{wert} mm"
 gesperrt_automatik = "Verrouillé avec « Taille automatique » : le bac grandit, la grille n'aurait pas d'appui"
+
+# Werkzeuglinie im farbigen Taschenboden (Block 144): Gruppe „Taschen“ und „Tasche dieses Werkzeugs“ im Reiter
+# „Auswahl“, nur im Expertenmodus. Beschriftungen links in der Spalte der Feldnamen (etwa 96 px), Tooltips höchstens
+# 90 Zeichen in einer Zeile
+[werkzeuglinie]
+titel = "Ligne d'outil"   # Beschriftung der Zeile mit dem Schalter
+an = "oui"                 # Text am Schalter
+breite = "Largeur"         # Beschriftung, eingerückt unter „Werkzeuglinie“ gemeint
+abstand = "Distance"
+# gedämpft rechts neben dem Schalter: für wie viele Werkzeuge im Einsatz die Linie überhaupt wirkt ({anzahl} von {n})
+anzahl = { one = "{anzahl} sur {n} outil", other = "{anzahl} sur {n} outils" }
+anzahl_tipp = "Outils avec calque de ligne ; l'interrupteur n'agit que sur eux"
+breite_zugang = "Largeur de la ligne d'outil"   # Name für Screenreader
+abstand_zugang = "Distance de la ligne d'outil au contour de la ligne"
+werkzeug_zugang = "Ligne d'outil de cet outil"
+breite_werkzeug_zugang = "Largeur de la ligne d'outil de cet outil"
+abstand_werkzeug_zugang = "Distance de la ligne d'outil de cet outil"
+titel_tipp = "Vrai contour de l'outil en ligne de couleur de base dans le fond coloré"
+werkzeug_tipp = "Ligne de cet outil oui ou non ; gras : valeur propre au lieu du défaut"
+breite_tipp = "Largeur de la ligne, vers l'intérieur à partir de la distance"
+abstand_tipp = "Retrait de la ligne depuis le contour de la ligne, au moins 0,1 mm"
+nur_farbig_tipp = "Seulement avec un fond coloré intégré"   # Grund der Sperre bei Farbiger Boden „aus“ oder „als Einlage“
+# gelber Hinweis unter den Feldern (380 px, bricht um); {breite} und {mindest} sind Zahlen in mm
+schmal = "▲ Largeur {breite} mm sous le module minimal de l'imprimante ({mindest} mm). Elle est imprimée quand même."
 
 # Farbiger Boden in drei Stufen (Block 131, S99): Zeile in der Gruppe „Taschen“ und im Standard-Bin-Dialog
 [farbboden]
@@ -1349,3 +1380,18 @@ schritt_aufloesen = "Dissocier"
 gruppiert = { one = "Groupe de {n} élément créé.", other = "Groupe de {n} éléments créé." }
 aufgeloest = { one = "Groupe dissocié.", other = "{n} groupes dissociés." }
 betreten = "Dans le groupe : le membre compte seul. Échap ou un clic à côté sélectionne à nouveau tout le groupe."
+
+# Expertenmodus (Block 144): Zeile unten im Reiter „Einsatz“ (Inspektor 380 px, bricht um), nur im einfachen Modus,
+# wenn in einer Gruppe ein ausgeblendeter Wert vom Standard abweicht. Link, schaltet den Expertenmodus ein.
+# {gruppen}: Namen der Gruppen mit Komma, z. B. „Taschen, Fuß“
+[experte]
+hinweis = "Valeurs expert actives : {gruppen}"
+hinweis_tipp = "Groupes avec valeurs propres masquées ; un clic active le mode expert"
+# Namen für Elemente mit eigenen Werten in {gruppen} der Zeile oben (kurz, mit Komma aufgezählt)
+werkzeugtaschen = "Logements d'outils"
+oeffnungen = "Ouvertures (chanfrein)"
+griffmulden = "Encoches"
+formen = "Formes"
+# Zeile auf der Seite des gewählten Werkzeugs, der Griffmulde, Form oder Öffnung im einfachen Modus, Link (380 px)
+element = "● modifié – modifier en mode expert"
+element_tipp = "Valeur propre visible seulement en mode expert ; un clic l'active"

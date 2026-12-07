@@ -12,6 +12,16 @@ La roue dentée en haut à droite ouvre la boîte de dialogue « Options ».
 
 « Langue » règle l'interface sur Deutsch, English, Français, Español ou 中文. Le choix s'applique après un redémarrage de PasstScho. « Comme Windows » prend la langue d'affichage de Windows ; s'il n'existe pas de traduction, l'anglais. S'il manque une page de cette aide dans la langue choisie, l'aide affiche la version allemande avec un avertissement.
 
+### Mode expert {#optionen_experte}
+
+« Mode expert : afficher tous les réglages » sous « Interface » affiche les réglages fins. Le même interrupteur existe sous le nom « Expert » en haut à droite à côté de la roue dentée ; il agit immédiatement et est enregistré tout de suite. Par défaut, le mode est désactivé.
+
+Sans mode expert manquent entre autres la plage de luminosité et les contours intérieurs, la représentation Polygone/Géométrie, la création de miroirs, dans l'insert la lèvre d'empilage, la base, le débord, la paroi, le fond, la couche de couleur et le jeu, l'oblong, l'hexagone, la ligne de coupe et le code, ainsi que pour la plaque de base le jeu, les dimensions des trous et la grille. Les valeurs masquées restent valables. Les oblongs, codes ou lignes de coupe existants restent sélectionnables, déplaçables et supprimables ; en créer de nouveaux n'est possible qu'en mode expert, raccourcis clavier compris.
+
+Si une valeur masquée diffère de la valeur par défaut, le groupe affiche « ● modifié ». En bas de l'onglet Insert, « Valeurs expert actives : … » nomme alors les groupes, ainsi que les logements d'outils, ouvertures, encoches ou formes avec des valeurs propres ; un clic dessus active le mode expert. Si un tel élément est sélectionné, sa page affiche « ● modifié – modifier en mode expert ». Un outil en miroir affiche « En miroir · Modifier en mode expert » dans la capture.
+
+En mode simple, la boîte de dialogue « Grille… » ne propose que cercle et rectangle, sans « Fond coloré ».
+
 ### Internet et notifications {#optionen_internet}
 
 Au démarrage, PasstScho demande au plus une fois par jour à GitHub s'il existe une nouvelle version. C'est la seule connexion Internet du programme. Seule cette requête vers la page publique des versions publiées est envoyée, sans compte et sans données sur vous ou vos fichiers. S'il existe une version plus récente, la notification « PasstScho x.y est disponible » apparaît en bas à droite avec « Page de téléchargement ». Rien n'est installé automatiquement. Sans Internet, rien ne se passe.

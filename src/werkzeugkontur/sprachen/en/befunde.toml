@@ -66,6 +66,10 @@ offset_kontur = "Offset in the outline: {alt} → {neu}"
 standard_entfernt = "Standard removed"
 standard_geaendert = "Standard changed"
 bild_neu_ausgerichtet = "Image realigned"
+# Werkzeuglinie (Block 144), Zeile in der Rückfrage „Stand der Bibliothek übernehmen“
+linie_geaendert = "Line changed"
+linie_neu = "Line added"
+linie_entfernt = "Line removed"
 stand_geaendert = "Version changed"
 fehlt_bibliothek_alter_stand = "missing from the library – using the old version"
 
@@ -151,6 +155,8 @@ ragt_rand_bins = "{wer} extends past the edge of the bin"
 wand_mm_mindestens_mm = "Wall at {wer} only {abstand} mm (minimum {steg} mm)"
 
 [pruefen]
+# Werkzeuglinie (Block 144): gelber Hinweis in der Befundliste; {breite} und {mindest} sind Zahlen in mm
+linie_schmal = "Tool line of “{name}” only {breite} mm wide, printer's minimum module {mindest} mm. It is printed anyway."
 # {liste}: e.g. “Tools, Finger notches, Overhang” (table [faecher])
 faecher_verstoesse = "An insert with compartments does not build these parts: {liste}"
 hoehe_fehlt_taschentiefe_mm = "Height of “{name}” missing, pocket depth {tiefe_ohne_hoehe} mm assumed"
@@ -245,6 +251,8 @@ zweite_farbe_liess_nicht = "Could not build second color ({fehler}); insert in o
 ohne_standard_gerechnet = "{fehler}; calculated without standard."
 # Farbboden als Einlage und Label separat (Block 131, S99 bis S101)
 einlage_liess_nicht = "Could not build inlay ({fehler}); bin without inlay recess."
+# Block 144: Band der Werkzeuglinie im farbigen Boden; {fehler} ist die Meldung des Geometriekerns
+werkzeuglinie_liess_nicht = "Could not build tool line ({fehler}); floor without line."
 label_liess_nicht = "Could not build labels ({fehler}); bin without label pockets."
 einlagen_fehlen = "Inlays missing ({fehler}); the recess in the bin is cut but empty."
 

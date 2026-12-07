@@ -66,6 +66,10 @@ offset_kontur = "Offset in der Kontur: {alt} → {neu}"
 standard_entfernt = "Standard entfernt"
 standard_geaendert = "Standard geändert"
 bild_neu_ausgerichtet = "Bild neu ausgerichtet"
+# Werkzeuglinie (Block 144), Zeile in der Rückfrage „Stand der Bibliothek übernehmen“
+linie_geaendert = "Linie geändert"
+linie_neu = "Linie neu"
+linie_entfernt = "Linie entfernt"
 stand_geaendert = "Stand geändert"
 fehlt_bibliothek_alter_stand = "fehlt in der Bibliothek – alter Stand wird benutzt"
 
@@ -151,6 +155,8 @@ ragt_rand_bins = "{wer} ragt über den Rand des Bins"
 wand_mm_mindestens_mm = "Wand bei {wer} nur {abstand} mm (mindestens {steg} mm)"
 
 [pruefen]
+# Werkzeuglinie (Block 144): gelber Hinweis in der Befundliste; {breite} und {mindest} sind Zahlen in mm
+linie_schmal = "Werkzeuglinie von „{name}“ nur {breite} mm breit, Mindestmodul des Druckers {mindest} mm. Gedruckt wird trotzdem."
 # {liste}: z. B. „Werkzeuge, Griffmulden, Überstand“ (Tabelle [faecher])
 faecher_verstoesse = "Ein Einsatz mit Fächern baut diese Teile nicht: {liste}"
 hoehe_fehlt_taschentiefe_mm = "Höhe von „{name}“ fehlt, Taschentiefe {tiefe_ohne_hoehe} mm angenommen"
@@ -249,6 +255,8 @@ zweite_farbe_liess_nicht = "Zweite Farbe ließ sich nicht bauen ({fehler}); Eins
 ohne_standard_gerechnet = "{fehler}; ohne Standard gerechnet."
 # Farbboden als Einlage und Label separat (Block 131, S99 bis S101)
 einlage_liess_nicht = "Einlage ließ sich nicht bauen ({fehler}); Bin ohne Vertiefung für die Einlage."
+# Block 144: Band der Werkzeuglinie im farbigen Boden; {fehler} ist die Meldung des Geometriekerns
+werkzeuglinie_liess_nicht = "Werkzeuglinie ließ sich nicht bauen ({fehler}); Boden ohne Linie."
 label_liess_nicht = "Labels ließen sich nicht bauen ({fehler}); Bin ohne Label-Taschen."
 einlagen_fehlen = "Einlagen fehlen ({fehler}); die Vertiefung im Bin ist geschnitten, aber leer."
 

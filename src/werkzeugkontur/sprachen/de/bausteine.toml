@@ -6,6 +6,12 @@ aufklappen = "Aufklappen"
 aufgeklappt = "aufgeklappt"    # für Bildschirmleser
 zugeklappt = "zugeklappt"
 
+# Expertenmodus (Block 144): im Kopf einer Gruppe oder eines Abschnitts, wenn dort ein versteckter Wert vom Standard
+# abweicht. Kurz, steht zwischen Titel und Kurzfassung (Inspektor 380 px)
+[experte]
+angepasst = "● angepasst"
+angepasst_tipp = "Hier wirkt ein Wert, der nur im Expertenmodus sichtbar ist"   # Tooltip am Kopf, ≤ 90 Zeichen
+
 [werkzeugliste]
 zugang = "Erkannte Werkzeuge"
 

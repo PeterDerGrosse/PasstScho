@@ -144,6 +144,7 @@ kontur_tipp = "保存的轮廓，按比例显示"
 # hinter den Maßen, mit „ · “ angehängt
 hand_kontur = "手动轮廓（含 {offset} mm 偏移）"
 innenkonturen = { other = "{n} 个内轮廓" }
+linie = "含线条图层"      # Block 144: das Werkzeug hat eine Linie (in der Vorschau Lime)
 # Platzhalter der Katalogfelder und Kurzfassung der Gruppe Katalog
 nicht_verknuepft = "未关联"
 # Kurzfassung der Gruppe Verwendet in

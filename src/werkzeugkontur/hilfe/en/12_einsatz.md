@@ -185,6 +185,23 @@ About the inlays:
 - As STL or STEP, a two-color inlay is single-color, with the text recessed in it.
 - Export and printing write inlays to a second file, see [Inlays and labels](15_export_drucken.md#export_einlagen).
 
+### Tool line {#werkzeuglinie}
+
+If a tool in the library has a line layer, for example the real outline under a rubber-band pocket, the insert prints this outline as a line into the integrated colored floor of the pocket. The three rows are in the “Pockets” group below “Clearance” and are only visible in expert mode:
+
+- “Tool line” turns the line on or off for all tools with a line layer, default on. Next to it on the right, it says how many tools in the insert have a line layer.
+- “Width” is the width of the line, default 1.0 mm.
+- “Distance” is the inward inset from the line outline, default 1.0 mm, minimum 0.1 mm. An inset that the line layer already has in Capture is added: measured from the tool edge, the line lies inside by the inset of the line layer plus the distance.
+
+How it is printed:
+
+- “integrated”: the line is cut out of the color layer and filled flush in the base color, like text in the colored floor.
+- “as inlay” and “off”: no line. The inlay stays one piece, the rows are gray, the values stay.
+
+Between the two sides of the line there is always at least one line width of color. Where the tool is too narrow for that (below twice the distance plus three times the width, 5 mm with the default values), the line is missing. At a tip, the two sides meet in a small arc. Leftover pieces shorter than 3 mm are dropped; a piece that runs across a zone boundary counts as a whole. If the pocket has zones or shapes with a colored floor at a different height, the line lies there too, each on its own floor. Anything beyond the colored floor is cut off, and text or code in the floor interrupts the line.
+
+In the top view a thin lime green stroke marks its center; in the 3D preview it is in the base color, as it will be printed. Per tool, switch, width and distance can be changed under “Pocket of this tool” in the “Selection” tab; custom values are bold, “Reset to default” takes them back. If the width is smaller than the printer's minimum module, a yellow notice appears. It is printed anyway. For this, the drawing (DXF, SVG, PDF) has the layer “Linie” with the edges of the line. Without an integrated colored floor, it shows the line outline of the tool for information.
+
 ### Clearance {#spiel}
 
 {{karte:spiel}}
@@ -289,7 +306,7 @@ New inserts, “New insert from capture” and standard bins start with it. Save
 
 ## “Selection” tab {#einsatz_auswahl}
 
-The “Selection” tab shows the fields of the selected element: tool, finger notch, shape, zone, split line, text, code, peg, divider or the edge of an opening. For a tool these are position, rotation, “Mirror”, “Pocket of this tool” with depth and offset, “Save as tool default”, “Duplicate” and “Remove”.
+The “Selection” tab shows the fields of the selected element: tool, finger notch, shape, zone, split line, text, code, peg, divider or the edge of an opening. For a tool these are position, rotation, “Mirror”, “Pocket of this tool” with depth, offset and, for a tool with a line layer, the [tool line](#werkzeuglinie), “Save as tool default”, “Duplicate” and “Remove”.
 
 “Save as tool default” writes the shapes, split lines, zones and texts of this tool to the library. The next time you place it, they come along as a copy. An existing default is replaced after confirmation.
 

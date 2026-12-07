@@ -30,6 +30,7 @@ from pathlib import Path
 import numpy as np
 
 from . import einsatz_export as ex
+from .export import LAYER_LINIE
 from . import einsatzmodell as em
 from . import programm, schrift
 from .geometrie import kontur_abtasten
@@ -57,7 +58,7 @@ def prueftext() -> tuple[str, str, str]:
 # „Tasche_Mulden“ enthält sie (mit den Griffmulden).
 LAYER = ((ex.LAYER_BIN, 0.2), (ex.LAYER_BIN_RASTER, 0.1), (ex.LAYER_WERKZEUG, 0.15), (ex.LAYER_ZONEN, 0.15),
          (ex.LAYER_FORMEN, 0.25), (ex.LAYER_MULDEN, 0.15), (ex.LAYER_BESCHRIFTUNG, 0.1),
-         (ex.LAYER_TASCHE_MULDEN, 0.35))
+         (LAYER_LINIE, 0.15), (ex.LAYER_TASCHE_MULDEN, 0.35))   # „Linie“: Band der Werkzeuglinie (Block 144)
 FARBE_TASCHE = "#000000"         # Schnittkontur schwarz, auch wenn der Export Rot nimmt
 
 

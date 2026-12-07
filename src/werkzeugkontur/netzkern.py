@@ -744,6 +744,300 @@ def _schrift_prisma(x: em.BeschriftungImBin, z0: float, z1: float) -> list[m3.Ma
     return [] if cs is None else [_prisma(cs, z0, z1)]
 
 
+# Werkzeuglinie (Block 144): Band im farbigen Taschenboden, für beide Geometriekerne, die Draufsicht und die Zeichnung
+
+def _linie_innen(t: em.Tasche) -> m3.CrossSection:
+    """Innenfläche I des Bands (`_linie_rahmen`) im Rahmen des Werkzeugs, gemerkt; leer ohne Platz."""
+    k = t.eintrag.linie.kontur
+    a, b = t.linie_abstand_mm, t.linie_breite_mm
+    schluessel = ("linie_innen", _konturschluessel(k), round(a, 4), round(b, 4))
+    cs = _holen(_TASCHEN, schluessel)
+    if cs is not None:
+        return cs
+    punkte = kontur_polygon(k)
+    if len(punkte) < 3:
+        return _merken(_TASCHEN, schluessel, m3.CrossSection())
+    if _flaeche(punkte) < 0:
+        punkte = punkte[::-1]
+    linie = m3.CrossSection([punkte], m3.FillRule.Positive)
+    innen = linie.offset(-(a + 1.5 * b), m3.JoinType.Round, 2.0, _kreisteile(a + 1.5 * b))
+    if innen.is_empty():
+        return _merken(_TASCHEN, schluessel, m3.CrossSection())
+    return _merken(_TASCHEN, schluessel, innen.offset(0.5 * b, m3.JoinType.Round, 2.0, _kreisteile(0.5 * b)))
+
+
+def _linie_rahmen(t: em.Tasche) -> m3.CrossSection:
+    """Band der Linienebene im Rahmen des Werkzeugs, ohne Zuschnitt, gemerkt. Mit a = Abstand, b = Breite ist
+    I = (Linie ⊖ (a + 1,5 b)) ⊕ 0,5 b (Linie um a + b eingezogen und mit Radius b/2 geöffnet) und das Band
+    (I ⊕ b) − I: überall genau b breit, außen höchstens a innerhalb der Linie. Es fehlt dort, wo das Teil schmaler
+    ist als 2a + 3b, also wo zwischen den beiden Seiten weniger als b Farbe bliebe (Variante i: keine Mittellinie,
+    kein Vollfüllen, keine zwei Bänder mit schmalerer Lücke als ein Band)."""
+    k = t.eintrag.linie.kontur
+    a, b = t.linie_abstand_mm, t.linie_breite_mm
+    schluessel = ("linie", _konturschluessel(k), round(a, 4), round(b, 4))
+    cs = _holen(_TASCHEN, schluessel)
+    if cs is not None:
+        return cs
+    innen = _linie_innen(t)
+    if innen.is_empty():
+        return _merken(_TASCHEN, schluessel, m3.CrossSection())
+    band = innen.offset(b, m3.JoinType.Round, 2.0, _kreisteile(b)) - innen
+    return _merken(_TASCHEN, schluessel, band)
+
+
+def _teilen(regionen: list, maske: m3.CrossSection, neu) -> list:
+    """Regionen (Querschnitt, Werte …) an der Maske teilen; der Teil innen bekommt `neu(werte)`."""
+    ergebnis = []
+    for cs, *werte in regionen:
+        innen = cs ^ maske
+        if innen.area() < 1e-6:
+            ergebnis.append((cs, *werte))
+            continue
+        aussen = cs - maske
+        if aussen.area() >= 1e-6:
+            ergebnis.append((aussen, *werte))
+        ergebnis.append((innen, *neu(*werte)))
+    return ergebnis
+
+
+def farbboeden(einsatz: em.Einsatz, t: em.Tasche, liste: list[em.Tasche], stufen: list[em.Stufe],
+               flaechen: dict[str, m3.CrossSection] | None = None) -> list[tuple[float, m3.CrossSection]]:
+    """Farbige Böden in der Fläche der Tasche `t` je Bodentiefe (Block 144) als [(Tiefe ab Oberkante, Fläche)]: das
+    2D-Gegenstück zu `einsatzmodell.boden_tiefe` und `einsatzmodell.farbig_an` und damit zu dem, was die Kerne als
+    Farbschicht bauen. Tiefere fremde Taschen und die Rampen von Scoops fallen heraus; Zonen und Formen in der Tasche
+    bringen ihre eigene Bodenhöhe mit, ob tiefer oder erhöhend."""
+    flaechen = flaechen if flaechen is not None else {}
+
+    def flaeche(u: em.Tasche) -> m3.CrossSection:
+        if u.platzierung.id not in flaechen:
+            flaechen[u.platzierung.id] = tasche_querschnitt(u)
+        return flaechen[u.platzierung.id]
+
+    nach_id = {u.platzierung.id: u for u in liste}
+    dicke = max(einsatz.farbschicht_mm, 0.1)
+    werte = em.farbwerte(einsatz)
+    f = flaeche(t)
+    tiefer = [flaeche(u) for u in liste if u is not t and u.tiefe_mm > t.tiefe_mm + 1e-6]
+    if tiefer:
+        f = f - m3.CrossSection.batch_boolean(tiefer, m3.OpType.Add)
+
+    def stufe_flaeche(s: em.Stufe) -> m3.CrossSection | None:
+        u = _polygon_cs(s.umriss)
+        if s.nur_in_tasche:
+            eigene = nach_id.get(s.tasche_id)
+            if eigene is None:
+                return None
+            u = u ^ flaeche(eigene)
+        return u
+
+    # Bodentiefe wie `boden_tiefe`: je Rang ersetzen Stufen der eigenen Tasche die Tiefe (die tiefste gewinnt),
+    # fremde schneiden nur tiefer
+    regionen = [(f, t.tiefe_mm)]
+    for rang in sorted({s.rang for s in stufen}):
+        im_rang = [s for s in stufen if s.rang == rang]
+        for s in sorted((s for s in im_rang if s.tasche_id == t.platzierung.id), key=lambda s: s.tiefe_mm):
+            u = stufe_flaeche(s)
+            if u is not None:
+                regionen = _teilen(regionen, u, lambda _d, s=s: (s.tiefe_mm,))
+        for s in (s for s in im_rang if s.tasche_id != t.platzierung.id):
+            u = stufe_flaeche(s)
+            if u is not None:
+                regionen = _teilen(regionen, u, lambda d, s=s: (max(d, s.tiefe_mm),))
+    # Farbe wie `farbig_an`: der Reihe nach färbt jedes Element, dessen Boden nah an der wirksamen Tiefe liegt
+    regionen = [(cs, d, abs(d - t.tiefe_mm) < dicke and werte.get(t.platzierung.id, True)) for cs, d in regionen]
+    for s in em.stufen_farbfolge(stufen):
+        u = stufe_flaeche(s)
+        if u is None:
+            continue
+        an = werte.get(s.id, False)
+        nah = [r for r in regionen if abs(r[1] - s.tiefe_mm) < dicke]
+        fern = [r for r in regionen if abs(r[1] - s.tiefe_mm) >= dicke]
+        regionen = fern + _teilen(nah, u, lambda d, _f, an=an: (d, an))
+    rampen = [_polygon_cs(x.grundriss) for x in fs.rampen(einsatz, [s.form for s in stufen if s.form is not None])]
+    rampe = m3.CrossSection.batch_boolean(rampen, m3.OpType.Add) if rampen else None
+    je_tiefe: dict[float, list[m3.CrossSection]] = {}
+    for cs, d, farbig in regionen:
+        if farbig:
+            je_tiefe.setdefault(round(d, 6), []).append(cs)
+    ergebnis = []
+    for d, teile in sorted(je_tiefe.items()):
+        cs = teile[0] if len(teile) == 1 else m3.CrossSection.batch_boolean(teile, m3.OpType.Add)
+        if rampe is not None:
+            cs = cs - rampe
+        if cs.area() >= 1e-6:
+            ergebnis.append((d, cs))
+    return ergebnis
+
+
+def _ausdehnung(cs: m3.CrossSection) -> float:
+    """Größte Ausdehnung eines Stücks: größter Abstand zweier Punkte seiner Hülle."""
+    punkte = [np.asarray(q, dtype=float) for q in cs.hull().to_polygons() if len(q)]
+    if not punkte:
+        return 0.0
+    p = np.vstack(punkte)
+    d = p[:, None, :] - p[None, :, :]
+    return float(np.sqrt((d ** 2).sum(axis=2)).max())
+
+
+def linien_teile(einsatz: em.Einsatz, liste: list[em.Tasche], stufen: list[em.Stufe] | None = None,
+                 schilder: list | None = None, flaechen: dict[str, m3.CrossSection] | None = None
+                 ) -> dict[str, list[tuple[float, m3.CrossSection]]]:
+    """Bänder der Werkzeuglinie je Platzierung und farbiger Bodentiefe (Block 144) als [(Tiefe, Band)], in
+    Koordinaten des Bins; nur Taschen mit wirksamer Linie (`einsatzmodell.linie_wirksam`), leere fehlen.
+
+    Band im Rahmen des Werkzeugs (`_linie_rahmen`), in den Bin gelegt wie die Tasche, beschnitten auf alle farbigen
+    Böden in ihrer Fläche (`farbboeden`), ohne die Rahmen aller Beschriftungen in einem Boden samt
+    LINIE_TEXT_RAND_MM (Text gewinnt), ohne Reststücke, deren größte Ausdehnung unter LINIE_REST_MM liegt; erst dann
+    nach Bodenhöhen geteilt. Die Kerne sparen jedes Teil ab seinem eigenen Boden aus. `schilder`: aufgelöste Beschriftungen; None löst sie
+    selbst auf."""
+    kandidaten = [t for t in liste if em.linie_wirksam(einsatz, t)]
+    if not kandidaten:
+        return {}
+    if stufen is None:
+        stufen = em.stufen(einsatz, liste)
+    if schilder is None:
+        schilder = em.beschriftungen_aufloesen(einsatz, liste, stufen, em.mulden_aufloesen(einsatz, liste))
+    rand = em.LINIE_TEXT_RAND_MM + (em.LABEL_RAND_MM if einsatz.label_separat else 0.0)
+    texte = [_polygon_cs(x.umriss(rand)) for x in schilder if x.ebene_mm is not None and not x.oberflaeche]
+    text = m3.CrossSection.batch_boolean(texte, m3.OpType.Add) if texte else None
+    flaechen = {} if flaechen is None else flaechen
+    ergebnis = {}
+    for t in kandidaten:
+        band = _linie_rahmen(t)
+        if band.is_empty():
+            continue
+        boeden = farbboeden(einsatz, t, liste, stufen, flaechen)
+        if not boeden:
+            continue
+        farbig = boeden[0][1] if len(boeden) == 1 else m3.CrossSection.batch_boolean([cs for _d, cs in boeden],
+                                                                                      m3.OpType.Add)
+        band = band.transform(_lage(t)) ^ farbig
+        if text is not None:
+            band = band - text
+        # Reststücke auf dem ganzen Band, erst danach nach Bodenhöhen teilen: an Zonengrenzen keine Lücke
+        stuecke = [x for x in band.decompose() if _ausdehnung(x) >= em.LINIE_REST_MM]
+        if not stuecke:
+            continue
+        band = stuecke[0] if len(stuecke) == 1 else m3.CrossSection.batch_boolean(stuecke, m3.OpType.Add)
+        teile = [(tiefe, band ^ boden) for tiefe, boden in boeden] if len(boeden) > 1 else [(boeden[0][0], band)]
+        teile = [(d, cs) for d, cs in teile if cs.area() >= 1e-6]
+        if teile:
+            ergebnis[t.platzierung.id] = teile
+    return ergebnis
+
+
+def baender_vereint(teile: dict[str, list[tuple[float, m3.CrossSection]]]) -> dict[str, m3.CrossSection]:
+    """Teile je Bodentiefe (`linien_teile`) zu einem Band je Platzierung vereinigt."""
+    return {k: (v[0][1] if len(v) == 1 else m3.CrossSection.batch_boolean([cs for _d, cs in v], m3.OpType.Add))
+            for k, v in teile.items()}
+
+
+def linien_baender(einsatz: em.Einsatz, liste: list[em.Tasche], stufen: list[em.Stufe] | None = None,
+                   schilder: list | None = None, flaechen: dict[str, m3.CrossSection] | None = None
+                   ) -> dict[str, m3.CrossSection]:
+    """Fertiges Band der Werkzeuglinie je Platzierung über alle Bodenhöhen (`linien_teile`), für Draufsicht
+    und Zeichnung."""
+    return baender_vereint(linien_teile(einsatz, liste, stufen, schilder, flaechen))
+
+
+def linien_prismen(einsatz: em.Einsatz, teile: dict[str, list[tuple[float, m3.CrossSection]]], oben: float
+                   ) -> list[m3.Manifold]:
+    """Aussparungen der Bänder aus der Farbschicht wie bei Schrift im farbigen Boden: je Teil von seinem Boden eine
+    Schichtdicke und etwas mehr nach unten, nach oben über das Band der Farbschicht hinaus
+    (`einsatz.AUSSPARUNG_UEBER_MM`): Keile der Schicht an Taschenwänden decken das Band sonst stellenweise zu."""
+    dicke = max(einsatz.farbschicht_mm, 0.1)
+    prismen = []
+    for liste_teile in teile.values():
+        for tiefe, band in liste_teile:
+            z = oben - tiefe
+            prismen.append(_prisma(band, z - dicke - ez.FARBE_UNTER_SCHICHT_MM - ez.UEBER_EBENE_MM,
+                                   z + ez.AUSSPARUNG_UEBER_MM))
+    return prismen
+
+
+def linien_polygone(band: m3.CrossSection) -> list[np.ndarray]:
+    """Umrisse eines Bands als Polygone (Außen und Löcher, für Draufsicht und Zeichnung)."""
+    return [np.asarray(q, dtype=float) for q in band.to_polygons() if len(q) >= 3]
+
+
+LINIE_MITTE_SCHRITT_MM = 0.2     # Abtastung der Mittellinie beim Zuschnitt auf das fertige Band
+
+
+def _innen_maske(punkte: np.ndarray, polygone: list[np.ndarray]) -> np.ndarray:
+    """Punkte (N, 2) innerhalb der Polygone nach der Gerade-ungerade-Regel (Außen und Löcher)."""
+    innen = np.zeros(len(punkte), bool)
+    for q in polygone:
+        lo, hi = q.min(axis=0), q.max(axis=0)
+        idx = np.flatnonzero(np.all((punkte >= lo) & (punkte <= hi), axis=1))
+        if not len(idx):
+            continue
+        x, y = punkte[idx, 0][:, None], punkte[idx, 1][:, None]
+        a, b = q, np.roll(q, -1, axis=0)
+        ax, ay, bx, by = a[:, 0][None, :], a[:, 1][None, :], b[:, 0][None, :], b[:, 1][None, :]
+        quert = (ay > y) != (by > y)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            xs = ax + (y - ay) * (bx - ax) / (by - ay)
+        innen[idx] ^= (np.count_nonzero(quert & (x < xs), axis=1) % 2).astype(bool)
+    return innen
+
+
+def _abtasten(ring: np.ndarray, schritt: float) -> np.ndarray:
+    """Geschlossenen Ring in Schritten von höchstens `schritt` abtasten (ohne doppelten Endpunkt)."""
+    teile = []
+    for a, b in zip(ring, np.roll(ring, -1, axis=0)):
+        n = max(1, int(math.ceil(float(np.hypot(*(b - a))) / schritt)))
+        teile.append(a + (b - a) * (np.arange(n)[:, None] / n))
+    return np.vstack(teile)
+
+
+def linien_mittellinien(liste: list[em.Tasche], baender: dict[str, m3.CrossSection]) -> dict[str, list[np.ndarray]]:
+    """Mittellinie jedes fertigen Bands (`linien_baender`) als Linienzüge im Bin, für die Draufsicht (Block 144f):
+    der Rand von I ⊕ b/2 (`_linie_innen`), auf das Band zugeschnitten. Wo Text, Farbboden oder Reststückfilter das
+    Band unterbrechen, endet auch die Linie; ein geschlossener Zug wiederholt seinen ersten Punkt am Ende."""
+    ergebnis = {}
+    for t in liste:
+        band = baender.get(t.platzierung.id)
+        if band is None or band.is_empty():
+            continue
+        b = t.linie_breite_mm
+        lage = _lage(t)
+        mitte = _linie_innen(t).offset(0.5 * b, m3.JoinType.Round, 2.0, _kreisteile(0.5 * b)).transform(lage)
+        # Die Mittellinie liegt im ungeschnittenen Band; geprüft wird nur gegen das, was der Zuschnitt wegnahm
+        weg = _linie_rahmen(t).transform(lage) - band
+        weg = [q for q in linien_polygone(weg)] if weg.area() > 1e-6 else []
+        zuege = []
+        for ring in mitte.to_polygons():
+            ring = np.asarray(ring, dtype=float)
+            if len(ring) < 2:
+                continue
+            if not weg:
+                zuege.append(np.vstack([ring, ring[:1]]))
+                continue
+            p = _abtasten(ring, LINIE_MITTE_SCHRITT_MM)
+            drin = ~_innen_maske(0.5 * (p + np.roll(p, -1, axis=0)), weg)          # Stück i: p[i] → p[i + 1]
+            if drin.all():
+                zuege.append(np.vstack([p, p[:1]]))
+                continue
+            if not drin.any():
+                continue
+            start = int(np.flatnonzero(~drin)[0]) + 1                        # Ring an einer Lücke aufschneiden
+            p, drin = np.roll(p, -start, axis=0), np.roll(drin, -start)
+            p = np.vstack([p, p[:1]])
+            i = 0
+            while i < len(drin):
+                if not drin[i]:
+                    i += 1
+                    continue
+                j = i
+                while j < len(drin) and drin[j]:
+                    j += 1
+                zuege.append(p[i:j + 1])
+                i = j
+        if zuege:
+            ergebnis[t.platzierung.id] = zuege
+    return ergebnis
+
+
 def _farbbereich(einsatz, liste, stufen, oben, dicke, flaechen) -> tuple[m3.Manifold | None, m3.CrossSection]:
     """Wie `einsatz._farbbereich`: Bänder unter den Böden, der Reihe nach dazu oder weg; dazu die belegte Fläche."""
     werte = em.farbwerte(einsatz)
@@ -814,9 +1108,10 @@ def _farbschicht(einsatz, liste, schale, roh, bin_m, k_ohne_mulden, mulden, tief
     return schicht if schicht.volume() > 1e-6 else None
 
 
-def _zweifarbig(einsatz, liste, schale, roh, schilder, schicht, stufen, mulden_liste
+def _zweifarbig(einsatz, liste, schale, roh, schilder, schicht, stufen, mulden_liste, linien=()
                 ) -> tuple[m3.Manifold | None, m3.Manifold | None]:
-    """Wie `einsatz._zweifarbig`, mit der fertigen Farbschicht."""
+    """Wie `einsatz._zweifarbig`, mit der fertigen Farbschicht. `linien`: Prismen der Werkzeuglinie
+    (`linien_prismen`, Block 144), aus der Farbschicht ausgespart wie Schrift im farbigen Boden."""
     fuellungen, schnitte, aussparungen, erhaben_grund, erhaben_farbe = [], [], [], [], []
     gefuellt = einsatz.schrift == em.SCHRIFT_ZWEIFARBIG
     h = em.schrift_hoehe(einsatz)
@@ -836,7 +1131,7 @@ def _zweifarbig(einsatz, liste, schale, roh, schilder, schicht, stufen, mulden_l
         if im_farbboden:
             dicke = max(einsatz.farbschicht_mm, 0.1)
             aussparungen += _schrift_prisma(x, z - dicke - ez.FARBE_UNTER_SCHICHT_MM - ez.UEBER_EBENE_MM,
-                                            z + ez.UEBER_EBENE_MM)
+                                            z + ez.AUSSPARUNG_UEBER_MM)
             continue
         tiefe = ez._schrift_tiefe(einsatz, z, einsatz.schrift_tiefe_mm, x)
         if tiefe <= 0.01:
@@ -844,6 +1139,8 @@ def _zweifarbig(einsatz, liste, schale, roh, schilder, schicht, stufen, mulden_l
         schnitte += _schrift_prisma(x, z - tiefe, z + ez.UEBER_EBENE_MM)
         if gefuellt:
             fuellungen += _schrift_prisma(x, z - tiefe, z)
+    if schicht is not None:
+        aussparungen += list(linien)
     if schicht is not None and aussparungen:
         schicht = m3.Manifold.batch_boolean([schicht] + aussparungen, m3.OpType.Subtract)
     abzug = schnitte + ([schicht] if schicht is not None else [])
@@ -1416,6 +1713,13 @@ def netzkern_koerper(einsatz: em.Einsatz, eintraege, farben: bool | None = True,
     schilder_bin = [] if einsatz.label_separat else [x for x in schilder if x.id not in in_einlage and (
         x.id not in ausgespart or einsatz.erhaben)]
     zwei = einsatz.zweifarbig and farben is not False
+    baender = {}                                         # Werkzeuglinie (Block 144), nur mitgedruckt
+    if einsatz.boden_farbig and zwei:
+        with phase("werkzeuglinie"):
+            try:
+                baender = linien_teile(einsatz, liste, stufen, schilder, flaechen)
+            except Exception as fehler:                  # noqa: BLE001
+                warnungen.append(tx("befunde.koerper.werkzeuglinie_liess_nicht", fehler=fehler))
     # vertiefte Schrift gleich in denselben Schnitt, wenn der Körper sie ohnehin einfarbig bekommt
     schrift_im_schnitt = not zwei and not einsatz.erhaben
     abzug = ([k] if not k.is_empty() else []) + fase + spar + raum
@@ -1473,7 +1777,8 @@ def netzkern_koerper(einsatz: em.Einsatz, eintraege, farben: bool | None = True,
                 if einsatz.boden_farbig:
                     schicht = _farbschicht(einsatz, liste, schale, roh, bin_m, k_ohne_mulden, mulden, gebaut, stufen,
                                            flaechen, warnungen)
-                grund, farbe = _zweifarbig(einsatz, liste, schale, roh, schilder, schicht, stufen, mulden)
+                linien = linien_prismen(einsatz, baender, oben) if schicht is not None and baender else []
+                grund, farbe = _zweifarbig(einsatz, liste, schale, roh, schilder, schicht, stufen, mulden, linien)
                 if grund is not None:
                     _geprueft(grund, "Grundkörper")
                     _geprueft(farbe, "Farbkörper")

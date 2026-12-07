@@ -210,6 +210,7 @@ zapfen = "定位销：在彩色部分单击，为嵌片放置一个 Ø 2 mm 的�
 
 # Namen der Schritte im Verlauf (Rückgängig/Wiederholen)
 [schritt]
+werkzeuglinie = "更改工具线"   # Schritt im Verlauf: Linie eines Werkzeugs an, aus, Breite, Abstand (Block 144)
 trennwand = "更改隔板"
 scoop = "更改 Scoop"
 ausrichten = "对齐"
@@ -369,7 +370,7 @@ offset_werkzeugs = "工具偏移"
 tiefe = "深度"
 offset = "偏移"
 standard = "恢复默认"
-eigene_tiefe_eigenen_offset_tipp = "放弃工具的自定义深度和偏移"
+eigene_tiefe_eigenen_offset_tipp = "放弃工具的自定义深度、偏移和工具线"
 standard_werkzeugs_speichern = "保存为工具默认值"
 formen_schnittlinien_zonen_texte_tipp = "将形状、分割线、区域和文本保存为工具的默认设置（S38）"
 duplizieren = "复制"
@@ -540,6 +541,8 @@ bisher = "原为 {wert}"
 gesperrt_faecher_tipp = "带分格的收纳盒不传递此项；保留原默认值"
 gesperrt_ohne_faecher_tipp = "只有带分格的收纳盒才传递隔板设置；保留原默认值"
 trennwand = "{staerke} mm，半径 {radius} mm"
+# Wert der Zeile Werkzeuglinie (Block 144); {an} ist „an“ oder „aus“, {breite} und {abstand} Zahlen in mm
+werkzeuglinie = "{an}，宽度 {breite} mm，间距 {abstand} mm"
 schrift_einfarbig_tipp = "仅针对单色打印机调整；不勾选则保留默认值"
 alle = "全选"
 keine = "全不选"
@@ -578,7 +581,7 @@ fotos_zeigen = "显示照片"
 speichern = "保存"
 drucken = "打印…"
 standard = "恢复默认"
-eigene_tiefe_eigenen_offset_tipp = "放弃工具的自定义深度和偏移"
+eigene_tiefe_eigenen_offset_tipp = "放弃工具的自定义深度、偏移和工具线"
 standard_werkzeugs_speichern = "保存为工具默认值"
 stand_bibliothek_uebernehmen = "采用库版本"
 werkzeug_alter_stand_aktuellen_tipp = "标有“（旧版本）”的工具：采用库中的当前版本（Block 109）"
@@ -1107,6 +1110,10 @@ schrift_hoehe = "文字高度"
 schrift_farbig = "文字使用第二种颜色"
 boden_sparen = "省料底面"
 label_separat = "独立铭牌"
+# Werkzeuglinie (Block 144), Namen der Schritte im Verlauf
+werkzeuglinie = "工具线"
+linie_breite = "工具线宽度"
+linie_abstand = "工具线间距"
 
 # Richtung einer Wand oder eines Stücks einer Schnittlinie; klein, mitten im Satz
 [richtung]
@@ -1194,6 +1201,30 @@ abstaende = "等间距"
 abstaende_tipp = "与相邻元素的间距吸附到另一对的间距"
 abstand = "{wert} mm"
 gesperrt_automatik = "“自动尺寸”时锁定：收纳盒随内容变大，网格没有固定基准"
+
+# Werkzeuglinie im farbigen Taschenboden (Block 144): Gruppe „Taschen“ und „Tasche dieses Werkzeugs“ im Reiter
+# „Auswahl“, nur im Expertenmodus. Beschriftungen links in der Spalte der Feldnamen (etwa 96 px), Tooltips höchstens
+# 90 Zeichen in einer Zeile
+[werkzeuglinie]
+titel = "工具线"   # Beschriftung der Zeile mit dem Schalter
+an = "开"                 # Text am Schalter
+breite = "宽度"         # Beschriftung, eingerückt unter „Werkzeuglinie“ gemeint
+abstand = "间距"
+# gedämpft rechts neben dem Schalter: für wie viele Werkzeuge im Einsatz die Linie überhaupt wirkt ({anzahl} von {n})
+anzahl = { other = "{anzahl}/{n} 个工具" }
+anzahl_tipp = "带线条图层的工具；开关只对它们生效"
+breite_zugang = "工具线宽度"   # Name für Screenreader
+abstand_zugang = "工具线到线条轮廓的间距"
+werkzeug_zugang = "此工具的工具线"
+breite_werkzeug_zugang = "此工具的工具线宽度"
+abstand_werkzeug_zugang = "此工具的工具线间距"
+titel_tipp = "真实工具轮廓以基础色线条印在彩色底面中"
+werkzeug_tipp = "开关此工具的线条；粗体：自定义值而非默认值"
+breite_tipp = "线条宽度，从间距处向内计算"
+abstand_tipp = "线条从线条轮廓向内缩进的距离，至少 0.1 mm"
+nur_farbig_tipp = "仅适用于一体打印的彩色底面"   # Grund der Sperre bei Farbiger Boden „aus“ oder „als Einlage“
+# gelber Hinweis unter den Feldern (380 px, bricht um); {breite} und {mindest} sind Zahlen in mm
+schmal = "▲ 宽度 {breite} mm 低于打印机最小模块（{mindest} mm）。仍会照常打印。"
 
 # Farbiger Boden in drei Stufen (Block 131, S99): Zeile in der Gruppe „Taschen“ und im Standard-Bin-Dialog
 [farbboden]
@@ -1343,3 +1374,18 @@ schritt_aufloesen = "取消编组"
 gruppiert = { other = "已创建含 {n} 个元素的编组。" }
 aufgeloest = { other = "已取消 {n} 个编组。" }
 betreten = "在编组内：该成员单独生效。Esc 或单击旁边空白处重新选中整个编组。"
+
+# Expertenmodus (Block 144): Zeile unten im Reiter „Einsatz“ (Inspektor 380 px, bricht um), nur im einfachen Modus,
+# wenn in einer Gruppe ein ausgeblendeter Wert vom Standard abweicht. Link, schaltet den Expertenmodus ein.
+# {gruppen}: Namen der Gruppen mit Komma, z. B. „Taschen, Fuß“
+[experte]
+hinweis = "专家值生效：{gruppen}"
+hinweis_tipp = "含隐藏自定义值的组；单击开启专家模式"
+# Namen für Elemente mit eigenen Werten in {gruppen} der Zeile oben (kurz, mit Komma aufgezählt)
+werkzeugtaschen = "工具凹槽"
+oeffnungen = "开口（倒角）"
+griffmulden = "指槽"
+formen = "形状"
+# Zeile auf der Seite des gewählten Werkzeugs, der Griffmulde, Form oder Öffnung im einfachen Modus, Link (380 px)
+element = "● 已调整 – 在专家模式下编辑"
+element_tipp = "此处有一个仅专家模式显示的自定义值；单击开启专家模式"

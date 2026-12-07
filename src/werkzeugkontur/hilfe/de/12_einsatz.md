@@ -185,6 +185,23 @@ Zu den Einlagen:
 - Als STL oder STEP ist eine zweifarbige Einlage einfarbig, die Schrift darin vertieft.
 - Export und Drucken schreiben Einlagen in eine zweite Datei, siehe [Einlagen und Labels](15_export_drucken.md#export_einlagen).
 
+### Werkzeuglinie {#werkzeuglinie}
+
+Hat ein Werkzeug in der Bibliothek eine Linienebene, etwa die echte Kontur unter einer Gummiband-Tasche, druckt der Einsatz diese Kontur als Linie in den mitgedruckten Farbboden der Tasche. Die drei Zeilen stehen in der Gruppe „Taschen“ unter „Spiel“ und sind nur im Expertenmodus zu sehen:
+
+- „Werkzeuglinie“ schaltet die Linie für alle Werkzeuge mit Linienebene ein oder aus, Standard an. Rechts daneben steht, wie viele Werkzeuge im Einsatz eine Linienebene haben.
+- „Breite“ ist die Breite der Linie, Standard 1,0 mm.
+- „Abstand“ ist der Einzug ab der Linienkontur nach innen, standardmäßig 1,0 mm, mindestens 0,1 mm. Ein Einzug, den die Linienebene schon in der Erfassung hat, kommt dazu: Ab der Werkzeugkante gemessen liegt die Linie um Einzug der Linienebene plus Abstand innen.
+
+So wird gedruckt:
+
+- „mitgedruckt“: Die Linie wird aus der Farbschicht ausgespart und bündig in der Grundfarbe gefüllt, wie Schrift im farbigen Boden.
+- „als Einlage“ und „aus“: keine Linie. Die Einlage bleibt ein Stück, die Zeilen sind grau, die Werte bleiben stehen.
+
+Zwischen den beiden Seiten der Linie bleibt immer mindestens eine Linienbreite Farbe. Wo das Werkzeug dafür zu schmal ist (unter zweimal Abstand plus dreimal Breite, mit den Standardwerten 5 mm), fehlt die Linie. An einer Spitze laufen die beiden Seiten in einem kleinen Bogen zusammen. Reststücke, die kürzer als 3 mm sind, fallen weg; ein Stück, das über eine Zonengrenze läuft, zählt dabei als Ganzes. Hat die Tasche Zonen oder Formen mit farbigem Boden auf anderer Höhe, liegt die Linie auch dort, jeweils auf ihrem Boden. Was über den farbigen Boden hinausragt, wird abgeschnitten, und Text oder Code im Boden unterbrechen die Linie.
+
+In der Draufsicht zeigt ein dünner Strich in Lime ihre Mitte, in der 3D-Vorschau in der Grundfarbe, so wie sie gedruckt wird. Je Werkzeug lassen sich Schalter, Breite und Abstand unter „Tasche dieses Werkzeugs“ im Reiter „Auswahl“ ändern; eigene Werte stehen fett, „Auf Standard“ nimmt sie zurück. Ist die Breite kleiner als das Mindestmodul des Druckers, erscheint ein gelber Hinweis. Gedruckt wird trotzdem. Die Zeichnung (DXF, SVG, PDF) hat dafür den Layer „Linie“ mit den Kanten der Linie. Ohne mitgedruckten Farbboden zeigt er die Linienkontur des Werkzeugs zur Information.
+
 ### Spiel {#spiel}
 
 {{karte:spiel}}
@@ -289,7 +306,7 @@ Neue Einsätze, „Neuer Einsatz aus Erfassung“ und Standard-Bins beginnen dam
 
 ## Reiter „Auswahl“ {#einsatz_auswahl}
 
-Der Reiter „Auswahl“ zeigt die Felder des gewählten Elements: Werkzeug, Griffmulde, Form, Zone, Schnittlinie, Text, Code, Zapfen, Wand oder die Kante einer Öffnung. Beim Werkzeug sind das Lage, Drehung, „Spiegeln“, „Tasche dieses Werkzeugs“ mit Tiefe und Offset, „Als Standard des Werkzeugs speichern“, „Duplizieren“ und „Entfernen“.
+Der Reiter „Auswahl“ zeigt die Felder des gewählten Elements: Werkzeug, Griffmulde, Form, Zone, Schnittlinie, Text, Code, Zapfen, Wand oder die Kante einer Öffnung. Beim Werkzeug sind das Lage, Drehung, „Spiegeln“, „Tasche dieses Werkzeugs“ mit Tiefe, Offset und, bei einem Werkzeug mit Linienebene, der [Werkzeuglinie](#werkzeuglinie), „Als Standard des Werkzeugs speichern“, „Duplizieren“ und „Entfernen“.
 
 „Als Standard des Werkzeugs speichern“ schreibt die Formen, Schnittlinien, Zonen und Texte dieses Werkzeugs in die Bibliothek. Beim nächsten Platzieren kommen sie als Kopie mit. Ein vorhandener Standard wird nach Rückfrage ersetzt.
 

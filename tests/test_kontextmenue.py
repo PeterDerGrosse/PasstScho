@@ -239,8 +239,10 @@ def test_werkzeugliste_der_erfassung(erfassung, beispielbild_kopie):
     menues = _abfrage(f)
     assert f.werkzeug_menue(0) is None and f.auswahl == 0              # Rechtsklick wählt zuerst
     # Block 142: „Spiegeln“ (S) nach „Kontur“; „Seite tauschen“ und „Spiegelung lösen“ nur mit Achse
+    # Block 144: „Linienebene anlegen“ im Expertenmodus (Testvorgabe), solange das Werkzeug keine hat
     assert menues[-1] == ["Umbenennen …", "Exportieren", "Kontur", "Spiegeln",
-                          "Einstellungen auf alle Objekte übertragen", "In Bibliothek übernehmen"]
+                          "Einstellungen auf alle Objekte übertragen", "Linienebene anlegen",
+                          "In Bibliothek übernehmen"]
     assert ("Umbenennen …", True, QKeySequence(QKeySequence.fromString("F2")).toString(QKeySequence.NativeText)) \
         in km.letztes_menue
     # „Exportieren“ wirkt wie der Haken in der Liste

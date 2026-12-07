@@ -18,12 +18,16 @@ from .bibliothek import (
     Eintrag,
     Herkunft,
     Katalogdaten,
+    Linie,
     freistellen,
     jetzt,
+    linie_im_foto,
     tags_bereinigen,
 )
 from .geometrie import Darstellung, Kontur, kontur_abtasten, kontur_kopie, mm_nach_px, px_nach_mm, vereinfachen
-from .pipeline import FELDER_WERKZEUG, Ergebnis, WerkzeugEinstellungen, WerkzeugErgebnis, name_fuer
+from .pipeline import (FELDER_WERKZEUG, Ergebnis, Handkontur, Linienebene, Vorbereitet,
+                       WerkzeugEinstellungen, WerkzeugErgebnis, linien_einzug, name_fuer, symmetrisch_machen)
+from .symmetrie import Symmetrie, seite_aus_mm
 
 UEBERDECKUNG_MIN = 0.6     # Anteil gemeinsamer Fläche, ab dem ein erkanntes Werkzeug zur gespeicherten Kontur passt
 
@@ -59,6 +63,20 @@ def _einstellungen_als_dict(w: WerkzeugErgebnis) -> dict:
     daten = {k: (v.value if isinstance(v, Enum) else v) for k, v in asdict(w.einstellungen).items()}
     daten["eigene_regler"] = w.profil is not None
     return daten
+
+
+def linie_aus_ergebnis(w: WerkzeugErgebnis, hoehe_px: int) -> Linie | None:
+    """Linienebene eines Werkzeugs für die Bibliothek (Block 144): die fertige Kontur samt Einzug (der Offset der Linie
+    wirkt nach innen), vermerkt als `einzug_enthalten_mm`; erkannt oder von Hand gleich. Im Rahmen der Außenkontur
+    (mm des entzerrten Fotos). None ohne Linie oder wenn die Linienebene nichts gefunden hat."""
+    l = w.linie
+    if l is None:
+        return None
+    kontur, hand, offset = l.kontur, l.hand is not None, linien_einzug(l.einstellungen)
+    einstellungen = _einstellungen_als_dict(l)
+    einstellungen.pop("eigene_regler", None)         # die Linie hat immer eigene Regler
+    return Linie(kontur_kopie(kontur), hand, offset, einstellungen,
+                 None if l.symmetrie is None else l.symmetrie.achse_mm(hoehe_px))
 
 
 def bildausschnitt(bild: np.ndarray, kontur: Kontur, px_pro_mm: float = BILD_PX_PRO_MM,
@@ -99,7 +117,8 @@ def eintrag_aus_erkennung(ergebnis: Ergebnis, index: int, name: str | None = Non
     wird so übernommen, wie sie ist; sie enthält den Offset, der beim Feinschliff galt. Innenkonturen
     (nur mit Schalter) kommen ohne Offset aus der Pixelkontur. Das Bild ist um die gespeicherte Kontur
     freigestellt, seine Lage steht im Eintrag (S39a). Höhe und Katalogdaten kommen aus dem Dialog (S2, S17);
-    eine Höhe von 0 oder weniger gilt als leer. Tags (S11a) kommen bereinigt in den Eintrag.
+    eine Höhe von 0 oder weniger gilt als leer. Tags (S11a) kommen bereinigt in den Eintrag. Eine Linienebene kommt als
+    `linie` mit (Block 144, `linie_aus_ergebnis`).
     """
     w = ergebnis.werkzeuge[index]
     e = w.einstellungen
@@ -128,6 +147,7 @@ def eintrag_aus_erkennung(ergebnis: Ergebnis, index: int, name: str | None = Non
         herkunft=Herkunft(bild=str(v.pfad), datum=jetzt(), bezug=ergebnis.einstellungen.referenz.value,
                           einstellungen=_einstellungen_als_dict(w), strecke=v.strecke, strecke_mm=v.strecke_mm,
                           symmetrie=None if w.symmetrie is None else w.symmetrie.achse_mm(hoehe_px)),
+        linie=linie_aus_ergebnis(w, hoehe_px),
     )
     bild, eintrag.bildlage = bildausschnitt(v.entzerrt.bild, eintrag.aussen)
     return eintrag, bild
@@ -193,3 +213,52 @@ def kontur_abweichung_mm(a: Kontur, b: Kontur) -> float:
         return max(abs(cv2.pointPolygonTest(poly, (float(x), float(y)), True)) for x, y in punkte)
 
     return max(einseitig(pa, pb), einseitig(pb, pa))
+
+
+# Weiterbearbeiten der Linienebene (Block 144)
+
+def linie_wiederherstellen(v: Vorbereitet, eintrag: Eintrag, anker: tuple[float, float],
+                           standard: WerkzeugEinstellungen) -> Linienebene | None:
+    """Linienebene eines Eintrags beim Weiterbearbeiten wieder anlegen, am selben Anker wie das Profil der Tasche und
+    vor dem Rechnen: Regler aus `linie.einstellungen` (Fehlendes aus `standard`), eine Hand-Kontur als Hand-Kontur
+    (Pinselstand der Linienkorrektur, wie sie mit dem Foto geladen ist), die Achse in Pixeln. None ohne Linie."""
+    if eintrag.linie is None:
+        return None
+    l = eintrag.linie
+    teil = einstellungen_aus_herkunft(l.einstellungen, standard)
+    korrektur = v.linienkorrektur()
+    hand = None
+    if l.hand:
+        hand = Handkontur(anker, linie_im_foto(eintrag), korrektur.stand())
+    teil.offset_mm = l.einzug_enthalten_mm             # der Einzug, den die Kontur enthält, gilt wieder
+    sym = None
+    if l.symmetrie is not None:
+        a0_mm, a1_mm, seite_mm = l.symmetrie
+        a0, a1 = mm_nach_px(np.array([a0_mm, a1_mm], dtype=float), v.erkennungsbild.shape[0])
+        sym = Symmetrie(anker, (float(a0[0]), float(a0[1])), (float(a1[0]), float(a1[1])), seite_aus_mm(seite_mm))
+    ebene = Linienebene(anker, teil, hand, sym)
+    # die gespeicherte Linie als Bezug, falls der Anker neben das Werkzeug fällt (`pipeline._linien_neu_verankern`)
+    ebene.zuletzt_px = np.round(mm_nach_px(kontur_abtasten(linie_im_foto(eintrag)),
+                                           v.erkennungsbild.shape[0])).astype(np.int32).reshape(-1, 1, 2)
+    v.linien.append(ebene)
+    return ebene
+
+
+def linie_abgleichen(v: Vorbereitet, w: WerkzeugErgebnis, eintrag: Eintrag, grenze_mm: float) -> float | None:
+    """Nach dem Rechnen beim Weiterbearbeiten: Weicht die gerechnete Linie von Werkzeug `w` (Tasche) um mehr als
+    `grenze_mm` von der gespeicherten ab oder fehlt sie, gilt die gespeicherte als Hand-Kontur der Linie (wie bei der
+    Tasche; die gespeicherte enthält ihren Einzug schon und gilt so, samt Achse). Verglichen werden die fertigen
+    Konturen. Liefert die Abweichung in mm (unendlich, wenn die Linie fehlt), wenn die Hand-Kontur gesetzt wurde, sonst
+    None. Danach muss neu gerechnet werden."""
+    ebene, l = w.linienebene, eintrag.linie
+    if ebene is None or l is None or ebene.hand is not None:
+        return None
+    im_foto = linie_im_foto(eintrag)
+    abweichung = float("inf") if w.linie is None else kontur_abweichung_mm(w.linie.kontur, im_foto)
+    if abweichung <= grenze_mm:
+        return None
+    kontur = kontur_kopie(im_foto)
+    if ebene.symmetrie is not None:
+        kontur = symmetrisch_machen(kontur, ebene.symmetrie, v.erkennungsbild.shape[0]) or kontur
+    ebene.hand = Handkontur(ebene.punkt, kontur, v.linienkorrektur().stand())
+    return abweichung

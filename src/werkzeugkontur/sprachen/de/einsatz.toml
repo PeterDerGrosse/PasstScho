@@ -226,6 +226,7 @@ zapfen = "Zapfen: Klick in einen farbigen Bereich setzt einen Zapfen Ø 2 mm an 
 
 # Namen der Schritte im Verlauf (Rückgängig/Wiederholen)
 [schritt]
+werkzeuglinie = "Werkzeuglinie ändern"   # Schritt im Verlauf: Linie eines Werkzeugs an, aus, Breite, Abstand (Block 144)
 trennwand = "Trennwände ändern"   # Schritt im Verlauf: Stärke oder Radius aller Trennwände (Block 140)
 scoop = "Scoop ändern"   # Schritt im Verlauf: Scoop eines Fachs an, ab, andere Wand oder Radius (Block 136)
 ausrichten = "Ausrichten"   # Schritt im Verlauf: mehrere Werkzeuge bündig ausgerichtet (Block 128)
@@ -386,7 +387,7 @@ offset_werkzeugs = "Offset des Werkzeugs"
 tiefe = "Tiefe"
 offset = "Offset"
 standard = "Auf Standard"
-eigene_tiefe_eigenen_offset_tipp = "Eigene Tiefe und eigenen Offset des Werkzeugs verwerfen"
+eigene_tiefe_eigenen_offset_tipp = "Eigene Tiefe, eigenen Offset und eigene Werkzeuglinie des Werkzeugs verwerfen"
 standard_werkzeugs_speichern = "Als Standard des Werkzeugs speichern"
 formen_schnittlinien_zonen_texte_tipp = "Formen, Schnittlinien, Zonen und Texte als Standard des Werkzeugs speichern (S38)"
 duplizieren = "Duplizieren"
@@ -566,6 +567,8 @@ gesperrt_faecher_tipp = "Ein Bin mit Fächern gibt das nicht weiter; der bisheri
 # Zeile Trennwände (Block 140): nur ein Bin mit Fächern gibt sie weiter
 gesperrt_ohne_faecher_tipp = "Nur ein Bin mit Fächern gibt die Trennwände weiter; der bisherige Standard bleibt"
 trennwand = "{staerke} mm, Radius {radius} mm"   # Wert der Zeile Trennwände
+# Wert der Zeile Werkzeuglinie (Block 144); {an} ist „an“ oder „aus“, {breite} und {abstand} Zahlen in mm
+werkzeuglinie = "{an}, Breite {breite} mm, Abstand {abstand} mm"
 # Tooltip der Zeile Schrift, wenn sie nur für einen einfarbigen Drucker angepasst ist und deshalb nicht angehakt
 # (höchstens 90 Zeichen, eine Zeile)
 schrift_einfarbig_tipp = "Nur an den einfarbigen Drucker angepasst; ohne Haken bleibt der Standard"
@@ -610,7 +613,7 @@ fotos_zeigen = "Fotos zeigen"
 speichern = "Speichern"
 drucken = "Drucken …"
 standard = "Auf Standard"
-eigene_tiefe_eigenen_offset_tipp = "Eigene Tiefe und eigenen Offset des Werkzeugs verwerfen"
+eigene_tiefe_eigenen_offset_tipp = "Eigene Tiefe, eigenen Offset und eigene Werkzeuglinie des Werkzeugs verwerfen"
 standard_werkzeugs_speichern = "Als Standard des Werkzeugs speichern"
 stand_bibliothek_uebernehmen = "Stand der Bibliothek übernehmen"
 werkzeug_alter_stand_aktuellen_tipp = "Werkzeug mit „(alter Stand)“: den aktuellen Stand der Bibliothek übernehmen (Block 109)"
@@ -1144,6 +1147,10 @@ schrift_hoehe = "Höhe der Schrift"
 schrift_farbig = "Schrift in zweiter Farbe"
 boden_sparen = "Boden sparen"
 label_separat = "Label separat"
+# Werkzeuglinie (Block 144), Namen der Schritte im Verlauf
+werkzeuglinie = "Werkzeuglinie"
+linie_breite = "Breite der Werkzeuglinie"
+linie_abstand = "Abstand der Werkzeuglinie"
 
 # Richtung einer Wand oder eines Stücks einer Schnittlinie; klein, mitten im Satz
 [richtung]
@@ -1235,6 +1242,30 @@ abstand = "{wert} mm"   # Wert am Maßpfeil in der Draufsicht beim Ziehen, etwa 
 gesperrt_automatik = "Gesperrt bei „Größe automatisch“: der Bin wächst mit, das Raster hätte keinen Halt"
 
 # Farbiger Boden in drei Stufen (Block 131, S99): Zeile in der Gruppe „Taschen“ und im Standard-Bin-Dialog
+# Werkzeuglinie im farbigen Taschenboden (Block 144): Gruppe „Taschen“ und „Tasche dieses Werkzeugs“ im Reiter
+# „Auswahl“, nur im Expertenmodus. Beschriftungen links in der Spalte der Feldnamen (etwa 96 px), Tooltips höchstens
+# 90 Zeichen in einer Zeile
+[werkzeuglinie]
+titel = "Werkzeuglinie"   # Beschriftung der Zeile mit dem Schalter
+an = "an"                 # Text am Schalter
+breite = "Breite"         # Beschriftung, eingerückt unter „Werkzeuglinie“ gemeint
+abstand = "Abstand"
+# gedämpft rechts neben dem Schalter: für wie viele Werkzeuge im Einsatz die Linie überhaupt wirkt ({anzahl} von {n})
+anzahl = { one = "{anzahl} von {n} Werkzeug", other = "{anzahl} von {n} Werkzeugen" }
+anzahl_tipp = "Werkzeuge mit Linienebene; nur bei ihnen wirkt der Schalter"
+breite_zugang = "Breite der Werkzeuglinie"   # Name für Screenreader
+abstand_zugang = "Abstand der Werkzeuglinie zur Linienkontur"
+werkzeug_zugang = "Werkzeuglinie dieses Werkzeugs"
+breite_werkzeug_zugang = "Breite der Werkzeuglinie dieses Werkzeugs"
+abstand_werkzeug_zugang = "Abstand der Werkzeuglinie dieses Werkzeugs"
+titel_tipp = "Echte Werkzeugkontur als Linie in der Grundfarbe im farbigen Boden"
+werkzeug_tipp = "Linie dieses Werkzeugs an oder aus; fett: eigener Wert statt Standard"
+breite_tipp = "Breite der Linie, nach innen ab dem Abstand"
+abstand_tipp = "Einzug der Linie ab der Linienkontur, mindestens 0,1 mm"
+nur_farbig_tipp = "Nur mit mitgedrucktem Farbboden"   # Grund der Sperre bei Farbiger Boden „aus“ oder „als Einlage“
+# gelber Hinweis unter den Feldern (380 px, bricht um); {breite} und {mindest} sind Zahlen in mm
+schmal = "▲ Breite {breite} mm liegt unter dem Mindestmodul des Druckers ({mindest} mm). Gedruckt wird trotzdem."
+
 [farbboden]
 titel = "Farbiger Boden"   # Beschriftung der Zeile
 zugang = "Farbiger Boden der Taschen"
@@ -1391,3 +1422,18 @@ schritt_aufloesen = "Gruppe auflösen"
 gruppiert = { one = "Gruppe aus {n} Element angelegt.", other = "Gruppe aus {n} Elementen angelegt." }
 aufgeloest = { one = "Gruppe aufgelöst.", other = "{n} Gruppen aufgelöst." }
 betreten = "In der Gruppe: Das Mitglied gilt einzeln. Esc oder ein Klick daneben wählt wieder die ganze Gruppe."
+
+# Expertenmodus (Block 144): Zeile unten im Reiter „Einsatz“ (Inspektor 380 px, bricht um), nur im einfachen Modus,
+# wenn in einer Gruppe ein ausgeblendeter Wert vom Standard abweicht. Link, schaltet den Expertenmodus ein.
+# {gruppen}: Namen der Gruppen mit Komma, z. B. „Taschen, Fuß“
+[experte]
+hinweis = "Expertenwerte aktiv: {gruppen}"
+hinweis_tipp = "Gruppen mit ausgeblendeten eigenen Werten; Klick schaltet den Expertenmodus ein"
+# Namen für Elemente mit eigenen Werten in {gruppen} der Zeile oben (kurz, mit Komma aufgezählt)
+werkzeugtaschen = "Werkzeugtaschen"
+oeffnungen = "Öffnungen (Fase)"
+griffmulden = "Griffmulden"
+formen = "Formen"
+# Zeile auf der Seite des gewählten Werkzeugs, der Griffmulde, Form oder Öffnung im einfachen Modus, Link (380 px)
+element = "● angepasst – im Expertenmodus bearbeiten"
+element_tipp = "Hier gilt ein eigener Wert, den nur der Expertenmodus zeigt; Klick schaltet ihn ein"

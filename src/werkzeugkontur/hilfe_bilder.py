@@ -371,7 +371,8 @@ def lauf(code: str, modus: str, ziel: Path, foto: Path, szenen: list[str] | None
         haupt = tmp / "Dokumente" / "PasstScho"
         haupt.mkdir(parents=True)
         einst = tmp / "einstellungen.json"
-        einst.write_text(json.dumps({"farbmodus": modus}), encoding="utf-8")
+        # Expertenmodus an (Block 144): die Hilfe zeigt alle Werkzeuge, auch Spiegeln und Symmetrie
+        einst.write_text(json.dumps({"farbmodus": modus, "expertenmodus": True}), encoding="utf-8")
         f = Hauptfenster(einstellungsdatei=einst)
         if sprache.aktiv() != code:
             raise RuntimeError(f"Sprache {sprache.aktiv()} statt {code}")

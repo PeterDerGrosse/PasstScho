@@ -146,6 +146,9 @@ anzeigen_tipp = "抽屉的物料清单：分块、内衬、磁铁、螺丝（S53
 
 # Inspektor: Feld
 [feld]
+# Block 144: Zeile auf der Seite Feld im einfachen Modus, wenn das Raster nicht mittig steht; Link (380 px)
+experte = "● 已调整 – 在专家模式下编辑"
+experte_tipp = "网格左右或前后位置不居中；单击显示该设置"
 art = "类型"
 art_zugang = "区块类型"
 raster_x = "网格左右"

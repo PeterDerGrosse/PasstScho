@@ -146,6 +146,9 @@ anzeigen_tipp = "Nomenclature du tiroir : tuiles, inserts, aimants, vis (S53)"
 
 # Inspektor: Feld
 [feld]
+# Block 144: Zeile auf der Seite Feld im einfachen Modus, wenn das Raster nicht mittig steht; Link (380 px)
+experte = "● modifié – modifier en mode expert"
+experte_tipp = "Grille gauche–droite ou avant–arrière non centrée ; un clic montre le réglage"
 art = "Type"
 art_zugang = "Type de zone"
 raster_x = "Grille gauche–droite"

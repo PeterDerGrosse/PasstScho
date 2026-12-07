@@ -7,6 +7,12 @@ aufklappen = "Expandir"
 aufgeklappt = "expandido"    # für Bildschirmleser
 zugeklappt = "contraído"
 
+# Expertenmodus (Block 144): im Kopf einer Gruppe oder eines Abschnitts, wenn dort ein versteckter Wert vom Standard
+# abweicht. Kurz, steht zwischen Titel und Kurzfassung (Inspektor 380 px)
+[experte]
+angepasst = "● ajustado"
+angepasst_tipp = "Aquí actúa un valor que solo se ve en el modo experto"   # Tooltip am Kopf, ≤ 90 Zeichen
+
 [werkzeugliste]
 zugang = "Herramientas detectadas"
 

@@ -142,6 +142,9 @@ anzeigen_tipp = "Bill of materials of the drawer: tiles, inserts, magnets, screw
 
 # Inspector: section
 [feld]
+# Block 144: Zeile auf der Seite Feld im einfachen Modus, wenn das Raster nicht mittig steht; Link (380 px)
+experte = "● customized – edit in expert mode"
+experte_tipp = "Grid left–right or front–back is not centered; a click shows the setting"
 art = "Type"
 art_zugang = "Section type"
 raster_x = "Grid left–right"

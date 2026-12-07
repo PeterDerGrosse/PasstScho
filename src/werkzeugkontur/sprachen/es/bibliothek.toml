@@ -141,6 +141,7 @@ kontur_tipp = "Contorno guardado, a escala"
 # hinter den Maßen, mit „ · “ angehängt
 hand_kontur = "Contorno a mano (incluye {offset} mm de offset)"
 innenkonturen = { one = "{n} contorno interior", other = "{n} contornos interiores" }
+linie = "con capa de línea"      # Block 144: das Werkzeug hat eine Linie (in der Vorschau Lime)
 # Platzhalter der Katalogfelder und Kurzfassung der Gruppe Katalog
 nicht_verknuepft = "sin vincular"
 # Kurzfassung der Gruppe Verwendet in

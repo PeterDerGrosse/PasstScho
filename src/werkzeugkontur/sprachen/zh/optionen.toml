@@ -151,6 +151,10 @@ farbmodus_hinweis = "点击“应用”即切换，无需重启。“跟随 Wind
 sprache = "语言"
 sprache_tipp = "界面语言；“跟随 Windows”使用 Windows 的显示语言"
 sprache_hinweis = "重启后生效。没有对应翻译时，“跟随 Windows”使用英语。"
+# Block 144: Zeile „Oberfläche“ mit Checkbox Expertenmodus (Beschriftung so breit wie Sprache/Farbmodus)
+oberflaeche = "界面"
+experte = "专家模式：显示所有设置"
+experte_tipp = "关闭时隐藏高级设置；其数值继续生效"
 
 [darstellung.modus]   # Einträge der Auswahl Farbmodus
 dunkel = "深色"

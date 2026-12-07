@@ -185,6 +185,23 @@ Le réglage vaut pour tous les inserts ; le même se trouve dans les [Options]
 - En STL ou STEP, une incrustation bicolore est monocolore, avec le texte en creux.
 - L'export et l'impression écrivent les incrustations dans un deuxième fichier, voir [Incrustations et étiquettes](15_export_drucken.md#export_einlagen).
 
+### Ligne d'outil {#werkzeuglinie}
+
+Si un outil de la bibliothèque a un calque de ligne, par exemple le vrai contour sous un logement en élastique, l'insert imprime ce contour comme une ligne dans le fond coloré intégré du logement. Les trois réglages se trouvent dans le groupe « Logements » sous « Jeu » et ne sont visibles qu'en mode expert :
+
+- « Ligne d'outil » active ou désactive la ligne pour tous les outils avec calque de ligne, par défaut oui. À droite, on lit combien d'outils de l'insert ont un calque de ligne.
+- « Largeur » est la largeur de la ligne, par défaut 1,0 mm.
+- « Distance » est le retrait vers l'intérieur depuis le contour de la ligne, par défaut 1,0 mm, au moins 0,1 mm. Un retrait que le calque de ligne a déjà dans la capture s'y ajoute : mesurée depuis le bord de l'outil, la ligne se trouve à l'intérieur du retrait du calque de ligne plus la distance.
+
+Impression :
+
+- « intégré » : la ligne est évidée dans la couche de couleur et remplie à fleur dans la couleur de base, comme un texte dans le fond coloré.
+- « en incrustation » et « non » : pas de ligne. L'incrustation reste d'une pièce, les réglages sont grisés, les valeurs restent.
+
+Entre les deux côtés de la ligne, il reste toujours au moins une largeur de ligne de couleur. Là où l'outil est trop étroit pour cela (moins de deux fois la distance plus trois fois la largeur, 5 mm avec les valeurs par défaut), la ligne manque. À une pointe, les deux côtés se rejoignent en un petit arc. Les morceaux restants de moins de 3 mm disparaissent ; un morceau qui traverse une limite de zone compte comme un tout. Si le logement a des zones ou des formes à fond coloré à une autre hauteur, la ligne s'y trouve aussi, chaque fois sur leur fond. Ce qui dépasse du fond coloré est coupé, et un texte ou un code dans le fond interrompt la ligne.
+
+Dans la vue de dessus, un trait fin vert lime marque son milieu ; dans l'aperçu 3D, elle est dans la couleur de base, telle qu'elle sera imprimée. Pour chaque outil, interrupteur, largeur et distance se modifient sous « Logement de cet outil » dans l'onglet « Sélection » ; les valeurs propres sont en gras, « Par défaut » les annule. Si la largeur est inférieure au module minimal de l'imprimante, un avertissement jaune apparaît. Elle est imprimée quand même. Le dessin (DXF, SVG, PDF) a pour cela le calque « Linie » avec les bords de la ligne. Sans fond coloré intégré, il montre le contour de la ligne de l'outil à titre d'information.
+
 ### Jeu {#spiel}
 
 {{karte:spiel}}
@@ -289,7 +306,7 @@ Les nouveaux inserts, « Nouvel insert depuis la capture » et les bacs stan
 
 ## Onglet « Sélection » {#einsatz_auswahl}
 
-L'onglet « Sélection » affiche les champs de l'élément sélectionné : outil, encoche, forme, zone, ligne de coupe, texte, code, ergot, cloison ou arête d'une ouverture. Pour un outil, ce sont la position, la rotation, « Miroir », « Logement de cet outil » avec profondeur et offset, « Enregistrer comme défaut de l'outil », « Dupliquer » et « Retirer ».
+L'onglet « Sélection » affiche les champs de l'élément sélectionné : outil, encoche, forme, zone, ligne de coupe, texte, code, ergot, cloison ou arête d'une ouverture. Pour un outil, ce sont la position, la rotation, « Miroir », « Logement de cet outil » avec profondeur, offset et, pour un outil avec calque de ligne, la [ligne d'outil](#werkzeuglinie), « Enregistrer comme défaut de l'outil », « Dupliquer » et « Retirer ».
 
 « Enregistrer comme défaut de l'outil » écrit les formes, lignes de coupe, zones et textes de cet outil dans la bibliothèque. Au prochain placement, ils sont copiés avec lui. Des valeurs par défaut existantes sont remplacées après confirmation.
 

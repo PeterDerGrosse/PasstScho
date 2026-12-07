@@ -7,6 +7,12 @@ aufklappen = "展开"
 aufgeklappt = "已展开"    # für Bildschirmleser
 zugeklappt = "已折叠"
 
+# Expertenmodus (Block 144): im Kopf einer Gruppe oder eines Abschnitts, wenn dort ein versteckter Wert vom Standard
+# abweicht. Kurz, steht zwischen Titel und Kurzfassung (Inspektor 380 px)
+[experte]
+angepasst = "● 已调整"
+angepasst_tipp = "此处有一个仅在专家模式下可见的值生效"   # Tooltip am Kopf, ≤ 90 Zeichen
+
 [werkzeugliste]
 zugang = "已识别的工具"
 

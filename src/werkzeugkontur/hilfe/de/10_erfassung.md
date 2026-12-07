@@ -214,6 +214,20 @@ Als Arbeitsseite gilt die Hälfte, deren Kontur besser an echten Bildkanten lieg
 
 Rechtsklick auf eine Karte bietet „Umbenennen …“, „Exportieren“ (wie der Haken), „Kontur“, „Einstellungen auf alle Objekte übertragen“ und die Übernahme in die Bibliothek.
 
+### Linienebene {#erfassung_linienebene}
+
+Mit „Gummiband“ wird die Tasche zur glatten Hülle, die echte Silhouette des Werkzeugs geht dabei verloren. Die Linienebene hält sie fest: Jedes Werkzeug kann neben der Tasche eine zweite Ebene „Linie“ haben. Im Einsatz kommt sie als feine Linie in den farbigen Taschenboden, im DXF und SVG steht sie auf dem Layer „Linie“. Die Linienebene gibt es nur im Expertenmodus.
+
+- „+ Linienebene anlegen“ in der Werkzeugkarte (oder im Rechtsklickmenü) übernimmt den Stand der Tasche als Startpunkt: Regler, Pinselstriche im Bereich des Werkzeugs, Feinschliff und Achse. Danach sind beide Ebenen unabhängig.
+- Die Karte zeigt dann die Zeilen „Tasche“ und „Linie“ mit einer Kurzinfo. Ein Klick wählt die Ebene. Die Schritte „Erkennung“ und „Kontur“ tragen dann „gilt für: Linie“, und Regler, Pinsel, Feinschliff und Spiegeln wirken nur auf die Linie. Ist die Tasche gewählt, steht dort „gilt für: Tasche“. Das Schild über dem Werkzeug nennt „Ebene Linie“. Pinsel und Radierer der Linie wirken nur rund um das gewählte Werkzeug; was in den Bereich eines Nachbarn reicht, fällt weg.
+- Im Bild ist die Tasche orange und die Linie Lime mit dunklem Saum. Die nicht gewählte Ebene ist blass. Eine gespiegelte Linie zeigt ihre Spiegelhälfte gestrichelt.
+- Für die Linie heißt der Offset „Einzug nach innen“: Er macht die Linie kleiner, nie größer. Neu angelegt liegt sie auf der Werkzeugkante (Einzug 0), auch wenn die Tasche einen Offset hat. Nach dem Feinschliff ist die Linie eine Hand-Kontur und enthält ihren Einzug schon; der Regler ist dann gesperrt und zeigt „von Hand – wirkt nicht“.
+- „Linienebene entfernen“ steht im Rechtsklick auf die Zeile „Linie“ oder auf die Karte. Es nimmt auch die Pinselstriche der Linie an diesem Werkzeug weg. Wie das Anlegen ist es ein Schritt im Verlauf.
+
+Findet die Linie nichts, zerfällt sie in mehrere Teile oder geht das Spiegeln nicht, steht ein Hinweis über der Werkzeugliste. Trifft der Anker einer Linienebene kein Werkzeug mehr, etwa nach einer anderen Empfindlichkeit, fragt PasstScho vor dem Übernehmen des nächstgelegenen Werkzeugs nach: Diese Linie würde nicht gespeichert und nicht aktualisiert. Sie greift wieder, sobald das Werkzeug wieder erkannt ist. „Entfernen“ hinter dem Hinweis oder „Verwaiste Linienebenen entfernen“ im Rechtsklick auf die Werkzeugliste nimmt sie weg.
+
+Im einfachen Modus fehlen Ebenenzeilen und Anlegen. Eine vorhandene Linie bleibt wirksam, die Karte trägt das Abzeichen „Linie“, und im Bild erscheint sie gestrichelt. Regler und Pinsel gelten dann immer der Tasche, und „Alles zurücksetzen“ lässt die Linienebenen stehen.
+
 ## In die Bibliothek übernehmen {#erfassung_uebernehmen}
 
 Die Hauptaktion in der Fußleiste heißt „N Werkzeuge in Bibliothek übernehmen“, mit der Zahl der Werkzeuge. Sie nimmt das gewählte Werkzeug, ohne Auswahl alle angehakten.
@@ -226,7 +240,7 @@ Im Dialog „In Bibliothek übernehmen“ steht je Werkzeug eine Zeile mit „Na
 - Kategorie, Hersteller und Tags kommen aus Listen. Tippst du einen neuen Wert, fragt PasstScho, ob es ihn anlegen soll.
 - „Höhe“ ist die Dicke an der dicksten Stelle, mit dem Messschieber gemessen. Daraus folgt die Taschentiefe. Leer heißt: Abfrage beim ersten Einsatz.
 
-Gibt es den Namen schon, fragt PasstScho nach: „Überschreiben“ ersetzt Kontur, Bild und Herkunft, „Als neues Werkzeug“ legt einen zweiten Eintrag an. Beim Überschreiben gewinnen ausgefüllte Felder, leere lassen die alten Werte stehen. Einsätze mit diesem Werkzeug bekommen die neue Kontur.
+Gibt es den Namen schon, fragt PasstScho nach: „Überschreiben“ ersetzt Kontur, Bild, Herkunft und eine Linie (ohne Linie in der Erfassung bleibt die gespeicherte, außer du hast die Linienebene entfernt oder das Werkzeug stammt aus einem anderen Foto; dann sagt die Statuszeile „Linienebene des alten Eintrags entfernt“), „Als neues Werkzeug“ legt einen zweiten Eintrag an. Beim Überschreiben gewinnen ausgefüllte Felder, leere lassen die alten Werte stehen. Einsätze mit diesem Werkzeug bekommen die neue Kontur.
 
 „Neuer Einsatz aus Erfassung“ geht einen Schritt weiter: Erst kommt derselbe Dialog, dann liegen die Werkzeuge in der Bibliothek und gleich untereinander in einem neuen, noch ungespeicherten Einsatz.
 
@@ -244,6 +258,6 @@ Die DXF hat ihren Nullpunkt an der Blattecke, die im Foto unten links liegt, Ein
 
 ## Weiterbearbeiten und neu erfassen {#erfassung_neu_erfassen}
 
-Ein Doppelklick auf ein Werkzeug in Bibliotheken › Werkzeuge lädt sein Herkunftsfoto in die Erfassung. Die gespeicherte Kontur steht dann als Hand-Kontur im Feinschliff; Marker und Pinsel ändern sie weiter. Die Hauptaktion heißt jetzt „Ersetzt …“ mit dem Namen des Werkzeugs und speichert in denselben Eintrag. Fehlt das Foto oder findet die Erkennung das Werkzeug darauf nicht wieder, sagt eine Meldung das, und die Bibliothek bleibt unverändert.
+Ein Doppelklick auf ein Werkzeug in Bibliotheken › Werkzeuge lädt sein Herkunftsfoto in die Erfassung. Die gespeicherte Kontur steht dann als Hand-Kontur im Feinschliff; Marker und Pinsel ändern sie weiter. Eine [Linienebene](#erfassung_linienebene) kommt mit ihren Reglern wieder; weicht die neu erkannte Linie ab oder findet die Erkennung sie nicht, gilt die gespeicherte als Hand-Kontur der Linie. Die Hauptaktion heißt jetzt „Ersetzt …“ mit dem Namen des Werkzeugs und speichert in denselben Eintrag. Fehlt das Foto oder findet die Erkennung das Werkzeug darauf nicht wieder, sagt eine Meldung das, und die Bibliothek bleibt unverändert.
 
 Ein neues Foto für ein vorhandenes Werkzeug übernimmst du einfach unter demselben Namen und wählst „Überschreiben“. Die neue Kontur wird über ihren Flächenschwerpunkt auf die alte geschoben, damit Griffmulden, Formen und Zonen in den Einsätzen sitzen bleiben. Gedreht wird dabei nicht: Liegt das Werkzeug auf dem neuen Foto anders herum, nennt PasstScho den Winkel, und du solltest die Einsätze prüfen.

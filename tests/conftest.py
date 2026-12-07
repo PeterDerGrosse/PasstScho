@@ -267,6 +267,16 @@ def _rastung_aus(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _expertenmodus_an(monkeypatch):
+    """Expertenmodus (Block 144): Das Programm startet ohne gespeicherte Einstellung im einfachen Modus. In Tests ist
+    er an, damit die ganze Oberfläche sichtbar ist (Inventar, Breitentests, ältere Tests mit Langloch, Schnitt, Öffnung
+    usw.); die Tests des Expertenmodus schalten selbst um (`bausteine.expertenmodus_anwenden`)."""
+    from werkzeugkontur import bausteine, optionen
+    monkeypatch.setattr(optionen, "EXPERTENMODUS_STANDARD", True)
+    bausteine.expertenmodus_anwenden(True)
+
+
+@pytest.fixture(autouse=True)
 def _kein_ablage_beobachter(monkeypatch):
     """Die Selbstaktualisierung (Block 75) beobachtet in Tests keine Ordner, damit kein Neuladen mitten in einen Test
     fällt. `test_ablage_beobachter.py` schaltet sie an."""

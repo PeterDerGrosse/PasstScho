@@ -212,6 +212,7 @@ zapfen = "Espiga: un clic en un área de color coloca una espiga de Ø 2 mm en l
 
 # Namen der Schritte im Verlauf (Rückgängig/Wiederholen)
 [schritt]
+werkzeuglinie = "Cambiar línea de herramienta"   # Schritt im Verlauf: Linie eines Werkzeugs an, aus, Breite, Abstand (Block 144)
 trennwand = "Cambiar separadores"
 scoop = "Cambiar scoop"
 ausrichten = "Alinear"
@@ -371,7 +372,7 @@ offset_werkzeugs = "Offset de la herramienta"
 tiefe = "Profundidad"
 offset = "Offset"
 standard = "Por defecto"
-eigene_tiefe_eigenen_offset_tipp = "Descartar la profundidad y el offset propios de la herramienta"
+eigene_tiefe_eigenen_offset_tipp = "Descartar la profundidad, el offset y la línea de herramienta propios"
 standard_werkzeugs_speichern = "Guardar como plantilla de la herramienta"
 formen_schnittlinien_zonen_texte_tipp = "Guardar formas, líneas de corte, zonas y textos como plantilla de la herramienta (S38)"
 duplizieren = "Duplicar"
@@ -542,6 +543,8 @@ bisher = "antes {wert}"
 gesperrt_faecher_tipp = "Un bin con compartimentos no transmite esto; la plantilla actual se mantiene"
 gesperrt_ohne_faecher_tipp = "Solo un bin con compartimentos transmite los separadores; la plantilla actual se mantiene"
 trennwand = "{staerke} mm, radio {radius} mm"
+# Wert der Zeile Werkzeuglinie (Block 144); {an} ist „an“ oder „aus“, {breite} und {abstand} Zahlen in mm
+werkzeuglinie = "{an}, ancho {breite} mm, distancia {abstand} mm"
 schrift_einfarbig_tipp = "Solo adaptado a la impresora de un color; sin marcar, se mantiene la plantilla"
 alle = "Todos"
 keine = "Ninguno"
@@ -580,7 +583,7 @@ fotos_zeigen = "Mostrar fotos"
 speichern = "Guardar"
 drucken = "Imprimir…"
 standard = "Por defecto"
-eigene_tiefe_eigenen_offset_tipp = "Descartar la profundidad y el offset propios de la herramienta"
+eigene_tiefe_eigenen_offset_tipp = "Descartar la profundidad, el offset y la línea de herramienta propios"
 standard_werkzeugs_speichern = "Guardar como plantilla de la herramienta"
 stand_bibliothek_uebernehmen = "Tomar versión de la biblioteca"
 werkzeug_alter_stand_aktuellen_tipp = "Herramienta con «(versión anterior)»: tomar la versión actual de la biblioteca (bloque 109)"
@@ -1109,6 +1112,10 @@ schrift_hoehe = "Altura del texto"
 schrift_farbig = "Texto en segundo color"
 boden_sparen = "Aligerar fondo"
 label_separat = "Etiqueta aparte"
+# Werkzeuglinie (Block 144), Namen der Schritte im Verlauf
+werkzeuglinie = "Línea de herramienta"
+linie_breite = "Ancho de la línea de herramienta"
+linie_abstand = "Distancia de la línea de herramienta"
 
 # Richtung einer Wand oder eines Stücks einer Schnittlinie; klein, mitten im Satz
 [richtung]
@@ -1196,6 +1203,30 @@ abstaende = "Espaciado igual"
 abstaende_tipp = "La distancia al vecino se ajusta a la de otro par"
 abstand = "{wert} mm"
 gesperrt_automatik = "Bloqueado con «Tamaño automático»: el bin crece y la cuadrícula no tendría apoyo"
+
+# Werkzeuglinie im farbigen Taschenboden (Block 144): Gruppe „Taschen“ und „Tasche dieses Werkzeugs“ im Reiter
+# „Auswahl“, nur im Expertenmodus. Beschriftungen links in der Spalte der Feldnamen (etwa 96 px), Tooltips höchstens
+# 90 Zeichen in einer Zeile
+[werkzeuglinie]
+titel = "Línea de herramienta"   # Beschriftung der Zeile mit dem Schalter
+an = "sí"                 # Text am Schalter
+breite = "Ancho"         # Beschriftung, eingerückt unter „Werkzeuglinie“ gemeint
+abstand = "Distancia"
+# gedämpft rechts neben dem Schalter: für wie viele Werkzeuge im Einsatz die Linie überhaupt wirkt ({anzahl} von {n})
+anzahl = { one = "{anzahl} de {n} herramienta", other = "{anzahl} de {n} herramientas" }
+anzahl_tipp = "Herramientas con capa de línea; el interruptor solo actúa en ellas"
+breite_zugang = "Ancho de la línea de herramienta"   # Name für Screenreader
+abstand_zugang = "Distancia de la línea de herramienta al contorno de la línea"
+werkzeug_zugang = "Línea de herramienta de esta herramienta"
+breite_werkzeug_zugang = "Ancho de la línea de herramienta de esta herramienta"
+abstand_werkzeug_zugang = "Distancia de la línea de herramienta de esta herramienta"
+titel_tipp = "Contorno real de la herramienta como línea en el color base del fondo de color"
+werkzeug_tipp = "Línea de esta herramienta sí o no; negrita: valor propio en vez de plantilla"
+breite_tipp = "Ancho de la línea, hacia dentro a partir de la distancia"
+abstand_tipp = "Retranqueo de la línea desde el contorno de la línea, mínimo 0,1 mm"
+nur_farbig_tipp = "Solo con fondo de color integrado"   # Grund der Sperre bei Farbiger Boden „aus“ oder „als Einlage“
+# gelber Hinweis unter den Feldern (380 px, bricht um); {breite} und {mindest} sind Zahlen in mm
+schmal = "▲ El ancho de {breite} mm está por debajo del módulo mínimo de la impresora ({mindest} mm). Se imprime igualmente."
 
 # Farbiger Boden in drei Stufen (Block 131, S99): Zeile in der Gruppe „Taschen“ und im Standard-Bin-Dialog
 [farbboden]
@@ -1345,3 +1376,18 @@ schritt_aufloesen = "Desagrupar"
 gruppiert = { one = "Grupo de {n} elemento creado.", other = "Grupo de {n} elementos creado." }
 aufgeloest = { one = "Grupo desagrupado.", other = "{n} grupos desagrupados." }
 betreten = "Dentro del grupo: el miembro cuenta por separado. Esc o un clic al lado vuelve a elegir todo el grupo."
+
+# Expertenmodus (Block 144): Zeile unten im Reiter „Einsatz“ (Inspektor 380 px, bricht um), nur im einfachen Modus,
+# wenn in einer Gruppe ein ausgeblendeter Wert vom Standard abweicht. Link, schaltet den Expertenmodus ein.
+# {gruppen}: Namen der Gruppen mit Komma, z. B. „Taschen, Fuß“
+[experte]
+hinweis = "Valores de experto activos: {gruppen}"
+hinweis_tipp = "Grupos con valores propios ocultos; un clic activa el modo experto"
+# Namen für Elemente mit eigenen Werten in {gruppen} der Zeile oben (kurz, mit Komma aufgezählt)
+werkzeugtaschen = "Huecos de herramientas"
+oeffnungen = "Aberturas (chaflán)"
+griffmulden = "Muescas para dedos"
+formen = "Formas"
+# Zeile auf der Seite des gewählten Werkzeugs, der Griffmulde, Form oder Öffnung im einfachen Modus, Link (380 px)
+element = "● ajustado – editar en el modo experto"
+element_tipp = "Aquí rige un valor propio que solo muestra el modo experto; un clic lo activa"

@@ -66,6 +66,10 @@ offset_kontur = "Offset en el contorno: {alt} → {neu}"
 standard_entfernt = "Plantilla quitada"
 standard_geaendert = "Plantilla modificada"
 bild_neu_ausgerichtet = "Imagen realineada"
+# Werkzeuglinie (Block 144), Zeile in der Rückfrage „Stand der Bibliothek übernehmen“
+linie_geaendert = "Línea cambiada"
+linie_neu = "Línea añadida"
+linie_entfernt = "Línea quitada"
 stand_geaendert = "Versión modificada"
 fehlt_bibliothek_alter_stand = "falta en la biblioteca: se usa la versión anterior"
 
@@ -151,6 +155,8 @@ ragt_rand_bins = "{wer} sobresale del borde del bin"
 wand_mm_mindestens_mm = "Pared junto a {wer} de solo {abstand} mm (mínimo {steg} mm)"
 
 [pruefen]
+# Werkzeuglinie (Block 144): gelber Hinweis in der Befundliste; {breite} und {mindest} sind Zahlen in mm
+linie_schmal = "Línea de herramienta de «{name}» de solo {breite} mm de ancho, módulo mínimo de la impresora {mindest} mm. Se imprime igualmente."
 # {liste}: z. B. «herramientas, muescas para dedos, voladizo» (Tabelle [faecher])
 faecher_verstoesse = "Un inserto con compartimentos no construye estas partes: {liste}"
 hoehe_fehlt_taschentiefe_mm = "Falta la altura de «{name}», se supone una profundidad de hueco de {tiefe_ohne_hoehe} mm"
@@ -245,6 +251,8 @@ zweite_farbe_liess_nicht = "No se pudo construir el segundo color ({fehler}); in
 ohne_standard_gerechnet = "{fehler}; calculado sin plantilla."
 # Farbboden als Einlage und Label separat (Block 131, S99 bis S101)
 einlage_liess_nicht = "No se pudo construir la incrustación ({fehler}); bin sin rebaje para la incrustación."
+# Block 144: Band der Werkzeuglinie im farbigen Boden; {fehler} ist die Meldung des Geometriekerns
+werkzeuglinie_liess_nicht = "No se pudo construir la línea de herramienta ({fehler}); fondo sin línea."
 label_liess_nicht = "No se pudieron construir las etiquetas ({fehler}); bin sin huecos de etiqueta."
 einlagen_fehlen = "Faltan las incrustaciones ({fehler}); el rebaje del bin está cortado pero vacío."
 

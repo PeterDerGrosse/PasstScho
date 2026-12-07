@@ -227,3 +227,17 @@ def test_zweite_suche_mit_fehler_bricht_ab(app, haupt, monkeypatch):
     assert str(haupt / "Bibliothek" / ORDNER_FOTOS) in fragen[0]          # Rückfrage nennt den Ordner
     assert "Nicht aufgeräumt" in meldungen[-1] and "gesperrt" in meldungen[-1]
     d.deleteLater()
+
+
+def test_optionen_zaehlen_die_korrektur_der_linie_nicht_als_foto(app, haupt):
+    """Block 144: `<Stamm>.korrektur_linie.png` ist eine Korrektur wie `<Stamm>.korrektur.png` (ist_korrekturdatei)."""
+    from werkzeugkontur import optionen as op
+    from werkzeugkontur.gui_optionen import OptionenDialog
+    _datei(haupt / "Bibliothek" / ORDNER_FOTOS / HASH_B / "Alt.korrektur_linie.png", b"l" * 20)
+    d = OptionenDialog(op.Optionen(haupt))
+    fragen = []
+    d.meldung = lambda titel, text: None
+    d.rueckfrage = lambda titel, text: fragen.append(text) or False
+    assert d.fotos_aufraeumen() == []
+    assert fragen[0].startswith("1 Foto und 2 Korrekturen"), fragen[0]
+    d.deleteLater()

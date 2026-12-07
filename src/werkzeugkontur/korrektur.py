@@ -5,6 +5,11 @@ Zwei Masken im entzerrten Bild: `werkzeug` (diese Pixel sind immer Werkzeug) und
 `papier` (diese Pixel sind nie Werkzeug). Sie liegen über dem Ergebnis der Automatik.
 Jede Änderung ist rückgängig und wiederholbar; die Masken werden als PNG neben dem
 Bild gespeichert und beim nächsten Öffnen wieder geladen.
+
+Linienebene (Block 144): Die Taschenebene malt in `<Stamm>.korrektur.png`, die Linienebene aller Werkzeuge eines Fotos
+in `<Stamm>.korrektur_linie.png` (`Korrektur.dateipfad_linie`). Beide Dateien gelten pro Foto für alle Werkzeuge;
+`werkzeug_bereich` grenzt den Teil eines Werkzeugs ab (Umkreis, der dem Werkzeug näher liegt als jedem anderen), in
+dem `bereich_uebernehmen` die Taschenkorrektur in die Linienkorrektur kopiert und `radieren_flaeche` sie wieder leert.
 """
 
 from __future__ import annotations
@@ -54,6 +59,81 @@ def umfeld_maske(kontur: np.ndarray, form: tuple[int, int], umkreis_mm: float = 
     radius = max(1, int(round(umkreis_mm * PX_PRO_MM)))
     kern = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * radius + 1, 2 * radius + 1))
     return cv2.dilate(maske, kern)
+
+
+Ausschnitt = tuple[int, int, int, int]       # x0, y0, x1, y1 in Pixeln (x1, y1 ausschließlich)
+
+
+def werkzeug_ausschnitt(kontur_px: np.ndarray, form: tuple[int, int], rand_mm: float = UMKREIS_MM) -> Ausschnitt:
+    """Achsparalleler Ausschnitt um die Kontur samt `rand_mm` (und einem Pixel), auf das Bild beschnitten."""
+    x, y, b, h = cv2.boundingRect(np.asarray(kontur_px, dtype=np.int32).reshape(-1, 1, 2))
+    r = int(np.ceil(rand_mm * PX_PRO_MM)) + 1
+    return max(0, x - r), max(0, y - r), min(form[1], x + b + r), min(form[0], y + h + r)
+
+
+def _gefuellt_im(kontur_px: np.ndarray, ausschnitt: Ausschnitt) -> np.ndarray:
+    x0, y0, x1, y1 = ausschnitt
+    flaeche = np.zeros((y1 - y0, x1 - x0), np.uint8)
+    cv2.drawContours(flaeche, [np.asarray(kontur_px, dtype=np.int32).reshape(-1, 1, 2) - (x0, y0)], -1, 255,
+                     cv2.FILLED)
+    return flaeche
+
+
+def werkzeug_bereich_ausschnitt(konturen_px: list[np.ndarray], index: int, form: tuple[int, int],
+                                umkreis_mm: float = UMKREIS_MM) -> tuple[np.ndarray, Ausschnitt]:
+    """Bereich von Werkzeug `index` wie `werkzeug_bereich`, aber nur im Ausschnitt um das Werkzeug gerechnet
+    (Kontur samt Umkreis): Maske des Ausschnitts und der Ausschnitt. Abstände zu den Nachbarn kommen aus einem um den
+    Umkreis größeren Ausschnitt; weiter weg kann kein Nachbar einem Pixel des Umkreises näher sein."""
+    eigen_a = werkzeug_ausschnitt(konturen_px[index], form, umkreis_mm)
+    x0, y0, x1, y1 = eigen_a
+    radius = max(1, int(round(umkreis_mm * PX_PRO_MM)))
+    # Abstand statt Dilatation: ein Kern von 2 · 10 mm kostet auf einem Ausschnitt eine halbe Sekunde
+    eigen_abstand = cv2.distanceTransform(255 - _gefuellt_im(konturen_px[index], eigen_a), cv2.DIST_L2,
+                                          cv2.DIST_MASK_PRECISE)
+    eigen = np.where(eigen_abstand <= radius, 255, 0).astype(np.uint8)
+    if not eigen.any():
+        return eigen, eigen_a
+    r = radius + 2
+    gross = (max(0, x0 - r), max(0, y0 - r), min(form[1], x1 + r), min(form[0], y1 + r))
+    gx0, gy0, gx1, gy1 = gross
+    innen = (slice(y0 - gy0, y1 - gy0), slice(x0 - gx0, x1 - gx0))
+
+    def abstand(kontur: np.ndarray) -> np.ndarray:
+        """Abstand jedes Pixels des eigenen Ausschnitts zur Fläche der Kontur (0 darin)."""
+        return cv2.distanceTransform(255 - _gefuellt_im(kontur, gross), cv2.DIST_L2, cv2.DIST_MASK_PRECISE)[innen]
+
+    zu_mir = None
+    for i, kontur in enumerate(konturen_px):
+        if i == index:
+            continue
+        kx, ky, kb, kh = cv2.boundingRect(np.asarray(kontur, dtype=np.int32).reshape(-1, 1, 2))
+        if kx >= gx1 or ky >= gy1 or kx + kb <= gx0 or ky + kh <= gy0:
+            continue                                  # zu weit weg, um im Umkreis näher zu liegen
+        if zu_mir is None:
+            zu_mir = abstand(konturen_px[index])
+        fremd = abstand(kontur)
+        naeher = fremd < zu_mir if i > index else fremd <= zu_mir
+        eigen[naeher] = 0
+    return eigen, eigen_a
+
+
+def werkzeug_bereich(konturen_px: list[np.ndarray], index: int, form: tuple[int, int],
+                     umkreis_mm: float = UMKREIS_MM) -> np.ndarray:
+    """Maske (255) des Bereichs, der zu Werkzeug `index` gehört (Block 144): seine Fläche samt Umkreis, ohne die
+    Pixel, die einem anderen Werkzeug näher liegen (gleich nah zählt zum kleineren Index). Die Bereiche zweier
+    Werkzeuge überschneiden sich nie, auch wenn sie näher als zwei Umkreise beieinander liegen. Die Konturen stehen
+    in Pixeln des Anzeigerasters (`Werkzeug.aussen`). Bildgroß; gerechnet wird im Ausschnitt
+    (`werkzeug_bereich_ausschnitt`)."""
+    teil, (x0, y0, x1, y1) = werkzeug_bereich_ausschnitt(konturen_px, index, form, umkreis_mm)
+    maske = np.zeros(form, np.uint8)
+    maske[y0:y1, x0:x1] = teil
+    return maske
+
+
+def ist_korrekturdatei(name: str | Path) -> bool:
+    """Gehört die Datei zu den Pinselstrichen eines Fotos (Taschen- oder Linienebene) statt ein Foto zu sein?"""
+    n = Path(name).name.casefold()
+    return n.endswith(".korrektur.png") or n.endswith(".korrektur_linie.png")
 
 
 @dataclass
@@ -211,6 +291,29 @@ class Korrektur:
         """Fertige Strichfläche (255, Anzeigeraster) als ein Schritt, etwa an einer Achse gefaltet (Block 142)."""
         return self._anwenden(flaeche, ziel)
 
+    def bereich_uebernehmen(self, quelle: "Korrektur", flaeche: np.ndarray) -> bool:
+        """Beide Masken von `quelle` in der Fläche (255, Anzeigeraster) in diese Korrektur kopieren, als ein
+        rückgängig machbarer Schritt (Block 144: Linienebene anlegen). Außerhalb der Fläche bleibt alles, wie es ist,
+        auch Striche anderer Werkzeuge. Kopiert wird im Bezugsraster; beide Korrekturen gehören zum selben Foto.
+        False, wenn sich nichts ändert."""
+        if quelle.bezug_form != self.bezug_form:
+            raise ValueError("Korrekturen verschiedener Fotos")
+        bereich = self._in_bezug(flaeche)
+        if bereich is None:
+            return False
+        y0, y1, x0, x1, betroffen = bereich
+        neu_w = quelle._bw[y0:y1, x0:x1][betroffen]
+        neu_p = quelle._bp[y0:y1, x0:x1][betroffen]
+        if (np.array_equal(self._bw[y0:y1, x0:x1][betroffen], neu_w)
+                and np.array_equal(self._bp[y0:y1, x0:x1][betroffen], neu_p)):
+            return False
+        self._merken(y0, y1, x0, x1, self._schritte)
+        self._wieder.clear()
+        self._bw[y0:y1, x0:x1][betroffen] = neu_w
+        self._bp[y0:y1, x0:x1][betroffen] = neu_p
+        self._anzeige_auffrischen(y0, y1, x0, x1)
+        return True
+
     def radieren(self, punkte_px: list[tuple[float, float]] | np.ndarray, radius_mm: float) -> bool:
         """Korrekturen entlang des Strichs entfernen (beide Masken). False, wenn dort nichts war."""
         return self.radieren_flaeche(strich_maske(punkte_px, radius_mm, (self.hoehe, self.breite)))
@@ -280,6 +383,23 @@ class Korrektur:
         """PNG neben dem Bild: Zange.jpeg -> Zange.korrektur.png"""
         bildpfad = Path(bildpfad)
         return bildpfad.with_name(bildpfad.stem + ".korrektur.png")
+
+    @staticmethod
+    def dateipfad_linie(bildpfad: str | Path) -> Path:
+        """PNG der Linienebene neben dem Bild (Block 144): Zange.jpeg -> Zange.korrektur_linie.png"""
+        bildpfad = Path(bildpfad)
+        return bildpfad.with_name(bildpfad.stem + ".korrektur_linie.png")
+
+    @staticmethod
+    def dateipfade(bildpfad: str | Path) -> tuple[Path, Path]:
+        """Beide Korrekturdateien eines Fotos: Taschen- und Linienebene."""
+        return Korrektur.dateipfad(bildpfad), Korrektur.dateipfad_linie(bildpfad)
+
+    def leere_kopie(self) -> "Korrektur":
+        """Leere Korrektur mit demselben Bezugs- und Anzeigeraster (Linienebene eines Fotos ohne Datei)."""
+        k = Korrektur(*self.bezug_form)
+        k.groesse_setzen(self.hoehe, self.breite)
+        return k
 
     def speichern(self, pfad: str | Path) -> None:
         pfad = Path(pfad)

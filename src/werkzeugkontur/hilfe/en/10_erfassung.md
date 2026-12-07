@@ -214,6 +214,20 @@ The working side is the half whose outline lies better on real image edges; the 
 
 Right-clicking a card offers “Rename …”, “Export” (like the checkbox), “Outline”, “Apply settings to all objects” and adding to the library.
 
+### Line layer {#erfassung_linienebene}
+
+With “Rubber band”, the pocket becomes a smooth hull and the real silhouette of the tool is lost. The line layer keeps it: next to the pocket, every tool can have a second layer “Line”. In the insert it goes into the colored pocket floor as a thin line; in DXF and SVG it sits on the layer “Linie”. The line layer is only available in expert mode.
+
+- “+ Add line layer” in the tool card (or in the right-click menu) takes the state of the pocket as its starting point: sliders, brush strokes in the area of the tool, fine-tuning and axis. After that, the two layers are independent.
+- The card then shows the rows “Pocket” and “Line” with a short info. A click selects the layer. The steps “Detection” and “Outline” then read “for: line”, and sliders, brush, fine-tuning and mirroring only act on the line. With the pocket selected, they read “for: pocket”. The label above the tool says “layer Line”. Brush and eraser of the line only act around the selected tool; anything reaching into a neighbor's area is dropped.
+- In the image, the pocket is orange and the line lime green with a dark border. The layer that is not selected is pale. A mirrored line shows its mirrored half dashed.
+- For the line, the offset is called “Inward inset”: it makes the line smaller, never larger. When newly added, the line lies on the tool edge (inset 0), even if the pocket has an offset. After fine-tuning, the line is a hand-drawn outline and already contains its inset; the slider is then locked and shows “by hand – no effect”.
+- “Remove line layer” is in the right-click menu of the row “Line” or of the card. It also removes the line's brush strokes on this tool. Like adding, it is a step in the history.
+
+If the line finds nothing, falls apart into several parts or cannot be mirrored, a notice appears above the tool list. If the anchor of a line layer no longer hits any tool, for example after a different sensitivity, PasstScho asks before adding the nearest tool: this line would not be saved or updated. It takes effect again as soon as the tool is detected again. “Remove” after the notice or “Remove orphaned line layers” in the right-click menu of the tool list removes it.
+
+In simple mode, the layer rows and adding are missing. An existing line stays in effect, the card shows the badge “Line”, and the image shows it dashed. Sliders and brush then always apply to the pocket, and “Reset all” leaves the line layers in place.
+
 ## Adding to the library {#erfassung_uebernehmen}
 
 The main action in the footer is called “Add N tools to library”, with the number of tools. It takes the selected tool, or all checked ones if nothing is selected.
@@ -226,7 +240,7 @@ The “Add to library” dialog has one row per tool with “Name”, “Categor
 - Category, manufacturer and tags come from lists. If you type a new value, PasstScho asks whether to create it.
 - “Height” is the thickness at the thickest point, measured with calipers. The pocket depth follows from it. Empty means: you are asked at the first insert.
 
-If the name already exists, PasstScho asks: “Overwrite” replaces outline, image and origin, “As new tool” creates a second entry. When overwriting, filled-in fields win, empty ones leave the old values unchanged. Inserts with this tool get the new outline.
+If the name already exists, PasstScho asks: “Overwrite” replaces outline, image, origin and a line (without a line in Capture, the saved one stays, unless you removed the line layer or the tool comes from a different photo; then the status bar says “Line layer of the old entry removed”), “As new tool” creates a second entry. When overwriting, filled-in fields win, empty ones leave the old values unchanged. Inserts with this tool get the new outline.
 
 “New insert from capture” goes one step further: the same dialog comes first, then the tools are in the library and also placed one below the other in a new, not yet saved insert.
 
@@ -244,6 +258,6 @@ The DXF has its origin at the sheet corner that is at the bottom left in the pho
 
 ## Editing further and recapturing {#erfassung_neu_erfassen}
 
-Double-clicking a tool in Libraries › Tools loads its source photo into Capture. The saved outline is then a hand-drawn outline in fine-tuning; markers and brush change it further. The main action is now called “Replaces …” with the name of the tool and saves into the same entry. If the photo is missing or detection cannot find the tool on it again, a message says so and the library stays unchanged.
+Double-clicking a tool in Libraries › Tools loads its source photo into Capture. The saved outline is then a hand-drawn outline in fine-tuning; markers and brush change it further. A [line layer](#erfassung_linienebene) comes back with its sliders; if the newly detected line deviates or detection does not find it, the saved one counts as the line's hand-drawn outline. The main action is now called “Replaces …” with the name of the tool and saves into the same entry. If the photo is missing or detection cannot find the tool on it again, a message says so and the library stays unchanged.
 
 To take a new photo for an existing tool, simply add it under the same name and choose “Overwrite”. The new outline is moved onto the old one by its centroid so that finger notches, shapes and zones in the inserts stay in place. It is not rotated: if the tool lies the other way round on the new photo, PasstScho reports the angle, and you should check the inserts.

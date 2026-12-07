@@ -19,11 +19,20 @@ umbenannt.
 - Kleinteile: feldzeile() (Beschriftung 96 px + Felder, .fr/.fl), sektion_label() (.sec), chip() (.chip),
   zeilenkarte() (Karte einer Liste im Inspektor), Segmente (.seg mit Zähler im Text), infoleiste() (36 px unter
   einer Ansicht), schatten_setzen() (Hilfe-Karten), schmal_machen().
+- Expertenmodus (Block 144): nur_experte(element, *, abweichend=None) meldet ein Widget, eine Zeile oder eine QAction
+  als „nur im Expertenmodus“ an; expertenmodus_anwenden(an), expertenmodus_aktiv(), experten_hinweise_aktualisieren()
+  (nach Wertänderungen; „● angepasst“ im Kopf der Gruppe oder des Abschnitts, wenn ein dort versteckter Wert vom
+  Standard abweicht), experten_melder().umgeschaltet(bool) für Seiten mit eigener Sichtbarkeitslogik, huelle() als
+  Behälter für Zellen eines Rasters.
 """
 
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, QTimer, Signal
+import html
+import itertools
+from typing import Callable
+
+from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QBrush, QFont, QFontMetricsF, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QAbstractButton,
@@ -52,6 +61,7 @@ from PySide6.QtWidgets import (
 import shiboken6
 
 from .sprache import tx
+from . import stil
 from .stil import BREITE_INSPEKTOR, HOEHE_AKTIONSLEISTE, farbe, symbol
 
 ROLLE_NAME = Qt.UserRole + 1
@@ -132,15 +142,47 @@ class _Klappbar:
     Signal umgeschaltet(bool) in der Klasse, die davon erbt."""
 
     aufgeklappt: bool
+    _angepasst = False
 
     def _klappen(self, offen: bool, melden: bool = True) -> None:
         self.aufgeklappt = offen
         self.inhalt.setVisible(offen)
-        self.kopf.setToolTip(tx("bausteine.gruppe.zuklappen") if offen else tx("bausteine.gruppe.aufklappen"))
+        self._kopf_tipp()
         self.kopf.setAccessibleDescription(tx("bausteine.gruppe.aufgeklappt") if offen
                                            else tx("bausteine.gruppe.zugeklappt"))
         if melden:
             self.umgeschaltet.emit(offen)
+
+    def _kopf_tipp(self) -> None:
+        if self._angepasst:
+            self.kopf.setToolTip(tx("bausteine.experte.angepasst_tipp"))
+        else:
+            self.kopf.setToolTip(tx("bausteine.gruppe.zuklappen") if self.aufgeklappt
+                                 else tx("bausteine.gruppe.aufklappen"))
+
+    @staticmethod
+    def _angepasst_label() -> QLabel:
+        label = QLabel(tx("bausteine.experte.angepasst"))
+        label.setObjectName("angepasst")
+        label.setProperty("rolle", "geaendert")
+        label.setProperty("_schmal", True)
+        label.setAttribute(Qt.WA_TransparentForMouseEvents)
+        label.hide()
+        return label
+
+    def angepasst_setzen(self, an: bool) -> None:
+        """Expertenmodus (Block 144): „● angepasst“ im Kopf, wenn ein hier versteckter Wert vom Standard abweicht.
+        Der Tooltip am Kopf verweist dann auf den Expertenmodus."""
+        an = bool(an)
+        if an == self._angepasst:
+            return
+        self._angepasst = an
+        self.label_angepasst.setVisible(an)
+        self._kopf_tipp()
+
+    @property
+    def angepasst(self) -> bool:
+        return self._angepasst
 
 
 class Abschnitt(_Klappbar, QFrame):
@@ -173,8 +215,10 @@ class Abschnitt(_Klappbar, QFrame):
         self.label_info.setProperty("rolle", "gedaempft")
         for label in (self.label_nummer, self.label_titel, self.label_info):
             label.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.label_angepasst = self._angepasst_label()
         zeile.addWidget(self.label_nummer)
         zeile.addWidget(self.label_titel, 3)
+        zeile.addWidget(self.label_angepasst)
         zeile.addWidget(self.label_info, 2)
         self.kopf.setMinimumHeight(52)
         self.kopf.clicked.connect(lambda: self.setAufgeklappt(not self.aufgeklappt))
@@ -546,6 +590,8 @@ class Gruppe(_Klappbar, QFrame):
         self.setObjectName("gruppe")
         self.setProperty("trennlinie", "true")
         self.schluessel = schluessel
+        self._sichtbar_gewuenscht = True      # Wunsch der Seite; der Expertenmodus kann die Gruppe zusätzlich ausblenden
+        self._nur_experte = False
         spalte = QVBoxLayout(self)
         spalte.setContentsMargins(0, 14, 0, 14)
         spalte.setSpacing(10)
@@ -568,8 +614,10 @@ class Gruppe(_Klappbar, QFrame):
         self.label_kurz.setAlignment(Qt.AlignRight)
         for label in (self.label_pfeil, self.label_titel, self.label_kurz):
             label.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.label_angepasst = self._angepasst_label()
         zeile.addWidget(self.label_pfeil)
         zeile.addWidget(self.label_titel)
+        zeile.addWidget(self.label_angepasst)
         zeile.addWidget(self.label_kurz, 1)
         self.kopf.clicked.connect(lambda: self.setAufgeklappt(not self.aufgeklappt))
         spalte.addWidget(self.kopf)
@@ -595,6 +643,18 @@ class Gruppe(_Klappbar, QFrame):
     def farben_neu(self) -> None:
         """Farbmodus gewechselt (Block 120): Pfeil in der Farbe des neuen Satzes."""
         self.label_pfeil.setPixmap(_pfeil(self.aufgeklappt))
+
+    def setVisible(self, an: bool) -> None:  # noqa: N802
+        """Sichtbarkeit nach Wunsch der Seite; ist die Gruppe mit `nur_experte` angemeldet, bleibt sie im einfachen
+        Modus trotzdem aus (Block 144). So behält die Seite ihre eigene Regel (etwa „Fächer nur mit Plan“)."""
+        self._sichtbar_gewuenscht = bool(an)
+        super().setVisible(bool(an) and (not self._nur_experte or _ZUSTAND["experte"]))
+
+    def _experte_anwenden(self, an: bool) -> None:
+        sichtbar = self._sichtbar_gewuenscht and an
+        if sichtbar and self.parentWidget() is None:
+            return                                      # ohne Eltern würde die Gruppe zum eigenen Fenster
+        super().setVisible(sichtbar)
 
     def kurz_setzen(self, text: str) -> None:
         """Kurzfassung rechts im Kopf setzen (leer blendet sie aus)."""
@@ -1258,3 +1318,296 @@ def schatten_setzen(widget: QWidget, unschaerfe: int = 40, versatz: int = 16) ->
     effekt.setColor(farbe("schatten"))
     widget.setGraphicsEffect(effekt)
     return effekt
+
+
+# Expertenmodus (Block 144) ----------------------------------------------------------------------------------------
+# Ein globaler Schalter: Im einfachen Modus sind die angemeldeten Elemente ausgeblendet, ihre Werte wirken weiter.
+# Die Anmeldung hält das Element bis zu seinem `destroyed`; `abweichend` (ohne Argumente → bool) sagt, ob ein
+# versteckter Wert vom Standard abweicht. Das Hauptfenster stellt den Modus beim Start aus den Optionen ein, bevor die
+# Seiten entstehen; Elemente, die später entstehen (Dialoge), bekommen den Zustand bei der Anmeldung.
+
+_ZUSTAND: dict = {"experte": False, "einschalten": None}
+_EXPERTEN: dict[int, tuple[object, "Callable[[], bool] | None"]] = {}
+_ZAEHLER = itertools.count()
+
+
+class _ExpertenMelder(QObject):
+    """Meldet den Wechsel des Modus an Seiten mit eigener Sichtbarkeitslogik (z. B. Knöpfe, die nur mit Auswahl
+    erscheinen). `umgeschaltet` kommt, nachdem die angemeldeten Elemente umgeschaltet sind."""
+    umgeschaltet = Signal(bool)
+
+
+_MELDER: list[_ExpertenMelder] = []
+
+
+def experten_melder() -> _ExpertenMelder:
+    if not _MELDER or not shiboken6.isValid(_MELDER[0]):
+        _MELDER[:] = [_ExpertenMelder()]
+    return _MELDER[0]
+
+
+def expertenmodus_aktiv() -> bool:
+    """Ist der Expertenmodus an? Standard ist der einfache Modus."""
+    return _ZUSTAND["experte"]
+
+
+def experten_einschalter_setzen(funktion: "Callable[[], None] | None") -> None:
+    """Wie Links „… im Expertenmodus“ den Modus einschalten: das Hauptfenster meldet hier seinen Weg an (schaltet um,
+    stellt den Schnellschalter und speichert). Ohne Anmeldung schaltet `experten_einschalten` nur um."""
+    _ZUSTAND["einschalten"] = funktion
+
+
+def experten_einschalten() -> None:
+    """Expertenmodus einschalten, über den angemeldeten Weg des Hauptfensters (`experten_einschalter_setzen`)."""
+    funktion = _ZUSTAND.get("einschalten")
+    if funktion is not None:
+        funktion()
+    else:
+        expertenmodus_anwenden(True)
+
+
+class ExpertenLink(QLabel):
+    """Kleine Zeile mit Link, die den Expertenmodus einschaltet (Block 144), z. B. „● angepasst – im Expertenmodus
+    bearbeiten“. Die Linkfarbe folgt dem Farbmodus (`farben_neu`); die Sichtbarkeit regelt die Seite."""
+
+    def __init__(self, text: str = "", tipp: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("expertenlink")
+        self.setProperty("rolle", "hell")
+        self.setWordWrap(True)
+        self.setTextFormat(Qt.RichText)
+        self.setTextInteractionFlags(Qt.LinksAccessibleByMouse | Qt.LinksAccessibleByKeyboard)
+        if tipp:
+            self.setToolTip(tipp)
+        self._klartext = ""
+        self.linkActivated.connect(lambda _ziel: experten_einschalten())
+        self.text_setzen(text)
+
+    def text_setzen(self, text: str) -> None:
+        self._klartext = text
+        self.setText(f'<a href="experte" style="color: {stil.css("link")}; text-decoration: none;">'
+                     f'{html.escape(text)}</a>' if text else "")
+        self.setAccessibleName(text)
+
+    def klartext(self) -> str:
+        return self._klartext
+
+    def farben_neu(self) -> None:
+        """Farbmodus gewechselt: Link in der neuen Farbe."""
+        self.text_setzen(self._klartext)
+
+
+class Kippschalter(QAbstractButton):
+    """Kleiner Umschalter mit Text (Entwurf Block 144, „Experte“ in der Kopfleiste): Bahn 34 × 20 px mit Knopf,
+    daneben der Text. Aus grau, an Akzentblau mit dunklem Knopf und hellblauem, fettem Text. Die Farben liest er beim
+    Zeichnen aus dem Farbmodus. Leertaste schaltet, der Fokus zeigt einen Rahmen."""
+
+    BAHN = QSize(34, 20)
+
+    def __init__(self, text: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setText(text)
+        self.setCheckable(True)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.setAccessibleName(text)
+
+    def _schrift(self, fett: bool) -> QFont:
+        schrift = QFont(self.font())
+        schrift.setPixelSize(13)
+        schrift.setBold(fett)
+        return schrift
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        breite = QFontMetricsF(self._schrift(True)).horizontalAdvance(self.text())
+        return QSize(int(4 + self.BAHN.width() + 8 + breite + 6 + 0.999), 36)
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        return self.sizeHint()
+
+    def paintEvent(self, _ereignis) -> None:  # noqa: N802
+        an = self.isChecked()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        h = self.height()
+        bahn = QRectF(4, (h - self.BAHN.height()) / 2, self.BAHN.width(), self.BAHN.height())
+        if self.hasFocus():
+            p.setPen(QPen(farbe("akzent"), 1.5))
+            p.setBrush(Qt.NoBrush)
+            p.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), 6, 6)
+        p.setPen(Qt.NoPen)
+        p.setBrush(farbe("akzent" if an else "rahmen_feld"))
+        p.drawRoundedRect(bahn, bahn.height() / 2, bahn.height() / 2)
+        knopf = 14
+        x = bahn.right() - 3 - knopf if an else bahn.left() + 3
+        p.setBrush(farbe("auf_akzent" if an else "text_hell"))
+        p.drawEllipse(QRectF(x, bahn.top() + 3, knopf, knopf))
+        p.setPen(farbe("nav_an_text" if an else "text_hell"))
+        p.setFont(self._schrift(an))
+        text = QRectF(bahn.right() + 8, 0, self.width() - bahn.right() - 8, h)
+        p.drawText(text, int(Qt.AlignVCenter | Qt.AlignLeft), self.text())
+        p.end()
+
+    def farben_neu(self) -> None:
+        self.update()
+
+
+def _schwebeleiste_ordnen(widget: QWidget) -> None:
+    w = widget.parentWidget()
+    while w is not None:
+        if isinstance(w, SchwebendeLeiste):
+            w.anordnen()
+            return
+        w = w.parentWidget()
+
+
+def _element_anwenden(element, an: bool) -> None:
+    if not shiboken6.isValid(element):
+        return
+    if isinstance(element, Gruppe):
+        element._experte_anwenden(an)
+    elif isinstance(element, QWidget):
+        if not an:
+            element.setVisible(False)
+        elif element.parentWidget() is not None:       # ohne Eltern würde es zum eigenen Fenster
+            element.setVisible(True)
+        else:
+            return
+        _schwebeleiste_ordnen(element)
+    elif isinstance(element, QAction):
+        element.setVisible(an)          # unsichtbare Aktionen fehlen im Menü, ihr Kürzel greift nicht
+
+
+def nur_experte(element, *, abweichend: "Callable[[], bool] | None" = None):
+    """Element (QWidget, Zeile/Behälter oder QAction) nur im Expertenmodus zeigen. Lieber den Behälter einer Zeile
+    anmelden als das einzelne Feld (`huelle`). `abweichend`: Funktion ohne Argumente, True, wenn der versteckte Wert
+    vom Standard abweicht; dann zeigt im einfachen Modus die Gruppe darüber „● angepasst“. Liefert das Element.
+
+    Im Expertenmodus zeigt das Umschalten das Element wieder; hat es eine eigene Regel für seine Sichtbarkeit, muss
+    die Seite sie nach `experten_melder().umgeschaltet` erneut anwenden (Gruppen merken sich den Wunsch selbst)."""
+    schluessel = next(_ZAEHLER)
+    _EXPERTEN[schluessel] = (element, abweichend)
+    try:
+        element.destroyed.connect(lambda *_a, k=schluessel: _EXPERTEN.pop(k, None))
+    except (AttributeError, RuntimeError):
+        pass
+    if isinstance(element, Gruppe):
+        element._nur_experte = True
+    if isinstance(element, QObject):
+        element.setProperty("_nur_experte", True)
+    if not _ZUSTAND["experte"]:
+        _element_anwenden(element, False)
+    return element
+
+
+def _kopf_ueber(element) -> "QWidget | None":
+    """Nächste Gruppe oder nächster Abschnitt über dem Element (nicht das Element selbst)."""
+    w = element.parentWidget() if isinstance(element, QWidget) else None
+    while w is not None:
+        if isinstance(w, (Gruppe, Abschnitt)):
+            return w
+        w = w.parentWidget()
+    return None
+
+
+def experten_abweichend(element) -> bool:
+    """Weicht ein mit `nur_experte` angemeldetes Element (oder eines darin) vom Standard ab? Unabhängig vom Modus."""
+    for e, abweichend in list(_EXPERTEN.values()):
+        if abweichend is None or not shiboken6.isValid(e):
+            continue
+        if e is element or (isinstance(e, QWidget) and isinstance(element, QWidget) and element.isAncestorOf(e)):
+            try:
+                if abweichend():
+                    return True
+            except Exception:                           # Seite schon im Abbau oder ohne Daten
+                continue
+    return False
+
+
+def experten_hinweise_aktualisieren() -> None:
+    """„● angepasst“ in den Köpfen nachziehen: im einfachen Modus an jeder Gruppe (bzw. jedem Abschnitt), in der ein
+    verstecktes Element vom Standard abweicht. Seiten rufen das nach Wertänderungen."""
+    koepfe: dict[int, list] = {}
+    for schluessel, (e, abweichend) in list(_EXPERTEN.items()):
+        if not shiboken6.isValid(e):
+            _EXPERTEN.pop(schluessel, None)
+            continue
+        if abweichend is None or not isinstance(e, QWidget):
+            continue
+        kopf = _kopf_ueber(e)
+        if kopf is None:
+            continue
+        eintrag = koepfe.setdefault(id(kopf), [kopf, False])
+        if not _ZUSTAND["experte"] and not eintrag[1]:
+            try:
+                eintrag[1] = bool(abweichend())
+            except Exception:
+                pass
+    for kopf, an in koepfe.values():
+        if shiboken6.isValid(kopf):
+            kopf.angepasst_setzen(an)
+
+
+def experten_abmelden(fenster: QWidget) -> None:
+    """Alle angemeldeten Elemente in diesem Fenster (Dialog) abmelden, damit geschlossene, noch nicht gelöschte
+    Dialoge die Anmeldung nicht wachsen lassen. Aktionen zählen über ihr Eltern-Widget."""
+    for schluessel, (e, _abw) in list(_EXPERTEN.items()):
+        if not shiboken6.isValid(e):
+            _EXPERTEN.pop(schluessel, None)
+            continue
+        w = e if isinstance(e, QWidget) else e.parent() if isinstance(e, QObject) else None
+        if isinstance(w, QWidget) and (w is fenster or fenster.isAncestorOf(w)):
+            _EXPERTEN.pop(schluessel, None)
+
+
+class _DialogWache(QObject):
+    """Meldet die Elemente eines Dialogs ab, sobald er geschlossen oder ausgeblendet wird (`experten_dialog`)."""
+
+    def eventFilter(self, objekt, ereignis) -> bool:  # noqa: N802
+        if ereignis.type() in (QEvent.Close, QEvent.Hide) and isinstance(objekt, QWidget) and objekt.isWindow():
+            experten_abmelden(objekt)
+        return False
+
+
+def experten_dialog(dialog: QWidget) -> None:
+    """Dialog mit angemeldeten Elementen: beim Schließen (auch ohne je gezeigt zu sein) oder Ausblenden nach
+    „OK“/„Abbrechen“ meldet er seine Elemente ab. Dialoge entstehen bei jedem Öffnen neu."""
+    wache = _DialogWache(dialog)
+    dialog.installEventFilter(wache)
+    dialog._experten_wache = wache
+
+
+def expertenmodus_anwenden(an: bool) -> None:
+    """Modus setzen und alle angemeldeten Elemente umschalten, danach `experten_melder().umgeschaltet` und die
+    Hinweise „● angepasst“. Speichert nichts (das macht das Hauptfenster)."""
+    an = bool(an)
+    _ZUSTAND["experte"] = an
+    for schluessel, (e, _abw) in list(_EXPERTEN.items()):
+        if not shiboken6.isValid(e):
+            _EXPERTEN.pop(schluessel, None)
+            continue
+        _element_anwenden(e, an)
+    experten_melder().umgeschaltet.emit(an)
+    experten_hinweise_aktualisieren()
+
+
+def huelle(*inhalt, abstand: int = 8, ausrichtung=None) -> QWidget:
+    """Behälter ohne Rand für eine Zelle oder Zeile, damit `nur_experte` den Behälter statt des Felds ausblendet
+    (das Inventar meldet `hide()` am Feld selbst). Labels und Checkboxen behalten ihre Breite, andere Felder teilen
+    sich den Platz; mit `ausrichtung` (z. B. Qt.AlignLeft) behält jedes Feld seine Breite."""
+    w = QWidget()
+    zeile = QHBoxLayout(w)
+    zeile.setContentsMargins(0, 0, 0, 0)
+    zeile.setSpacing(abstand)
+    for teil in inhalt:
+        if isinstance(teil, QLayout):
+            zeile.addLayout(teil, 1)
+        elif ausrichtung is not None:
+            zeile.addWidget(teil, 0)
+        else:
+            schmal = isinstance(teil, QLabel) or (isinstance(teil, QAbstractButton) and teil.isCheckable()
+                                                  and not isinstance(teil, QPushButton))
+            zeile.addWidget(teil, 0 if schmal else 1)
+    if ausrichtung is not None:
+        zeile.addStretch(1)
+    return w

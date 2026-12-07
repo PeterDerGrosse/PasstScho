@@ -55,6 +55,7 @@ DUNKEL = {
     "radierer": "#a0c8c8c8",      # Radierer-Vorschau in der Erfassung (hellgrau, Deckkraft 160)
     "bezugsstrecke": "#ff5cd6",   # Bezugsstrecke des eigenen Maßstabs (Block 134): Magenta, neben Blau, Grün, Orange
     "gruppe": "#c38bff",          # Rahmen dauerhafter Gruppen im Einsatz (Block 141): Violett, neben Akzentblau
+    "linie": "#a8e600",           # Werkzeuglinie/Linienebene (Block 144): Lime, mit dunklem Saum gezeichnet
     "erfolg": "#3ecf8e",
     "erfolg_hell": "#7fe3b5",     # Abzeichen „neu“
     "ausschnitt": "#22e06b",      # Ausschnittkontur in der Einsatz-Draufsicht: kräftiger als erfolg (Block 111)
@@ -112,6 +113,7 @@ HELL = {
     "radierer": "#a0c8c8c8",
     "bezugsstrecke": "#b0189a",
     "gruppe": "#7a32c4",
+    "linie": "#4d7300",
     "erfolg": "#136640",
     "erfolg_hell": "#136640",
     "ausschnitt": "#0f8a3e",

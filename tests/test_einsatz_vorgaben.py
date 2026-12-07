@@ -25,7 +25,7 @@ EIGENE = {"lippe": False, "loecher": {"magnete": True, "schrauben": True, "magne
                                       "schraube_tiefe_mm": 6.0, "muster": "ecken"},
           "boden_mm": 3.0, "boden_sparen": True, "tiefe_mm": 12.0, "offset_mm": 1.5, "fase_mm": 1.0, "steg_mm": 3.0,
           "schrift": "erhaben", "schrift_tiefe_mm": 0.4, "schrift_hoehe_mm": 1.0, "schrift_farbig": True,
-          "label_separat": True}
+          "label_separat": True, "werkzeuglinie": False, "linie_breite_mm": 0.8, "linie_abstand_mm": 2.0}   # Block 144
 
 
 # Modell

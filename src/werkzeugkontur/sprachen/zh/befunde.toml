@@ -68,6 +68,10 @@ offset_kontur = "轮廓中的偏移：{alt} → {neu}"
 standard_entfernt = "默认值已移除"
 standard_geaendert = "默认值已更改"
 bild_neu_ausgerichtet = "图像已重新对齐"
+# Werkzeuglinie (Block 144), Zeile in der Rückfrage „Stand der Bibliothek übernehmen“
+linie_geaendert = "线条已更改"
+linie_neu = "新增线条"
+linie_entfernt = "线条已移除"
 stand_geaendert = "版本已更改"
 fehlt_bibliothek_alter_stand = "库中缺失，使用旧版本"
 
@@ -153,6 +157,8 @@ ragt_rand_bins = "{wer} 超出收纳盒边缘"
 wand_mm_mindestens_mm = "{wer} 处外壁仅 {abstand} mm（至少 {steg} mm）"
 
 [pruefen]
+# Werkzeuglinie (Block 144): gelber Hinweis in der Befundliste; {breite} und {mindest} sind Zahlen in mm
+linie_schmal = "“{name}”的工具线仅 {breite} mm 宽，打印机最小模块为 {mindest} mm。仍会照常打印。"
 # {liste}: z. B. „Werkzeuge, Griffmulden, Überstand“ (Tabelle [faecher])
 faecher_verstoesse = "带分格的内衬不生成以下部分：{liste}"
 hoehe_fehlt_taschentiefe_mm = "缺少“{name}”的高度，凹槽深度按 {tiefe_ohne_hoehe} mm 计"
@@ -247,6 +253,8 @@ zweite_farbe_liess_nicht = "无法生成第二种颜色（{fehler}）；内衬�
 ohne_standard_gerechnet = "{fehler}；已按无默认值计算。"
 # Farbboden als Einlage und Label separat (Block 131, S99 bis S101)
 einlage_liess_nicht = "无法生成嵌片（{fehler}）；收纳盒不带嵌槽。"
+# Block 144: Band der Werkzeuglinie im farbigen Boden; {fehler} ist die Meldung des Geometriekerns
+werkzeuglinie_liess_nicht = "无法生成工具线（{fehler}）；底面不带线条。"
 label_liess_nicht = "无法生成铭牌（{fehler}）；收纳盒不带铭牌凹槽。"
 einlagen_fehlen = "缺少嵌片（{fehler}）；收纳盒中的嵌槽已切出，但是空的。"
 

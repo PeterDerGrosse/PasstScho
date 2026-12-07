@@ -14,6 +14,8 @@ Layer:
   (Raster-Offset) und den Schnittlinien, aus Geraden
 - „Beschriftung“: Umrisse der Zeichen jeder Beschriftung (S27c), soweit sie auf ihrer Ebene liegen und also im Körper
   stehen; Bögen der Schrift als kurze Geraden (Sehne höchstens 0,2 mm)
+- „Linie“ (Block 144): Kanten des Bands der Werkzeuglinie im mitgedruckten Farbboden (`netzkern.linien_baender`),
+  aus Geraden; ohne Farbboden oder mit Einlage die Linienkontur selbst als Information. Fehlt, wenn kein Werkzeug eine wirksame Linie hat
 - „Bin“: Außenumriss des Bins, mit Überstand (S28a) samt Überstand
 - „Bin_Raster“: nur mit Überstand, der Umriss des Bins auf dem Raster (dort beginnt der Überstand)
 
@@ -30,7 +32,7 @@ import numpy as np
 
 from . import einsatzmodell as em
 from . import gridmass as gm
-from .export import ExportInhalt, Layer, dxf_schreiben, svg_schreiben
+from .export import ExportInhalt, Layer, dxf_schreiben, linien_layer, svg_schreiben
 from .geometrie import Darstellung, Kontur, Segment, kontur_abtasten, offset_punkte, vereinfachen
 
 LAYER_WERKZEUG = "Werkzeug_roh"
@@ -71,10 +73,13 @@ def versetzte_konturen(aussen: Kontur, innen: list[Kontur], offset_mm: float,
 
 def kontur_inhalt(eintrag) -> ExportInhalt:
     """Nur die Kontur eines Werkzeugs im Werkzeugrahmen (Block 86): Ebene „Kontur“ die gespeicherte Kontur roh,
-    Ebene „Tasche“ mit Standard-Offset (abzüglich des schon enthaltenen)."""
+    Ebene „Tasche“ mit Standard-Offset (abzüglich des schon enthaltenen), Ebene „Linie“ die Kontur der Linienebene,
+    wie gespeichert und im selben Rahmen (Block 144, nur wenn es eine gibt)."""
     tasche = versetzte_konturen(eintrag.aussen, list(eintrag.innen), em.OFFSET_STANDARD_MM - eintrag.offset_enthalten_mm)
+    linie = getattr(eintrag, "linie", None)
     return ExportInhalt([eintrag.aussen, *eintrag.innen],
-                        weitere=[Layer(LAYER_TASCHE, tasche, farbe_dxf=5, farbe_svg="#3366cc", staerke_mm=0.2)])
+                        weitere=[Layer(LAYER_TASCHE, tasche, farbe_dxf=5, farbe_svg="#3366cc", staerke_mm=0.2),
+                                 *linien_layer([linie.kontur] if linie is not None else [])])
 
 
 def muldenkontur(m: em.Mulde) -> Kontur:
@@ -206,6 +211,24 @@ def _vereinigung(taschen: list[list[Kontur]], mulden: list[em.Mulde]) -> list[Ko
     return ergebnis
 
 
+def _polygon_kontur(p: np.ndarray) -> Kontur:
+    return Kontur([Segment(tuple(map(float, p[i])), tuple(map(float, p[(i + 1) % len(p)]))) for i in range(len(p))])
+
+
+def linienkonturen(einsatz: em.Einsatz, liste: list[em.Tasche], schilder: list | None = None) -> list[Kontur]:
+    """Konturen des Layers „Linie“ (Block 144): je Werkzeug mit eingeschalteter Linie die Kanten seines Bands, wenn
+    der Farbboden mitgedruckt wird; sonst (aus oder als Einlage) die Linienkontur als Information. Braucht
+    `manifold3d` nur, wenn es ein Band geben kann."""
+    an = [t for t in liste if t.linie is not None and t.linie_an]
+    if not an:
+        return []
+    if not einsatz.boden_farbig or einsatz.faecher is not None:
+        return [t.linie for t in an]
+    from . import netzkern as nk
+    baender = nk.linien_baender(einsatz, liste, schilder=schilder)
+    return [_polygon_kontur(q) for b in baender.values() for q in nk.linien_polygone(b)]
+
+
 def export_inhalt(einsatz: em.Einsatz, bibliothek) -> ExportInhalt:
     """Alle Layer des Einsatzes; Werkzeuge, die in der Bibliothek fehlen, fallen weg."""
     liste, _ = em.taschen(einsatz, bibliothek)
@@ -230,6 +253,7 @@ def export_inhalt(einsatz: em.Einsatz, bibliothek) -> ExportInhalt:
         Layer(LAYER_FORMEN, [formkontur(f) for f in formen], 6, "#cc33cc", 0.2),
         Layer(LAYER_ZONEN, [zonenkontur(z) for z in zonen], 4, "#00a0a0", 0.2),
         *([Layer(LAYER_BESCHRIFTUNG, schrift, 2, "#e8892b", 0.1)] if schrift else []),
+        *linien_layer(linienkonturen(einsatz, liste)),
         *bin_layer,
     ])
 

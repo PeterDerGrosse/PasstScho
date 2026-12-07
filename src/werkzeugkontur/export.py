@@ -3,7 +3,7 @@
 
 DXF: Einheit Millimeter, jede Kontur eine geschlossene LWPOLYLINE, Bögen als
 Bulge. Layer: "Kontur" (fertig, mit Offset), optional "Kontur_roh" und
-"Referenz" (Blattumriss). Weitere Layer (`Layer`) hängt der Einsatz an (S33): Werkzeug, Tasche, Tasche mit
+"Referenz" (Blattumriss), "Linie" (Linienebene, Block 144, nur wenn es eine gibt). Weitere Layer (`Layer`) hängt der Einsatz an (S33): Werkzeug, Tasche, Tasche mit
 Griffmulden, Mulden, Bin.
 
 SVG: Einheit Millimeter (width/height in mm, viewBox in mm), y-Achse gespiegelt,
@@ -24,6 +24,14 @@ from .geometrie import Kontur, Segment, kontur_abtasten
 LAYER_KONTUR = "Kontur"
 LAYER_ROH = "Kontur_roh"
 LAYER_REFERENZ = "Referenz"
+LAYER_LINIE = "Linie"                     # Linienebene der Werkzeuge (Block 144)
+LINIE_FARBE_DXF = 3                       # grün, nächster AutoCAD-Farbindex zum Lime der Oberfläche
+LINIE_FARBE_SVG = "#a8e600"               # Lime wie `stil` (Schlüssel `linie`)
+
+
+def linien_layer(konturen: list[Kontur]) -> list["Layer"]:
+    """Layer „Linie“ mit den Konturen der Linienebenen; leer ohne Linie (der Layer fehlt dann ganz)."""
+    return [Layer(LAYER_LINIE, list(konturen), LINIE_FARBE_DXF, LINIE_FARBE_SVG, 0.2)] if konturen else []
 
 # AutoCAD-Farbindizes, nur zur Unterscheidung in Fusion: weiß/schwarz, grau, blau
 _LAYER_FARBEN = {LAYER_KONTUR: 7, LAYER_ROH: 8, LAYER_REFERENZ: 5}

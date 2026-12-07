@@ -160,7 +160,10 @@ def test_haken_der_gewaehlten_karte_klickbar(fenster, beispielbild_kopie, app):
     liste = fenster.liste_werkzeuge
     assert liste.karte.feld_zeile == 0 and fenster.feld_werkzeugname.isVisible()
     r = liste.visualItemRect(liste.item(0))
-    assert r.height() == WerkzeugKarte.HOEHE + WerkzeugKarte.ABSTAND + liste.karte.FELD
+    # im Expertenmodus (Testvorgabe) mit den Ebenenzeilen (Block 144)
+    ebenen = liste.karte.ebenen_hoehe(liste.model().index(0, 0))
+    assert ebenen > 0
+    assert r.height() == WerkzeugKarte.HOEHE + WerkzeugKarte.ABSTAND + liste.karte.FELD + ebenen
     fenster.inspektor_erfassung.scroll.ensureWidgetVisible(liste)
     app.processEvents()
     x = r.left() + 14 + 12                                       # Mitte des gemalten Hakens

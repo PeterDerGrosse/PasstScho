@@ -69,6 +69,10 @@ offset_kontur = "Offset dans le contour : {alt} → {neu}"
 standard_entfernt = "Valeurs par défaut supprimées"
 standard_geaendert = "Valeurs par défaut modifiées"
 bild_neu_ausgerichtet = "Image réalignée"
+# Werkzeuglinie (Block 144), Zeile in der Rückfrage „Stand der Bibliothek übernehmen“
+linie_geaendert = "Ligne modifiée"
+linie_neu = "Ligne ajoutée"
+linie_entfernt = "Ligne retirée"
 stand_geaendert = "Version modifiée"
 fehlt_bibliothek_alter_stand = "absent de la bibliothèque – l'ancienne version est utilisée"
 
@@ -154,6 +158,8 @@ ragt_rand_bins = "{wer} dépasse du bord du bac"
 wand_mm_mindestens_mm = "Paroi près de {wer} de {abstand} mm seulement (minimum {steg} mm)"
 
 [pruefen]
+# Werkzeuglinie (Block 144): gelber Hinweis in der Befundliste; {breite} und {mindest} sind Zahlen in mm
+linie_schmal = "Ligne d'outil de « {name} » large de {breite} mm seulement, module minimal de l'imprimante {mindest} mm. Elle est imprimée quand même."
 # {liste}: z. B. „Werkzeuge, Griffmulden, Überstand“ (Tabelle [faecher])
 faecher_verstoesse = "Un insert à compartiments ne construit pas ces éléments : {liste}"
 hoehe_fehlt_taschentiefe_mm = "Hauteur de « {name} » manquante, profondeur de logement de {tiefe_ohne_hoehe} mm supposée"
@@ -248,6 +254,8 @@ zweite_farbe_liess_nicht = "Impossible de construire la deuxième couleur ({fehl
 ohne_standard_gerechnet = "{fehler} ; calculé sans les valeurs par défaut."
 # Farbboden als Einlage und Label separat (Block 131, S99 bis S101)
 einlage_liess_nicht = "Impossible de construire l'incrustation ({fehler}) ; bac sans évidement pour l'incrustation."
+# Block 144: Band der Werkzeuglinie im farbigen Boden; {fehler} ist die Meldung des Geometriekerns
+werkzeuglinie_liess_nicht = "Impossible de construire la ligne d'outil ({fehler}) ; fond sans ligne."
 label_liess_nicht = "Impossible de construire les étiquettes ({fehler}) ; bac sans logements d'étiquette."
 einlagen_fehlen = "Incrustations manquantes ({fehler}) ; l'évidement du bac est découpé mais vide."
 

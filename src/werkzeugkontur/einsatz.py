@@ -708,6 +708,14 @@ def einsatz_koerper(einsatz: Einsatz, bibliothek, druckbett: em.Druckbett = em.H
     taschen_label = em.label_taschen(einsatz, schilder, schale)
     ausgespart = em.schrift_ausgespart(einsatz, schilder, liste, stufen, mulden)
     in_einlage = em.schrift_in_einlage(einsatz, schilder, liste, stufen, mulden)   # Block 135
+    baender = {}                                         # Werkzeuglinie (Block 144), nur mitgedruckt, wie im Netzkern
+    if einsatz.boden_farbig and einsatz.zweifarbig and farben is not False:
+        try:
+            from . import netzkern as nk
+            with phase("werkzeuglinie"):
+                baender = nk.linien_teile(einsatz, liste, stufen, schilder)
+        except Exception as fehler:                      # noqa: BLE001 – Geometriekern meldet vieles
+            warnungen.append(tx("befunde.koerper.werkzeuglinie_liess_nicht", fehler=fehler))
     if taschen_label:
         try:
             with phase("label_taschen"):
@@ -752,7 +760,8 @@ def einsatz_koerper(einsatz: Einsatz, bibliothek, druckbett: em.Druckbett = em.H
     roh = teil
     if einsatz.zweifarbig and farben is not False:
         with phase("farbschicht_gesamt"):
-            grund, farbe = _zweifarbig(einsatz, liste, schale, roh, schilder, bin_gemerkt, warnungen, gebaut)
+            grund, farbe = _zweifarbig(einsatz, liste, schale, roh, schilder, bin_gemerkt, warnungen, gebaut,
+                                       baender)
     if farben is not True or grund is None:
         with phase("schrift"):
             teil = _einfarbig(roh, schilder, schale, einsatz, warnungen)
@@ -1039,6 +1048,10 @@ FARBE_UNTER_SCHICHT_MM = 0.0     # Aussparung im farbigen Boden geht genau durch
 REST_UNTER_SCHRIFT_MM = em.REST_UNTER_SCHRIFT_MM
 IN_GRUND_MM = 0.01               # erhabene Schrift reicht so weit in den Körper, an den sie angesetzt wird
 BAND_ZUGABE_MM = 0.02            # Band der Farbschicht je Element etwas höher als die Schicht
+# Aussparungen in der Farbschicht (Schrift im farbigen Boden, Werkzeuglinie) reichen über das Band hinaus: Der
+# Netzkern lässt an Taschenwänden flache Keile der Schicht bis zur Bandoberkante über dem Boden stehen, die eine
+# nur UEBER_EBENE_MM hohe Aussparung zudecken (Block 144f, Lücken der Werkzeuglinie in der 3D-Vorschau)
+AUSSPARUNG_UEBER_MM = BAND_ZUGABE_MM + UEBER_EBENE_MM
 EINLAGE_OEFFNEN_MM = 0.1         # Querschnitt der Einlage so weit zusätzlich nach innen und zurück (Block 131)
 
 
@@ -1267,16 +1280,32 @@ def farbschicht(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, teil: b
     return schicht if schicht.volume > 1e-6 else None
 
 
+def _linien_koerper(einsatz: Einsatz, schale: g.Schale, baender: dict) -> list[bd.Shape]:
+    """Prismen der Bänder der Werkzeuglinie (Block 144) wie `netzkern.linien_prismen`, je Teil ab seinem eigenen
+    Boden (`netzkern.linien_teile`), als Flächen mit geraden Kanten aus demselben 2D-Querschnitt."""
+    dicke = max(einsatz.farbschicht_mm, 0.1)
+    oben = schale.oberkante_mm
+    koerper = []
+    for teile in baender.values():
+        for tiefe, band in teile:
+            z = oben - tiefe
+            koerper += [_prisma(f, z - dicke - FARBE_UNTER_SCHICHT_MM - UEBER_EBENE_MM, z + AUSSPARUNG_UEBER_MM)
+                        for f in _aus_querschnitt(band)]
+    return koerper
+
+
 def _zweifarbig(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, roh: bd.Shape,
                 schilder: list[em.BeschriftungImBin], bin_gemerkt: bool, warnungen: list[str],
-                tiefen: list[float] | None = None) -> tuple[bd.Shape | None, bd.Shape | None]:
+                tiefen: list[float] | None = None, baender: dict | None = None
+                ) -> tuple[bd.Shape | None, bd.Shape | None]:
     """Körper in Grundfarbe und zweiter Farbe (S27, S27b, Block 70).
 
     Schrift auf einer Fläche in Grundfarbe (Oberfläche oder ein Boden ohne Farbschicht): „zweifarbig“ vertieft und
     mit einem Körper der zweiten Farbe bündig gefüllt, „vertieft“ nur vertieft. Schrift im farbigen Taschenboden: aus
     der Farbschicht ausgespart, die Grundfarbe füllt die Aussparung bündig. Erhaben steht die Schrift auf ihrer Ebene,
     in der zweiten Farbe als Teil des Farbkörpers, sonst als Teil des Grundkörpers; die Farbschicht darunter bleibt
-    ganz. Scheitert etwas, gibt es keine zweite Farbe (Warnung)."""
+    ganz. Scheitert etwas, gibt es keine zweite Farbe (Warnung). `baender` (Block 144): Bänder der Werkzeuglinie je
+    Platzierung, wie Schrift im farbigen Boden aus der Farbschicht ausgespart."""
     try:
         if einsatz.boden_farbig:
             with phase("farbschicht"):
@@ -1308,7 +1337,7 @@ def _zweifarbig(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, roh: bd
                 if im_farbboden:
                     dicke = max(einsatz.farbschicht_mm, 0.1)
                     aussparungen += _schrift_koerper(x, z - dicke - FARBE_UNTER_SCHICHT_MM - UEBER_EBENE_MM,
-                                                     z + UEBER_EBENE_MM)
+                                                     z + AUSSPARUNG_UEBER_MM)
                     continue
                 tiefe = _schrift_tiefe(einsatz, z, einsatz.schrift_tiefe_mm, x)
                 if tiefe <= 0.01:
@@ -1319,6 +1348,8 @@ def _zweifarbig(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, roh: bd
         if schnitte:
             with phase("schrift"):
                 grund = (grund - _in_einem(schnitte)).clean()
+        if schicht is not None and baender:
+            aussparungen += _linien_koerper(einsatz, schale, baender)
         if schicht is not None and aussparungen:
             with phase("aussparung"):
                 schicht = (schicht - _in_einem(aussparungen)).clean()

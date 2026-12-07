@@ -185,6 +185,23 @@ Sobre las incrustaciones:
 - En STL o STEP, una incrustación bicolor es de un solo color, con el texto hundido.
 - Exportar e imprimir escriben las incrustaciones en un segundo archivo, ver [Incrustaciones y etiquetas](15_export_drucken.md#export_einlagen).
 
+### Línea de herramienta {#werkzeuglinie}
+
+Si una herramienta de la biblioteca tiene capa de línea, por ejemplo el contorno real bajo un hueco elástico, el inserto imprime ese contorno como línea en el fondo de color integrado del hueco. Las tres filas están en el grupo «Huecos» debajo de «Holgura» y solo se ven en el modo experto:
+
+- «Línea de herramienta» activa o desactiva la línea para todas las herramientas con capa de línea; por defecto, sí. A la derecha pone cuántas herramientas del inserto tienen capa de línea.
+- «Ancho» es el ancho de la línea, por defecto 1,0 mm.
+- «Distancia» es el retranqueo hacia dentro desde el contorno de la línea, por defecto 1,0 mm, como mínimo 0,1 mm. Un retranqueo que la capa de línea ya tiene en Captura se suma: medida desde el borde de la herramienta, la línea queda hacia dentro el retranqueo de la capa de línea más la distancia.
+
+Así se imprime:
+
+- «integrado»: la línea se vacía en la capa de color y se rellena a ras en el color base, como el texto en el fondo de color.
+- «como incrustación» y «no»: sin línea. La incrustación sigue siendo una pieza, las filas aparecen en gris y los valores se mantienen.
+
+Entre los dos lados de la línea queda siempre al menos un ancho de línea de color. Donde la herramienta es demasiado estrecha para ello (menos de dos veces la distancia más tres veces el ancho, 5 mm con los valores por defecto), falta la línea. En una punta, los dos lados se unen en un pequeño arco. Los restos de menos de 3 mm se descartan; un tramo que cruza un límite de zona cuenta como un todo. Si el hueco tiene zonas o formas con fondo de color a otra altura, la línea también está allí, cada vez sobre su fondo. Lo que sobresale del fondo de color se recorta, y el texto o el código en el fondo interrumpen la línea.
+
+En la vista superior, un trazo fino verde lima marca su centro; en la vista previa 3D, del color base, tal como se imprime. Para cada herramienta se pueden cambiar interruptor, ancho y distancia en «Hueco de esta herramienta» de la pestaña «Selección»; los valores propios aparecen en negrita y «Por defecto» los revierte. Si el ancho es menor que el módulo mínimo de la impresora, aparece un aviso amarillo. Se imprime igualmente. Para ello, el dibujo (DXF, SVG, PDF) tiene la capa «Linie» con los bordes de la línea. Sin fondo de color integrado, muestra a título informativo el contorno de la línea de la herramienta.
+
 ### Holgura {#spiel}
 
 {{karte:spiel}}
@@ -289,7 +306,7 @@ Los insertos nuevos, «Nuevo inserto desde Captura» y los bins estándar empiez
 
 ## Pestaña «Selección» {#einsatz_auswahl}
 
-La pestaña «Selección» muestra los campos del elemento elegido: herramienta, muesca para dedos, forma, zona, línea de corte, texto, código, espiga, separador o el borde de una abertura. Para una herramienta son posición, rotación, «Reflejar», «Hueco de esta herramienta» con profundidad y offset, «Guardar como plantilla de la herramienta», «Duplicar» y «Quitar».
+La pestaña «Selección» muestra los campos del elemento elegido: herramienta, muesca para dedos, forma, zona, línea de corte, texto, código, espiga, separador o el borde de una abertura. Para una herramienta son posición, rotación, «Reflejar», «Hueco de esta herramienta» con profundidad, offset y, en una herramienta con capa de línea, la [línea de herramienta](#werkzeuglinie), «Guardar como plantilla de la herramienta», «Duplicar» y «Quitar».
 
 «Guardar como plantilla de la herramienta» escribe en la biblioteca las formas, líneas de corte, zonas y textos de esta herramienta. La próxima vez que la coloques, vienen con ella como copia. Una plantilla existente se sustituye tras confirmar.
 

@@ -79,6 +79,10 @@ schublade_tipp = "抽屉（Ctrl+4）：规划带隔板和 Gridfinity 区域的�
 optionen = "选项"
 optionen_tipp = "选项：主文件夹和打印平台"
 kein_bild = "未打开图片"
+# Block 144: Schnellschalter in der Kopfleiste neben dem Zahnrad, Chip mit Haken, kurz (ca. 90 px)
+experte = "专家"
+experte_tipp = "专家模式：更多设置和工具（立即生效）"
+experte_zugang = "专家模式"
 
 [bild]   # schwebende Hinweise und Zoomleiste über dem Foto
 pinselgroesse = "画笔大小"
@@ -157,6 +161,8 @@ erkennen = "识别（F5）"
 erkennen_tipp = "立即重新计算识别（F5）；滑块也会自动重新计算"
 erweitert = "高级设置"
 erweitert_info = "缝隙、亮度、孔洞"
+# Block 144: dieselbe Kurzfassung im einfachen Modus, nur was dort sichtbar ist (Kopf der Gruppe, kurz)
+erweitert_info_einfach = "缝隙"
 luecken = "闭合缝隙"
 luecken_tipp = "桥接不超过此宽度的边缘缝隙；窄小切口也会闭合"
 helligkeit = "亮度范围视为工具"
@@ -173,6 +179,8 @@ uebertragen_tipp = "将所选工具的参数用于全部；其他工具的独立
 # Block 135: Tooltip des gesperrten Knopfs (Sperrgrund statt Hilfe-Karte): ohne Auswahl, weniger als zwei erkannt
 uebertragen_ohne_auswahl = "请先选择一个工具"
 uebertragen_zu_wenige = "至少识别出两个工具时才可用"
+# Block 144: Sperrgrund, solange die Linienebene gewählt ist (Regler der Linie gelten nie für alle Taschen)
+uebertragen_linie = "仅适用于凹槽：请先选择“凹槽”图层"
 info = { other = "找到 {n} 个对象{zusatz}" }
 grob = " · 粗略"               # vorläufiges Ergebnis, bis der Feinabgleich gelaufen ist
 automatisch = " · 自动 {prozent} %"
@@ -187,6 +195,12 @@ toleranz = "公差"
 toleranz_tipp = "与测量轮廓的最大距离（默认 0.5 mm；低于 0.1 mm 点数过多）"
 offset = "偏移"
 offset_tipp = "向外四周留出间隙；内轮廓按相同数值缩小"
+# Block 144: derselbe Regler bei gewählter Linienebene; er wirkt nur nach innen (Seitenleiste 380 px, kurz)
+einzug = "向内缩进"
+einzug_tipp = "将线条向内缩进此数值，线条变小"
+# statt des Zahlenwerts rechts über dem Regler, wenn die Linie eine Hand-Kontur ist (Regler gesperrt; kurz)
+einzug_hand = "手动 – 不生效"
+einzug_hand_tipp = "线条已手动调整，已包含其缩进"
 darstellung = "表示方式"
 darstellung_tipp = "轮廓的表示方式"
 polygon = "多边形"
@@ -261,6 +275,8 @@ neue_kategorie_status = "新类别：{namen}"
 uebernommen = "已加入库：{namen}"
 ueberschrieben = "已覆盖：{namen}（在库中按 Ctrl+Z 撤销）"
 nicht_uebernommen = "未加入：{namen}"
+# Block 144: Überschreiben aus einem anderen Foto ohne neue Linie
+linie_neues_foto = "已移除旧条目的线条图层（新照片）：{namen}"
 
 [verlauf]   # Namen der Schritte für Rückgängig/Wiederholen („Rückgängig: Regler.“)
 regler = "滑块"
@@ -275,12 +291,17 @@ punkt_verschoben = "移动点"
 punkt_eingefuegt = "插入点"
 punkt_entfernt = "移除点"
 kontur_zurueckgesetzt = "重置轮廓"
+linie_angelegt = "创建线条图层"      # Block 144
+linie_entfernt = "移除线条图层"
+linie_verwaist_entfernt = "移除孤立的线条图层"
 ueberschreiben = "覆盖"
 ueberstand = "来自规划器的外伸"
 bezugsstrecke = "参照线段"
 strecke_laenge = "线段长度"
 
 [status]   # Meldungen in der Statuszeile
+experte_an = "专家模式已开启：显示所有设置。"            # Block 144
+experte_aus = "简单模式：高级设置已隐藏，其数值继续生效。"
 bereit = { other = "就绪 · 识别出 {n} 个对象" }
 grob = " · 粗略"
 massstab_geprueft = "，比例已检查"
@@ -322,6 +343,14 @@ kontur_nicht_uebernommen = "“{name}”：未采用保存的轮廓。"
 weiterbearbeiten = "继续编辑：{name}。调整轮廓，然后单击“替换 {name}”。"
 bezug_wie_uebernahme = "参照与加入库时相同：{bezug}。"
 abweichung = "识别结果偏差 {wert} mm；保存的轮廓视为手动轮廓。"
+# Block 144: dasselbe für die Linienebene beim Weiterbearbeiten
+linie_abweichung = "线条偏差 {wert} mm；保存的线条视为手动轮廓。"
+# {name} Werkzeug
+linie_angelegt = "已为 {name} 创建线条图层：滑块、画笔和精修现在作用于线条。"
+linie_entfernt = "已移除 {name} 的线条图层（Ctrl+Z 可恢复）。"
+linie_verwaist_entfernt = { other = "已移除 {n} 个孤立的线条图层（Ctrl+Z 可恢复）。" }
+linie_neues_foto = "已移除旧条目的线条图层（新照片）。"
+linie_nicht_gefunden = "照片中未找到线条，保存的线条视为手动调整。"
 neu_erfassen = "重新采集：{name}。打开照片，选择工具，单击“替换 {name}”。"
 neu_erfassen_abgebrochen = "已取消重新采集。"
 standard = "已全部恢复默认。"
@@ -373,6 +402,9 @@ bibliothek_fehlt = "无法访问库"
 uebernahme_fehlgeschlagen = "加入库失败"
 ueberschreiben_fehlgeschlagen = "覆盖失败"
 export_fehlgeschlagen = "导出失败"
+# Block 144: Rückfrage vor dem Übernehmen, wenn eine Linienebene kein Werkzeug mehr trifft (Anker verloren)
+linie_verwaist_titel = "线条图层没有对应工具"
+linie_verwaist = { other = "{n} 个线条图层已不属于任何已识别的工具。其线条不会被保存，也不会更新。\n\n仍要加入吗？" }
 
 [symmetrie]   # Block 142: Symmetrie-Modus (Werkzeug „Symmetrie“, Taste S), eine Hälfte bearbeiten, die andere gespiegelt
 modus = "镜像"   # Knopf der Werkzeugleiste, schmal (56 px; „Symmetrie“ passt nicht hinein)
@@ -400,6 +432,10 @@ seite_gesperrt_tipp = "精修过的轮廓不能换边：请先“重置轮廓”
 status_seite_gesperrt = "对称：无法换边，轮廓已手动编辑。请先“重置轮廓”或“解除镜像”。"
 loesen = "解除镜像"
 loesen_tipp = "将镜像后的轮廓保留为自由轮廓，去掉轴线"
+# Block 144: Zeile in der Seitenleiste am gespiegelten Werkzeug im einfachen Modus, Link schaltet den Expertenmodus
+# ein (Seitenleiste 380 px, bricht um)
+experte_hinweis = "已镜像 · 在专家模式下编辑"
+experte_hinweis_tipp = "换边和解除镜像在专家模式下可用"
 info = "沿轴线镜像 · 重合度 {prozent} %"
 info_ohne = "沿轴线镜像"
 info_geht_nicht = "已设轴线，无法镜像：请重新设置轴线"
@@ -414,3 +450,41 @@ verlauf_ziehen = "移动轴线"
 verlauf_verschieben = "平行移动轴线"
 verlauf_seite = "换边"
 verlauf_loesen = "解除镜像"
+
+[ebene]   # Block 144: Linienebene (zweite Ebene eines Werkzeugs neben der Tasche), Werkzeugkarte und Bild
+# Kopf von Schritt ② und ③ bei gewählter Linie (rechts neben dem Titel, kurz, etwa 90 px)
+gilt_linie = "作用于：线条"
+gilt_linie_tipp = "滑块、画笔和精修作用于工具的线条图层"
+gilt_tasche = "作用于：凹槽"
+gilt_tasche_tipp = "该工具有线条图层；滑块、画笔和精修作用于凹槽"
+# Ebenenzeilen in der Werkzeugkarte (Seitenleiste 380 px): Name links, Kurzinfo rechts gedämpft
+tasche = "凹槽"
+linie = "线条"
+anlegen = "+ 创建线条图层"          # Zeile in der Karte, wirkt wie ein Link
+anlegen_aktion = "创建线条图层"     # Eintrag im Rechtsklickmenü der Karte
+anlegen_tipp = "用于真实工具轮廓的第二个图层，以凹槽的当前状态为起点"
+entfernen = "移除线条图层"
+entfernen_tipp = "移除此工具的线条图层及其画笔笔画"
+# verwaiste Linienebenen (Anker trifft kein Werkzeug): Eintrag im Rechtsklickmenü und Link hinter dem Hinweis
+verwaist_entfernen = "移除孤立的线条图层"
+verwaist_entfernen_tipp = "移除不再属于任何已识别工具的线条图层"
+verwaist_entfernen_link = "移除"
+# Abzeichen in der Karte im einfachen Modus (sehr kurz, neben der Gridfinity-Größe)
+abzeichen = "线条"
+abzeichen_tipp = "已有线条图层；在专家模式下编辑"
+# Kurzinfos rechts in den Ebenenzeilen, mit „ · “ verbunden; {wert} in mm
+umriss = "外形 {wert} mm"
+einzug_kurz = "缩进 {wert} mm"
+von_hand = "手动"
+gespiegelt = "已镜像"
+nicht_gefunden = "未找到"
+eigene_regler = "独立滑块"
+trenner = " · "
+# hinter dem Maßschild über dem gewählten Werkzeug im Bild, wenn die Linie gewählt ist
+schild = " · 线条图层"
+# Warnungen in der Seitenleiste zu den Kennungen der Pipeline; {name} Werkzeug
+hinweis_nicht_gefunden = "{name}：线条图层在工具中找不到任何内容。请调整线条的滑块或画笔。"
+hinweis_zerfallen = "{name}：线条分裂为多段，只使用最大的一段。"
+hinweis_symmetrie = "{name}：线条无法镜像，使用未镜像的线条。"
+hinweis_schleifen = "{name}：轴线与线条多次相交，镜像时会丢失一部分。"
+hinweis_verwaist = { other = "{n} 个线条图层已不再对应任何工具；其线条不会被采用。" }

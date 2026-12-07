@@ -89,6 +89,7 @@ build123d wird erst beim Export oder im Rechen-Thread der Vorschau geladen (Impo
 from __future__ import annotations
 
 import copy
+import html
 import logging
 import math
 import time
@@ -105,6 +106,7 @@ from PySide6.QtCore import QLineF, QMimeData, QPointF, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import (
     QAction,
     QBrush,
+    QColor,
     QCursor,
     QFont,
     QFontMetricsF,
@@ -177,6 +179,8 @@ from .gui_hilfekarte import HilfeKarte
 from .gui_vorschaukarte import ROLLE_BILD, BildDelegate, VorschauKarte, werkzeug_vorschau
 from .bausteine import (FELD_BESCHRIFTUNG, gruppen_zustand, Aktionsleiste, FarbbodenAuswahl, Gruppe, Inspektor, KurzLabel, SchwebendeLeiste, Segmente, chip, gefahr_knopf,
                         ghost_knopf, hauptaktion, infoleiste, sektion_label, trenner)
+from .bausteine import (ExpertenLink, experten_abweichend, experten_dialog, experten_hinweise_aktualisieren,
+                        experten_melder, expertenmodus_aktiv, huelle, nur_experte)
 from .bibliothek import OHNE_KATEGORIE, TAG_NEU, kategorie_anzeige, TAG_NICHT_VERWENDEN, Bibliothek, BibliotheksFehler, Bildlage, Eintrag, bild_fuer_ueberlagerung
 from .einsatzmodell import H2D_EINE_DUESE, Einsatz, Platzierung, Tasche
 from .geometrie import kontur_abtasten
@@ -328,7 +332,9 @@ def _feldnamen() -> dict[str, str]:
             "schraube_tiefe_mm": tx("einsatz.feld.schraube_tiefe"), "muster": tx("einsatz.feld.muster"),
             "schrift": tx("einsatz.feld.schrift"), "schrift_tiefe_mm": tx("einsatz.feld.schrift_tiefe"),
             "schrift_hoehe_mm": tx("einsatz.feld.schrift_hoehe"), "schrift_farbig": tx("einsatz.feld.schrift_farbig"),
-            "boden_sparen": tx("einsatz.feld.boden_sparen"), "label_separat": tx("einsatz.feld.label_separat")}
+            "boden_sparen": tx("einsatz.feld.boden_sparen"), "label_separat": tx("einsatz.feld.label_separat"),
+            "werkzeuglinie": tx("einsatz.feld.werkzeuglinie"), "linie_breite_mm": tx("einsatz.feld.linie_breite"),
+            "linie_abstand_mm": tx("einsatz.feld.linie_abstand")}
 
 
 _ALTE_NAMEN = {"AUSWAHL_HINWEIS": auswahl_hinweis, "AUSWAHL_NAMEN": auswahl_namen, "WAND_NAMEN": wand_namen,
@@ -484,6 +490,8 @@ _VORSCHAU_RAND_MM = 2.0
 FARBE_WERKZEUG = "kontur"
 FARBE_AUSSCHNITT = "ausschnitt"
 LINIE_AUSSCHNITT = 2.4           # Pixel (kosmetisch), bis Block 110 1,2
+LINIE_WERKZEUG = 1.0             # Pixel (kosmetisch), Werkzeugkontur ohne Foto
+LINIE_BAND = 2 * LINIE_WERKZEUG  # Werkzeuglinie als Mittellinie, doppelt so dick wie die Werkzeugkontur (Block 144f)
 
 
 def werkzeug_farbe(mit_offset: bool) -> str:
@@ -685,6 +693,7 @@ class TaschenItem(QGraphicsItem):
         self.id = tasche.platzierung.id
         self.rot = rot
         self.umriss: QPainterPath | None = None
+        self.band: QGraphicsPathItem | None = None     # Werkzeuglinie (Block 144, `band_setzen`)
         self.ohne_tasche = False
         self.bild: QGraphicsPixmapItem | None = None
         if bild is not None:
@@ -739,6 +748,34 @@ class TaschenItem(QGraphicsItem):
         self.umriss = pfad
         self.update()
 
+    def band_setzen(self, zuege: list | None) -> None:
+        """Werkzeuglinie (Block 144) als Kind: Mittellinie des Bands in Lime, kosmetisch LINIE_BAND Pixel breit,
+        auch gezoomt eine dünne Linie (Block 144f); wandert beim Ziehen und Drehen mit. `zuege`: Linienzüge im Bin
+        (mm, y nach oben, `netzkern.linien_mittellinien`), geschlossene wiederholen den ersten Punkt; None oder
+        leer: keine Linie."""
+        if self.band is not None and shiboken6.isValid(self.band):
+            self.band.setParentItem(None)
+            if self.band.scene() is not None:
+                self.band.scene().removeItem(self.band)
+        self.band = None
+        if not zuege:
+            return
+        pfad = QPainterPath()
+        for q in zuege:
+            if len(q) < 2:
+                continue
+            pfad.moveTo(float(q[0][0]), -float(q[0][1]))
+            for x, y in q[1:]:
+                pfad.lineTo(float(x), -float(y))
+        self.band = QGraphicsPathItem(pfad, self)
+        stift = QPen(farbe("linie"), LINIE_BAND, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)
+        stift.setCosmetic(True)
+        self.band.setPen(stift)
+        self.band.setBrush(Qt.NoBrush)
+        self.band.setAcceptedMouseButtons(Qt.NoButton)
+        self.band.setAcceptHoverEvents(False)
+        self.band.setZValue(1)
+
     def boundingRect(self) -> QRectF:  # noqa: N802
         r = self.tasche.boundingRect()
         if self.umriss is not None:
@@ -759,7 +796,7 @@ class TaschenItem(QGraphicsItem):
     def stift_werkzeug(self) -> QPen:
         """Stift der Werkzeugkontur: orange, ohne Offset grün (sie ist dann der Ausschnitt), rot bei Befund."""
         stift = QPen(farbe("fehler" if self.rot else werkzeug_farbe(self.mit_offset)),
-                     1.2 if self.bild_sichtbar else 1.0)
+                     1.2 if self.bild_sichtbar else LINIE_WERKZEUG)
         stift.setCosmetic(True)
         return stift
 
@@ -2248,8 +2285,9 @@ class Draufsicht(QGraphicsView):
 
     def oeffnung_unter(self, punkt: QPointF) -> em.Oeffnung | None:
         """Öffnung, deren Kante an diesem Punkt der Szene liegt: auf der Fase außen um die Öffnung (mindestens
-        OEFFNUNG_KANTE_PX breit) oder knapp innen an der Kante."""
-        if not self.oeffnungen:
+        OEFFNUNG_KANTE_PX breit) oder knapp innen an der Kante. Im einfachen Modus keine (Block 144: Fase je Öffnung
+        gibt es nur im Expertenmodus)."""
+        if not self.oeffnungen or not expertenmodus_aktiv():
             return None
         toleranz = OEFFNUNG_KANTE_PX / max(abs(self.transform().m11()), 1e-9)
         p = np.array([[punkt.x(), -punkt.y()]])
@@ -4746,7 +4784,9 @@ class RasterDialog(QDialog):
 
         self.auswahl_art = QComboBox()
         self.auswahl_art.setAccessibleName(tx("einsatz.raster_dialog.form_rasters"))
-        for art in em.FORM_ARTEN:
+        # im einfachen Modus nur Kreis und Rechteck, Vorgabe Rechteck (Block 144)
+        arten = em.FORM_ARTEN if expertenmodus_aktiv() else (em.FORM_KREIS, em.FORM_RECHTECK)
+        for art in arten:
             self.auswahl_art.addItem(em.form_namen()[art], art)
         self.feld_breite = zahlfeld(tx("einsatz.raster_dialog.mass_form"), em.FORM_MIN_MM, FORM_MAX_MM, 0.05)
         self.feld_laenge = zahlfeld(tx("einsatz.raster_dialog.laenge_form"), em.FORM_MIN_MM, FORM_MAX_MM, 0.05)
@@ -4783,7 +4823,11 @@ class RasterDialog(QDialog):
         self.schalter_farbig.setChecked(bool(werte.get("farbiger_boden")) and not sperre)
         self.schalter_farbig.setEnabled(not sperre)
         self.schalter_farbig.setToolTip(sperre or tx("einsatz.raster_dialog.farbiger_boden_tipp"))
-        raster.addWidget(self.schalter_farbig, n + 2, 1)
+        # Farbiger Boden nur im Expertenmodus (Block 144); im einfachen Modus gilt er nicht
+        self.zeile_farbig = huelle(self.schalter_farbig)
+        raster.addWidget(self.zeile_farbig, n + 2, 1)
+        nur_experte(self.zeile_farbig)
+        experten_dialog(self)
         n += 1
         self.label_ergebnis = QLabel("")
         self.label_ergebnis.setWordWrap(True)
@@ -4796,7 +4840,10 @@ class RasterDialog(QDialog):
         knoepfe.rejected.connect(self.reject)
         raster.addWidget(knoepfe, n + 3, 0, 1, 2)
 
-        self.auswahl_art.setCurrentIndex(max(self.auswahl_art.findData(werte.get("art")), 0))
+        index = self.auswahl_art.findData(werte.get("art"))
+        if index < 0:
+            index = max(self.auswahl_art.findData(em.FORM_RECHTECK), 0)
+        self.auswahl_art.setCurrentIndex(index)
         breite = float(werte.get("breite_mm", em.FORM_SECHSKANT_MM))
         self.feld_breite.setValue(breite)
         self.feld_laenge.setValue(float(werte.get("laenge_mm") or breite))
@@ -4816,7 +4863,8 @@ class RasterDialog(QDialog):
                 "laenge_mm": None if em.form_einmassig(art) else round(self.feld_laenge.value(), 4),
                 "spiel_mm": round(self.feld_spiel.value(), 4), "spalten": self.feld_spalten.value(),
                 "reihen": self.feld_reihen.value(), "steg_mm": round(self.feld_steg.value(), 4),
-                "farbiger_boden": self.schalter_farbig.isEnabled() and self.schalter_farbig.isChecked()}
+                "farbiger_boden": (expertenmodus_aktiv() and self.schalter_farbig.isEnabled()
+                                   and self.schalter_farbig.isChecked())}
 
     def _aktualisieren(self) -> None:
         w = self.werte()
@@ -5336,10 +5384,126 @@ class EinsatzAnsicht(QWidget):
         unten.addWidget(self._eigenschaften())
         spalte.addLayout(unten, 1)
         self._aktionen()
+        self._experte_einrichten()
         self._anzeigen()
         self._hilfe_anmelden()
 
     # Aufbau
+
+    def _experte_einrichten(self) -> None:
+        """Expertenmodus (Block 144): Langloch, Sechskant, Schnitt und Code anlegen (Knöpfe und Kürzel), Untermenü
+        Scoop und „Kopie exportieren …“ nur im Expertenmodus. Vorhandene Elemente bleiben wählbar, verschiebbar und
+        löschbar, ihre Seite im Reiter „Auswahl“ erscheint wie sonst."""
+        self.experte_einschalten: Callable[[], None] = self._experte_einschalten_ohne_fenster
+        for element in (self.knoepfe_form[em.FORM_LANGLOCH], self.knoepfe_form[em.FORM_SECHSKANT], self.knopf_linie,
+                        self._trenner_schnitt, self.knopf_code, self.aktion_langloch, self.aktion_sechskant,
+                        self.aktion_linie, self.aktion_code, self.menue_scoop, self.menue_form_scoop,
+                        self.aktion_kopie, self.aktion_mulde_tiefe, self.aktion_als_standard):
+            nur_experte(element)
+        # je Auswahlseite eine Zeile „● angepasst – im Expertenmodus bearbeiten“, solange der gewählte Gegenstand
+        # einen ausgeblendeten eigenen Wert hat (nur im einfachen Modus, `_experten_hinweis`)
+        self.experten_links: dict[str, ExpertenLink] = {}
+        for art in ("werkzeug", "mulde", "form", "oeffnung"):
+            link = ExpertenLink(tx("einsatz.experte.element"), tx("einsatz.experte.element_tipp"))
+            link.setObjectName(f"expertenlink_{art}")
+            self.auswahl_seiten[art].layout().addWidget(link)
+            link.setVisible(False)
+            self.experten_links[art] = link
+        experten_melder().umgeschaltet.connect(self._experte_umgeschaltet)
+
+    @staticmethod
+    def _experte_einschalten_ohne_fenster() -> None:
+        from .bausteine import expertenmodus_anwenden
+        expertenmodus_anwenden(True)
+
+    def _experte_umgeschaltet(self, an: bool) -> None:
+        """Nach dem Wechsel des Modus: im einfachen Modus laufende Werkzeuge beenden, die es dort nicht gibt, und eine
+        gewählte Öffnung abwählen; dann Hinweise und Seiten nachziehen."""
+        if not shiboken6.isValid(self):
+            return
+        v = self.draufsicht
+        if not an:
+            if v.form_modus in (em.FORM_LANGLOCH, em.FORM_SECHSKANT):
+                v.form_modus_setzen(None)
+            if v.linien_modus:
+                v.linien_modus_setzen(False)
+            if v.text_modus and v.text_art == em.BESCHRIFTUNG_CODE:
+                v.text_modus_setzen(False)
+            if self.oeffnung_ids:
+                self.oeffnung_waehlen(None)
+        self.zeichenleiste.anordnen()
+        self._experten_hinweis()
+
+    # Eigene Werte je Element, die nur im Expertenmodus einstellbar sind (Block 144)
+
+    @staticmethod
+    def _abw_tasche(p: Platzierung | None, linie: bool = True) -> bool:
+        """„Tasche dieses Werkzeugs“: eigene Tiefe, eigener Offset oder eigene Werkzeuglinie (Block 144; zählt nur,
+        wenn `linie`, also bei mitgedrucktem Farbboden)."""
+        return p is not None and (p.tiefe_mm is not None or p.offset_mm is not None
+                                  or (linie and p.linie_ueberschrieben))
+
+    def _platzierung_gewaehlt(self) -> Platzierung | None:
+        e = getattr(self, "einsatz", None)
+        if e is None or not self.gewaehlt:
+            return None
+        return next((p_ for p_ in e.werkzeuge if p_.id == self.gewaehlt), None)
+
+    @staticmethod
+    def _abw_mulde(m) -> bool:
+        """Griffmulde: eigene Tiefe oder Rundung abweichend."""
+        if m is None:
+            return False
+        g = m.griffmulde
+        return g.tiefe_mm is not None or abs(g.rundung_mm - em.MULDE_RUNDUNG_MM) > 1e-6
+
+    @staticmethod
+    def _abw_form(f) -> bool:
+        """Form: Ecken (Rechteck), Seiten gleich, Höhe relativ (erhöhend oder andere Stufe als beim Anlegen; im Fach
+        nur erhöhend, dort hängt die Vorgabe vom Bin ab) oder Farbiger Boden."""
+        if f is None:
+            return False
+        g = f.form
+        if (g.art == em.FORM_RECHTECK and g.eckenradius_mm > 1e-6) or g.seiten_gleich or g.farbiger_boden:
+            return True
+        if g.erhoehend:
+            return True
+        if f.im_fach:
+            return False
+        stufe = em.FORM_TIEFE_FREI_MM if f.frei else em.FORM_STUFE_MM
+        return abs(g.tiefe_mm - stufe) > 1e-6
+
+    def _experten_hinweis(self) -> None:
+        """„● angepasst“ in den Köpfen, die Zeile „Expertenwerte aktiv: …“ mit allen Gruppen des Reiters, in denen
+        ein ausgeblendeter Wert vom Standard abweicht (auch ganz ausgeblendete wie Fuß und Überstand), und den Arten
+        von Elementen mit eigenen Werten; dazu die Zeile „● angepasst“ auf der Auswahlseite."""
+        experten_hinweise_aktualisieren()
+        einfach = not expertenmodus_aktiv()
+        namen = []
+        e = self.einsatz
+        if einfach:
+            namen = [g.title() for g in self.gruppen.values() if experten_abweichend(g)]
+            for art, abweichend in (
+                    ("werkzeugtaschen", any(self._abw_tasche(p_, e.boden_farbig) for p_ in e.werkzeuge)),
+                    ("oeffnungen", any(o.eigen for o in getattr(self, "oeffnungen_liste", []))),
+                    ("griffmulden", any(self._abw_mulde(m) for m in getattr(self, "mulden_liste", []))),
+                    ("formen", any(self._abw_form(f) for f in getattr(self, "formen_liste", [])))):
+                if abweichend:
+                    namen.append(tx(f"einsatz.experte.{art}"))
+        links = getattr(self, "experten_links", None)
+        if links:
+            p_ = next((p_ for p_ in e.werkzeuge if p_.id == self.gewaehlt), None) if self.gewaehlt else None
+            m = next((m for m in self.mulden_liste if m.id == self.mulde_gewaehlt), None)
+            f = next((f for f in self.formen_liste if f.id == self.form_gewaehlt), None)
+            links["werkzeug"].setVisible(einfach and self._abw_tasche(p_, e.boden_farbig))
+            links["mulde"].setVisible(einfach and self._abw_mulde(m))
+            links["form"].setVisible(einfach and self._abw_form(f))
+            links["oeffnung"].setVisible(einfach and any(o.eigen for o in self.oeffnungen_gewaehlt))
+        if namen:
+            text = tx("einsatz.experte.hinweis", gruppen=", ".join(namen))
+            self.label_expertenwerte.setText(f'<a href="experte" style="color: {stil.css("link")};">'
+                                             f'{html.escape(text)}</a>')
+        self.zeile_expertenwerte.setVisible(bool(namen))
 
     def _hilfe_anmelden(self) -> None:
         """Hilfe-Karten (Block 117, UI9): Zeilen im Inspektor (Karte links davon) und Knöpfe der Zeichenleiste (Karte
@@ -5636,7 +5800,7 @@ class EinsatzAnsicht(QWidget):
         self.knopf_raster = leiste.knopf(tx("einsatz.zeichenleiste.raster"), "raster", checkable=False, exklusiv=False,
                                          tooltip=tx("einsatz.zeichenleiste.raster_gleichen_formen_schritt_tipp"))
         self.knopf_raster.clicked.connect(lambda: self.raster_dialog())
-        leiste.trenner()
+        self._trenner_schnitt = leiste.trenner()
         self.knopf_linie = leiste.knopf(tx("einsatz.zeichenleiste.schnitt"), "schnitt", tooltip=(
             tx("einsatz.zeichenleiste.schnittlinie_zeichnen_l_klicks_tipp")))
         self.knopf_linie.setAccessibleName(tx("einsatz.zeichenleiste.schnittlinie"))
@@ -5925,6 +6089,40 @@ class EinsatzAnsicht(QWidget):
         raster.addLayout(box, zeile, 1)
         return label
 
+    @staticmethod
+    def _zeile_experte(raster: QGridLayout, zeile: int, text: str | QWidget, *felder: QWidget,
+                       abweichend=None) -> QWidget:
+        """Zeile wie `_zeile`, aber nur im Expertenmodus sichtbar (Block 144): Beschriftung und Felder liegen in je
+        einem Behälter, die `nur_experte` ausblendet; die Spalten bleiben bündig. Liefert die Beschriftung."""
+        if isinstance(text, QWidget):
+            label = text
+        else:
+            label = QLabel(text)
+            label.setObjectName("feldlabel")
+        links = huelle(label)
+        raster.addWidget(links, zeile, 0)
+        nur_experte(links, abweichend=abweichend)
+        if felder:
+            rechts = huelle(*felder)
+            raster.addWidget(rechts, zeile, 1)
+            nur_experte(rechts)
+        return label
+
+    def _linie_mitgedruckt(self) -> bool:
+        """Farbboden „mitgedruckt“: nur dann gibt es die Werkzeuglinie (Block 144, Variante c)."""
+        e = getattr(self, "einsatz", None)
+        return e is not None and e.boden_farbig
+
+    def _linie_wirkt(self) -> bool:
+        """Wirkt die Werkzeuglinie im offenen Einsatz überhaupt (Farbboden mitgedruckt, ein Werkzeug mit Linienebene)?"""
+        e = getattr(self, "einsatz", None)
+        return (e is not None and e.boden_farbig
+                and any(t.linie is not None for t in getattr(self, "taschen_liste", [])))
+
+    def _stand(self, feld: str):
+        """Standard eines Felds für „● angepasst“ (Block 144): eingebaute Werte samt den Einsatz-Vorgaben (S93)."""
+        return em.einsatz_vorgaben_stand().get(feld)
+
     def _gruppe(self, seite: QVBoxLayout, titel: str, schluessel: str, aufgeklappt: bool = False) -> Gruppe:
         g = Gruppe(titel, aufgeklappt=aufgeklappt, schluessel=f"einsatz.{schluessel}")
         if seite.count() == 0:
@@ -5990,7 +6188,9 @@ class EinsatzAnsicht(QWidget):
         self._zeile(r, 3, tx("einsatz.eigenschaften.hoehe"), self.feld_hoehe)
         self.schalter_lippe = QCheckBox(tx("einsatz.eigenschaften.stapellippe"))
         self.schalter_lippe.toggled.connect(lambda an: self._feld("lippe", bool(an)))
-        r.addWidget(self.schalter_lippe, 4, 1)
+        self.zeile_lippe = huelle(self.schalter_lippe)          # nur im Expertenmodus (Block 144)
+        r.addWidget(self.zeile_lippe, 4, 1)
+        nur_experte(self.zeile_lippe, abweichend=lambda: self.einsatz.lippe != bool(self._stand("lippe")))
         g.inhalt_layout.addLayout(r)
 
         # Farben (Block 140): Übersicht über Filament 2, spiegelt „Taschen“ und „Beschriftung“ (gui_einsatz_farben)
@@ -6032,6 +6232,9 @@ class EinsatzAnsicht(QWidget):
         self.auswahl_muster.setMinimumContentsLength(12)      # lange Namen sollen das Panel nicht verbreitern
         self._hilfe_labels["lochmuster"] = self._zeile(r, 2, tx("einsatz.eigenschaften.loecher"), self.auswahl_muster)
         g.inhalt_layout.addLayout(r)
+        # ganze Gruppe nur im Expertenmodus (Block 144); weicht sie ab, nennt sie die Hinweiszeile unten im Reiter
+        nur_experte(g, abweichend=lambda: em.einsatz_vorgaben_werte(self.einsatz)["loecher"]
+                    != self._stand("loecher"))
 
         # Taschen
         g = self.gruppen["taschen"] = self._gruppe(einsatz, tx("einsatz.eigenschaften.taschen"), "taschen")
@@ -6043,8 +6246,11 @@ class EinsatzAnsicht(QWidget):
         self.schalter_boden_sparen.setAccessibleName(tx("einsatz.eigenschaften.boden_sparen"))
         self.schalter_boden_sparen.setToolTip(tx("einsatz.eigenschaften.materialsparender_boden_s31_je_tipp"))
         self.schalter_boden_sparen.toggled.connect(lambda an: self._feld("boden_sparen", bool(an)))
-        self._hilfe_labels["boden"] = self._zeile(r, 0, tx("einsatz.eigenschaften.boden"), self.feld_boden,
-                                                  self.schalter_boden_sparen)
+        # Boden samt „sparen“, Mindeststeg, Dicke der Farbschicht und Spiel nur im Expertenmodus (Block 144)
+        self._hilfe_labels["boden"] = self._zeile_experte(
+            r, 0, tx("einsatz.eigenschaften.boden"), self.feld_boden, self.schalter_boden_sparen,
+            abweichend=lambda: (abs(self.einsatz.boden_mm - self._stand("boden_mm")) > 1e-6
+                                or self.einsatz.boden_sparen != bool(self._stand("boden_sparen"))))
         self.feld_taschentiefe = self._zahlfeld(tx("einsatz.eigenschaften.taschentiefe"), 0.0, 200.0, 0.5,
                                                 sonder=tx("einsatz.eigenschaften.hoehe_1_mm"))
         self.feld_taschentiefe.setToolTip(tx("einsatz.eigenschaften.tiefe_alle_taschen_hoehe_tipp"))
@@ -6061,7 +6267,9 @@ class EinsatzAnsicht(QWidget):
         self.feld_steg = self._zahlfeld(tx("einsatz.eigenschaften.mindeststeg"), 0.0, 10.0, 0.5)
         self.feld_steg.setToolTip(tx("einsatz.eigenschaften.mindeststeg_zwischen_taschen_aussenwand_tipp"))
         self.feld_steg.valueChanged.connect(lambda v: self._feld("steg_mm", float(v)))
-        self._hilfe_labels["steg"] = self._zeile(r, 4, tx("einsatz.eigenschaften.mindeststeg"), self.feld_steg)
+        self._hilfe_labels["steg"] = self._zeile_experte(
+            r, 4, tx("einsatz.eigenschaften.mindeststeg"), self.feld_steg,
+            abweichend=lambda: abs(self.einsatz.steg_mm - self._stand("steg_mm")) > 1e-6)
         # Farbiger Boden (Block 93a, seit Block 131 dreistufig): globale Einstellung wie in den Optionen, das
         # Hauptfenster speichert sie. Spiel nur für „als Einlage“, darunter „Zapfen automatisch“ (S100)
         self.auswahl_farbboden = FarbbodenAuswahl()
@@ -6073,7 +6281,10 @@ class EinsatzAnsicht(QWidget):
         self.feld_farbschicht.valueChanged.connect(lambda _v: self._farbboden_melden())
         self._hilfe_labels["farbboden"] = self._zeile(r, 5, tx("einsatz.farbboden.titel"), self.auswahl_farbboden)
         r.addWidget(self.auswahl_farbboden.warnung, 6, 1)     # „mitgedruckt“ auf einfarbigem Drucker
-        self._hilfe_labels["farbschicht"] = self._zeile(r, 7, tx("einsatz.farbboden.dicke"), self.feld_farbschicht)
+        self._hilfe_labels["farbschicht"] = self._zeile_experte(
+            r, 7, tx("einsatz.farbboden.dicke"), self.feld_farbschicht,
+            abweichend=lambda: (self.auswahl_farbboden.art() != em.BODEN_AUS
+                                and abs(self.feld_farbschicht.value() - em.FARBSCHICHT_MM) > 1e-6))
         self.feld_spiel = self._zahlfeld(tx("einsatz.farbboden.spiel_zugang"), em.EINLAGE_SPIEL_MIN_MM,
                                          em.EINLAGE_SPIEL_MAX_MM, 0.05, stellen=2)
         self.feld_spiel.setValue(em.EINLAGE_SPIEL_MM)
@@ -6081,8 +6292,36 @@ class EinsatzAnsicht(QWidget):
         self.knopf_zapfen_auto = QPushButton(tx("einsatz.aktionen.zapfen_automatisch"))
         self.knopf_zapfen_auto.setToolTip(tx("einsatz.aktionen.zapfen_automatisch_tipp"))
         self.knopf_zapfen_auto.clicked.connect(lambda: self.aktion_zapfen_auto.trigger())
-        self._hilfe_labels["spiel"] = self._zeile(r, 8, tx("einsatz.farbboden.spiel"), self.feld_spiel)
+        self._hilfe_labels["spiel"] = self._zeile_experte(
+            r, 8, tx("einsatz.farbboden.spiel"), self.feld_spiel,
+            abweichend=lambda: (self.auswahl_farbboden.art() == em.BODEN_EINLAGE
+                                and abs(self.feld_spiel.value() - em.EINLAGE_SPIEL_MM) > 1e-6))
         r.addWidget(self.knopf_zapfen_auto, 9, 1, Qt.AlignLeft)
+        # Werkzeuglinie (Block 144): Standard des Einsatzes, nur im Expertenmodus; wirkt nur auf Werkzeuge mit
+        # Linienebene und nur mit farbigem Boden (sonst gesperrt, `_farbboden_sperren`)
+        self.schalter_werkzeuglinie = QCheckBox(tx("einsatz.werkzeuglinie.an"))
+        self.schalter_werkzeuglinie.setAccessibleName(tx("einsatz.werkzeuglinie.titel"))
+        self.schalter_werkzeuglinie.toggled.connect(lambda an: self._feld("werkzeuglinie", bool(an)))
+        self.label_linie_anzahl = QLabel("")
+        self.label_linie_anzahl.setProperty("rolle", "gedaempft")
+        self.label_linie_anzahl.setToolTip(tx("einsatz.werkzeuglinie.anzahl_tipp"))
+        self.feld_linie_breite = self._zahlfeld(tx("einsatz.werkzeuglinie.breite_zugang"), em.LINIE_BREITE_MIN_MM,
+                                                em.LINIE_BREITE_MAX_MM, 0.1)
+        self.feld_linie_breite.valueChanged.connect(lambda v: self._feld("linie_breite_mm", float(v)))
+        self.feld_linie_abstand = self._zahlfeld(tx("einsatz.werkzeuglinie.abstand_zugang"), em.LINIE_ABSTAND_MIN_MM,
+                                                 em.LINIE_ABSTAND_MAX_MM, 0.1)
+        self.feld_linie_abstand.valueChanged.connect(lambda v: self._feld("linie_abstand_mm", float(v)))
+        # „● angepasst“ nur, wenn der Wert wirkt: farbiger Boden und ein Werkzeug mit Linienebene
+        self._zeile_experte(r, 10, tx("einsatz.werkzeuglinie.titel"), self.schalter_werkzeuglinie,
+                            self.label_linie_anzahl,
+                            abweichend=lambda: self._linie_wirkt()
+                            and self.einsatz.werkzeuglinie != bool(self._stand("werkzeuglinie")))
+        self._zeile_experte(r, 11, tx("einsatz.werkzeuglinie.breite"), self.feld_linie_breite,
+                            abweichend=lambda: self._linie_wirkt() and abs(
+                                self.einsatz.linie_breite_mm - self._stand("linie_breite_mm")) > 1e-6)
+        self._zeile_experte(r, 12, tx("einsatz.werkzeuglinie.abstand"), self.feld_linie_abstand,
+                            abweichend=lambda: self._linie_wirkt() and abs(
+                                self.einsatz.linie_abstand_mm - self._stand("linie_abstand_mm")) > 1e-6)
         self._farbboden_sperren()
         g.inhalt_layout.addLayout(r)
 
@@ -6127,8 +6366,10 @@ class EinsatzAnsicht(QWidget):
         r.setColumnStretch(0, 1)
         r.setColumnStretch(1, 1)
         g.inhalt_layout.addLayout(r)
+        nur_experte(g, abweichend=lambda: self.einsatz.mit_ueberstand
+                    or any(self.einsatz.unterseite.get(s_, gm.FUSS) != gm.FUSS for s_ in gm.SEITEN))
 
-        # Fächer (Block 89)
+        # Fächer (Block 89): nur bei einem Bin mit Fächern (Block 144, `_faecherfelder_fuellen`)
         g = self.gruppen["faecher"] = self._gruppe(einsatz, tx("einsatz.eigenschaften.faecher"), "faecher")
         self.label_keine_faecher = QLabel(tx("einsatz.eigenschaften.einsatz_keine_faecher_bin"))
         self.label_keine_faecher.setProperty("rolle", "hell")
@@ -6201,6 +6442,19 @@ class EinsatzAnsicht(QWidget):
         self.tabelle.setContextMenuPolicy(Qt.CustomContextMenu)
         self.tabelle.customContextMenuRequested.connect(lambda pos: self.tabelle_menue(self.tabelle.rowAt(pos.y())))
         g.inhalt_layout.addWidget(self.tabelle)
+        # Expertenmodus (Block 144): im einfachen Modus nennt diese Zeile ausgeblendete Gruppen mit eigenen Werten;
+        # der Link schaltet den Expertenmodus ein (das Hauptfenster ersetzt `experte_einschalten` und speichert)
+        self.label_expertenwerte = QLabel("")
+        self.label_expertenwerte.setObjectName("expertenwerte")
+        self.label_expertenwerte.setProperty("rolle", "hell")
+        self.label_expertenwerte.setWordWrap(True)
+        self.label_expertenwerte.setTextFormat(Qt.RichText)
+        self.label_expertenwerte.setToolTip(tx("einsatz.experte.hinweis_tipp"))
+        self.label_expertenwerte.linkActivated.connect(lambda _link: self.experte_einschalten())
+        self.zeile_expertenwerte = huelle(self.label_expertenwerte)
+        self.zeile_expertenwerte.setContentsMargins(0, 10, 0, 0)
+        self.zeile_expertenwerte.setVisible(False)
+        einsatz.addWidget(self.zeile_expertenwerte)
         einsatz.addStretch(1)
 
         # Reiter „Auswahl“: je Auswahlzustand eine Seite, immer nur eine sichtbar
@@ -6322,6 +6576,7 @@ class EinsatzAnsicht(QWidget):
         spalte.addLayout(zeile)
 
         g = Gruppe(tx("einsatz.werkzeugseite.tasche_werkzeugs"), aufgeklappt=True, schluessel="einsatz.auswahl_tasche")
+        self.gruppe_tasche_werkzeug = g                          # nur im Expertenmodus (Block 144)
         r = self._raster()
         self.feld_wz_tiefe = self._zahlfeld(tx("einsatz.werkzeugseite.taschentiefe_werkzeugs"), 0.5, 200.0, 0.5)
         self.feld_wz_tiefe.valueChanged.connect(lambda v: self.tiefe_setzen(self.gewaehlt, float(v)))
@@ -6329,16 +6584,44 @@ class EinsatzAnsicht(QWidget):
         self.feld_wz_offset.valueChanged.connect(lambda v: self.offset_setzen(self.gewaehlt, float(v)))
         self._zeile(r, 0, tx("einsatz.werkzeugseite.tiefe"), self.feld_wz_tiefe)
         self._zeile(r, 1, tx("einsatz.werkzeugseite.offset"), self.feld_wz_offset)
+        g.inhalt_layout.addLayout(r)
+        # Werkzeuglinie dieses Werkzeugs (Block 144): nur bei einem Werkzeug mit Linienebene sichtbar
+        self.bereich_wz_linie = QWidget()
+        r = self._raster()
+        self.bereich_wz_linie.setLayout(r)
+        self.schalter_wz_linie = QCheckBox(tx("einsatz.werkzeuglinie.an"))
+        self.schalter_wz_linie.setAccessibleName(tx("einsatz.werkzeuglinie.werkzeug_zugang"))
+        self.schalter_wz_linie.toggled.connect(lambda an: self.werkzeug_linie_setzen(self.gewaehlt, "linie", bool(an)))
+        self.feld_wz_linie_breite = self._zahlfeld(tx("einsatz.werkzeuglinie.breite_werkzeug_zugang"), em.LINIE_BREITE_MIN_MM,
+                                                   em.LINIE_BREITE_MAX_MM, 0.1)
+        self.feld_wz_linie_breite.valueChanged.connect(
+            lambda v: self.werkzeug_linie_setzen(self.gewaehlt, "linie_breite_mm", float(v)))
+        self.feld_wz_linie_abstand = self._zahlfeld(tx("einsatz.werkzeuglinie.abstand_werkzeug_zugang"),
+                                                    em.LINIE_ABSTAND_MIN_MM, em.LINIE_ABSTAND_MAX_MM, 0.1)
+        self.feld_wz_linie_abstand.valueChanged.connect(
+            lambda v: self.werkzeug_linie_setzen(self.gewaehlt, "linie_abstand_mm", float(v)))
+        self._zeile(r, 0, tx("einsatz.werkzeuglinie.titel"), self.schalter_wz_linie)
+        self._zeile(r, 1, tx("einsatz.werkzeuglinie.breite"), self.feld_wz_linie_breite)
+        self._zeile(r, 2, tx("einsatz.werkzeuglinie.abstand"), self.feld_wz_linie_abstand)
+        self.label_wz_linie_hinweis = QLabel("")
+        self.label_wz_linie_hinweis.setProperty("rolle", "warnung")
+        self.label_wz_linie_hinweis.setWordWrap(True)
+        self.huelle_wz_linie_hinweis = huelle(self.label_wz_linie_hinweis)
+        r.addWidget(self.huelle_wz_linie_hinweis, 3, 0, 1, 2)
+        g.inhalt_layout.addWidget(self.bereich_wz_linie)
+        r = self._raster()
         self.knopf_standard = QPushButton(tx("einsatz.werkzeugseite.standard"))
         self.knopf_standard.setToolTip(tx("einsatz.werkzeugseite.eigene_tiefe_eigenen_offset_tipp"))
         self.knopf_standard.clicked.connect(lambda: self.aktion_auf_standard.trigger())
-        r.addWidget(self.knopf_standard, 2, 1, Qt.AlignLeft)
+        r.addWidget(self.knopf_standard, 0, 1, Qt.AlignLeft)
         g.inhalt_layout.addLayout(r)
         self.knopf_als_standard = QPushButton(tx("einsatz.werkzeugseite.standard_werkzeugs_speichern"))
         self.knopf_als_standard.setToolTip(tx("einsatz.werkzeugseite.formen_schnittlinien_zonen_texte_tipp"))
         self.knopf_als_standard.clicked.connect(lambda: self.aktion_als_standard.trigger())
         g.inhalt_layout.addWidget(self.knopf_als_standard)
         spalte.addWidget(g)
+        nur_experte(g, abweichend=lambda: self._abw_tasche(self._platzierung_gewaehlt(),
+                                                           self._linie_mitgedruckt()))
 
         zeile = QHBoxLayout()
         zeile.setSpacing(8)
@@ -6358,7 +6641,8 @@ class EinsatzAnsicht(QWidget):
         spalte.addWidget(hinweis)
         self.detail_felder = [self.feld_x, self.feld_y, self.feld_drehung, self.feld_wz_tiefe, self.feld_wz_offset,
                               self.knopf_links, self.knopf_rechts, self.knopf_spiegeln, self.knopf_duplizieren,
-                              self.knopf_entfernen, self.knopf_standard]
+                              self.knopf_entfernen, self.knopf_standard, self.schalter_wz_linie,
+                              self.feld_wz_linie_breite, self.feld_wz_linie_abstand]
 
     def _faecherbereich(self) -> QWidget:
         """Fächer (Block 89): nur bei einem Einsatz mit Fächern sichtbar. Gleich teilen und Wand senkrecht und
@@ -6562,13 +6846,16 @@ class EinsatzAnsicht(QWidget):
         self.knopf_mulde_tiefe.setToolTip(tx("einsatz.muldenbereich.eigene_tiefe_verwerfen_wieder_tipp"))
         self.knopf_mulde_tiefe.clicked.connect(lambda: self.aktion_mulde_tiefe.trigger())
         # Zurücksetzen unter dem Feld: daneben reichten die 380 px nicht für „wie Tasche“ (Block 123)
-        self._zeile(r, 3, tx("einsatz.muldenbereich.tiefe"), self.feld_mulde_tiefe)
-        r.addWidget(self.knopf_mulde_tiefe, 4, 1, Qt.AlignLeft)
+        # Tiefe samt Zurücksetzen und Rundung nur im Expertenmodus (Block 144)
+        self._zeile_experte(r, 3, tx("einsatz.muldenbereich.tiefe"), self.feld_mulde_tiefe)
+        self.zeile_mulde_tiefe_zurueck = huelle(self.knopf_mulde_tiefe, ausrichtung=Qt.AlignLeft)
+        r.addWidget(self.zeile_mulde_tiefe_zurueck, 4, 1)
+        nur_experte(self.zeile_mulde_tiefe_zurueck)
         self.feld_mulde_rundung = self._zahlfeld(tx("einsatz.muldenbereich.rundung_griffmulde"), 0.0,
                                                  em.MULDE_RUNDUNG_MAX_MM, 0.5)
         self.feld_mulde_rundung.setToolTip(tx("einsatz.muldenbereich.radius_senkrechten_kanten_wo_tipp"))
         self.feld_mulde_rundung.valueChanged.connect(lambda v: self._mulde_feld("rundung_mm", float(v)))
-        self._zeile(r, 5, tx("einsatz.muldenbereich.rundung"), self.feld_mulde_rundung)
+        self._zeile_experte(r, 5, tx("einsatz.muldenbereich.rundung"), self.feld_mulde_rundung)
         spalte.addLayout(r)
         self.label_mulde_info = QLabel("")
         self.label_mulde_info.setProperty("rolle", "hell")
@@ -6608,8 +6895,11 @@ class EinsatzAnsicht(QWidget):
         self.schalter_form_gleich = QCheckBox(tx("einsatz.formbereich.seiten_gleich"))
         self.schalter_form_gleich.setToolTip(tx("einsatz.formbereich.quadrat_laenge_folgt_breite_tipp"))
         self.schalter_form_gleich.toggled.connect(lambda an: self._form_feld("seiten_gleich", bool(an)))
-        r.addWidget(self.schalter_form_gleich, 2, 1, Qt.AlignLeft)
-        self._zeile(r, 3, tx("einsatz.formbereich.ecken"), self.feld_form_radius)
+        # Seiten gleich, Ecken, Höhe relativ und Farbiger Boden nur im Expertenmodus (Block 144)
+        self.zeile_form_gleich = huelle(self.schalter_form_gleich, ausrichtung=Qt.AlignLeft)
+        r.addWidget(self.zeile_form_gleich, 2, 1)
+        nur_experte(self.zeile_form_gleich)
+        self._zeile_experte(r, 3, tx("einsatz.formbereich.ecken"), self.feld_form_radius)
         self.feld_form_drehung = self._zahlfeld(tx("einsatz.formbereich.drehung_form"), 0.0, 359.9, 1.0, suffix="°")
         self.feld_form_drehung.setWrapping(True)
         self.feld_form_drehung.setToolTip(tx("einsatz.formbereich.drehung_bin_gegen_uhrzeigersinn_tipp"))
@@ -6620,12 +6910,12 @@ class EinsatzAnsicht(QWidget):
         self.feld_form_hoehe.valueChanged.connect(lambda v: self._form_hoehe_feld(float(v)))
         self.label_form_hoehe = QLabel(tx("einsatz.formbereich.hoehe_relativ"))
         self.label_form_hoehe.setObjectName("feldlabel")
-        self._zeile(r, 5, self.label_form_hoehe, self.feld_form_hoehe)
+        self._zeile_experte(r, 5, self.label_form_hoehe, self.feld_form_hoehe)
         # Farbiger Boden (S27b, Block 129): gilt für alle gewählten Formen, gemischt zeigt es den Zwischenzustand
         self.schalter_form_farbig = QCheckBox(tx("einsatz.formbereich.farbiger_boden"))
         self.schalter_form_farbig.setAccessibleName(tx("einsatz.formbereich.farbiger_boden"))
         self.schalter_form_farbig.clicked.connect(lambda _an: self._form_farbig_geklickt())
-        self._zeile(r, 6, self.schalter_form_farbig)
+        self._zeile_experte(r, 6, self.schalter_form_farbig)
         # Scoop am Rechteck (Block 140): Wand und Radius wie auf der Seite „Fach“, Hinweise in den Befunden darunter
         self.auswahl_form_scoop = QComboBox()
         self.auswahl_form_scoop.setAccessibleName(tx("einsatz.scoop.scoop"))
@@ -7382,6 +7672,13 @@ class EinsatzAnsicht(QWidget):
                                    else tx("einsatz.farbboden.spiel_sperre_tipp"))
         self.knopf_zapfen_auto.setEnabled(einlage)
         self.knopf_zapfen_auto.setToolTip(tx("einsatz.aktionen.zapfen_automatisch_tipp") if einlage else grund)
+        # Werkzeuglinie (Block 144) nur mit mitgedrucktem Farbboden; die Werte bleiben stehen
+        linie = art == em.BODEN_ZWEIFARBIG and not self.auswahl_farbboden.wirkungslos()
+        for feld, tipp in ((self.schalter_werkzeuglinie, "einsatz.werkzeuglinie.titel_tipp"),
+                           (self.feld_linie_breite, "einsatz.werkzeuglinie.breite_tipp"),
+                           (self.feld_linie_abstand, "einsatz.werkzeuglinie.abstand_tipp")):
+            feld.setEnabled(linie)
+            feld.setToolTip(tx(tipp) if linie else tx("einsatz.werkzeuglinie.nur_farbig_tipp"))
         self.farben.farbboden_abgleichen(dicke, spiel)      # Gruppe „Farben“ (Block 140)
 
     def farbvorgaben_neu(self) -> None:
@@ -7543,6 +7840,20 @@ class EinsatzAnsicht(QWidget):
     def _fach_formen_weg(self) -> set[str]:
         return {f.id for f in getattr(self, "formen_liste", []) if f.im_fach and not f.gebaut and not f.wirkungslos}
 
+    def _linien_baender(self, stufen) -> dict[str, list]:
+        """Werkzeuglinie je Platzierung für die Draufsicht (Block 144): Mittellinien des fertigen Bands als
+        Linienzüge im Bin (Block 144f, `netzkern.linien_mittellinien`); leer ohne farbigen Boden oder wenn der
+        Geometriekern scheitert."""
+        if not any(em.linie_wirksam(self.einsatz, t) for t in self.taschen_liste):
+            return {}
+        try:
+            from . import netzkern as nk
+            baender = nk.linien_baender(self.einsatz, self.taschen_liste, stufen, self.texte_liste)
+            return nk.linien_mittellinien(self.taschen_liste, baender)
+        except Exception:                                # noqa: BLE001 – nur Anzeige, der Körper meldet selbst
+            log.exception("Werkzeuglinie für die Draufsicht")
+            return {}
+
     def _anzeigen(self) -> None:
         """Taschen und Prüfungen neu rechnen, Szene, Liste und Felder neu aufbauen."""
         self._vorrat_nachziehen()
@@ -7554,9 +7865,9 @@ class EinsatzAnsicht(QWidget):
         self.zonen_liste = em.zonen_aufloesen(self.einsatz, self.taschen_liste)
         self.linien_gueltig = {l.id: g for t in self.taschen_liste if t.platzierung.linien
                                for l in t.platzierung.linien for g in [em.zerlegung(t).gueltig[l.id]]}
-        self.texte_liste = em.beschriftungen_aufloesen(
-            self.einsatz, self.taschen_liste,
-            em.stufen(self.einsatz, self.taschen_liste, self.formen_liste, self.zonen_liste), self.mulden_liste)
+        stufen = em.stufen(self.einsatz, self.taschen_liste, self.formen_liste, self.zonen_liste)
+        self.texte_liste = em.beschriftungen_aufloesen(self.einsatz, self.taschen_liste, stufen, self.mulden_liste)
+        self.linien_baender = self._linien_baender(stufen)
         self.befunde = em.pruefen(self.einsatz, eintraege, self.druckbett, self.mindestmodul_mm)
         self._rot_in_3d()
         try:
@@ -7760,6 +8071,7 @@ class EinsatzAnsicht(QWidget):
         self._szene_fuellen()
         if auftrag is not None:
             self._live_anstossen(auftrag)
+        self._experten_hinweis()                    # Linkfarbe der Zeile „Expertenwerte aktiv“ (Block 144)
 
     def _szene_fuellen(self) -> None:
         s = self.draufsicht.szene
@@ -7829,6 +8141,7 @@ class EinsatzAnsicht(QWidget):
             for tasche in self.taschen_liste:
                 bild, hinweis = self._bild(tasche.eintrag)
                 item = TaschenItem(tasche, tasche.platzierung.id in rote, bild, self.bilder_an, self.deckkraft / 100)
+                item.band_setzen(getattr(self, "linien_baender", {}).get(item.id))   # Werkzeuglinie (Block 144)
                 if hinweis:
                     item.setToolTip(hinweis)
                 s.addItem(item)
@@ -8223,6 +8536,11 @@ class EinsatzAnsicht(QWidget):
             self.feld_offset.setValue(e.offset_mm)
             self.feld_fase.setValue(e.fase_mm)
             self.feld_steg.setValue(e.steg_mm)
+            self.schalter_werkzeuglinie.setChecked(e.werkzeuglinie)        # Block 144
+            self.feld_linie_breite.setValue(e.linie_breite_mm)
+            self.feld_linie_abstand.setValue(e.linie_abstand_mm)
+            mit_linie = sum(1 for t_ in self.taschen_liste if t_.linie is not None)
+            self.label_linie_anzahl.setText(tx("einsatz.werkzeuglinie.anzahl", anzahl=mit_linie, n=len(self.taschen_liste)))
             self._schriftfelder_fuellen()
             for seite, u in zip(gm.SEITEN, e.ueberstand_tupel):
                 self.felder_ueberstand[seite].setValue(u)
@@ -8253,12 +8571,16 @@ class EinsatzAnsicht(QWidget):
                 self.feld_wz_offset.setValue(e.offset_mm if p.offset_mm is None else p.offset_mm)
                 self.feld_wz_tiefe.setEnabled(t is not None)
                 self.feld_wz_offset.setEnabled(t is not None)
-                self.knopf_standard.setEnabled(p.tiefe_mm is not None or p.offset_mm is not None)
+                self.knopf_standard.setEnabled(self._abw_tasche(p))
+            self._linienfelder_fuellen(p, t)
             self.knopf_als_standard.setEnabled(p is not None and t is not None
                                                and bool(p.formen or p.linien or p.zonen or p.beschriftungen))
             # eigener Wert fett wie in der Liste
             for feld, eigen in ((self.feld_wz_tiefe, p is not None and p.tiefe_mm is not None),
-                                (self.feld_wz_offset, p is not None and p.offset_mm is not None)):
+                                (self.feld_wz_offset, p is not None and p.offset_mm is not None),
+                                (self.schalter_wz_linie, p is not None and p.linie is not None),
+                                (self.feld_wz_linie_breite, p is not None and p.linie_breite_mm is not None),
+                                (self.feld_wz_linie_abstand, p is not None and p.linie_abstand_mm is not None)):
                 schrift = QFont(feld.font())
                 schrift.setBold(eigen)
                 feld.setFont(schrift)
@@ -8371,6 +8693,32 @@ class EinsatzAnsicht(QWidget):
                                     tiefe=sprache.zahl(bett.tiefe_mm, 3, kuerzen=True), fotos=fotos))
         g["beschriftung"].kurz_setzen(self.auswahl_schrift.currentText())
         g["werkzeuge"].kurz_setzen(str(len(e.werkzeuge)))
+        self._experten_hinweis()                    # „● angepasst“ und Hinweiszeile (Block 144)
+
+    def _linienfelder_fuellen(self, p: Platzierung | None, t: Tasche | None) -> None:
+        """Werkzeuglinie des gewählten Werkzeugs (Block 144): Zeilen nur bei einem Werkzeug mit Linienebene, gesperrt
+        ohne mitgedruckten Farbboden, gelber Hinweis bei einer Breite unter dem Mindestmodul des Druckers."""
+        hat = p is not None and t is not None and t.linie is not None
+        self.bereich_wz_linie.setVisible(hat)
+        if not hat:
+            self.huelle_wz_linie_hinweis.setVisible(False)
+            return
+        e = self.einsatz
+        an, breite, abstand = em.linie_werte(e, p)
+        self.schalter_wz_linie.setChecked(an)
+        self.feld_wz_linie_breite.setValue(breite)
+        self.feld_wz_linie_abstand.setValue(abstand)
+        farbig = e.boden_farbig
+        for feld, tipp in ((self.schalter_wz_linie, "einsatz.werkzeuglinie.werkzeug_tipp"),
+                           (self.feld_wz_linie_breite, "einsatz.werkzeuglinie.breite_tipp"),
+                           (self.feld_wz_linie_abstand, "einsatz.werkzeuglinie.abstand_tipp")):
+            feld.setEnabled(farbig)
+            feld.setToolTip(tx(tipp) if farbig else tx("einsatz.werkzeuglinie.nur_farbig_tipp"))
+        schmal = farbig and an and breite < self.mindestmodul_mm - 1e-9
+        if schmal:
+            self.label_wz_linie_hinweis.setText(tx("einsatz.werkzeuglinie.schmal", breite=zahl(breite),
+                                                   mindest=zahl(self.mindestmodul_mm)))
+        self.huelle_wz_linie_hinweis.setVisible(schmal)
 
     def _fasenfelder_fuellen(self) -> None:
         """Fase der gewählten Öffnungen; eigener Wert fett. Läuft unter `_sperre`."""
@@ -8601,6 +8949,8 @@ class EinsatzAnsicht(QWidget):
         """Öffnung wählen, zu der das Element mit dieser id gehört (Kante angeklickt, S24); `mehrfach` (Strg) nimmt
         sie zur Auswahl hinzu oder wieder heraus. Andere Auswahlen gelten dann nicht mehr."""
         o = em.oeffnung_suchen(self.oeffnungen_liste, kennung) if kennung else None
+        if not expertenmodus_aktiv():               # Block 144: Öffnungen nur im Expertenmodus wählbar
+            o = None
         if o is None:
             if not mehrfach:
                 self.oeffnung_ids = set()
@@ -8652,7 +9002,9 @@ class EinsatzAnsicht(QWidget):
 
     def _oeffnung_am_punkt(self, x: float, y: float, z: float) -> em.Oeffnung | None:
         """Öffnung, an deren Kante der Punkt im Netz liegt (nahe der Oberkante), sonst None. ValueError, wenn sich
-        die Schale nicht rechnen lässt."""
+        die Schale nicht rechnen lässt. Im einfachen Modus keine (Block 144)."""
+        if not expertenmodus_aktiv():
+            return None
         oben = em.schale(self.einsatz, self.taschen_liste).oberkante_mm
         beste = None
         if self.oeffnungen_liste and oben - em.fase_groesste(self.einsatz) - 1.0 <= z <= oben + 0.5:
@@ -9648,6 +10000,12 @@ class EinsatzAnsicht(QWidget):
         Steg). Breite oder Tiefe von Hand schaltet die Automatik aus; Einschalten passt die Größe gleich an."""
         if feld == "offset_mm":
             wert = min(max(float(wert), 0.0), em.OFFSET_MAX_MM)
+        elif feld == "linie_breite_mm":                     # Block 144
+            wert = em.linie_breite_begrenzt(wert)
+        elif feld == "linie_abstand_mm":
+            wert = em.linie_abstand_begrenzt(wert)
+        elif feld == "werkzeuglinie":
+            wert = bool(wert)
 
         hinweise: list[str] = []
 
@@ -9810,6 +10168,7 @@ class EinsatzAnsicht(QWidget):
         self.faecher_panel.setVisible(plan is not None)
         self.label_keine_faecher.setVisible(plan is None)
         g = self.gruppen["faecher"]
+        g.setVisible(plan is not None)       # Block 144: Gruppe nur bei einem Bin mit Fächern (Standard-Bin „Fächer“)
         if plan is not None and not getattr(self, "_faecher_auf", False):
             g.setAufgeklappt(True, merken=False)
         elif plan is None and getattr(self, "_faecher_auf", False):     # Fächer weg: gemerkter Zustand gilt wieder
@@ -10747,7 +11106,19 @@ class EinsatzAnsicht(QWidget):
             p = e.platzierung(id)
             p.tiefe_mm = None
             p.offset_mm = None
+            p.linie = p.linie_breite_mm = p.linie_abstand_mm = None     # Block 144
         return self._aendern(tx("einsatz.schritt.standard"), wirkung, groesse=GROESSE_MITTIG)
+
+    def werkzeug_linie_setzen(self, id: str | None, feld: str, wert) -> bool:
+        """Eigene Werkzeuglinie eines Werkzeugs (Block 144): `feld` ist „linie“ (an/aus), „linie_breite_mm“ oder
+        „linie_abstand_mm“; None heißt Standard des Einsatzes. Breite und Abstand begrenzt (Abstand ≥ 0,1 mm)."""
+        if self._sperre or id is None or feld not in ("linie", "linie_breite_mm", "linie_abstand_mm"):
+            return False
+        if wert is not None:
+            wert = {"linie": bool, "linie_breite_mm": em.linie_breite_begrenzt,
+                    "linie_abstand_mm": em.linie_abstand_begrenzt}[feld](wert)
+        return self._aendern(tx("einsatz.schritt.werkzeuglinie"),
+                             lambda e: setattr(e.platzierung(id), feld, wert), (feld, id))
 
     # Griffmulden (S25)
 
@@ -11900,7 +12271,9 @@ class EinsatzAnsicht(QWidget):
             weitere["dateien"] = ged.einsatz_dateien
         if formate_start is not None:
             weitere["formate_start"] = set(formate_start)
-        wahl = ged.export_fragen(self, tx("einsatz.exportieren.einsatz_exportieren"), ged.FORMATE_EINSATZ,
+        # Einsatz-Datei (JSON) nur im Expertenmodus (Block 144)
+        formate = [f for f in ged.FORMATE_EINSATZ if expertenmodus_aktiv() or f.schluessel != "json"]
+        wahl = ged.export_fragen(self, tx("einsatz.exportieren.einsatz_exportieren"), formate,
                                  (ordner or einsatzordner) / export_name(self.einsatz, s),
                                  optionen=ged.OPTIONEN_EINSATZ, merk_schluessel=merk_schluessel,
                                  merker=self.export_merker, **weitere)

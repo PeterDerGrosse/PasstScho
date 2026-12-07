@@ -59,6 +59,7 @@ from typing import Callable
 
 from werkzeugkontur import gui_ansicht
 from werkzeugkontur.gui_ansicht import RechtsZiehen, benutzer_bewegt_setzen, vom_benutzer_bewegt
+import shiboken6
 from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (QAction, QBrush, QColor, QFont, QFontMetrics, QImage, QKeySequence,
                            QPainter, QPainterPath, QPen)
@@ -105,6 +106,8 @@ from . import gui_exportdialog
 from .gui_vorschaukarte import ROLLE_BILD, BildDelegate, EinsatzBilder, VorschauKarte, einsatz_vorschau
 from .bausteine import (Aktionsleiste, Gruppe, Inspektor, KurzLabel, SchwebendeLeiste, chip, feldzeile, ghost_knopf,
                         hauptaktion)
+from .bausteine import (ExpertenLink, experten_hinweise_aktualisieren, experten_melder, expertenmodus_aktiv, huelle,
+                        nur_experte)
 from . import einsatzmodell as em
 from .einsatzmodell import H2D_EINE_DUESE, Druckbett
 from .anzeigetexte import Texte, saetze
@@ -967,7 +970,11 @@ class SchubladeAnsicht(QWidget):
             return f
         self.feld_spiel = feld(tx("schublade.grundplatte.spiel"), tx("schublade.grundplatte.spiel_tipp"), 0.0,
                                sp.SPIEL_MAX_MM)
-        g.addWidget(feldzeile(tx("schublade.grundplatte.spiel"), self.feld_spiel, breite=110))
+        # Spiel zur Wand, Magnet- und Schraubenmaße nur im Expertenmodus (Block 144); die Werte gelten weiter
+        self.zeile_spiel = feldzeile(tx("schublade.grundplatte.spiel"), self.feld_spiel, breite=110)
+        g.addWidget(self.zeile_spiel)
+        nur_experte(self.zeile_spiel, abweichend=lambda: self.plan is not None
+                    and abs(self.plan.spiel_mm - sp.WANDSPIEL_MM) > 1e-6)
         self.feld_magnet_d = feld(tx("schublade.grundplatte.magnet_d"), tx("schublade.grundplatte.magnet_d_tipp"),
                                   1.0, 20.0)
         self.feld_magnet_t = feld(tx("schublade.grundplatte.magnet_t"), tx("schublade.grundplatte.magnet_t_tipp"),
@@ -986,9 +993,21 @@ class SchubladeAnsicht(QWidget):
             z.setSpacing(6)
             for f in felder:
                 z.addWidget(f, 1)
-        for label, zeile_w in ((self.label_magnet, self.zeile_magnet), (self.label_schraube, self.zeile_schraube)):
+        def _abweichend(variante: str, felder) -> bool:
+            if self.plan is None or self.plan.grundplatte.variante != variante:
+                return False
+            gp, vorgabe = self.plan.grundplatte, gm.Grundplatte()
+            return any(abs(getattr(gp, f) - getattr(vorgabe, f)) > 1e-6 for f in felder)
+        self.zeilen_loecher_experte = []
+        for label, zeile_w, variante, felder in (
+                (self.label_magnet, self.zeile_magnet, gm.MAGNETE, ("magnet_durchmesser_mm", "magnet_tiefe_mm")),
+                (self.label_schraube, self.zeile_schraube, gm.SCHRAUBEN,
+                 ("schraube_durchmesser_mm", "senkung_durchmesser_mm"))):
             label.setWordWrap(True)
-            g.addWidget(feldzeile(label, zeile_w, breite=110))
+            zeile_aussen = feldzeile(label, zeile_w, breite=110)
+            g.addWidget(zeile_aussen)
+            nur_experte(zeile_aussen, abweichend=lambda v=variante, f=felder: _abweichend(v, f))
+            self.zeilen_loecher_experte.append(zeile_aussen)
         self.label_kacheln = self._wert()
         self.karte_kacheln = QFrame()
         self.karte_kacheln.setObjectName("zeilenkarte")
@@ -1041,8 +1060,10 @@ class SchubladeAnsicht(QWidget):
                 wahl.addItem(AUSRICHTUNG_NAMEN[achse][wo], wo)
             wahl.activated.connect(lambda _i, a=achse: self._ausrichtung_gewaehlt(a))
             self.wahl_ausrichtung[achse] = wahl
-            r.addWidget(self._hell(text), zeile, 0)
-            r.addWidget(wahl, zeile, 1)
+            # Raster links–rechts und vorne–hinten nur im Expertenmodus (Block 144)
+            for spalte_, w in ((0, huelle(self._hell(text))), (1, huelle(wahl))):
+                r.addWidget(w, zeile, spalte_)
+                nur_experte(w)
         self.label_feld_groesse, self.label_feld_einheiten, self.label_teilzellen = (
             self._wert(), self._wert(), self._wert())
         self.label_feld_frei = self._wert()
@@ -1056,7 +1077,23 @@ class SchubladeAnsicht(QWidget):
         self.label_feld_tipp.setProperty("rolle", "gedaempft")
         self.label_feld_tipp.setWordWrap(True)
         r.addWidget(self.label_feld_tipp, 7, 0, 1, 2)
+        # einfacher Modus (Block 144): Raster nicht wie Standard (mittig) ausgerichtet → Link in den Expertenmodus
+        self.label_feld_experte = ExpertenLink(tx("schublade.feld.experte"), tx("schublade.feld.experte_tipp"))
+        r.addWidget(self.label_feld_experte, 8, 0, 1, 2)
+        self.label_feld_experte.setVisible(False)
+        self._feld_lage: sp.FeldLage | None = None
+        experten_melder().umgeschaltet.connect(lambda _an: self._feld_experte())
         return seite
+
+    def _feld_experte(self) -> None:
+        """Zeile „● angepasst“ auf der Seite Feld: im einfachen Modus, wenn das Raster in einer Richtung nicht wie
+        der Standard mittig ausgerichtet ist (`Feld.ausrichtung`)."""
+        if not shiboken6.isValid(self) or not hasattr(self, "label_feld_experte"):
+            return
+        lage = self._feld_lage
+        abweichend = lage is not None and any(lage.feld.ausrichtung.get(a, sp.MITTIG) != sp.MITTIG
+                                              for a in (sp.X, sp.Y))
+        self.label_feld_experte.setVisible(abweichend and not expertenmodus_aktiv())
 
     def _wandwerkzeugseite(self) -> QWidget:
         """Seite 4: Werkzeug „Wand“, die Symbolknöpfe „Senkrecht“ und „Waagrecht“ (Block 99)."""
@@ -1153,7 +1190,10 @@ class SchubladeAnsicht(QWidget):
         self.knopf_heraus = QPushButton(tx("schublade.einsatz.heraus"))
         self.knopf_heraus.setToolTip(tx("schublade.einsatz.heraus_tipp"))
         self.knopf_heraus.clicked.connect(lambda: self.aktion_heraus.trigger())
-        for knopf in (self.knopf_drehen, self.knopf_designer, self.knopf_ueberstand, self.knopf_raeumen,
+        # „Überstand vorschlagen …“ nur im Expertenmodus (Block 144), Knopf in einem Behälter
+        self.zeile_ueberstand = huelle(self.knopf_ueberstand)
+        nur_experte(self.zeile_ueberstand)
+        for knopf in (self.knopf_drehen, self.knopf_designer, self.zeile_ueberstand, self.knopf_raeumen,
                       self.knopf_heraus):
             spalte.addWidget(knopf)
         return seite
@@ -1182,6 +1222,7 @@ class SchubladeAnsicht(QWidget):
         self.aktion_designer = km.aktion(self, tx("schublade.einsatz.designer"), lambda: self.im_designer_oeffnen())
         self.aktion_ueberstand = km.aktion(self, tx("schublade.einsatz.ueberstand_vorschlagen"),
                                            lambda: self.ueberstand_vorschlagen())
+        nur_experte(self.aktion_ueberstand)         # Block 144
         self.aktion_raeumen = km.aktion(self, tx("schublade.einsatz.raeumen"), lambda: self.entfernen(), entf)
         self.aktion_heraus = km.aktion(self, tx("schublade.einsatz.heraus"), lambda: self.herausnehmen())
         self.aktion_drucken_hier = km.aktion(self, tx("schublade.menue.drucken"), lambda: self._menue_punkt is not None
@@ -2669,6 +2710,7 @@ class SchubladeAnsicht(QWidget):
                       (self.label_schraube, g.variante == gm.SCHRAUBEN),
                       (self.zeile_schraube, g.variante == gm.SCHRAUBEN)):
             w.setVisible(an)
+        experten_hinweise_aktualisieren()         # „● angepasst“ an der Grundplatte (Block 144)
         if plan is None:
             self.label_kacheln.setText("–")
             self.gruppe_grundplatte.kurz_setzen("")
@@ -2707,6 +2749,8 @@ class SchubladeAnsicht(QWidget):
             frei, gesamt = pz.freie_flaeche(self.plan, self.belegung()).get(lage.id, (0, 0))
             self.label_feld_frei.setText(pz.frei_text(frei, gesamt))
         self.label_feld_tipp.setText(tx("schublade.feld.tipp"))
+        self._feld_lage = lage
+        self._feld_experte()
 
     def _wand_fuellen(self, lage: sp.WandLage) -> None:
         self.label_titel.setText(tx("schublade.titel.wand", wand=lage.id.upper()))

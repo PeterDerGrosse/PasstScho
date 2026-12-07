@@ -53,9 +53,11 @@ from . import sicherung as si
 from .einsatzmodell import (BODEN_AUS, EINLAGE_SPIEL_MAX_MM, EINLAGE_SPIEL_MIN_MM, FARBSCHICHT_MAX_MM,
                             FARBSCHICHT_MIN_MM, MINDESTMODUL_MAX_MM, MINDESTMODUL_MIN_MM)
 from .bausteine import ROLLE_MASSE, ROLLE_NAME, FarbbodenAuswahl, feldzeile, gefahr_knopf, hauptaktion, knopf
+from .bausteine import experten_dialog, nur_experte
 from .anzeigetexte import Texte
 from .optionen import DRUCKBETT_MAX_MM, DRUCKBETT_MIN_MM, Optionen
 from .sprache import tx, zahl
+from .korrektur import ist_korrekturdatei
 from .stil import farbe
 
 
@@ -259,6 +261,7 @@ class OptionenDialog(QDialog):
     def __init__(self, optionen: Optionen, parent: QWidget | None = None, bereich: str | None = None) -> None:
         """`bereich`: mit diesem Bereich öffnen (z. B. "sicherung"), sonst mit dem zuletzt gewählten."""
         super().__init__(parent)
+        experten_dialog(self)          # Block 144: angemeldete Zeilen beim Schließen abmelden
         self.setWindowTitle(tx("optionen.titel"))
         self.setModal(True)
         self.optionen = optionen
@@ -522,7 +525,9 @@ class OptionenDialog(QDialog):
         spalte.addWidget(zeile)
         self.hinweis_sprache = _gedaempft(tx("optionen.darstellung.sprache_hinweis"))
         spalte.addWidget(self._feldzeile("", self.hinweis_sprache))
-        spalte.addSpacing(4)
+        # enger als die anderen Karten, damit die Zeile Expertenmodus ohne Bildlauf passt (Block 144)
+        spalte.setSpacing(6)
+        spalte.setContentsMargins(16, 8, 16, 10)
 
         self.auswahl_farbmodus = QComboBox()
         self.auswahl_farbmodus.setAccessibleName(tx("optionen.darstellung.farbmodus"))
@@ -541,12 +546,21 @@ class OptionenDialog(QDialog):
             feld.setMinimumWidth(200)
         spalte.addWidget(self._feldzeile(tx("optionen.darstellung.farbmodus"), _zeile(self.auswahl_farbmodus, None)))
         spalte.addWidget(self._feldzeile("", _gedaempft(tx("optionen.darstellung.farbmodus_hinweis"))))
+        # Expertenmodus (Block 144): wie der Schalter in der Kopfleiste, wirkt mit „Übernehmen“ sofort
+        self.schalter_experte = QCheckBox(tx("optionen.darstellung.experte"))
+        self.schalter_experte.setToolTip(tx("optionen.darstellung.experte_tipp"))
+        self.schalter_experte.setChecked(self.optionen.expertenmodus)
+        self.schalter_experte.toggled.connect(
+            lambda an: setattr(self, "optionen", replace(self.optionen, expertenmodus=bool(an))))
+        spalte.addWidget(self._feldzeile(tx("optionen.darstellung.oberflaeche"), _zeile(self.schalter_experte, None)))
         return tx("optionen.allgemein.titel"), [karte_, self._karte_internet(), self._karte_unterstuetzen()]
 
     def _karte_internet(self) -> QFrame:
         """Versionssuche und Spendenhinweis (Block 138): die einzige Internetverbindung des Programms ist abschaltbar,
         der Spendenhinweis auch für immer."""
         karte_, spalte = _karte(tx("optionen.internet.titel"))
+        spalte.setContentsMargins(16, 10, 16, 12)      # enger, Allgemein ohne Bildlauf auch in Französisch (Block 144)
+        spalte.setSpacing(6)
         self.schalter_versionssuche = QCheckBox(tx("optionen.internet.versionssuche"))
         self.schalter_versionssuche.setToolTip(tx("optionen.internet.versionssuche_tipp"))
         self.schalter_versionssuche.setChecked(self.optionen.versionssuche)
@@ -630,7 +644,7 @@ class OptionenDialog(QDialog):
         if not fund.dateien:
             self.meldung(titel, tx("optionen.fotos.keine"))
             return []
-        fotos = sum(1 for p in fund.dateien if not p.name.endswith(".korrektur.png"))
+        fotos = sum(1 for p in fund.dateien if not ist_korrekturdatei(p.name))   # beide Ebenen (Block 144)
         korrekturen = len(fund.dateien) - fotos
         was = tx("optionen.fotos.anzahl_fotos", n=fotos)
         if korrekturen:
@@ -1076,7 +1090,9 @@ class OptionenDialog(QDialog):
         self.feld_farbschicht.valueChanged.connect(
             lambda v: setattr(self, "optionen", replace(self.optionen, farbschicht_mm=float(v))))
         spalte.addSpacing(4)
-        spalte.addWidget(self._feldzeile(tx("optionen.einsatz.farbschicht"), _zeile(self.feld_farbschicht, None)))
+        # Farbschicht und Spiel nur im Expertenmodus (Block 144); die Werte gelten weiter
+        spalte.addWidget(nur_experte(self._feldzeile(tx("optionen.einsatz.farbschicht"),
+                                                     _zeile(self.feld_farbschicht, None))))
         self.feld_spiel = QDoubleSpinBox()
         self.feld_spiel.setAccessibleName(tx("optionen.einsatz.spiel_zugang"))
         self.feld_spiel.setRange(EINLAGE_SPIEL_MIN_MM, EINLAGE_SPIEL_MAX_MM)
@@ -1087,7 +1103,7 @@ class OptionenDialog(QDialog):
         self.feld_spiel.setValue(self.optionen.einlage_spiel_mm)
         self.feld_spiel.valueChanged.connect(
             lambda v: setattr(self, "optionen", replace(self.optionen, einlage_spiel_mm=float(v))))
-        spalte.addWidget(self._feldzeile(tx("optionen.einsatz.spiel"), _zeile(self.feld_spiel, None)))
+        spalte.addWidget(nur_experte(self._feldzeile(tx("optionen.einsatz.spiel"), _zeile(self.feld_spiel, None))))
         self._farbboden_sperren()
         # Vorgaben für neue Einsätze (S93, Block 127): gesetzt im Einsatz, hier nur zurücksetzen
         karte_vorgaben, spalte = _karte(tx("optionen.einsatz.vorgaben"))
@@ -1161,6 +1177,7 @@ class DruckerDialog(QDialog):
 
     def __init__(self, drucker: dr.Drucker, andere: list[str], parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        experten_dialog(self)          # Block 144: angemeldete Zeilen beim Schließen abmelden
         self.setWindowTitle(tx("optionen.druckerdialog.titel"))
         self.setModal(True)
         self.setMinimumWidth(520)
@@ -1262,9 +1279,26 @@ class DruckerDialog(QDialog):
         self.knoepfe.rejected.connect(self.reject)
         raster.addWidget(self.knoepfe, 14, 0, 1, 3)
         raster.setColumnStretch(1, 1)
+        self._nur_experte_zeilen(raster, range(7, 13))      # Mindestmodul und Reinigungsturm (Block 144)
         self._pfad_anzeigen()
         self._turm_anzeigen()
         self._pruefen()
+
+    @staticmethod
+    def _nur_experte_zeilen(raster: QGridLayout, zeilen) -> None:
+        """Expertenmodus (Block 144): Zeilen des Rasters nur im Expertenmodus zeigen; die Werte gelten weiter. Der
+        Dialog entsteht beim Öffnen, `nur_experte` setzt den Zustand gleich bei der Anmeldung."""
+        def widgets(item):
+            if item.widget() is not None:
+                yield item.widget()
+            elif item.layout() is not None:
+                for i in range(item.layout().count()):
+                    yield from widgets(item.layout().itemAt(i))
+        for i in range(raster.count()):
+            zeile, _spalte, _hoch, _breit = raster.getItemPosition(i)
+            if zeile in zeilen:
+                for w in widgets(raster.itemAt(i)):
+                    nur_experte(w)
 
     def showEvent(self, ereignis) -> None:
         """Erst beim Zeigen gilt das Stylesheet des Fensters (Polster der Felder). Danach die Größe nachziehen, auch

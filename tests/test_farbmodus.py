@@ -189,6 +189,8 @@ GRAFIK_PAARE = [("akzent", g) for g in ("hintergrund", "panel", "karte")] + [
     ("text_hell", "panel"), ("text_hell", "bildflaeche"),        # Bin-Rand der Draufsicht
     # Gruppenrahmen im Einsatz (Block 141): auf dem Bin, im Fächer-Innenraum und daneben
     ("gruppe", "panel"), ("gruppe", "hintergrund"), ("gruppe", "bildflaeche"),
+    # Werkzeuglinie (Block 144): Draufsicht, Bibliothekskachel, Werkzeugkarte
+    ("linie", "bildflaeche"), ("linie", "panel"), ("linie", "karte"),
 ]
 
 

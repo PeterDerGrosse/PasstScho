@@ -163,6 +163,10 @@ farbmodus_hinweis = "Wechselt mit „Übernehmen“, ohne Neustart. „Wie Windo
 sprache = "Sprache"
 sprache_tipp = "Sprache der Oberfläche; „Wie Windows“ folgt der Anzeigesprache von Windows"
 sprache_hinweis = "Gilt nach einem Neustart. Ohne passende Übersetzung nimmt „Wie Windows“ Englisch."
+# Block 144: Zeile „Oberfläche“ mit Checkbox Expertenmodus (Beschriftung so breit wie Sprache/Farbmodus)
+oberflaeche = "Oberfläche"
+experte = "Expertenmodus: alle Einstellungen zeigen"
+experte_tipp = "Aus blendet Feineinstellungen aus; ihre Werte gelten weiter"
 
 [darstellung.modus]   # Einträge der Auswahl Farbmodus
 dunkel = "Dunkel"

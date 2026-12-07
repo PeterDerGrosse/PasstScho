@@ -145,6 +145,7 @@ kontur_tipp = "Contour enregistré, à l'échelle"
 # hinter den Maßen, mit „ · “ angehängt
 hand_kontur = "Contour manuel (avec {offset} mm d'offset)"
 innenkonturen = { one = "{n} contour intérieur", other = "{n} contours intérieurs" }
+linie = "avec calque de ligne"      # Block 144: das Werkzeug hat eine Linie (in der Vorschau Lime)
 # Platzhalter der Katalogfelder und Kurzfassung der Gruppe Katalog
 nicht_verknuepft = "non lié"
 # Kurzfassung der Gruppe Verwendet in

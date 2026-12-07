@@ -7,6 +7,12 @@ aufklappen = "Déplier"
 aufgeklappt = "déplié"         # für Bildschirmleser
 zugeklappt = "replié"
 
+# Expertenmodus (Block 144): im Kopf einer Gruppe oder eines Abschnitts, wenn dort ein versteckter Wert vom Standard
+# abweicht. Kurz, steht zwischen Titel und Kurzfassung (Inspektor 380 px)
+[experte]
+angepasst = "● modifié"
+angepasst_tipp = "Ici agit une valeur visible seulement en mode expert"   # Tooltip am Kopf, ≤ 90 Zeichen
+
 [werkzeugliste]
 zugang = "Outils détectés"
 

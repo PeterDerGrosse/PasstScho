@@ -115,7 +115,8 @@ def pruefen(code: str, tmp: Path) -> dict:
     bib.speichern(Eintrag("Messschieber mit einem recht langen Namen", _rechteck(238, 77), "Messzeug", hoehe_mm=16.0,
                           kennung="mess"))
     einst = tmp / "einstellungen.json"
-    einst.write_text(json.dumps({"farbmodus": "dunkel"}), encoding="utf-8")
+    # Expertenmodus an (Block 144): alle Einstellungen sichtbar, damit jede Zeile gemessen wird
+    einst.write_text(json.dumps({"farbmodus": "dunkel", "expertenmodus": True}), encoding="utf-8")
     f = Hauptfenster(einstellungsdatei=einst)
     werte["sprache"] = sprache.aktiv()
     if sprache.aktiv() != code:

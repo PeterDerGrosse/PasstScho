@@ -214,6 +214,20 @@ Le côté de travail est la moitié dont le contour suit le mieux les vrais bord
 
 Un clic droit sur une carte propose « Renommer… », « Exporter » (comme la case), « Contour », « Appliquer les réglages à tous les objets » et l'ajout à la bibliothèque.
 
+### Calque de ligne {#erfassung_linienebene}
+
+Avec « Élastique », le logement devient une enveloppe lisse et la vraie silhouette de l'outil se perd. Le calque de ligne la conserve : à côté du logement, chaque outil peut avoir un deuxième calque « Ligne ». Dans l'insert, il devient une ligne fine dans le fond coloré du logement ; en DXF et SVG, il se trouve sur le calque « Linie ». Le calque de ligne n'existe qu'en mode expert.
+
+- « + Créer un calque de ligne » dans la carte de l'outil (ou dans le menu du clic droit) reprend l'état du logement comme point de départ : curseurs, traits de pinceau dans la zone de l'outil, finition et axe. Ensuite, les deux calques sont indépendants.
+- La carte montre alors les lignes « Logement » et « Ligne » avec une info courte. Un clic choisit le calque. Les étapes « Détection » et « Contour » portent alors « pour : ligne », et curseurs, pinceau, finition et miroir n'agissent que sur la ligne. Si le logement est choisi, elles portent « pour : logement ». L'étiquette au-dessus de l'outil indique « calque Ligne ». Pinceau et gomme de la ligne n'agissent qu'autour de l'outil choisi ; ce qui déborde dans la zone d'un voisin disparaît.
+- Dans l'image, le logement est orange et la ligne vert lime avec un liseré sombre. Le calque non choisi est pâle. Une ligne en miroir montre sa moitié miroir en pointillés.
+- Pour la ligne, l'offset s'appelle « Retrait vers l'intérieur » : il rend la ligne plus petite, jamais plus grande. À la création, elle se trouve sur le bord de l'outil (retrait 0), même si le logement a un offset. Après la finition, la ligne est un contour manuel et contient déjà son retrait ; le curseur est alors verrouillé et affiche « manuel – sans effet ».
+- « Supprimer le calque de ligne » se trouve dans le clic droit sur la ligne « Ligne » ou sur la carte. Il retire aussi les traits de pinceau de la ligne sur cet outil. Comme la création, c'est une étape de l'historique.
+
+Si la ligne ne trouve rien, se divise en plusieurs parties ou ne peut pas être mise en miroir, un avertissement apparaît au-dessus de la liste des outils. Si l'ancre d'un calque de ligne ne touche plus aucun outil, par exemple après un changement de sensibilité, PasstScho demande avant d'ajouter l'outil le plus proche : cette ligne ne serait ni enregistrée ni mise à jour. Elle reprend effet dès que l'outil est de nouveau détecté. « Supprimer » derrière l'avertissement ou « Supprimer les calques de ligne orphelins » dans le clic droit sur la liste des outils la retire.
+
+En mode simple, les lignes de calque et la création manquent. Une ligne existante reste active, la carte porte le badge « Ligne », et l'image la montre en pointillés. Curseurs et pinceau s'appliquent alors toujours au logement, et « Tout réinitialiser » laisse les calques de ligne en place.
+
 ## Ajouter à la bibliothèque {#erfassung_uebernehmen}
 
 L'action principale de la barre de pied s'appelle « Ajouter N outils à la bibliothèque », avec le nombre d'outils. Elle prend l'outil sélectionné, sans sélection tous ceux qui sont cochés.
@@ -226,7 +240,7 @@ Dans le dialogue « Ajouter à la bibliothèque », chaque outil a une ligne
 - La catégorie, le fabricant et les tags viennent de listes. Si vous saisissez une nouvelle valeur, PasstScho demande s'il doit la créer.
 - « Hauteur » est l'épaisseur à l'endroit le plus épais, mesurée au pied à coulisse. Elle donne la profondeur du logement. Vide signifie : demandée au premier insert.
 
-Si le nom existe déjà, PasstScho demande : « Remplacer » remplace contour, image et origine, « Comme nouvel outil » crée une deuxième entrée. Au remplacement, les champs remplis l'emportent, les champs vides conservent les anciennes valeurs. Les inserts contenant cet outil reçoivent le nouveau contour.
+Si le nom existe déjà, PasstScho demande : « Remplacer » remplace contour, image, origine et une ligne (sans ligne dans la capture, celle enregistrée reste, sauf si vous avez supprimé le calque de ligne ou si l'outil vient d'une autre photo ; la barre d'état indique alors « Calque de ligne de l'ancienne entrée supprimé »), « Comme nouvel outil » crée une deuxième entrée. Au remplacement, les champs remplis l'emportent, les champs vides conservent les anciennes valeurs. Les inserts contenant cet outil reçoivent le nouveau contour.
 
 « Nouvel insert depuis la capture » va un pas plus loin : d'abord le même dialogue, puis les outils sont dans la bibliothèque et en même temps les uns sous les autres dans un nouvel insert pas encore enregistré.
 
@@ -244,6 +258,6 @@ Le DXF a son origine au coin de la feuille situé en bas à gauche sur la photo,
 
 ## Reprendre et nouvelle capture {#erfassung_neu_erfassen}
 
-Un double-clic sur un outil dans Bibliothèques › Outils charge sa photo d'origine dans la capture. Le contour enregistré devient alors un contour manuel en finition ; les poignées et le pinceau continuent de le modifier. L'action principale s'appelle maintenant « Remplace … » avec le nom de l'outil et enregistre dans la même entrée. Si la photo manque ou si la détection n'y retrouve pas l'outil, un message le signale et la bibliothèque reste inchangée.
+Un double-clic sur un outil dans Bibliothèques › Outils charge sa photo d'origine dans la capture. Le contour enregistré devient alors un contour manuel en finition ; les poignées et le pinceau continuent de le modifier. Un [calque de ligne](#erfassung_linienebene) revient avec ses curseurs ; si la ligne détectée à nouveau s'écarte ou si la détection ne la trouve pas, celle enregistrée est traitée comme contour manuel de la ligne. L'action principale s'appelle maintenant « Remplace … » avec le nom de l'outil et enregistre dans la même entrée. Si la photo manque ou si la détection n'y retrouve pas l'outil, un message le signale et la bibliothèque reste inchangée.
 
 Pour une nouvelle photo d'un outil existant, ajoutez-la simplement sous le même nom et choisissez « Remplacer ». Le nouveau contour est placé sur l'ancien par son centre de gravité, pour que les encoches, formes et zones restent en place dans les inserts. Aucune rotation n'est appliquée : si l'outil est orienté autrement sur la nouvelle photo, PasstScho indique l'angle et vous devriez vérifier les inserts.

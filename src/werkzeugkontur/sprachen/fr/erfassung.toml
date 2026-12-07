@@ -79,6 +79,10 @@ schublade_tipp = "Tiroir (Ctrl+4) : planifier un tiroir avec cloisons et zones 
 optionen = "Options"
 optionen_tipp = "Options : dossier principal et plateau d'impression"
 kein_bild = "Aucune image ouverte"
+# Block 144: Schnellschalter in der Kopfleiste neben dem Zahnrad, Chip mit Haken, kurz (ca. 90 px)
+experte = "Expert"
+experte_tipp = "Mode expert : plus de réglages et d'outils (immédiat)"
+experte_zugang = "Mode expert"
 
 [bild]   # schwebende Hinweise und Zoomleiste über dem Foto
 pinselgroesse = "Taille du pinceau"
@@ -153,6 +157,8 @@ erkennen = "Détecter (F5)"
 erkennen_tipp = "Recalculer la détection tout de suite (F5) ; les réglages recalculent aussi seuls"
 erweitert = "Réglages avancés"
 erweitert_info = "Lacunes, luminosité, trous"
+# Block 144: dieselbe Kurzfassung im einfachen Modus, nur was dort sichtbar ist (Kopf der Gruppe, kurz)
+erweitert_info_einfach = "Lacunes"
 luecken = "Combler les lacunes"
 luecken_tipp = "Comble les lacunes de l'arête jusqu'à cette largeur ; les entailles étroites se ferment"
 helligkeit = "Plage de luminosité de l'outil"
@@ -169,6 +175,8 @@ uebertragen_tipp = "Appliquer les réglages de l'outil sélectionné à tous ;
 # Block 135: Tooltip des gesperrten Knopfs (Sperrgrund statt Hilfe-Karte): ohne Auswahl, weniger als zwei erkannt
 uebertragen_ohne_auswahl = "Choisissez d'abord un outil"
 uebertragen_zu_wenige = "Possible seulement à partir de deux outils détectés"
+# Block 144: Sperrgrund, solange die Linienebene gewählt ist (Regler der Linie gelten nie für alle Taschen)
+uebertragen_linie = "Seulement pour le logement : choisir d'abord le calque « Logement »"
 info = { one = "{n} objet trouvé{zusatz}", other = "{n} objets trouvés{zusatz}" }
 grob = " · approx."            # vorläufiges Ergebnis, bis der Feinabgleich gelaufen ist
 automatisch = " · automatique {prozent} %"
@@ -183,6 +191,12 @@ toleranz = "Tolérance"
 toleranz_tipp = "Écart maximal au contour mesuré (par défaut 0,5 mm ; sous 0,1 mm, beaucoup de points)"
 offset = "Offset"
 offset_tipp = "Jeu vers l'extérieur sur tout le pourtour ; les contours intérieurs rétrécissent d'autant"
+# Block 144: derselbe Regler bei gewählter Linienebene; er wirkt nur nach innen (Seitenleiste 380 px, kurz)
+einzug = "Retrait vers l'intérieur"
+einzug_tipp = "Décale la ligne vers l'intérieur de cette valeur, la ligne rétrécit"
+# statt des Zahlenwerts rechts über dem Regler, wenn die Linie eine Hand-Kontur ist (Regler gesperrt; kurz)
+einzug_hand = "manuel – sans effet"
+einzug_hand_tipp = "La ligne est ajustée à la main et contient déjà son retrait"
 darstellung = "Représentation"
 darstellung_tipp = "Représentation du contour"
 polygon = "Polygone"
@@ -257,6 +271,8 @@ neue_kategorie_status = "Nouvelle catégorie : {namen}"
 uebernommen = "Ajouté à la bibliothèque : {namen}"
 ueberschrieben = "Remplacé : {namen} (annuler dans la bibliothèque avec Ctrl+Z)"
 nicht_uebernommen = "Non ajouté : {namen}"
+# Block 144: Überschreiben aus einem anderen Foto ohne neue Linie
+linie_neues_foto = "Calque de ligne de l'ancienne entrée supprimé (nouvelle photo) : {namen}"
 
 [verlauf]   # Namen der Schritte für Rückgängig/Wiederholen („Rückgängig: Regler.“)
 regler = "Réglage"
@@ -271,12 +287,17 @@ punkt_verschoben = "Point déplacé"
 punkt_eingefuegt = "Point ajouté"
 punkt_entfernt = "Point supprimé"
 kontur_zurueckgesetzt = "Contour réinitialisé"
+linie_angelegt = "Calque de ligne créé"      # Block 144
+linie_entfernt = "Calque de ligne supprimé"
+linie_verwaist_entfernt = "Calque de ligne orphelin supprimé"
 ueberschreiben = "Remplacer"
 ueberstand = "Débord depuis le planificateur"
 bezugsstrecke = "Segment de référence"
 strecke_laenge = "Longueur du segment"
 
 [status]   # Meldungen in der Statuszeile
+experte_an = "Mode expert activé : tous les réglages sont visibles."            # Block 144
+experte_aus = "Mode simple : les réglages fins sont masqués, leurs valeurs restent valables."
 bereit = { one = "Prêt · {n} objet détecté", other = "Prêt · {n} objets détectés" }
 grob = " · approx."
 massstab_geprueft = ", échelle vérifiée"
@@ -317,6 +338,14 @@ kontur_nicht_uebernommen = "« {name} » : contour enregistré non repris."
 weiterbearbeiten = "Reprise : {name}. Ajustez le contour, puis cliquez sur « Remplace {name} »."
 bezug_wie_uebernahme = "Référence comme lors de l'ajout : {bezug}."
 abweichung = "La détection s'écarte de {wert} mm ; le contour enregistré est traité comme contour manuel."
+# Block 144: dasselbe für die Linienebene beim Weiterbearbeiten
+linie_abweichung = "La ligne s'écarte de {wert} mm ; la ligne enregistrée est traitée comme contour manuel."
+# {name} Werkzeug
+linie_angelegt = "Calque de ligne créé pour {name} : curseurs, pinceau et finition agissent maintenant sur la ligne."
+linie_entfernt = "Calque de ligne de {name} supprimé (Ctrl+Z le rétablit)."
+linie_verwaist_entfernt = { one = "Calque de ligne orphelin supprimé (Ctrl+Z le rétablit).", other = "{n} calques de ligne orphelins supprimés (Ctrl+Z les rétablit)." }
+linie_neues_foto = "Calque de ligne de l'ancienne entrée supprimé (nouvelle photo)."
+linie_nicht_gefunden = "Ligne introuvable dans la photo, la ligne enregistrée est traitée comme ajustée à la main."
 neu_erfassen = "Nouvelle capture : {name}. Ouvrez une photo, choisissez l'outil, cliquez sur « Remplace {name} »."
 neu_erfassen_abgebrochen = "Nouvelle capture annulée."
 standard = "Tout est remis par défaut."
@@ -368,6 +397,9 @@ bibliothek_fehlt = "Bibliothèque inaccessible"
 uebernahme_fehlgeschlagen = "Échec de l'ajout"
 ueberschreiben_fehlgeschlagen = "Échec du remplacement"
 export_fehlgeschlagen = "Échec de l'export"
+# Block 144: Rückfrage vor dem Übernehmen, wenn eine Linienebene kein Werkzeug mehr trifft (Anker verloren)
+linie_verwaist_titel = "Calque de ligne sans outil"
+linie_verwaist = { one = "Un calque de ligne n'appartient plus à aucun outil détecté. Sa ligne ne sera ni enregistrée ni mise à jour.\n\nAjouter quand même ?", other = "{n} calques de ligne n'appartiennent plus à aucun outil détecté. Leurs lignes ne seront ni enregistrées ni mises à jour.\n\nAjouter quand même ?" }
 
 [symmetrie]   # Block 142: Symmetrie-Modus (Werkzeug „Symmetrie“, Taste S), eine Hälfte bearbeiten, die andere gespiegelt
 modus = "Miroir"   # Knopf der Werkzeugleiste, schmal (56 px; „Symmetrie“ passt nicht hinein)
@@ -395,6 +427,10 @@ seite_gesperrt_tipp = "Impossible pour un contour issu de la finition : d'abord
 status_seite_gesperrt = "Symétrie : impossible d'inverser le côté, le contour a été modifié à la main. D'abord « Réinitialiser le contour » ou « Détacher le miroir »."
 loesen = "Détacher le miroir"
 loesen_tipp = "Garder le contour en miroir comme contour libre, l'axe disparaît"
+# Block 144: Zeile in der Seitenleiste am gespiegelten Werkzeug im einfachen Modus, Link schaltet den Expertenmodus
+# ein (Seitenleiste 380 px, bricht um)
+experte_hinweis = "En miroir · Modifier en mode expert"
+experte_hinweis_tipp = "Inverser le côté et détacher le miroir : disponibles en mode expert"
 info = "En miroir par rapport à l'axe · {prozent} % de recouvrement"
 info_ohne = "En miroir par rapport à l'axe"
 info_geht_nicht = "Axe défini, miroir impossible : redéfinissez l'axe"
@@ -409,3 +445,41 @@ verlauf_ziehen = "Axe déplacé"
 verlauf_verschieben = "Axe déplacé en parallèle"
 verlauf_seite = "Côté inversé"
 verlauf_loesen = "Miroir détaché"
+
+[ebene]   # Block 144: Linienebene (zweite Ebene eines Werkzeugs neben der Tasche), Werkzeugkarte und Bild
+# Kopf von Schritt ② und ③ bei gewählter Linie (rechts neben dem Titel, kurz, etwa 90 px)
+gilt_linie = "pour : ligne"
+gilt_linie_tipp = "Curseurs, pinceau et finition agissent sur le calque de ligne de l'outil"
+gilt_tasche = "pour : logement"
+gilt_tasche_tipp = "L'outil a un calque de ligne ; curseurs, pinceau et finition agissent sur le logement"
+# Ebenenzeilen in der Werkzeugkarte (Seitenleiste 380 px): Name links, Kurzinfo rechts gedämpft
+tasche = "Logement"
+linie = "Ligne"
+anlegen = "+ Créer un calque de ligne"          # Zeile in der Karte, wirkt wie ein Link
+anlegen_aktion = "Créer un calque de ligne"     # Eintrag im Rechtsklickmenü der Karte
+anlegen_tipp = "Deuxième calque pour le vrai contour de l'outil, à partir du logement"
+entfernen = "Supprimer le calque de ligne"
+entfernen_tipp = "Supprimer le calque de ligne et ses traits de pinceau sur cet outil"
+# verwaiste Linienebenen (Anker trifft kein Werkzeug): Eintrag im Rechtsklickmenü und Link hinter dem Hinweis
+verwaist_entfernen = "Supprimer les calques de ligne orphelins"
+verwaist_entfernen_tipp = "Supprimer les calques de ligne qui n'appartiennent plus à un outil détecté"
+verwaist_entfernen_link = "Supprimer"
+# Abzeichen in der Karte im einfachen Modus (sehr kurz, neben der Gridfinity-Größe)
+abzeichen = "Ligne"
+abzeichen_tipp = "Calque de ligne présent ; à modifier en mode expert"
+# Kurzinfos rechts in den Ebenenzeilen, mit „ · “ verbunden; {wert} in mm
+umriss = "contour {wert} mm"
+einzug_kurz = "retrait {wert} mm"
+von_hand = "manuel"
+gespiegelt = "en miroir"
+nicht_gefunden = "introuvable"
+eigene_regler = "curseurs propres"
+trenner = " · "
+# hinter dem Maßschild über dem gewählten Werkzeug im Bild, wenn die Linie gewählt ist
+schild = " · calque Ligne"
+# Warnungen in der Seitenleiste zu den Kennungen der Pipeline; {name} Werkzeug
+hinweis_nicht_gefunden = "{name} : le calque de ligne ne trouve rien dans l'outil. Ajustez les curseurs ou le pinceau de la ligne."
+hinweis_zerfallen = "{name} : la ligne se divise en plusieurs parties, seule la plus grande s'applique."
+hinweis_symmetrie = "{name} : impossible de mettre la ligne en miroir, la ligne sans miroir s'applique."
+hinweis_schleifen = "{name} : l'axe coupe la ligne plusieurs fois, une partie disparaît au miroir."
+hinweis_verwaist = { one = "Un calque de ligne ne touche plus aucun outil ; sa ligne n'est pas reprise.", other = "{n} calques de ligne ne touchent plus aucun outil ; leurs lignes ne sont pas reprises." }

@@ -142,6 +142,7 @@ kontur_tipp = "Saved outline, to scale"
 # after the dimensions, appended with “ · ”
 hand_kontur = "Hand-drawn outline (includes {offset} mm offset)"
 innenkonturen = { one = "{n} inner outline", other = "{n} inner outlines" }
+linie = "with line layer"      # Block 144: das Werkzeug hat eine Linie (in der Vorschau Lime)
 # Placeholder of the catalog fields and summary of the Catalog group
 nicht_verknuepft = "not linked"
 # Summary of the Used in group

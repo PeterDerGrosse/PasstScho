@@ -79,6 +79,10 @@ schublade_tipp = "Cajón (Ctrl+4): planificar un cajón con separadores y campos
 optionen = "Opciones"
 optionen_tipp = "Opciones: carpeta principal y cama de impresión"
 kein_bild = "Ninguna imagen abierta"
+# Block 144: Schnellschalter in der Kopfleiste neben dem Zahnrad, Chip mit Haken, kurz (ca. 90 px)
+experte = "Experto"
+experte_tipp = "Modo experto: más ajustes y herramientas (se aplica al momento)"
+experte_zugang = "Modo experto"
 
 [bild]   # schwebende Hinweise und Zoomleiste über dem Foto
 pinselgroesse = "Tamaño del pincel"
@@ -157,6 +161,8 @@ erkennen = "Detectar (F5)"
 erkennen_tipp = "Recalcular la detección ya (F5); los controles también recalculan solos"
 erweitert = "Ajustes avanzados"
 erweitert_info = "Espacios, brillo, agujeros"
+# Block 144: dieselbe Kurzfassung im einfachen Modus, nur was dort sichtbar ist (Kopf der Gruppe, kurz)
+erweitert_info_einfach = "Espacios"
 luecken = "Cerrar espacios"
 luecken_tipp = "Salva espacios en el borde hasta este ancho; los cortes estrechos también se cierran"
 helligkeit = "Rango de brillo como herramienta"
@@ -173,6 +179,8 @@ uebertragen_tipp = "Aplicar a todas los controles de la herramienta elegida; las
 # Block 135: Tooltip des gesperrten Knopfs (Sperrgrund statt Hilfe-Karte): ohne Auswahl, weniger als zwei erkannt
 uebertragen_ohne_auswahl = "Elige primero una herramienta"
 uebertragen_zu_wenige = "Solo es posible con dos o más herramientas detectadas"
+# Block 144: Sperrgrund, solange die Linienebene gewählt ist (Regler der Linie gelten nie für alle Taschen)
+uebertragen_linie = "Solo para el hueco: elige primero la capa «Hueco»"
 info = { one = "{n} objeto encontrado{zusatz}", other = "{n} objetos encontrados{zusatz}" }
 grob = " · aproximado"         # vorläufiges Ergebnis, bis der Feinabgleich gelaufen ist
 automatisch = " · automática {prozent} %"
@@ -187,6 +195,12 @@ toleranz = "Tolerancia"
 toleranz_tipp = "Distancia máxima al contorno medido (estándar 0,5 mm; por debajo de 0,1 mm, muchísimos puntos)"
 offset = "Offset"
 offset_tipp = "Holgura alrededor hacia fuera; los contornos interiores se reducen en el mismo valor"
+# Block 144: derselbe Regler bei gewählter Linienebene; er wirkt nur nach innen (Seitenleiste 380 px, kurz)
+einzug = "Retranqueo hacia dentro"
+einzug_tipp = "Desplaza la línea hacia dentro este valor; la línea se reduce"
+# statt des Zahlenwerts rechts über dem Regler, wenn die Linie eine Hand-Kontur ist (Regler gesperrt; kurz)
+einzug_hand = "a mano – sin efecto"
+einzug_hand_tipp = "La línea está ajustada a mano y ya contiene su retranqueo"
 darstellung = "Representación"
 darstellung_tipp = "Representación del contorno"
 polygon = "Polígono"
@@ -261,6 +275,8 @@ neue_kategorie_status = "Categoría nueva: {namen}"
 uebernommen = "Añadidas a la biblioteca: {namen}"
 ueberschrieben = "Sobrescritas: {namen} (se deshace en la biblioteca con Ctrl+Z)"
 nicht_uebernommen = "No añadidas: {namen}"
+# Block 144: Überschreiben aus einem anderen Foto ohne neue Linie
+linie_neues_foto = "Capa de línea de la entrada antigua quitada (foto nueva): {namen}"
 
 [verlauf]   # Namen der Schritte für Deshacer/Rehacer („Deshecho: Control.“)
 regler = "Control"
@@ -275,12 +291,17 @@ punkt_verschoben = "Punto desplazado"
 punkt_eingefuegt = "Punto añadido"
 punkt_entfernt = "Punto quitado"
 kontur_zurueckgesetzt = "Contorno restablecido"
+linie_angelegt = "Capa de línea creada"      # Block 144
+linie_entfernt = "Capa de línea quitada"
+linie_verwaist_entfernt = "Capa de línea huérfana quitada"
 ueberschreiben = "Sobrescribir"
 ueberstand = "Voladizo del planificador"
 bezugsstrecke = "Tramo patrón"
 strecke_laenge = "Longitud del tramo"
 
 [status]   # Meldungen in der Statuszeile
+experte_an = "Modo experto activado: todos los ajustes están visibles."            # Block 144
+experte_aus = "Modo simple: los ajustes finos están ocultos, sus valores siguen vigentes."
 bereit = { one = "Listo · {n} objeto detectado", other = "Listo · {n} objetos detectados" }
 grob = " · aproximado"
 massstab_geprueft = ", escala comprobada"
@@ -322,6 +343,14 @@ kontur_nicht_uebernommen = "«{name}»: contorno guardado no aplicado."
 weiterbearbeiten = "Seguir editando: {name}. Ajusta el contorno y haz clic en «Sustituye a {name}»."
 bezug_wie_uebernahme = "Patrón como al añadirla: {bezug}."
 abweichung = "La detección difiere en {wert} mm; el contorno guardado cuenta como contorno a mano."
+# Block 144: dasselbe für die Linienebene beim Weiterbearbeiten
+linie_abweichung = "La línea difiere en {wert} mm; la línea guardada cuenta como contorno a mano."
+# {name} Werkzeug
+linie_angelegt = "Capa de línea creada para {name}: reguladores, pincel y ajuste fino actúan ahora sobre la línea."
+linie_entfernt = "Capa de línea de {name} quitada (Ctrl+Z la recupera)."
+linie_verwaist_entfernt = { one = "Capa de línea huérfana quitada (Ctrl+Z la recupera).", other = "{n} capas de línea huérfanas quitadas (Ctrl+Z las recupera)." }
+linie_neues_foto = "Capa de línea de la entrada antigua quitada (foto nueva)."
+linie_nicht_gefunden = "Línea no encontrada en la foto; la guardada cuenta como ajustada a mano."
 neu_erfassen = "Volver a capturar: {name}. Abre una foto, elige la herramienta y haz clic en «Sustituye a {name}»."
 neu_erfassen_abgebrochen = "Nueva captura cancelada."
 standard = "Todo restablecido a los valores estándar."
@@ -373,6 +402,9 @@ bibliothek_fehlt = "No se puede acceder a la biblioteca"
 uebernahme_fehlgeschlagen = "Error al añadir"
 ueberschreiben_fehlgeschlagen = "Error al sobrescribir"
 export_fehlgeschlagen = "Error al exportar"
+# Block 144: Rückfrage vor dem Übernehmen, wenn eine Linienebene kein Werkzeug mehr trifft (Anker verloren)
+linie_verwaist_titel = "Capa de línea sin herramienta"
+linie_verwaist = { one = "Una capa de línea ya no pertenece a ninguna herramienta detectada. Su línea no se guardará ni se actualizará.\n\n¿Añadir de todos modos?", other = "{n} capas de línea ya no pertenecen a ninguna herramienta detectada. Sus líneas no se guardarán ni se actualizarán.\n\n¿Añadir de todos modos?" }
 
 [symmetrie]   # Block 142: Symmetrie-Modus (Werkzeug „Symmetrie“, Taste S), eine Hälfte bearbeiten, die andere gespiegelt
 modus = "Reflejar"   # Knopf der Werkzeugleiste, schmal (56 px; „Symmetrie“ passt nicht hinein)
@@ -400,6 +432,10 @@ seite_gesperrt_tipp = "No es posible con un contorno del ajuste fino: primero «
 status_seite_gesperrt = "Simetría: no se puede cambiar de lado, el contorno se editó a mano. Primero «Restablecer contorno» o «Liberar reflejo»."
 loesen = "Liberar reflejo"
 loesen_tipp = "Conservar el contorno reflejado como contorno libre, el eje desaparece"
+# Block 144: Zeile in der Seitenleiste am gespiegelten Werkzeug im einfachen Modus, Link schaltet den Expertenmodus
+# ein (Seitenleiste 380 px, bricht um)
+experte_hinweis = "Reflejado · Editar en el modo experto"
+experte_hinweis_tipp = "Cambiar lado y liberar reflejo están en el modo experto"
 info = "Reflejado en el eje · {prozent} % de coincidencia"
 info_ohne = "Reflejado en el eje"
 info_geht_nicht = "Eje fijado, no se puede reflejar: vuelve a fijar el eje"
@@ -414,3 +450,41 @@ verlauf_ziehen = "Eje movido"
 verlauf_verschieben = "Eje movido en paralelo"
 verlauf_seite = "Lado cambiado"
 verlauf_loesen = "Reflejo liberado"
+
+[ebene]   # Block 144: Linienebene (zweite Ebene eines Werkzeugs neben der Tasche), Werkzeugkarte und Bild
+# Kopf von Schritt ② und ③ bei gewählter Linie (rechts neben dem Titel, kurz, etwa 90 px)
+gilt_linie = "para: línea"
+gilt_linie_tipp = "Reguladores, pincel y ajuste fino actúan sobre la capa de línea"
+gilt_tasche = "para: hueco"
+gilt_tasche_tipp = "La herramienta tiene capa de línea; reguladores, pincel y ajuste fino actúan en el hueco"
+# Ebenenzeilen in der Werkzeugkarte (Seitenleiste 380 px): Name links, Kurzinfo rechts gedämpft
+tasche = "Hueco"
+linie = "Línea"
+anlegen = "+ Crear capa de línea"          # Zeile in der Karte, wirkt wie ein Link
+anlegen_aktion = "Crear capa de línea"     # Eintrag im Rechtsklickmenü der Karte
+anlegen_tipp = "Segunda capa para el contorno real de la herramienta, parte del estado del hueco"
+entfernen = "Quitar capa de línea"
+entfernen_tipp = "Quitar la capa de línea y sus trazos de pincel en esta herramienta"
+# verwaiste Linienebenen (Anker trifft kein Werkzeug): Eintrag im Rechtsklickmenü und Link hinter dem Hinweis
+verwaist_entfernen = "Quitar capas de línea huérfanas"
+verwaist_entfernen_tipp = "Quitar capas de línea que ya no pertenecen a ninguna herramienta detectada"
+verwaist_entfernen_link = "Quitar"
+# Abzeichen in der Karte im einfachen Modus (sehr kurz, neben der Gridfinity-Größe)
+abzeichen = "Línea"
+abzeichen_tipp = "Tiene capa de línea; se edita en el modo experto"
+# Kurzinfos rechts in den Ebenenzeilen, mit „ · “ verbunden; {wert} in mm
+umriss = "silueta {wert} mm"
+einzug_kurz = "retranqueo {wert} mm"
+von_hand = "a mano"
+gespiegelt = "reflejado"
+nicht_gefunden = "no encontrada"
+eigene_regler = "reguladores propios"
+trenner = " · "
+# hinter dem Maßschild über dem gewählten Werkzeug im Bild, wenn die Linie gewählt ist
+schild = " · capa Línea"
+# Warnungen in der Seitenleiste zu den Kennungen der Pipeline; {name} Werkzeug
+hinweis_nicht_gefunden = "{name}: La capa de línea no encuentra nada en la herramienta. Ajusta los reguladores o el pincel de la línea."
+hinweis_zerfallen = "{name}: La línea se divide en varias partes; solo se aplica la mayor."
+hinweis_symmetrie = "{name}: No se puede reflejar la línea; se aplica la línea sin reflejo."
+hinweis_schleifen = "{name}: El eje corta la línea varias veces; al reflejar se pierde una parte."
+hinweis_verwaist = { one = "Una capa de línea ya no coincide con ninguna herramienta; su línea no se adopta.", other = "{n} capas de línea ya no coinciden con ninguna herramienta; sus líneas no se adoptan." }

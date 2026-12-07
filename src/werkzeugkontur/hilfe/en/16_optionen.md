@@ -12,6 +12,16 @@ The next time you open the dialog, it shows the page you last selected, until Pa
 
 “Language” sets the interface to Deutsch, English, Français, Español or 中文. The choice takes effect after restarting PasstScho. “System” uses the Windows display language; if there is no translation for it, English. If a page of this help is missing in the selected language, the help shows the German version with a notice.
 
+### Expert mode {#optionen_experte}
+
+“Expert mode: show all settings” under “Interface” shows the advanced settings. The same switch is available as “Expert” at the top right next to the gear icon; it takes effect immediately and is saved right away. By default, the mode is off.
+
+Without expert mode, the missing settings include brightness range and inner outlines, the Polygon/Geometry display, creating mirroring, in the insert stacking lip, base, overhang, wall, floor, color layer and clearance, slot, hexagon, split line and code, and for the baseplate clearance, hole dimensions and grid. Hidden values still apply. Existing slots, codes or split lines stay selectable, movable and deletable; creating new ones only works in expert mode, including their keyboard shortcuts.
+
+If a hidden value differs from the default, the group shows “● customized”. At the bottom of the Insert tab, “Expert values active: …” then lists the groups, plus tool pockets, openings, finger notches or shapes with custom values; a click on it turns on expert mode. If such an element is selected, its page shows “● customized – edit in expert mode”. A mirrored tool shows “Mirrored · Edit in expert mode” in Capture.
+
+In simple mode, the “Grid …” dialog only offers circle and rectangle, without “Colored floor”.
+
 ### Internet and notices {#optionen_internet}
 
 On startup, PasstScho checks GitHub at most once a day for a new version. This is the program's only internet connection. Only this request to the public releases page is sent, without an account and without any data about you or your files. If there is a newer version, the notice “PasstScho x.y is available” with “Go to download page” appears at the bottom right. Nothing is installed automatically. Without internet, nothing happens.

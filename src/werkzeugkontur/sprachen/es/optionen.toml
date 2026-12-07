@@ -150,6 +150,10 @@ farbmodus_hinweis = "Cambia con «Aplicar», sin reiniciar. «Como Windows» sig
 sprache = "Idioma"
 sprache_tipp = "Idioma de la interfaz; «Como Windows» sigue el idioma de visualización de Windows"
 sprache_hinweis = "Se aplica tras reiniciar. Sin traducción adecuada, «Como Windows» usa inglés."
+# Block 144: Zeile „Oberfläche“ mit Checkbox Expertenmodus (Beschriftung so breit wie Sprache/Farbmodus)
+oberflaeche = "Interfaz"
+experte = "Modo experto: mostrar todos los ajustes"
+experte_tipp = "Desactivado oculta los ajustes finos; sus valores siguen vigentes"
 
 [darstellung.modus]   # Einträge der Auswahl Farbmodus
 dunkel = "Oscuro"

@@ -77,6 +77,10 @@ schublade_tipp = "Schublade (Strg+4): Schublade mit Wänden und Gridfinity-Felde
 optionen = "Optionen"
 optionen_tipp = "Optionen: Hauptordner und Druckbett"
 kein_bild = "Kein Bild geöffnet"
+# Block 144: Schnellschalter in der Kopfleiste neben dem Zahnrad, Chip mit Haken, kurz (ca. 90 px)
+experte = "Experte"
+experte_tipp = "Expertenmodus: mehr Einstellungen und Werkzeuge (gilt sofort)"
+experte_zugang = "Expertenmodus"
 
 [bild]   # schwebende Hinweise und Zoomleiste über dem Foto
 pinselgroesse = "Pinselgröße"
@@ -155,6 +159,8 @@ erkennen = "Erkennen (F5)"
 erkennen_tipp = "Erkennung sofort neu rechnen (F5); Regler rechnen auch von selbst"
 erweitert = "Erweiterte Einstellungen"
 erweitert_info = "Lücken, Helligkeit, Löcher"
+# Block 144: dieselbe Kurzfassung im einfachen Modus, nur was dort sichtbar ist (Kopf der Gruppe, kurz)
+erweitert_info_einfach = "Lücken"
 luecken = "Lücken schließen"
 luecken_tipp = "Überbrückt Lücken in der Kante bis zu dieser Breite; schmale Einschnitte gehen dabei zu"
 helligkeit = "Helligkeitsbereich als Werkzeug"
@@ -171,6 +177,8 @@ uebertragen_tipp = "Regler des gewählten Werkzeugs für alle übernehmen; eigen
 # Block 135: Tooltip des gesperrten Knopfs (Sperrgrund statt Hilfe-Karte): ohne Auswahl, weniger als zwei erkannt
 uebertragen_ohne_auswahl = "Erst ein Werkzeug wählen"
 uebertragen_zu_wenige = "Geht erst ab zwei erkannten Werkzeugen"
+# Block 144: Sperrgrund, solange die Linienebene gewählt ist (Regler der Linie gelten nie für alle Taschen)
+uebertragen_linie = "Nur für die Tasche: erst die Ebene „Tasche“ wählen"
 info = { one = "{n} Objekt gefunden{zusatz}", other = "{n} Objekte gefunden{zusatz}" }
 grob = " · grob"               # vorläufiges Ergebnis, bis der Feinabgleich gelaufen ist
 automatisch = " · automatisch {prozent} %"
@@ -185,6 +193,12 @@ toleranz = "Toleranz"
 toleranz_tipp = "Größter Abstand zur gemessenen Kontur (Standard 0,5 mm; unter 0,1 mm sehr viele Punkte)"
 offset = "Offset"
 offset_tipp = "Spiel rundum nach außen; Innenkonturen werden um denselben Wert kleiner"
+# Block 144: derselbe Regler bei gewählter Linienebene; er wirkt nur nach innen (Seitenleiste 380 px, kurz)
+einzug = "Einzug nach innen"
+einzug_tipp = "Rückt die Linie um diesen Wert nach innen, die Linie wird kleiner"
+# statt des Zahlenwerts rechts über dem Regler, wenn die Linie eine Hand-Kontur ist (Regler gesperrt; kurz)
+einzug_hand = "von Hand – wirkt nicht"
+einzug_hand_tipp = "Die Linie ist von Hand angepasst und enthält ihren Einzug schon"
 darstellung = "Darstellung"
 darstellung_tipp = "Darstellung der Kontur"
 polygon = "Polygon"
@@ -259,6 +273,8 @@ neue_kategorie_status = "Neue Kategorie: {namen}"
 uebernommen = "In die Bibliothek übernommen: {namen}"
 ueberschrieben = "Überschrieben: {namen} (Rückgängig in der Bibliothek mit Strg+Z)"
 nicht_uebernommen = "Nicht übernommen: {namen}"
+# Block 144: Überschreiben aus einem anderen Foto ohne neue Linie
+linie_neues_foto = "Linienebene des alten Eintrags entfernt (neues Foto): {namen}"
 
 [verlauf]   # Namen der Schritte für Rückgängig/Wiederholen („Rückgängig: Regler.“)
 regler = "Regler"
@@ -273,12 +289,17 @@ punkt_verschoben = "Punkt verschoben"
 punkt_eingefuegt = "Punkt eingefügt"
 punkt_entfernt = "Punkt entfernt"
 kontur_zurueckgesetzt = "Kontur zurückgesetzt"
+linie_angelegt = "Linienebene angelegt"      # Block 144
+linie_entfernt = "Linienebene entfernt"
+linie_verwaist_entfernt = "Verwaiste Linienebene entfernt"
 ueberschreiben = "Überschreiben"
 ueberstand = "Überstand aus dem Planer"
 bezugsstrecke = "Bezugsstrecke"
 strecke_laenge = "Länge der Strecke"
 
 [status]   # Meldungen in der Statuszeile
+experte_an = "Expertenmodus an: alle Einstellungen sind sichtbar."            # Block 144
+experte_aus = "Einfacher Modus: Feineinstellungen sind ausgeblendet, ihre Werte gelten weiter."
 bereit = { one = "Bereit · {n} Objekt erkannt", other = "Bereit · {n} Objekte erkannt" }
 grob = " · grob"
 massstab_geprueft = ", Maßstab geprüft"
@@ -320,6 +341,14 @@ kontur_nicht_uebernommen = "„{name}“: gespeicherte Kontur nicht übernommen.
 weiterbearbeiten = "Weiterbearbeiten: {name}. Kontur anpassen, dann „Ersetzt {name}“ klicken."
 bezug_wie_uebernahme = "Bezug wie bei der Übernahme: {bezug}."
 abweichung = "Die Erkennung weicht um {wert} mm ab; die gespeicherte Kontur gilt als Hand-Kontur."
+# Block 144: dasselbe für die Linienebene beim Weiterbearbeiten
+linie_abweichung = "Die Linie weicht um {wert} mm ab; die gespeicherte Linie gilt als Hand-Kontur."
+# {name} Werkzeug
+linie_angelegt = "Linienebene für {name} angelegt: Regler, Pinsel und Feinschliff wirken jetzt auf die Linie."
+linie_entfernt = "Linienebene von {name} entfernt (Strg+Z holt sie zurück)."
+linie_verwaist_entfernt = { one = "Verwaiste Linienebene entfernt (Strg+Z holt sie zurück).", other = "{n} verwaiste Linienebenen entfernt (Strg+Z holt sie zurück)." }
+linie_neues_foto = "Linienebene des alten Eintrags entfernt (neues Foto)."
+linie_nicht_gefunden = "Linie im Foto nicht gefunden, die gespeicherte gilt als von Hand angepasst."
 neu_erfassen = "Neu erfassen: {name}. Foto öffnen, Werkzeug wählen, „Ersetzt {name}“ klicken."
 neu_erfassen_abgebrochen = "Neu erfassen abgebrochen."
 standard = "Alles auf Standard gesetzt."
@@ -371,6 +400,9 @@ bibliothek_fehlt = "Bibliothek nicht erreichbar"
 uebernahme_fehlgeschlagen = "Übernahme fehlgeschlagen"
 ueberschreiben_fehlgeschlagen = "Überschreiben fehlgeschlagen"
 export_fehlgeschlagen = "Export fehlgeschlagen"
+# Block 144: Rückfrage vor dem Übernehmen, wenn eine Linienebene kein Werkzeug mehr trifft (Anker verloren)
+linie_verwaist_titel = "Linienebene ohne Werkzeug"
+linie_verwaist = { one = "Eine Linienebene gehört zu keinem erkannten Werkzeug mehr. Ihre Linie wird nicht gespeichert und nicht aktualisiert.\n\nTrotzdem übernehmen?", other = "{n} Linienebenen gehören zu keinem erkannten Werkzeug mehr. Ihre Linien werden nicht gespeichert und nicht aktualisiert.\n\nTrotzdem übernehmen?" }
 
 [symmetrie]   # Block 142: Symmetrie-Modus (Werkzeug „Symmetrie“, Taste S), eine Hälfte bearbeiten, die andere gespiegelt
 modus = "Spiegeln"   # Knopf der Werkzeugleiste, schmal (56 px; „Symmetrie“ passt nicht hinein)
@@ -398,6 +430,10 @@ seite_gesperrt_tipp = "Geht nicht bei einer Kontur aus dem Feinschliff: erst „
 status_seite_gesperrt = "Symmetrie: Seite tauschen geht nicht, die Kontur ist von Hand bearbeitet. Erst „Kontur zurücksetzen“ oder „Spiegelung lösen“."
 loesen = "Spiegelung lösen"
 loesen_tipp = "Gespiegelte Kontur als freie Kontur behalten, die Achse fällt weg"
+# Block 144: Zeile in der Seitenleiste am gespiegelten Werkzeug im einfachen Modus, Link schaltet den Expertenmodus
+# ein (Seitenleiste 380 px, bricht um)
+experte_hinweis = "Gespiegelt · Bearbeiten im Expertenmodus"
+experte_hinweis_tipp = "Seite tauschen und Spiegelung lösen gibt es im Expertenmodus"
 info = "Gespiegelt an der Achse · {prozent} % deckungsgleich"
 info_ohne = "Gespiegelt an der Achse"
 info_geht_nicht = "Achse gesetzt, Spiegeln geht nicht: Achse neu setzen"
@@ -412,3 +448,41 @@ verlauf_ziehen = "Achse verschoben"
 verlauf_verschieben = "Achse parallel verschoben"
 verlauf_seite = "Seite getauscht"
 verlauf_loesen = "Spiegelung gelöst"
+
+[ebene]   # Block 144: Linienebene (zweite Ebene eines Werkzeugs neben der Tasche), Werkzeugkarte und Bild
+# Kopf von Schritt ② und ③ bei gewählter Linie (rechts neben dem Titel, kurz, etwa 90 px)
+gilt_linie = "gilt für: Linie"
+gilt_linie_tipp = "Regler, Pinsel und Feinschliff wirken auf die Linienebene des Werkzeugs"
+gilt_tasche = "gilt für: Tasche"
+gilt_tasche_tipp = "Das Werkzeug hat eine Linienebene; Regler, Pinsel und Feinschliff wirken auf die Tasche"
+# Ebenenzeilen in der Werkzeugkarte (Seitenleiste 380 px): Name links, Kurzinfo rechts gedämpft
+tasche = "Tasche"
+linie = "Linie"
+anlegen = "+ Linienebene anlegen"          # Zeile in der Karte, wirkt wie ein Link
+anlegen_aktion = "Linienebene anlegen"     # Eintrag im Rechtsklickmenü der Karte
+anlegen_tipp = "Zweite Ebene für die echte Werkzeugkontur, Start ist der Stand der Tasche"
+entfernen = "Linienebene entfernen"
+entfernen_tipp = "Linienebene samt ihren Pinselstrichen an diesem Werkzeug entfernen"
+# verwaiste Linienebenen (Anker trifft kein Werkzeug): Eintrag im Rechtsklickmenü und Link hinter dem Hinweis
+verwaist_entfernen = "Verwaiste Linienebenen entfernen"
+verwaist_entfernen_tipp = "Linienebenen entfernen, die zu keinem erkannten Werkzeug mehr gehören"
+verwaist_entfernen_link = "Entfernen"
+# Abzeichen in der Karte im einfachen Modus (sehr kurz, neben der Gridfinity-Größe)
+abzeichen = "Linie"
+abzeichen_tipp = "Linienebene vorhanden; bearbeiten im Expertenmodus"
+# Kurzinfos rechts in den Ebenenzeilen, mit „ · “ verbunden; {wert} in mm
+umriss = "Umriss {wert} mm"
+einzug_kurz = "Einzug {wert} mm"
+von_hand = "von Hand"
+gespiegelt = "gespiegelt"
+nicht_gefunden = "nicht gefunden"
+eigene_regler = "eigene Regler"
+trenner = " · "
+# hinter dem Maßschild über dem gewählten Werkzeug im Bild, wenn die Linie gewählt ist
+schild = " · Ebene Linie"
+# Warnungen in der Seitenleiste zu den Kennungen der Pipeline; {name} Werkzeug
+hinweis_nicht_gefunden = "{name}: Die Linienebene findet im Werkzeug nichts. Regler oder Pinsel der Linie anpassen."
+hinweis_zerfallen = "{name}: Die Linie zerfällt in mehrere Teile, es gilt nur das größte."
+hinweis_symmetrie = "{name}: Spiegeln der Linie geht nicht, es gilt die Linie ohne Spiegelung."
+hinweis_schleifen = "{name}: Die Achse schneidet die Linie mehrfach, beim Spiegeln fällt ein Teil weg."
+hinweis_verwaist = { one = "Eine Linienebene trifft kein Werkzeug mehr; ihre Linie wird nicht übernommen.", other = "{n} Linienebenen treffen kein Werkzeug mehr; ihre Linien werden nicht übernommen." }

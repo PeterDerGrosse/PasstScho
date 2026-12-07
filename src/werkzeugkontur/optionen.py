@@ -28,6 +28,9 @@ Versionssuche und Spendenhinweis (Block 138, `versionssuche`): Schalter `version
 letzten Versuchs `versionssuche_letzte`, `netzhinweis_gezeigt` (Hinweis beim ersten Start), Zähler `exporte`,
 `spendenhinweis_aus` und `spendenhinweis_version` (Version, in der er zuletzt kam). Nur die beiden Schalter stellt der
 Dialog ein; den Rest führt das Hauptfenster (`Optionen.mit_zustand`).
+
+Expertenmodus (Block 144): `expertenmodus`, Standard aus (einfacher Modus). Fehlt der Schlüssel, gilt
+`EXPERTENMODUS_STANDARD` (Tests stellen ihn auf an, damit die ganze Oberfläche sichtbar ist).
 """
 
 from __future__ import annotations
@@ -66,6 +69,8 @@ SCHLUESSEL_NETZHINWEIS = "netzhinweis_gezeigt"              # Hinweis auf die Ve
 SCHLUESSEL_EXPORTE = "exporte"                              # Zähler für den Spendenhinweis
 SCHLUESSEL_SPENDE_AUS = "spendenhinweis_aus"
 SCHLUESSEL_SPENDE_VERSION = "spendenhinweis_version"
+SCHLUESSEL_EXPERTENMODUS = "expertenmodus"                  # Block 144: alle Einstellungen zeigen
+EXPERTENMODUS_STANDARD = False                              # fehlt der Schlüssel: einfacher Modus
 FARBMODI = ("dunkel", "hell", "system")
 EIGENES_DRUCKBETT = dr.EIGENES_DRUCKBETT        # Kennung, Anzeige über `dr.anzeigename` (Block 123)
 DRUCKBETT_MIN_MM = dr.BETT_MIN_MM
@@ -112,6 +117,8 @@ class Optionen:
     exporte: int = 0
     spendenhinweis_aus: bool = False
     spendenhinweis_version: str = ""
+    # Block 144: Expertenmodus (Optionen › Allgemein und Schalter in der Kopfleiste); aus blendet Feineinstellungen aus
+    expertenmodus: bool = False
 
     def mit_zustand(self, quelle: Optionen) -> Optionen:
         """Diese Optionen (aus dem Dialog) mit dem laufenden Zustand aus `quelle`: Zähler, Datum der letzten Suche,
@@ -265,6 +272,7 @@ def laden(extra: dict, dokumente: Path) -> tuple[Optionen, str | None]:
         exporte = 0
     letzte = extra.get(SCHLUESSEL_VERSIONSSUCHE_LETZTE, "")
     gezeigt = extra.get(SCHLUESSEL_SPENDE_VERSION, "")
+    experte = extra.get(SCHLUESSEL_EXPERTENMODUS)
     return Optionen(haupt, liste, standard, si.aus_einstellungen(extra, dokumente),
                     oeffnen if isinstance(oeffnen, bool) else True,
                     art == em.BODEN_ZWEIFARBIG, dicke,
@@ -280,7 +288,8 @@ def laden(extra: dict, dokumente: Path) -> tuple[Optionen, str | None]:
                     netzhinweis_gezeigt=extra.get(SCHLUESSEL_NETZHINWEIS) is True,
                     exporte=max(0, int(min(exporte, 10**9))),
                     spendenhinweis_aus=extra.get(SCHLUESSEL_SPENDE_AUS) is True,
-                    spendenhinweis_version=gezeigt if isinstance(gezeigt, str) else ""), hinweis
+                    spendenhinweis_version=gezeigt if isinstance(gezeigt, str) else "",
+                    expertenmodus=bool(experte) if isinstance(experte, bool) else bool(EXPERTENMODUS_STANDARD)), hinweis
 
 
 def schreiben(optionen: Optionen, extra: dict) -> None:
@@ -303,6 +312,7 @@ def schreiben(optionen: Optionen, extra: dict) -> None:
     extra[SCHLUESSEL_EXPORTE] = int(optionen.exporte)
     extra[SCHLUESSEL_SPENDE_AUS] = bool(optionen.spendenhinweis_aus)
     extra[SCHLUESSEL_SPENDE_VERSION] = optionen.spendenhinweis_version
+    extra[SCHLUESSEL_EXPERTENMODUS] = bool(optionen.expertenmodus)
     sp.waehlen(extra, optionen.sprache)              # Schlüssel `sprache`, fehlt bei „Wie Windows“
     extra[SCHLUESSEL_DRUCKBETT] = {"breite_mm": optionen.druckbett.breite_mm,
                                    "tiefe_mm": optionen.druckbett.tiefe_mm}

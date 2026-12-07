@@ -137,8 +137,10 @@ class FarbenBereich(QWidget):
         self.feld_spiel.valueChanged.connect(lambda v: self._zahl_geaendert("feld_spiel", v))
         self.label_farbboden = a._zeile(r, zeile, tx("einsatz.farbboden.titel"), self.auswahl_farbboden)
         r.addWidget(self.auswahl_farbboden.warnung, zeile + 1, 1)
-        self.label_farbschicht = a._zeile(r, zeile + 2, tx("einsatz.farbboden.dicke"), self.feld_farbschicht)
-        self.label_spiel = a._zeile(r, zeile + 3, tx("einsatz.farbboden.spiel"), self.feld_spiel)
+        # Dicke und Spiel nur im Expertenmodus (Block 144), wie in der Gruppe „Taschen“. „● angepasst“ zeigt nur
+        # „Taschen“, damit die Hinweiszeile jeden Wert einmal nennt
+        self.label_farbschicht = a._zeile_experte(r, zeile + 2, tx("einsatz.farbboden.dicke"), self.feld_farbschicht)
+        self.label_spiel = a._zeile_experte(r, zeile + 3, tx("einsatz.farbboden.spiel"), self.feld_spiel)
         zeile += 4
 
         # Schrift und Codes: dieselben Setter wie die Gruppe „Beschriftung“

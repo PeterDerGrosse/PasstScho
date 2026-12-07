@@ -25,6 +25,7 @@ import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QObject, QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QAction,
+    QColor,
     QFont,
     QFontMetricsF,
     QImage,
@@ -76,6 +77,7 @@ from .bibliothek import (
     LISTEN,
     LISTENNAMEN,
     OHNE_KATEGORIE,
+    erfassung_uebernehmen,
     kategorie_anzeige,
     kategorie_aus_anzeige,
     TAG_NEU,
@@ -216,6 +218,41 @@ def _bild_einpassen(p: QPainter, pix: QPixmap | None, ziel: QRectF) -> None:
     rect = QRectF(0, 0, b * s, h * s)
     rect.moveCenter(ziel.center())
     p.drawPixmap(rect, pix, QRectF(pix.rect()))
+
+
+def linie_zeichnen(p: QPainter, pfad: QPainterPath, breite: float) -> None:
+    """Linienebene (Block 144) in Lime auf dünnem dunklem Saum, wie in der Erfassung."""
+    p.save()
+    p.setBrush(Qt.NoBrush)
+    for farb, b in ((QColor("#1b2600"), breite + 1.6), (farbe("linie"), breite)):
+        stift = QPen(farb, b)
+        stift.setJoinStyle(Qt.RoundJoin)
+        p.setPen(stift)
+        p.drawPath(pfad)
+    p.restore()
+
+
+def linie_auf_bild(pix: QPixmap, e: Eintrag, lage) -> QPixmap:
+    """Linie des Eintrags auf das freigestellte Bild (Lage `lage` wie `bild_fuer_ueberlagerung`) malen; Strich etwa
+    0,8 mm breit (in der Kachel sonst kaum zu sehen). Ohne Linie das Bild unverändert."""
+    if e.linie is None or pix.isNull():
+        return pix
+    punkte = kontur_abtasten(e.linie.kontur)
+    if len(punkte) < 2:
+        return pix
+    s = lage.px_pro_mm
+    hoehe = pix.height()
+    pfad = QPainterPath()
+    for i, (x, y) in enumerate(punkte):
+        pt = QPointF((x - lage.links_mm) * s, hoehe - (y - lage.unten_mm) * s)
+        pfad.moveTo(pt) if i == 0 else pfad.lineTo(pt)
+    pfad.closeSubpath()
+    neu = QPixmap(pix)
+    p = QPainter(neu)
+    p.setRenderHint(QPainter.Antialiasing)
+    linie_zeichnen(p, pfad, max(2.0, 0.8 * s))
+    p.end()
+    return neu
 
 
 def _wartecursor(an: bool) -> None:
@@ -470,10 +507,12 @@ class KonturVorschau(QWidget):
         self.setMaximumHeight(110)
         self.aussen: np.ndarray | None = None
         self.innen: list[np.ndarray] = []
+        self.linie: np.ndarray | None = None        # Linienebene (Block 144), im Rahmen der Außenkontur
 
     def kontur_setzen(self, e: Eintrag | None) -> None:
         self.aussen = None if e is None else kontur_abtasten(e.aussen)
         self.innen = [] if e is None else [kontur_abtasten(k) for k in e.innen]
+        self.linie = None if e is None or e.linie is None else kontur_abtasten(e.linie.kontur)
         self.update()
 
     def paintEvent(self, _event) -> None:  # noqa: N802
@@ -487,8 +526,9 @@ class KonturVorschau(QWidget):
             p.setPen(farbe("text_aus"))
             p.drawText(flaeche, Qt.AlignCenter, tx("bibliothek.vorschau.keine_kontur"))
             return
-        x0, y0 = self.aussen.min(axis=0)
-        x1, y1 = self.aussen.max(axis=0)
+        alle = self.aussen if self.linie is None else np.vstack([self.aussen, self.linie])
+        x0, y0 = alle.min(axis=0)
+        x1, y1 = alle.max(axis=0)
         r = self.RAND
         s = min((flaeche.width() - 2 * r) / max(x1 - x0, 1e-6), (flaeche.height() - 2 * r - 14) / max(y1 - y0, 1e-6))
         dx = flaeche.left() + (flaeche.width() - (x1 - x0) * s) / 2
@@ -509,6 +549,8 @@ class KonturVorschau(QWidget):
         p.setPen(QPen(farbe("kontur"), 1.6))
         p.setBrush(farbe("kontur", 45))
         p.drawPath(gesamt)
+        if self.linie is not None and len(self.linie) >= 2:
+            linie_zeichnen(p, pfad(self.linie), 1.6)
         # Maßstab unten rechts
         laenge = 10 * s
         y = flaeche.bottom() - 10
@@ -1146,8 +1188,10 @@ class BibliothekAnsicht(QWidget):
             mtime = pfad.stat().st_mtime_ns
         except OSError:
             return None, None
+        # Block 144: die Linie gehört mit in den Schlüssel, sie kann sich ohne neues Bild ändern
+        schluessel = (mtime, None if e.linie is None else repr(e.linie.kontur))
         gemerkt = self._vorschauen.get(str(pfad))
-        if gemerkt is not None and gemerkt[0] == mtime:
+        if gemerkt is not None and gemerkt[0] == schluessel:
             return gemerkt[1], gemerkt[2]
         ueber = bild_fuer_ueberlagerung(e)
         if ueber is None:
@@ -1155,8 +1199,9 @@ class BibliothekAnsicht(QWidget):
         pix = QPixmap.fromImage(qbild(ueber.bild))
         if pix.isNull():
             return None, None
+        pix = linie_auf_bild(pix, e, ueber.lage)    # Linienebene in Lime (Block 144)
         klein = pix.scaled(2 * KachelKarte.BREITE, 2 * KachelKarte.BILD, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        self._vorschauen[str(pfad)] = (mtime, pix, klein)
+        self._vorschauen[str(pfad)] = (schluessel, pix, klein)
         return pix, klein
 
     def gruppen(self) -> list[tuple[str | None, list[Eintrag]]]:
@@ -1317,7 +1362,8 @@ class BibliothekAnsicht(QWidget):
             zusatz = (" · " + tx("bibliothek.inspektor.hand_kontur", offset=_zahl(e.offset_enthalten_mm))
                       if e.hand else "")
             innen = " · " + tx("bibliothek.inspektor.innenkonturen", n=len(e.innen)) if e.innen else ""
-            self.label_masse.setText(masse_text(e) + innen + zusatz)
+            linie = " · " + tx("bibliothek.inspektor.linie") if e.linie is not None else ""     # Block 144
+            self.label_masse.setText(masse_text(e) + innen + zusatz + linie)
             self.feld_name.setText(e.name)
             self.auswahl_kategorie.setText(kategorie_anzeige(e.kategorie))
             self.feld_hoehe.setValue(e.hoehe_mm or 0.0)
@@ -2111,8 +2157,10 @@ class BibliothekAnsicht(QWidget):
     def eintrag_ersetzen(self, kennung: str, neu: Eintrag, bild: np.ndarray | None,
                          kategorie: str | None = None, schrittname: str | None = None,
                          hoehe_mm: float | None = None, katalog: Katalogdaten | None = None,
-                         tags: list[str] | None = None, art: str | None = None) -> bool:
-        """Kontur, Innenkonturen, Hand-Vermerk, Bild samt Lage und Herkunft aus `neu`; Name, Kategorie, Höhe,
+                         tags: list[str] | None = None, art: str | None = None, linie_entfernt: bool = False) -> bool:
+        """Kontur, Innenkonturen, Hand-Vermerk, Bild samt Lage, Herkunft und Linienebene aus `neu`
+        (`bibliothek.erfassung_uebernehmen`; ohne Linie in `neu` bleibt die alte, außer `linie_entfernt`, Block 144);
+        Name, Kategorie, Höhe,
         Katalogdaten, Standard und Kennung bleiben. Beim Überschreiben aus der Übernahme ersetzen `kategorie`,
         `hoehe_mm` und jedes ausgefüllte Feld von `katalog` die alten Werte (S2); `tags` kommen zu den vorhandenen
         dazu (S11a). Mit der neuen Herkunft ist das Werkzeug wieder „neu“ (das Ausblenden gilt nicht mehr).
@@ -2130,9 +2178,7 @@ class BibliothekAnsicht(QWidget):
         _versatz, drehung = angleichen(e.aussen, neu)
 
         def ersetzen() -> None:
-            e.aussen, e.innen = neu.aussen, list(neu.innen)
-            e.hand, e.offset_enthalten_mm = neu.hand, neu.offset_enthalten_mm
-            e.herkunft, e.bildlage = neu.herkunft, neu.bildlage
+            erfassung_uebernehmen(e, neu, linie_entfernt=linie_entfernt)
             if kategorie is not None:
                 e.kategorie = kategorie
             if hoehe_mm is not None and hoehe_mm > 0:

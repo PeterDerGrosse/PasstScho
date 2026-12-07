@@ -78,6 +78,10 @@ schublade_tipp = "Drawer (Ctrl+4): plan a drawer with dividers and Gridfinity ar
 optionen = "Options"
 optionen_tipp = "Options: main folder and print bed"
 kein_bild = "No image open"
+# Block 144: Schnellschalter in der Kopfleiste neben dem Zahnrad, Chip mit Haken, kurz (ca. 90 px)
+experte = "Expert"
+experte_tipp = "Expert mode: more settings and tools (applies immediately)"
+experte_zugang = "Expert mode"
 
 [bild]   # floating hints and zoom bar over the photo
 pinselgroesse = "Brush size"
@@ -152,6 +156,8 @@ erkennen = "Detect (F5)"
 erkennen_tipp = "Recalculate the detection now (F5); sliders also recalculate on their own"
 erweitert = "Advanced settings"
 erweitert_info = "Gaps, brightness, holes"
+# Block 144: dieselbe Kurzfassung im einfachen Modus, nur was dort sichtbar ist (Kopf der Gruppe, kurz)
+erweitert_info_einfach = "Gaps"
 luecken = "Close gaps"
 luecken_tipp = "Bridges gaps in the edge up to this width; narrow slits close as well"
 helligkeit = "Brightness range as tool"
@@ -168,6 +174,8 @@ uebertragen_tipp = "Apply the selected tool's sliders to all; the others lose th
 # Block 135: Tooltip des gesperrten Knopfs (Sperrgrund statt Hilfe-Karte): ohne Auswahl, weniger als zwei erkannt
 uebertragen_ohne_auswahl = "Select a tool first"
 uebertragen_zu_wenige = "Only possible with two or more detected tools"
+# Block 144: Sperrgrund, solange die Linienebene gewählt ist (Regler der Linie gelten nie für alle Taschen)
+uebertragen_linie = "Pocket only: select the “Pocket” layer first"
 info = { one = "{n} object found{zusatz}", other = "{n} objects found{zusatz}" }
 grob = " · rough"               # preliminary result until the fine pass has run
 automatisch = " · automatic {prozent}%"
@@ -182,6 +190,12 @@ toleranz = "Tolerance"
 toleranz_tipp = "Largest distance from the measured outline (default 0.5 mm; below 0.1 mm very many points)"
 offset = "Offset"
 offset_tipp = "Clearance all around to the outside; inner outlines shrink by the same value"
+# Block 144: derselbe Regler bei gewählter Linienebene; er wirkt nur nach innen (Seitenleiste 380 px, kurz)
+einzug = "Inward inset"
+einzug_tipp = "Moves the line inward by this value; the line gets smaller"
+# statt des Zahlenwerts rechts über dem Regler, wenn die Linie eine Hand-Kontur ist (Regler gesperrt; kurz)
+einzug_hand = "by hand – no effect"
+einzug_hand_tipp = "The line was adjusted by hand and already contains its inset"
 darstellung = "Display"
 darstellung_tipp = "Display of the outline"
 polygon = "Polygon"
@@ -256,6 +270,8 @@ neue_kategorie_status = "New category: {namen}"
 uebernommen = "Added to library: {namen}"
 ueberschrieben = "Overwritten: {namen} (undo in the library with Ctrl+Z)"
 nicht_uebernommen = "Not added: {namen}"
+# Block 144: Überschreiben aus einem anderen Foto ohne neue Linie
+linie_neues_foto = "Line layer of the old entry removed (new photo): {namen}"
 
 [verlauf]   # names of the steps for Undo/Redo (“Undo: Slider.”)
 regler = "Slider"
@@ -270,12 +286,17 @@ punkt_verschoben = "Point moved"
 punkt_eingefuegt = "Point added"
 punkt_entfernt = "Point removed"
 kontur_zurueckgesetzt = "Outline reset"
+linie_angelegt = "Line layer added"      # Block 144
+linie_entfernt = "Line layer removed"
+linie_verwaist_entfernt = "Orphaned line layer removed"
 ueberschreiben = "Overwrite"
 ueberstand = "Overhang from planner"
 bezugsstrecke = "Reference line"
 strecke_laenge = "Line length"
 
 [status]   # messages in the status bar
+experte_an = "Expert mode on: all settings are visible."            # Block 144
+experte_aus = "Simple mode: advanced settings are hidden, their values still apply."
 bereit = { one = "Ready · {n} object detected", other = "Ready · {n} objects detected" }
 grob = " · rough"
 massstab_geprueft = ", scale checked"
@@ -316,6 +337,14 @@ kontur_nicht_uebernommen = "“{name}”: saved outline not applied."
 weiterbearbeiten = "Continue editing: {name}. Adjust the outline, then click “Replaces {name}”."
 bezug_wie_uebernahme = "Reference as when added: {bezug}."
 abweichung = "The detection deviates by {wert} mm; the saved outline counts as a hand-drawn outline."
+# Block 144: dasselbe für die Linienebene beim Weiterbearbeiten
+linie_abweichung = "The line deviates by {wert} mm; the saved line counts as a hand-drawn outline."
+# {name} Werkzeug
+linie_angelegt = "Line layer for {name} added: sliders, brush and fine-tuning now act on the line."
+linie_entfernt = "Line layer of {name} removed (Ctrl+Z brings it back)."
+linie_verwaist_entfernt = { one = "Orphaned line layer removed (Ctrl+Z brings it back).", other = "{n} orphaned line layers removed (Ctrl+Z brings them back)." }
+linie_neues_foto = "Line layer of the old entry removed (new photo)."
+linie_nicht_gefunden = "Line not found in the photo; the saved one counts as adjusted by hand."
 neu_erfassen = "Recapture: {name}. Open a photo, select a tool, click “Replaces {name}”."
 neu_erfassen_abgebrochen = "Recapture canceled."
 standard = "Everything set to default."
@@ -367,6 +396,9 @@ bibliothek_fehlt = "Library not available"
 uebernahme_fehlgeschlagen = "Adding failed"
 ueberschreiben_fehlgeschlagen = "Overwrite failed"
 export_fehlgeschlagen = "Export failed"
+# Block 144: Rückfrage vor dem Übernehmen, wenn eine Linienebene kein Werkzeug mehr trifft (Anker verloren)
+linie_verwaist_titel = "Line layer without tool"
+linie_verwaist = { one = "A line layer no longer belongs to any detected tool. Its line will not be saved or updated.\n\nAdd anyway?", other = "{n} line layers no longer belong to any detected tool. Their lines will not be saved or updated.\n\nAdd anyway?" }
 
 [symmetrie]   # Block 142: Symmetrie-Modus (Werkzeug „Symmetrie“, Taste S), eine Hälfte bearbeiten, die andere gespiegelt
 modus = "Mirror"   # Knopf der Werkzeugleiste, schmal (56 px; „Symmetrie“ passt nicht hinein)
@@ -394,6 +426,10 @@ seite_gesperrt_tipp = "Not possible for an outline from fine-tuning: first “Re
 status_seite_gesperrt = "Symmetry: cannot swap side, the outline was edited by hand. First “Reset outline” or “Release mirroring”."
 loesen = "Release mirroring"
 loesen_tipp = "Keep the mirrored outline as a free outline, the axis is removed"
+# Block 144: Zeile in der Seitenleiste am gespiegelten Werkzeug im einfachen Modus, Link schaltet den Expertenmodus
+# ein (Seitenleiste 380 px, bricht um)
+experte_hinweis = "Mirrored · Edit in expert mode"
+experte_hinweis_tipp = "Swap side and release mirroring are available in expert mode"
 info = "Mirrored at the axis · {prozent} % match"
 info_ohne = "Mirrored at the axis"
 info_geht_nicht = "Axis set, mirroring not possible: set the axis again"
@@ -408,3 +444,41 @@ verlauf_ziehen = "Axis moved"
 verlauf_verschieben = "Axis moved in parallel"
 verlauf_seite = "Side swapped"
 verlauf_loesen = "Mirroring released"
+
+[ebene]   # Block 144: Linienebene (zweite Ebene eines Werkzeugs neben der Tasche), Werkzeugkarte und Bild
+# Kopf von Schritt ② und ③ bei gewählter Linie (rechts neben dem Titel, kurz, etwa 90 px)
+gilt_linie = "for: line"
+gilt_linie_tipp = "Sliders, brush and fine-tuning act on the tool's line layer"
+gilt_tasche = "for: pocket"
+gilt_tasche_tipp = "The tool has a line layer; sliders, brush and fine-tuning act on the pocket"
+# Ebenenzeilen in der Werkzeugkarte (Seitenleiste 380 px): Name links, Kurzinfo rechts gedämpft
+tasche = "Pocket"
+linie = "Line"
+anlegen = "+ Add line layer"          # Zeile in der Karte, wirkt wie ein Link
+anlegen_aktion = "Add line layer"     # Eintrag im Rechtsklickmenü der Karte
+anlegen_tipp = "Second layer for the real tool outline, starting from the pocket"
+entfernen = "Remove line layer"
+entfernen_tipp = "Remove the line layer and its brush strokes on this tool"
+# verwaiste Linienebenen (Anker trifft kein Werkzeug): Eintrag im Rechtsklickmenü und Link hinter dem Hinweis
+verwaist_entfernen = "Remove orphaned line layers"
+verwaist_entfernen_tipp = "Remove line layers that no longer belong to any detected tool"
+verwaist_entfernen_link = "Remove"
+# Abzeichen in der Karte im einfachen Modus (sehr kurz, neben der Gridfinity-Größe)
+abzeichen = "Line"
+abzeichen_tipp = "Has a line layer; edit it in expert mode"
+# Kurzinfos rechts in den Ebenenzeilen, mit „ · “ verbunden; {wert} in mm
+umriss = "outline {wert} mm"
+einzug_kurz = "inset {wert} mm"
+von_hand = "by hand"
+gespiegelt = "mirrored"
+nicht_gefunden = "not found"
+eigene_regler = "own sliders"
+trenner = " · "
+# hinter dem Maßschild über dem gewählten Werkzeug im Bild, wenn die Linie gewählt ist
+schild = " · layer Line"
+# Warnungen in der Seitenleiste zu den Kennungen der Pipeline; {name} Werkzeug
+hinweis_nicht_gefunden = "{name}: The line layer finds nothing in the tool. Adjust the line's sliders or brush."
+hinweis_zerfallen = "{name}: The line falls apart into several parts; only the largest applies."
+hinweis_symmetrie = "{name}: The line cannot be mirrored; the line without mirroring applies."
+hinweis_schleifen = "{name}: The axis crosses the line several times; mirroring drops a part."
+hinweis_verwaist = { one = "A line layer no longer hits any tool; its line is not taken over.", other = "{n} line layers no longer hit any tool; their lines are not taken over." }

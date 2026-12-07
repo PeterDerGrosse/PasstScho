@@ -116,6 +116,17 @@ ZAPFEN_RAND_MM = 2.5             # Mittelpunkt so weit vom Rand der Einlage (nac
 ZAPFEN_ABSTAND_MIN_MM = 5.0      # zwei automatische Zapfen mindestens so weit auseinander, sonst einer
 LABEL_RAND_MM = 1.0              # Label-Tasche: Rand um Text oder Code, zugleich Radius der Ecken (S101)
 LABEL_DICKE_MM = 1.2             # Tiefe der Label-Tasche und Stärke der Platte
+# Werkzeuglinie im farbigen Taschenboden (Block 144): Band aus der Linienebene des Werkzeugs, Breite nach innen ab
+# „Abstand“ innerhalb der Linienkontur. Abstand mindestens 0,1 mm; wo das Band keinen Platz hat, fällt es weg
+LINIE_STANDARD = True
+LINIE_BREITE_MM = 1.0
+LINIE_BREITE_MIN_MM = 0.2
+LINIE_BREITE_MAX_MM = 5.0
+LINIE_ABSTAND_MM = 1.0
+LINIE_ABSTAND_MIN_MM = 0.1
+LINIE_ABSTAND_MAX_MM = 10.0
+LINIE_REST_MM = 3.0              # Reststücke des Bands mit kleinerer größter Ausdehnung entfallen
+LINIE_TEXT_RAND_MM = 0.5         # Text unterbricht das Band mit so viel Luft um seinen Rahmen
 # Schrift im farbigen Boden bei „Einlage separat“ (S99, Block 135): Art je Einsatz (`einlage_schrift_art`)
 EINLAGE_SCHRIFT_FARBIG = "farbig"        # zweifarbige Einlage: Schrift in der Grundfarbe bündig über die volle Dicke
 EINLAGE_SCHRIFT_VERTIEFT = "vertieft"    # in die Einlage vertieft, von der Sichtseite her
@@ -167,6 +178,20 @@ def bodenart_aus(wert) -> str:
     if isinstance(wert, str) and wert in BODEN_ARTEN:
         return wert
     return BODEN_AUS
+
+
+def linie_breite_begrenzt(wert) -> float:
+    """Breite des Linienbands in den Grenzen; Ungültiges ergibt den Standard (Block 144)."""
+    if isinstance(wert, bool) or not isinstance(wert, (int, float)) or not math.isfinite(float(wert)):
+        return LINIE_BREITE_MM
+    return min(max(float(wert), LINIE_BREITE_MIN_MM), LINIE_BREITE_MAX_MM)
+
+
+def linie_abstand_begrenzt(wert) -> float:
+    """Abstand des Linienbands zur Linienkontur, mindestens 0,1 mm (Block 144); Ungültiges ergibt den Standard."""
+    if isinstance(wert, bool) or not isinstance(wert, (int, float)) or not math.isfinite(float(wert)):
+        return LINIE_ABSTAND_MM
+    return min(max(float(wert), LINIE_ABSTAND_MIN_MM), LINIE_ABSTAND_MAX_MM)
 
 
 def einlage_spiel_begrenzt(wert) -> float:
@@ -248,7 +273,8 @@ EINSATZ_VORGABE_FELDER_FAECHER = ("lippe", "loecher", "boden_mm", *EINSATZ_VORGA
 # ein Einsatz ohne Fächer gibt diese weiter
 EINSATZ_VORGABE_FELDER = ("lippe", "loecher", "boden_mm", "boden_sparen", "tiefe_mm", "offset_mm", "fase_mm",
                           "steg_mm", "schrift", "schrift_tiefe_mm", "schrift_hoehe_mm", "schrift_farbig",
-                          "label_separat")
+                          "label_separat", "werkzeuglinie", "linie_breite_mm", "linie_abstand_mm")
+EINSATZ_VORGABE_LINIE = ("werkzeuglinie", "linie_breite_mm", "linie_abstand_mm")   # Block 144
 EINSATZ_VORGABE_ALLE = EINSATZ_VORGABE_FELDER + EINSATZ_VORGABE_FELDER_WAENDE
 # Zeilen des Dialogs „Als Standard setzen“ (Block 129): je Zeile ein Kästchen und die Felder, die es übernimmt. Die
 # Schrift ist eine Zeile, denn Ausführung, Tiefe, Höhe und Farbe hängen voneinander ab
@@ -257,12 +283,15 @@ EINSATZ_VORGABE_ZEILEN = (("lippe", ("lippe",)), ("loecher", ("loecher",)), ("bo
                           ("fase", ("fase_mm",)), ("steg", ("steg_mm",)),
                           ("schrift", ("schrift", "schrift_tiefe_mm", "schrift_hoehe_mm", "schrift_farbig")),
                           ("label_separat", ("label_separat",)),      # eigene Zeile (Block 131, S101)
+                          ("werkzeuglinie", EINSATZ_VORGABE_LINIE),    # Schalter, Breite, Abstand (Block 144)
                           ("trennwand", EINSATZ_VORGABE_FELDER_WAENDE))   # nur Bin mit Fächern (Block 140)
 _ZAHL_GRENZEN = {"boden_mm": (0.4, 20.0), "offset_mm": (0.0, OFFSET_MAX_MM), "fase_mm": (0.0, 3.0),
                  "steg_mm": (0.0, 10.0), "schrift_tiefe_mm": (SCHRIFT_TIEFE_MIN_MM, SCHRIFT_TIEFE_MAX_MM),
                  "schrift_hoehe_mm": (SCHRIFT_HOEHE_MIN_MM, SCHRIFT_HOEHE_MAX_MM),
                  "trennwand_mm": (fc.TRENNWAND_MIN_MM, fc.TRENNWAND_MAX_MM),
-                 "trennwand_radius_mm": (0.0, fc.WANDRADIUS_MAX_MM)}
+                 "trennwand_radius_mm": (0.0, fc.WANDRADIUS_MAX_MM),
+                 "linie_breite_mm": (LINIE_BREITE_MIN_MM, LINIE_BREITE_MAX_MM),
+                 "linie_abstand_mm": (LINIE_ABSTAND_MIN_MM, LINIE_ABSTAND_MAX_MM)}
 _TASCHENTIEFE_MAX_MM = 200.0
 _LOCH_GRENZEN = {"magnet_durchmesser_mm": (1.0, 20.0), "magnet_tiefe_mm": (0.2, 10.0),
                  "schraube_durchmesser_mm": (1.0, 10.0), "schraube_tiefe_mm": (0.5, 20.0)}
@@ -306,7 +335,7 @@ def einsatz_vorgaben_pruefen(roh) -> dict:
     if not isinstance(roh, dict):
         return {}
     d: dict = {}
-    for k in ("lippe", "boden_sparen", "schrift_farbig", "label_separat"):
+    for k in ("lippe", "boden_sparen", "schrift_farbig", "label_separat", "werkzeuglinie"):
         if isinstance(roh.get(k), bool):
             d[k] = roh[k]
     for k, grenzen in _ZAHL_GRENZEN.items():
@@ -342,6 +371,8 @@ def einsatz_vorgaben_werte(einsatz: Einsatz) -> dict:
         "fase_mm": einsatz.fase_mm, "steg_mm": einsatz.steg_mm, "schrift": einsatz.schrift,
         "schrift_tiefe_mm": einsatz.schrift_tiefe_mm, "schrift_hoehe_mm": einsatz.schrift_hoehe_mm,
         "schrift_farbig": einsatz.schrift_farbig, "label_separat": einsatz.label_separat,
+        "werkzeuglinie": einsatz.werkzeuglinie, "linie_breite_mm": einsatz.linie_breite_mm,
+        "linie_abstand_mm": einsatz.linie_abstand_mm,
         "trennwand_mm": fc.wanddicke(einsatz.faecher), "trennwand_radius_mm": fc.wandradius(einsatz.faecher)})
 
 
@@ -401,7 +432,7 @@ def einsatz_vorgaben_anwenden(einsatz: Einsatz) -> None:
     und erhabene Schrift einfarbig (wie `farbvorgaben_setzen`)."""
     v = _EINSATZ_VORGABEN
     for k in ("lippe", "boden_mm", "boden_sparen", "tiefe_mm", "offset_mm", "fase_mm", "steg_mm", "schrift",
-              "schrift_tiefe_mm", "schrift_hoehe_mm", "schrift_farbig", "label_separat"):
+              "schrift_tiefe_mm", "schrift_hoehe_mm", "schrift_farbig", "label_separat", *EINSATZ_VORGABE_LINIE):
         if k in v:
             setattr(einsatz, k, v[k])
     if "loecher" in v:
@@ -479,6 +510,30 @@ def _farbschicht_json(objekt) -> dict:
 def _farbschicht_aus_json(d: dict) -> bool | None:
     """Alte Dateien (Block 70) können ein „farbschicht“ je Element haben; es gilt nicht mehr (Block 93)."""
     return None
+
+
+def _linie_json(p) -> dict:
+    """Eigene Werte der Werkzeuglinie einer Platzierung (Block 144), nur die gesetzten: ältere Dateien bleiben gleich."""
+    d = {}
+    if p.linie is not None:
+        d["linie"] = bool(p.linie)
+    if p.linie_breite_mm is not None:
+        d["linie_breite_mm"] = float(p.linie_breite_mm)
+    if p.linie_abstand_mm is not None:
+        d["linie_abstand_mm"] = float(p.linie_abstand_mm)
+    return d
+
+
+def _linie_aus_json(d: dict) -> dict:
+    """Gegenstück zu `_linie_json`; Ungültiges gilt als Standard (None), Zahlen in den Grenzen."""
+    def zahl(schluessel: str, begrenzt) -> float | None:
+        wert = d.get(schluessel)
+        if isinstance(wert, bool) or not isinstance(wert, (int, float)) or not math.isfinite(float(wert)):
+            return None
+        return begrenzt(wert)
+    return {"linie": d["linie"] if isinstance(d.get("linie"), bool) else None,
+            "linie_breite_mm": zahl("linie_breite_mm", linie_breite_begrenzt),
+            "linie_abstand_mm": zahl("linie_abstand_mm", linie_abstand_begrenzt)}
 
 
 @dataclass
@@ -855,6 +910,15 @@ class Platzierung:
     # übernommener Stand des Bibliothekseintrags (Block 109, `Werkzeugstand`); None bei alten Dateien, bis der
     # Designer ihn beim Öffnen ergänzt. Wird von Kopien geteilt, nie verändert
     stand: "Werkzeugstand | None" = None
+    # Werkzeuglinie dieses Werkzeugs (Block 144): None heißt Standard des Einsatzes. Wirkt nur mit Linienebene
+    linie: bool | None = None
+    linie_breite_mm: float | None = None
+    linie_abstand_mm: float | None = None
+
+    @property
+    def linie_ueberschrieben(self) -> bool:
+        """Eigener Wert für Schalter, Breite oder Abstand der Werkzeuglinie (Block 144)."""
+        return self.linie is not None or self.linie_breite_mm is not None or self.linie_abstand_mm is not None
 
     def nach_json(self) -> dict:
         d = {"id": self.id, "kennung": self.kennung, "x_mm": self.x_mm, "y_mm": self.y_mm,
@@ -866,7 +930,7 @@ class Platzierung:
             d["beschriftungen"] = [b.nach_json() for b in self.beschriftungen]
         if self.stand is not None:              # Block 109: Schlüssel, die Daten stehen einmal unter „staende“
             d["stand"] = self.stand.schluessel
-        return d | _fase_json(self) | _farbschicht_json(self)
+        return d | _fase_json(self) | _farbschicht_json(self) | _linie_json(self)
 
     def kopie(self, **aenderungen) -> "Platzierung":
         """Duplikat mit neuer id; Mulden, Formen, Schnittlinien, Zonen und Beschriftungen kommen als eigene Kopien mit
@@ -892,7 +956,8 @@ class Platzierung:
                    [Schnittlinie.aus_json(l) for l in d.get("schnittlinien") or []],
                    [Zone.aus_json(z) for z in d.get("zonen") or []],
                    [beschriftung_aus_json(b) for b in d.get("beschriftungen") or []], _fase_aus_json(d),
-                   _farbschicht_aus_json(d), Werkzeugstand.aus_json(d.get("stand"), staende))
+                   _farbschicht_aus_json(d), Werkzeugstand.aus_json(d.get("stand"), staende),
+                   **_linie_aus_json(d))
 
 
 # Standard eines Bibliothekseintrags (S38)
@@ -936,6 +1001,18 @@ def standard_anwenden(p: Platzierung, standard: dict | None) -> int:
 # sie kommen immer aus der Bibliothek (der Katalog auch für Data-Matrix-Codes).
 
 STAND_FELDER = ("name", "aussen", "innen", "hand", "offset_enthalten_mm", "hoehe_mm", "standard", "bild")
+# Linienebene (Block 144): zählt nur zum Schlüssel, wenn es sie gibt; Stände ohne Linie behalten ihren alten Schlüssel
+STAND_FELD_LINIE = "linie"
+
+
+def linie_stand_daten(linie) -> dict | None:
+    """Die Felder der Linienebene, die der Einsatz nutzt (Kontur, Hand-Vermerk, enthaltener Einzug), ohne Regler und
+    Achse; None ohne Linie."""
+    if linie is None:
+        return None
+    from .bibliothek import kontur_nach_json
+    return {"kontur": kontur_nach_json(linie.kontur), "hand": bool(linie.hand),
+            "einzug_enthalten_mm": float(linie.einzug_enthalten_mm)}
 
 
 def _zahl_oder_none(wert) -> float | None:
@@ -953,6 +1030,7 @@ def stand_daten(eintrag) -> dict:
             "hoehe_mm": _zahl_oder_none(eintrag.hoehe_mm),
             "standard": json.loads(json.dumps(eintrag.standard)) if eintrag.standard else None,
             "bild": None if lage is None else {k: float(v) for k, v in lage.nach_json().items()},
+            **({STAND_FELD_LINIE: linie} if (linie := linie_stand_daten(getattr(eintrag, "linie", None))) else {}),
             # Rückfall für den Data-Matrix-Code eines gelöschten Werkzeugs; nicht im Schlüssel (der Katalog wirkt ohne
             # Rückfrage)
             "code": werkzeug_daten(eintrag)}
@@ -960,7 +1038,8 @@ def stand_daten(eintrag) -> dict:
 
 def stand_schluessel_aus(daten: dict) -> str:
     """SHA-256 über die Felder des Stands (sortiert, kompakt)."""
-    text = json.dumps({k: daten.get(k) for k in STAND_FELDER}, sort_keys=True, separators=(",", ":"),
+    felder = STAND_FELDER + ((STAND_FELD_LINIE,) if daten.get(STAND_FELD_LINIE) is not None else ())
+    text = json.dumps({k: daten.get(k) for k in felder}, sort_keys=True, separators=(",", ":"),
                       ensure_ascii=False)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -999,23 +1078,25 @@ class Werkzeugstand:
 
 
 _SCHLUESSEL_GEMERKT: dict[int, tuple] = {}     # id(Eintrag) -> (weakref, Fingerabdruck, Schlüssel)
-_KONTUREN_GEMERKT: dict[str, tuple] = {}       # Schlüssel -> (aussen, innen) als Kontur, aus `daten`
+_KONTUREN_GEMERKT: dict[str, tuple] = {}       # Schlüssel -> (aussen, innen, Linie) als Kontur, aus `daten`
 _BILD_PASST: dict[tuple[str, str], bool] = {}  # (Stand, Eintrag) -> Bild der Bibliothek passt zur Kopie
 
 
 def _fingerabdruck(eintrag) -> tuple:
     """Billiger Vergleichswert: Konturen werden beim Ersetzen als neue Objekte gesetzt, nie an Ort und Stelle
-    geändert; die Kontur-Objekte selbst werden gehalten und mit `is` verglichen (`_gleicher_abdruck`), die übrigen
-    Felder sind klein."""
+    geändert; die Kontur-Objekte selbst (auch die der Linie, Block 144) werden gehalten und mit `is` verglichen
+    (`_gleicher_abdruck`), die übrigen Felder sind klein."""
     lage = getattr(eintrag, "bildlage", None)
-    return (eintrag.aussen, tuple(eintrag.innen), eintrag.name, eintrag.hand,
+    linie = getattr(eintrag, "linie", None)
+    return (eintrag.aussen, tuple(eintrag.innen), None if linie is None else linie.kontur, eintrag.name, eintrag.hand,
             eintrag.offset_enthalten_mm, eintrag.hoehe_mm, json.dumps(eintrag.standard, sort_keys=True),
-            None if lage is None else (lage.links_mm, lage.unten_mm, lage.px_pro_mm))
+            None if lage is None else (lage.links_mm, lage.unten_mm, lage.px_pro_mm),
+            None if linie is None else (bool(linie.hand), float(linie.einzug_enthalten_mm)))
 
 
 def _gleicher_abdruck(a: tuple, b: tuple) -> bool:
-    return (a[0] is b[0] and len(a[1]) == len(b[1]) and all(x is y for x, y in zip(a[1], b[1]))
-            and a[2:] == b[2:])
+    return (a[0] is b[0] and a[2] is b[2] and len(a[1]) == len(b[1]) and all(x is y for x, y in zip(a[1], b[1]))
+            and a[3:] == b[3:])
 
 
 def eintrag_schluessel(eintrag) -> str:
@@ -1047,7 +1128,9 @@ def _konturen(stand: Werkzeugstand) -> tuple:
     from .bibliothek import kontur_aus_json
     gemerkt = _KONTUREN_GEMERKT.get(stand.schluessel)
     if gemerkt is None:
-        gemerkt = (kontur_aus_json(stand.daten["aussen"]), [kontur_aus_json(k) for k in stand.daten.get("innen") or []])
+        linie = stand.daten.get(STAND_FELD_LINIE)
+        gemerkt = (kontur_aus_json(stand.daten["aussen"]), [kontur_aus_json(k) for k in stand.daten.get("innen") or []],
+                   kontur_aus_json(linie["kontur"]) if isinstance(linie, dict) else None)
         if len(_KONTUREN_GEMERKT) > 512:
             _KONTUREN_GEMERKT.clear()
         _KONTUREN_GEMERKT[stand.schluessel] = gemerkt
@@ -1058,14 +1141,19 @@ def eintrag_aus_stand(stand: Werkzeugstand, kennung: str, aktuell=None):
     """Eintrag aus der Kopie: die Felder des Stands, alles andere (Katalog, Kategorie, Tags, Herkunft) vom aktuellen
     Eintrag, falls es ihn noch gibt. Das Bild der Bibliothek zeigt er nur, wenn Kontur und Bildlage noch passen;
     sonst läge es falsch und bleibt weg. Erkennbar an `ist_alter_stand`."""
-    from .bibliothek import Bildlage, Eintrag
+    from .bibliothek import Bildlage, Eintrag, Linie
     d = stand.daten
-    aussen, innen = _konturen(stand)
+    aussen, innen, linie_kontur = _konturen(stand)
     bild = Bildlage.aus_json(d["bild"]) if d.get("bild") else None
+    linie = None
+    if linie_kontur is not None:                     # Regler und Achse gehören nicht zum Stand (Block 144)
+        ld = d[STAND_FELD_LINIE]
+        linie = Linie(linie_kontur, bool(ld.get("hand")), float(ld.get("einzug_enthalten_mm") or 0.0))
     felder = dict(name=d.get("name") or kennung, aussen=aussen, innen=list(innen), hand=bool(d.get("hand")),
                   offset_enthalten_mm=float(d.get("offset_enthalten_mm") or 0.0),
                   hoehe_mm=_zahl_oder_none(d.get("hoehe_mm")),
-                  standard=json.loads(json.dumps(d["standard"])) if d.get("standard") else None, bildlage=bild)
+                  standard=json.loads(json.dumps(d["standard"])) if d.get("standard") else None, bildlage=bild,
+                  linie=linie)
     if aktuell is not None:
         zu = (stand.schluessel, eintrag_schluessel(aktuell))
         passt = _BILD_PASST.get(zu)
@@ -1225,6 +1313,13 @@ def stand_unterschiede(alt: dict, neu: dict) -> list[str]:
         zeilen.append(tx("befunde.stand.standard_entfernt") if not neu.get("standard") else tx("befunde.stand.standard_geaendert"))
     if alt.get("bild") != neu.get("bild") and alt.get("aussen") == neu.get("aussen"):
         zeilen.append(tx("befunde.stand.bild_neu_ausgerichtet"))
+    if alt.get(STAND_FELD_LINIE) != neu.get(STAND_FELD_LINIE):      # Block 144
+        if not neu.get(STAND_FELD_LINIE):
+            zeilen.append(tx("befunde.stand.linie_entfernt"))
+        elif not alt.get(STAND_FELD_LINIE):
+            zeilen.append(tx("befunde.stand.linie_neu"))
+        else:
+            zeilen.append(tx("befunde.stand.linie_geaendert"))
     return zeilen or [tx("befunde.stand.stand_geaendert")]
 
 
@@ -1335,6 +1430,11 @@ class Einsatz:
     # Unterseite des Überstands je Seite (Block 69): `gridmass.FUSS` (geschnittener Fuß) oder `gridmass.FLACH`
     unterseite: dict[str, str] = field(default_factory=lambda: {s: gm.FUSS for s in gm.SEITEN})
     boden_sparen: bool = False                                   # materialsparender Boden (S31, `sparboden`)
+    # Werkzeuglinie (Block 144): Standard des Einsatzes, je Werkzeug überschreibbar (`Platzierung.linie` …). Im JSON
+    # nur, wenn vom eingebauten Standard abweichend; ältere Dateien laden mit dem Standard
+    werkzeuglinie: bool = LINIE_STANDARD
+    linie_breite_mm: float = LINIE_BREITE_MM
+    linie_abstand_mm: float = LINIE_ABSTAND_MM
     # Bin mit Fächern (S51, Block 88): hohler Innenraum mit Trennwänden, Regeln in `faecher`; None: Einsatz mit Taschen
     faecher: Faecherplan | None = None
     # Kennung des alten Standard-Bins („std:2x1x3:f2x1“), aus dem der Einsatz umgewandelt wurde (Block 90,
@@ -1468,6 +1568,12 @@ class Einsatz:
             d["zapfen"] = [[round(float(x), 3), round(float(y), 3)] for x, y in self.zapfen]
         if self.label_separat:
             d["label_separat"] = True
+        if self.werkzeuglinie != LINIE_STANDARD:
+            d["werkzeuglinie"] = bool(self.werkzeuglinie)
+        if abs(self.linie_breite_mm - LINIE_BREITE_MM) > 1e-9:
+            d["linie_breite_mm"] = float(self.linie_breite_mm)
+        if abs(self.linie_abstand_mm - LINIE_ABSTAND_MM) > 1e-9:
+            d["linie_abstand_mm"] = float(self.linie_abstand_mm)
         d |= gruppen_nach_json(self)
         return d
 
@@ -1504,7 +1610,10 @@ class Einsatz:
                 ueberstand=ueberstand_aus_json(d.get("ueberstand")),
                 unterseite=unterseite_aus_json(d.get("ueberstand_unterseite")),
                 boden_sparen=bool(d.get("boden_sparen", False)),
-                herkunft=str(d.get("herkunft") or ""), tags=tags_bereinigen(d.get("tags")))
+                herkunft=str(d.get("herkunft") or ""), tags=tags_bereinigen(d.get("tags")),
+                werkzeuglinie=d["werkzeuglinie"] if isinstance(d.get("werkzeuglinie"), bool) else LINIE_STANDARD,
+                linie_breite_mm=linie_breite_begrenzt(d.get("linie_breite_mm", LINIE_BREITE_MM)),
+                linie_abstand_mm=linie_abstand_begrenzt(d.get("linie_abstand_mm", LINIE_ABSTAND_MM)))
         # ein gespeicherter Schalter „pfeil“ (Block 62) wird übergangen und nicht wieder geschrieben (S28b)
         e.ueberstand_alt = e.mit_ueberstand and d.get("ueberstand_regel") != UEBERSTAND_REGEL
         if e.breite < 1 or e.tiefe < 1 or (e.hoehe is not None and e.hoehe < 1):
@@ -1816,6 +1925,15 @@ class Tasche:
     tiefe_ueberschrieben: bool
     offset_ueberschrieben: bool
     bezug: tuple[float, float] = (0.0, 0.0)      # Drehpunkt im Rahmen des Werkzeugs (`bezugspunkt`)
+    # Linienebene (Block 144) in Koordinaten des Bins, mit derselben Abbildung wie `aussen` (Drehpunkt der Tasche).
+    # Fertige Linie: liegt schon `linie_einzug_enthalten_mm` innerhalb der Werkzeugkante (positiv nach innen); der
+    # „Abstand“ des Einsatzes kommt nach innen dazu. None ohne Linienebene. Das Band rechnet `netzkern.linien_baender`.
+    linie: Kontur | None = None
+    linie_einzug_enthalten_mm: float = 0.0
+    # wirksame Werte der Werkzeuglinie (Block 144): Schalter, Breite, Abstand (≥ 0,1 mm), aus Platzierung oder Einsatz
+    linie_an: bool = False
+    linie_breite_mm: float = LINIE_BREITE_MM
+    linie_abstand_mm: float = LINIE_ABSTAND_MM
     _punkte: np.ndarray | None = field(default=None, repr=False)
 
     def nach_bin(self, punkte) -> np.ndarray:
@@ -1866,9 +1984,29 @@ def tasche_aufloesen(einsatz: Einsatz, p: Platzierung, eintrag) -> Tasche:
     def t(k: Kontur) -> Kontur:
         return kontur_transformieren(k, bezug, p.drehung_grad, p.gespiegelt, ziel)
 
+    linie = getattr(eintrag, "linie", None)          # Attrappen in Tests haben keine
+    an, breite, abstand = linie_werte(einsatz, p)
     return Tasche(p, eintrag, t(eintrag.aussen), [t(k) for k in eintrag.innen],
                   offset - eintrag.offset_enthalten_mm, float(tiefe), fehlt,
-                  p.tiefe_mm is not None, p.offset_mm is not None, bezug)
+                  p.tiefe_mm is not None, p.offset_mm is not None, bezug,
+                  None if linie is None else t(linie.kontur),
+                  0.0 if linie is None else float(linie.einzug_enthalten_mm),
+                  linie_an=linie is not None and an, linie_breite_mm=breite, linie_abstand_mm=abstand)
+
+
+def linie_werte(einsatz: Einsatz, p: Platzierung) -> tuple[bool, float, float]:
+    """Wirksame Werkzeuglinie einer Platzierung (Block 144): Schalter, Breite und Abstand, eigener Wert vor dem
+    Standard des Einsatzes; Breite und Abstand begrenzt (Abstand mindestens 0,1 mm)."""
+    an = einsatz.werkzeuglinie if p.linie is None else p.linie
+    breite = einsatz.linie_breite_mm if p.linie_breite_mm is None else p.linie_breite_mm
+    abstand = einsatz.linie_abstand_mm if p.linie_abstand_mm is None else p.linie_abstand_mm
+    return bool(an), linie_breite_begrenzt(breite), linie_abstand_begrenzt(abstand)
+
+
+def linie_wirksam(einsatz: Einsatz, t: Tasche) -> bool:
+    """Bekommt die Tasche ein Linienband (Block 144)? Nur mit Linienebene, Schalter an und Farbboden „mitgedruckt“
+    (bei „als Einlage“ keine Linie, Peter: Variante c), nicht im Bin mit Fächern."""
+    return t.linie is not None and t.linie_an and einsatz.boden_farbig and einsatz.faecher is None
 
 
 @dataclass
@@ -4451,6 +4589,7 @@ def pruefen(einsatz: Einsatz, bibliothek, druckbett: Druckbett = H2D_EINE_DUESE,
         befunde += einlage_boden_befunde(einsatz, liste, None, st)
         if schilder:
             befunde += einlage_schrift_befunde(einsatz, liste, schilder, st, alle_mulden)
+    befunde += linie_befunde(einsatz, liste, mindestmodul_mm)
     if einsatz.label_separat and schilder:
         befunde += label_befunde(einsatz, liste, schilder, stufen(einsatz, liste, alle_formen, alle_zonen))
     b_mm, t_mm = rahmen[2] - rahmen[0], rahmen[3] - rahmen[1]
@@ -4460,6 +4599,20 @@ def pruefen(einsatz: Einsatz, bibliothek, druckbett: Druckbett = H2D_EINE_DUESE,
                                               t=sprache.zahl(t_mm, 3, kuerzen=True), name=_bett_anzeige(druckbett),
                                               breite=sprache.zahl(druckbett.breite_mm, 3, kuerzen=True),
                                               tiefe=sprache.zahl(druckbett.tiefe_mm, 3, kuerzen=True))))
+    return befunde
+
+
+def linie_befunde(einsatz: Einsatz, liste: list[Tasche], mindestmodul_mm: float = MINDESTMODUL_MM) -> list[Befund]:
+    """Werkzeuglinie schmaler als das Mindestmodul des Druckers (Block 144): gelber Hinweis je Werkzeug, gedruckt wird
+    trotzdem. Nur für Taschen, die ein Band bekommen."""
+    mindest = min(max(float(mindestmodul_mm), MINDESTMODUL_MIN_MM), MINDESTMODUL_MAX_MM)
+    befunde = []
+    for t in liste:
+        if linie_wirksam(einsatz, t) and t.linie_breite_mm < mindest - 1e-9:
+            befunde.append(Befund("linie_breite", tx("befunde.pruefen.linie_schmal", name=t.eintrag.name,
+                                                     breite=sprache.zahl(t.linie_breite_mm, 2, kuerzen=True),
+                                                     mindest=sprache.zahl(mindest, 2, kuerzen=True)),
+                                  (t.platzierung.id,), mindest - t.linie_breite_mm))
     return befunde
 
 

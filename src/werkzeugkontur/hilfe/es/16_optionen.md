@@ -12,6 +12,16 @@ Al volver a abrirlo aparece la última sección elegida, hasta que se cierra Pas
 
 «Idioma» pone la interfaz en Deutsch, English, Français, Español o 中文. La elección se aplica tras reiniciar PasstScho. «Como Windows» toma el idioma de visualización de Windows; si no hay traducción para él, inglés. Si falta una página de esta ayuda en el idioma elegido, la ayuda muestra la versión alemana con un aviso.
 
+### Modo experto {#optionen_experte}
+
+«Modo experto: mostrar todos los ajustes» en «Interfaz» muestra los ajustes finos. El mismo interruptor está como «Experto» arriba a la derecha junto a la rueda dentada; actúa al momento y se guarda enseguida. De fábrica, el modo está desactivado.
+
+Sin el modo experto faltan, entre otros, el rango de brillo y los contornos interiores, la representación Polígono/Geometría, la creación de reflejos, en el inserto el labio de apilado, la base, el voladizo, la pared, el fondo, la capa de color y la holgura, la ranura, el hexágono, la línea de corte y el código, y en la baseplate la holgura, las medidas de los orificios y la cuadrícula. Los valores ocultos siguen vigentes. Las ranuras, códigos o líneas de corte existentes siguen pudiendo seleccionarse, moverse y borrarse; crear nuevos solo es posible en el modo experto, también con sus atajos de teclado.
+
+Si un valor oculto difiere del valor por defecto, el grupo muestra «● ajustado». Abajo en la pestaña Inserto, «Valores de experto activos: …» nombra entonces los grupos, además de huecos de herramientas, aberturas, muescas para dedos o formas con valores propios; un clic encima activa el modo experto. Si se elige uno de esos elementos, su página muestra «● ajustado – editar en el modo experto». Una herramienta reflejada muestra en Captura «Reflejado · Editar en el modo experto».
+
+En el modo simple, el diálogo «Cuadrícula…» solo ofrece círculo y rectángulo, sin «Fondo de color».
+
 ### Internet y avisos {#optionen_internet}
 
 Al iniciarse, PasstScho consulta GitHub como máximo una vez al día por si hay una versión nueva. Es la única conexión a Internet del programa. Solo se envía esta consulta a la página pública de versiones publicadas, sin cuenta y sin datos sobre ti o tus archivos. Si hay una versión más reciente, abajo a la derecha aparece el aviso «Ya está disponible PasstScho x.y» con «Ir a la página de descarga». No se instala nada automáticamente. Sin Internet no pasa nada.
