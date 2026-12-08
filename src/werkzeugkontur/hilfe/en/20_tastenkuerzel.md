@@ -26,7 +26,7 @@ Some letters mean different things depending on the page, <kbd>F</kbd> for examp
 | <kbd>F</kbd> | Outline (fine-tuning) |
 | <kbd>S</kbd> | Mirror (symmetry): edit one half, the other is mirrored (<kbd>Esc</kbd> ends) |
 | <kbd>F2</kbd> | rename the selected tool |
-| <kbd>Esc</kbd> | remove measurement lines, cancel the eyedropper, end fine-tuning and mirroring |
+| <kbd>Esc</kbd> | remove measurement lines, cancel the eyedropper, end fine-tuning and mirroring; while bending an arc, only cancel the drag |
 
 ## Libraries {#tasten_bibliotheken}
 
@@ -94,7 +94,7 @@ This applies to the photo in Capture, the top view of the insert and the planner
 
 Once you have panned or zoomed yourself, the view no longer fits itself to a new window size. “Reset view” in the top view and a click on the percentage in Capture fit it again.
 
-Exceptions for the right mouse button: with the brush it erases. When measuring and in fine-tuning, a right-click without moving deletes the line or the point. While drawing a split line, a right-click finishes the line, right-dragging still pans the view. In the planner, a right-click while dragging rotates the insert.
+Exceptions for the right mouse button: with the brush it erases. When measuring and in fine-tuning, a right-click without moving deletes the line or the point; on the diamond in the middle of an arc it makes the arc straight again. While drawing a split line, a right-click finishes the line, right-dragging still pans the view. In the planner, a right-click while dragging rotates the insert.
 
 The mouse wheel never changes a value. Over number fields, drop-down lists and sliders it scrolls the surrounding area, even if the field has the focus. You change numbers by typing or with the arrow keys in the field.
 
@@ -122,6 +122,7 @@ In Insert, elements snap when you move and draw them. These keys change that:
 | <kbd>Shift</kbd> at the end of a finger notch | completely free |
 | <kbd>Alt</kbd>+click on a finger notch | grab the tool underneath |
 | <kbd>Alt</kbd> while dragging the mirror axis | without snapping to 0°/90° and the centroid |
+| <kbd>Alt</kbd> while bending a segment (fine-tuning) | without snapping to the straight line and the tangent join |
 | <kbd>Ctrl</kbd>+click on a divider in the bin | select only this segment |
 | <kbd>Shift</kbd>+drag from a divider in the bin | draw a new divider |
 | <kbd>Alt</kbd> while dragging a divider in the planner | without snapping, in whole mm |

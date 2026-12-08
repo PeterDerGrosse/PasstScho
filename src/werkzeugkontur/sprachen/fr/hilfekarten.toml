@@ -214,7 +214,7 @@ bild_wert = "158,0 mm"
 
 [erfassung_feinschliff]   # Knopf „Kontur“ der Werkzeugleiste (Feinschliff)
 titel = "Contour (F)"
-satz = "Finition à la main : cliquez sur l'outil et faites glisser les points du contour terminé. Le contour reste ainsi, même si vous changez ensuite les réglages."
+satz = "Finition à la main : cliquez sur l'outil et faites glisser les points du contour terminé ; au losange du milieu de la ligne, vous courbez un tronçon en arc. Le contour reste ainsi, même si vous changez ensuite les réglages."
 bild = "Glisser un point · le contour suit"
 
 [erfassung_pinselgroesse]   # Regler „Pinselgröße“ über dem Bild (nur beim Pinsel)

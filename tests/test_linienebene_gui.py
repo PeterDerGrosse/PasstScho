@@ -16,6 +16,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from werkzeugkontur import PX_PRO_MM, pipeline
+from werkzeugkontur import symmetrie as sy
 from werkzeugkontur.bausteine import expertenmodus_aktiv
 from werkzeugkontur.bibliothek import Bibliothek
 from werkzeugkontur.entzerrung import Referenz
@@ -687,6 +688,35 @@ def test_feinschliff_an_gespiegelter_linie(fenster, tmp_path):
     assert fenster.vorbereitet.handkonturen == [] and fenster.ergebnis.werkzeuge[u].hand is None
 
 
+def test_endpunkt_ziehen_an_der_achse_der_linie_laesst_den_anderen_fest(fenster, tmp_path):
+    """Block 145, Teil A: auch an der Linienebene bleibt beim Ziehen eines Endpunkts der andere liegen."""
+    u = _mit_linie(fenster, tmp_path)
+    fenster.feld_umriss.setValue(0.0)
+    fenster.verlauf.abschliessen()
+    schwer = np.array(fenster._schwerpunkt_px(fenster._sym_ziel()))
+    r = np.radians(30.0)
+    richtung = np.array([np.cos(r), np.sin(r)])
+    halb = float(_px(40))
+    assert fenster.symmetrie_setzen(u, tuple(schwer - halb * richtung), tuple(schwer + halb * richtung)) is not None
+    u = _index_bei(fenster, 23, 50)
+    sym = fenster.linienebene_von(u).symmetrie
+    assert sym is not None and fenster.symmetrie_von(u) is sym and fenster.vorbereitet.symmetrien == []
+    a0_vorher = sym.a0
+    schwer = np.array(fenster._schwerpunkt_px(fenster._sym_ziel()))      # nach dem Setzen neu gerechnet
+    fang = fenster._fang_px()
+    # a1 um a0 drehen, bis die Achse fang/5 am Schwerpunkt vorbeiläuft
+    d = schwer - np.asarray(a0_vorher)
+    phi = np.arctan2(d[1], d[0]) + np.arcsin(fang / 5 / float(np.hypot(*d)))
+    ziel = np.asarray(a0_vorher) + 2 * halb * np.array([np.cos(phi), np.sin(phi)])
+    fenster.symmetrie_ziehen(1, float(ziel[0]), float(ziel[1]))
+    a0, a1 = fenster._sym_zug
+    assert a0 == a0_vorher
+    assert abs(sy.abstand(schwer, a0, a1)) < 1e-6
+    fenster.symmetrie_loslassen()
+    sym = fenster.linienebene_von(_index_bei(fenster, 23, 50)).symmetrie
+    assert sym.a0 == a0_vorher and fenster.vorbereitet.symmetrien == []
+
+
 def test_einfacher_modus_weiterbearbeiten_und_ersetzen_mit_linie(fenster, tmp_path):
     """Punkt 9: im einfachen Modus kommt die Linie beim Weiterbearbeiten mit (nicht gewählt), „Ersetzt …“ behält sie."""
     kennung = _gespeichert_mit_linie(fenster, tmp_path)
@@ -728,3 +758,45 @@ def test_gummiband_auf_umriss_verankert_die_linie_neu_mit_verlauf(fenster, tmp_p
     assert not fenster.ergebnis.linien_verwaist and fenster.ergebnis.werkzeuge[_index_bei(fenster, 23, 50)].linie
     fenster.wiederholen()
     assert not fenster.ergebnis.linien_verwaist and fenster.ergebnis.werkzeuge[_index_bei(fenster, 23, 50)].linie
+
+
+def test_bogen_biegen_in_der_linienebene(fenster, tmp_path):
+    """Block 145: Biegen und Geradeziehen im Feinschliff wirken auf die gewählte Linie, nicht auf die Tasche."""
+    from werkzeugkontur.geometrie import bogenmitte, kontur_gueltig, segment_biegen
+    u = _mit_linie(fenster, tmp_path)
+    fenster.feld_umriss.setValue(0.0)
+    fenster.verlauf.abschliessen()
+    fenster.modus_setzen(Modus.FEINSCHLIFF)
+    u = fenster.auswahl
+    l = fenster.ergebnis.werkzeuge[u].linie
+    tasche = fenster.ergebnis.werkzeuge[u].kontur
+    assert fenster._feinschliff_werkzeug() is l
+    hoehe = fenster._bild_hoehe()
+    laengen = [np.hypot(*np.subtract(s.ende, s.start)) for s in l.kontur.segmente]
+    i = int(np.argmax(laengen))
+    s = l.kontur.segmente[i]
+    mitte = np.array(bogenmitte(s))
+    d = np.subtract(s.ende, s.start) / laengen[i]
+    for vorzeichen in (1, -1):                              # die Seite, auf der die Linie gültig bleibt
+        ziel_mm = mitte + vorzeichen * 2.0 * np.array([-d[1], d[0]])
+        if kontur_gueltig(segment_biegen(l.kontur, i, tuple(ziel_mm))[0]):
+            break
+    x, y = mm_nach_px(np.array([ziel_mm]), hoehe)[0]
+    gx, gy = mm_nach_px(np.array([mitte]), hoehe)[0]
+    assert fenster.feinschliff_griff_treffer(gx, gy, 8.0) == i
+    fenster.feinschliff_biegen(i, x, y, 8.0, frei=True)
+    fenster.feinschliff_biegen_loslassen()
+    u = fenster.auswahl
+    ebene = fenster.linienebene_von(u)
+    assert ebene.hand is not None and ebene.hand.kontur.segmente[i].ist_bogen
+    assert fenster.vorbereitet.handkonturen == [] and fenster.ergebnis.werkzeuge[u].kontur == tasche
+    assert fenster.verlauf._zurueck[-1].name == "Segment gebogen"
+    # Rechtsklick auf den Griff: wieder gerade, eigener Schritt
+    s = fenster.ergebnis.werkzeuge[u].linie.kontur.segmente[i]
+    gx, gy = mm_nach_px(np.array([bogenmitte(s)]), hoehe)[0]
+    fenster.feinschliff_rechtsklick(gx, gy, 8.0)
+    assert not fenster.linienebene_von(fenster.auswahl).hand.kontur.segmente[i].ist_bogen
+    assert fenster.verlauf._zurueck[-1].name == "Segment gerade"
+    fenster.rueckgaengig()
+    fenster.rueckgaengig()
+    assert fenster.linienebene_von(_index_bei(fenster, 23, 50)).hand is None

@@ -211,7 +211,7 @@ bild_wert = "158.0 mm"
 
 [erfassung_feinschliff]   # Knopf „Kontur“ der Werkzeugleiste (Feinschliff)
 titel = "Outline (F)"
-satz = "Fine-tuning by hand: click the tool and drag the points of the finished outline. The outline stays that way even if you change sliders afterwards."
+satz = "Fine-tuning by hand: click the tool and drag the points of the finished outline; at the diamond in the middle of a line you bend a piece into an arc. The outline stays that way even if you change sliders afterwards."
 bild = "Drag a point · outline follows"
 
 [erfassung_pinselgroesse]   # Regler „Pinselgröße“ über dem Bild (nur beim Pinsel)

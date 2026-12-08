@@ -523,16 +523,23 @@ def arbeitsseite_waehlen(kantenstaerke: np.ndarray, kontur_px: np.ndarray, a0, a
     return (1 if mittel_plus >= mittel_minus else -1), mittel_plus, mittel_minus
 
 
-def achse_fangen(p0, p1, schwerpunkt, fang: float, bewegt: int | None = 1,
-                 frei: bool = False) -> tuple[tuple[float, float], tuple[float, float]]:
+def achse_fangen(p0, p1, schwerpunkt, fang: float, bewegt: int | None = 1, frei: bool = False,
+                 gegenpunkt_fest: bool = False) -> tuple[tuple[float, float], tuple[float, float]]:
     """Fang einer gezogenen Achse (Pixel): Winkel auf 0° oder 90°, wenn er weniger als FANG_WINKEL_GRAD davon
     abweicht (der Punkt `bewegt` dreht um den anderen, None: beide um die Mitte); läuft die Achse dann näher als `fang`
-    am Schwerpunkt vorbei, wird sie parallel durch ihn geschoben. Mit `frei` (Alt) gibt es keinen Fang."""
+    am Schwerpunkt vorbei, wird sie parallel durch ihn geschoben. Mit `frei` (Alt) gibt es keinen Fang.
+
+    Mit `gegenpunkt_fest` (Ziehen eines Endpunkts, Block 145) bleibt der andere Punkt immer liegen: Rastet der Winkel,
+    gilt nur das. Sonst dreht der Schwerpunkt-Fang den Punkt `bewegt` um den festen auf die Gerade durch den
+    Schwerpunkt, bei gleicher Länge, wenn er dort näher als `fang` an seiner Rastlage ist. Liegt der Schwerpunkt näher
+    als `fang` am festen Punkt, gibt es keinen Schwerpunkt-Fang."""
     a, b = np.asarray(p0, dtype=float), np.asarray(p1, dtype=float)
     d = b - a
     laenge = float(np.hypot(*d))
     if laenge < 1e-9 or frei:
         return (float(a[0]), float(a[1])), (float(b[0]), float(b[1]))
+    if gegenpunkt_fest and bewegt in (0, 1):
+        return _fangen_um_festen_punkt(a, b, bewegt, schwerpunkt, fang, laenge)
     winkel = math.degrees(math.atan2(d[1], d[0]))
     ziel = round(winkel / 90.0) * 90.0
     if abs(winkel - ziel) < FANG_WINKEL_GRAD:
@@ -550,6 +557,30 @@ def achse_fangen(p0, p1, schwerpunkt, fang: float, bewegt: int | None = 1,
         if abs(dist) < fang:
             _o, _u, n = _achse(a, b)
             a, b = a + dist * n, b + dist * n
+    return (float(a[0]), float(a[1])), (float(b[0]), float(b[1]))
+
+
+def _fangen_um_festen_punkt(a: np.ndarray, b: np.ndarray, bewegt: int, schwerpunkt, fang: float,
+                            laenge: float) -> tuple[tuple[float, float], tuple[float, float]]:
+    """Fang für `achse_fangen(..., gegenpunkt_fest=True)`: nur der Punkt `bewegt` ändert sich, der andere bleibt."""
+    f, m = (b, a) if bewegt == 0 else (a, b)
+    d = m - f
+    winkel = math.degrees(math.atan2(d[1], d[0]))
+    ziel = round(winkel / 90.0) * 90.0
+    if abs(winkel - ziel) < FANG_WINKEL_GRAD:
+        r = math.radians(ziel)
+        m = f + laenge * np.array([math.cos(r), math.sin(r)])
+    elif schwerpunkt is not None:
+        zum_schwerpunkt = np.asarray(schwerpunkt, dtype=float) - f
+        r_schwer = float(np.hypot(*zum_schwerpunkt))
+        if r_schwer >= fang:
+            richtung = zum_schwerpunkt / r_schwer
+            if float(np.dot(d, richtung)) < 0:                # Rastlage auf der Seite des bewegten Punkts
+                richtung = -richtung
+            z = f + laenge * richtung
+            if float(np.hypot(*(z - m))) < fang:
+                m = z
+    a, b = (m, f) if bewegt == 0 else (f, m)
     return (float(a[0]), float(a[1])), (float(b[0]), float(b[1]))
 
 

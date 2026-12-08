@@ -213,7 +213,7 @@ bild_wert = "158,0 mm"
 
 [erfassung_feinschliff]   # Knopf „Kontur“ der Werkzeugleiste (Feinschliff)
 titel = "Contorno (F)"
-satz = "Ajuste fino a mano: haz clic en la herramienta y arrastra los puntos del contorno terminado. El contorno se queda así aunque luego cambies los controles."
+satz = "Ajuste fino a mano: haz clic en la herramienta y arrastra los puntos del contorno terminado; con el rombo del centro de la línea curvas un tramo en arco. El contorno se queda así aunque luego cambies los controles."
 bild = "Arrastrar punto · el contorno sigue"
 
 [erfassung_pinselgroesse]   # Regler „Pinselgröße“ über dem Bild (nur beim Pinsel)

@@ -5,7 +5,8 @@ Koordinatensystem der Ausgabe: Nullpunkt an der Blattecke, die im Foto unten
 links liegt, x nach rechts, y nach oben, Einheit Millimeter.
 
 Ablauf je Werkzeug: Pixelkontur -> px_nach_mm -> offset_punkte -> vereinfachen -> Kontur.
-Feinschliff (F59): punkt_verschieben, punkt_einfuegen, punkt_entfernen ändern eine fertige Kontur von Hand.
+Feinschliff (F59): punkt_verschieben, punkt_einfuegen, punkt_entfernen ändern eine fertige Kontur von Hand,
+segment_biegen und segment_gerade machen aus einem Segment einen Kreisbogen und zurück (Block 145).
 """
 
 from __future__ import annotations
@@ -751,21 +752,180 @@ def punkt_entfernen(kontur: Kontur, index: int) -> Kontur:
     return neu
 
 
+# Von Hand gebogene Segmente (Block 145): höchstens ein Halbkreis
+MAX_BULGE_HAND = 1.0
+
+
+@dataclass
+class Biegung:
+    """Was segment_biegen getan hat: Bulge und Radius (0 bei einer Geraden), welcher Fang gegriffen hat ("",
+    "gerade" oder "tangente"), an welchem Eckpunkt der Bogen tangential anschließt und wo der Griff sitzt."""
+
+    bulge: float
+    radius: float
+    fang: str = ""
+    anschluss: int | None = None
+    mitte: tuple[float, float] = (0.0, 0.0)
+
+
+def bogenmitte(s: Segment) -> tuple[float, float]:
+    """Punkt in der Mitte des Segments: bei einer Geraden die Sehnenmitte, bei einem Bogen der Scheitel (auf der
+    Mittelsenkrechten der Sehne, Pfeilhöhe = Bulge · halbe Sehne; positiver Bulge wölbt nach rechts)."""
+    start, ende = np.array(s.start, dtype=float), np.array(s.ende, dtype=float)
+    sehne = ende - start
+    laenge = float(np.hypot(*sehne))
+    mitte = (start + ende) / 2
+    if laenge < 1e-12 or not s.ist_bogen:
+        return float(mitte[0]), float(mitte[1])
+    links = np.array([-sehne[1], sehne[0]]) / laenge
+    m = mitte - links * s.bulge * laenge / 2
+    return float(m[0]), float(m[1])
+
+
+def _richtung(v) -> float:
+    return math.atan2(float(v[1]), float(v[0]))
+
+
+def _winkel_normal(w: float) -> float:
+    """Winkel auf (−π, π]."""
+    w = math.fmod(w + math.pi, 2 * math.pi)
+    if w <= 0:
+        w += 2 * math.pi
+    return w - math.pi
+
+
+def _tangente(s: Segment, am_ende: bool) -> float | None:
+    """Laufrichtung des Segments an seinem Anfang oder Ende (Winkel); ein Bogen dreht gegenüber der Sehne um den
+    halben Öffnungswinkel. None bei einem Segment ohne Länge."""
+    sehne = np.subtract(s.ende, s.start)
+    if float(np.hypot(*sehne)) < 1e-9:
+        return None
+    halb = 2 * math.atan(s.bulge)
+    return _richtung(sehne) + (halb if am_ende else -halb)
+
+
+def _bulge_durch_punkt(start, ende, punkt) -> float:
+    """Bulge des Bogens von start nach ende durch punkt (Umfangswinkel): tan((π − ∠start·punkt·ende) / 2), positiv,
+    wenn punkt rechts der Laufrichtung liegt. Liegt punkt auf der Verlängerung der Sehne, ±inf."""
+    a, e, p = (np.asarray(x, dtype=float) for x in (start, ende, punkt))
+    v1, v2 = a - p, e - p
+    kreuz = float(v1[0] * v2[1] - v1[1] * v2[0])
+    umfang = math.atan2(abs(kreuz), float(v1 @ v2))           # 0 bis π
+    d, q = e - a, p - a
+    seite = float(d[0] * q[1] - d[1] * q[0])
+    if abs(seite) < 1e-12:
+        return 0.0 if umfang > math.pi / 2 else math.inf
+    b = math.tan((math.pi - umfang) / 2) if umfang > 1e-12 else math.inf
+    return b if seite < 0 else -b
+
+
+def _abstand_zum_segment(s: Segment, punkt) -> float:
+    """Abstand von punkt zum Kreis des Bogens bzw. zur Geraden durch die Sehne."""
+    p = np.asarray(punkt, dtype=float)
+    teil = _bogen_zentrum(s)
+    if teil is None:
+        a, e = np.array(s.start, dtype=float), np.array(s.ende, dtype=float)
+        d = e - a
+        laenge = float(np.hypot(*d))
+        if laenge < 1e-12:
+            return float(np.hypot(*(p - a)))
+        return abs(float(d[0] * (p - a)[1] - d[1] * (p - a)[0])) / laenge
+    zentrum, radius = teil
+    return abs(float(np.hypot(*(p - zentrum))) - radius)
+
+
+def segment_biegen(kontur: Kontur, index: int, punkt: tuple[float, float], fang: float = 0.0,
+                   frei: bool = False, bereich: tuple[float, float] | None = None) -> tuple[Kontur, Biegung]:
+    """Segment `index` zum Kreisbogen durch seine Endpunkte und `punkt` (mm) biegen (Feinschliff, Block 145).
+
+    Höchstens ein Halbkreis (|Bulge| ≤ MAX_BULGE_HAND). Fang mit Radius `fang` (mm), außer bei `frei`: zuerst die
+    Gerade (punkt nahe der Sehne oder ihrer Verlängerung), dann der knickfreie Anschluss an das vorige oder das
+    folgende Segment. Ein Anschluss, der mehr als einen Halbkreis bräuchte, fängt nicht. Die Endpunkte bleiben.
+    `bereich` (untere, obere Grenze) engt den Bulge weiter ein, etwa an der Spiegelachse; ein Anschluss außerhalb
+    fängt nicht."""
+    neu = kontur_kopie(kontur)
+    n = len(neu.segmente)
+    i = index % n
+    s = neu.segmente[i]
+    a, e = np.array(s.start, dtype=float), np.array(s.ende, dtype=float)
+    sehne = e - a
+    if float(np.hypot(*sehne)) < 1e-9:
+        return neu, Biegung(s.bulge, s.radius(), mitte=bogenmitte(s))
+    roh = _bulge_durch_punkt(a, e, punkt)
+    unten, oben = -MAX_BULGE_HAND, MAX_BULGE_HAND
+    if bereich is not None:
+        unten, oben = max(unten, bereich[0]), min(oben, bereich[1])
+    bulge = max(unten, min(oben, roh))
+    art, anschluss = "", None
+    if not frei and fang > 0:
+        if _abstand_zum_segment(Segment(s.start, s.ende), punkt) <= fang:
+            bulge, art = 0.0, "gerade"
+        else:
+            sehne_w = _richtung(sehne)
+            kandidaten = []
+            davor = _tangente(neu.segmente[(i - 1) % n], am_ende=True)
+            if davor is not None:
+                kandidaten.append((2 * _winkel_normal(sehne_w - davor), i))
+            danach = _tangente(neu.segmente[(i + 1) % n], am_ende=False)
+            if danach is not None:
+                kandidaten.append((2 * _winkel_normal(danach - sehne_w), (i + 1) % n))
+            bester = None
+            for winkel, ecke in kandidaten:
+                b = math.tan(winkel / 4)
+                # nur auf der Seite der Sehne, auf der der Zeiger liegt: der Abstand zählt zum ganzen Kreis, sonst
+                # finge auch ein Zeiger am Gegenbogen
+                if abs(b) < 1e-9 or not unten - 1e-9 <= b <= oben + 1e-9 or b * roh <= 0:
+                    continue
+                abstand = _abstand_zum_segment(Segment(s.start, s.ende, b), punkt)
+                if abstand <= fang and (bester is None or abstand < bester[0]):
+                    bester = (abstand, b, ecke)
+            if bester is not None:
+                _abstand, bulge, anschluss = bester
+                bulge = max(unten, min(oben, bulge))
+                art = "tangente"
+    if abs(bulge) < 1e-12:
+        bulge = 0.0
+    neu.segmente[i] = Segment(s.start, s.ende, bulge, "bogen" if bulge else "gerade")
+    return neu, Biegung(bulge, neu.segmente[i].radius(), art, anschluss, bogenmitte(neu.segmente[i]))
+
+
+def segment_gerade(kontur: Kontur, index: int) -> Kontur:
+    """Segment `index` wieder als Gerade; die Endpunkte bleiben."""
+    neu = kontur_kopie(kontur)
+    i = index % len(neu.segmente)
+    s = neu.segmente[i]
+    neu.segmente[i] = Segment(s.start, s.ende, 0.0, "gerade")
+    return neu
+
+
 def segment_bei(kontur: Kontur, punkt: tuple[float, float]) -> tuple[int, float]:
     """Index des Segments, das `punkt` am nächsten liegt, und der Abstand in mm."""
-    q = np.array(punkt, dtype=float)
     bester, abstand = 0, math.inf
     for i, s in enumerate(kontur.segmente):
-        # Bogen: abgetastet als Start, Zwischenpunkte, Ende (das zweite Segment liefert nur seinen Start)
-        stuecke = (kontur_abtasten(Kontur([s, Segment(s.ende, s.start)]), 0.2) if s.ist_bogen
-                   else np.array([s.start, s.ende], dtype=float))
-        for a, b in zip(stuecke[:-1], stuecke[1:]):
-            d = b - a
-            t = float(np.clip(np.dot(q - a, d) / max(float(np.dot(d, d)), 1e-12), 0.0, 1.0))
-            dist = float(np.linalg.norm(q - (a + t * d)))
-            if dist < abstand:
-                bester, abstand = i, dist
+        dist = segment_abstand(s, punkt)
+        if dist < abstand:
+            bester, abstand = i, dist
     return bester, abstand
+
+
+def segment_abstand(s: Segment, punkt: tuple[float, float]) -> float:
+    """Kürzester Abstand von `punkt` zum Segment (Strecke oder Bogen), exakt gerechnet. Schnell genug für jede
+    Mausbewegung (Block 145; vorher über die abgetastete Kontur)."""
+    q = np.asarray(punkt, dtype=float)
+    a, e = np.array(s.start, dtype=float), np.array(s.ende, dtype=float)
+    teil = _bogen_zentrum(s)
+    if teil is not None:
+        zentrum, radius = teil
+        winkel = 4 * math.atan(s.bulge)
+        a_s = math.atan2(*(a - zentrum)[::-1])
+        a_q = math.atan2(*(q - zentrum)[::-1])
+        w = (a_q - a_s) % (2 * math.pi) if winkel > 0 else -((a_s - a_q) % (2 * math.pi))
+        if abs(w) <= abs(winkel):
+            return abs(float(np.hypot(*(q - zentrum))) - radius)
+        return min(float(np.hypot(*(q - a))), float(np.hypot(*(q - e))))
+    d = e - a
+    t = float(np.clip(np.dot(q - a, d) / max(float(np.dot(d, d)), 1e-12), 0.0, 1.0))
+    return float(np.hypot(*(q - (a + t * d))))
 
 
 def kontur_gueltig(kontur: Kontur) -> bool:

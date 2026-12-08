@@ -26,7 +26,7 @@ Manche Buchstaben bedeuten je nach Seite etwas anderes, <kbd>F</kbd> etwa in der
 | <kbd>F</kbd> | Kontur (Feinschliff) |
 | <kbd>S</kbd> | Spiegeln (Symmetrie): eine Hälfte bearbeiten, die andere gespiegelt (<kbd>Esc</kbd> beendet) |
 | <kbd>F2</kbd> | gewähltes Werkzeug umbenennen |
-| <kbd>Esc</kbd> | Messstrecken entfernen, Pipette abbrechen, Feinschliff und Spiegeln beenden |
+| <kbd>Esc</kbd> | Messstrecken entfernen, Pipette abbrechen, Feinschliff und Spiegeln beenden; beim Biegen eines Bogens nur den Zug abbrechen |
 
 ## Bibliotheken {#tasten_bibliotheken}
 
@@ -94,7 +94,7 @@ Das gilt für das Foto in der Erfassung, die Draufsicht des Einsatzes und den Pl
 
 Hast du selbst geschoben oder gezoomt, passt die Ansicht bei einer neuen Fenstergröße nicht mehr von selbst ein. „Ansicht zurücksetzen“ in der Draufsicht und ein Klick auf den Prozentwert in der Erfassung passen wieder ein.
 
-Ausnahmen bei der rechten Maustaste: Mit dem Pinsel radiert sie. Beim Messen und im Feinschliff löscht ein Rechtsklick ohne Bewegung die Strecke bzw. den Punkt. Beim Zeichnen einer Schnittlinie schließt ein Rechtsklick die Linie ab, Rechts-Ziehen verschiebt weiter die Ansicht. Im Planer dreht ein Rechtsklick während des Ziehens den Einsatz.
+Ausnahmen bei der rechten Maustaste: Mit dem Pinsel radiert sie. Beim Messen und im Feinschliff löscht ein Rechtsklick ohne Bewegung die Strecke bzw. den Punkt; auf der Raute in der Mitte eines Bogens macht er ihn wieder gerade. Beim Zeichnen einer Schnittlinie schließt ein Rechtsklick die Linie ab, Rechts-Ziehen verschiebt weiter die Ansicht. Im Planer dreht ein Rechtsklick während des Ziehens den Einsatz.
 
 Das Mausrad ändert nie einen Wert. Über Zahlenfeldern, Auswahllisten und Schiebereglern scrollt es den Bereich darum, auch wenn das Feld den Fokus hat. Zahlen änderst du mit Tippen oder den Pfeiltasten im Feld.
 
@@ -122,6 +122,7 @@ Im Einsatz rasten Elemente beim Verschieben und Anlegen ein. Diese Tasten änder
 | <kbd>Umschalt</kbd> am Ende einer Griffmulde | ganz frei |
 | <kbd>Alt</kbd>+Klick auf eine Griffmulde | das Werkzeug darunter greifen |
 | <kbd>Alt</kbd> beim Ziehen der Spiegelachse | ohne Fang auf 0°/90° und den Schwerpunkt |
+| <kbd>Alt</kbd> beim Biegen eines Segments (Feinschliff) | ohne Fang auf die Gerade und den knickfreien Anschluss |
 | <kbd>Strg</kbd>+Klick auf eine Wand im Bin | nur dieses Stück wählen |
 | <kbd>Umschalt</kbd>+Ziehen von einer Wand im Bin | neue Wand zeichnen |
 | <kbd>Alt</kbd> beim Ziehen einer Wand im Planer | ohne Rasten, in ganzen mm |

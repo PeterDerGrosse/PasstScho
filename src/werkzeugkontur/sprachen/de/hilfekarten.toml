@@ -214,7 +214,7 @@ bild_wert = "158,0 mm"
 
 [erfassung_feinschliff]   # Knopf „Kontur“ der Werkzeugleiste (Feinschliff)
 titel = "Kontur (F)"
-satz = "Feinschliff von Hand: Werkzeug anklicken und die Punkte der fertigen Kontur ziehen. Die Kontur bleibt so, auch wenn du danach Regler verstellst."
+satz = "Feinschliff von Hand: Werkzeug anklicken und die Punkte der fertigen Kontur ziehen; an der Raute in der Linienmitte biegst du ein Stück zum Bogen. Die Kontur bleibt so, auch wenn du danach Regler verstellst."
 bild = "Punkt ziehen · Kontur folgt"
 
 [erfassung_pinselgroesse]   # Regler „Pinselgröße“ über dem Bild (nur beim Pinsel)

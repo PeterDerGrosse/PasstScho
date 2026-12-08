@@ -192,6 +192,8 @@ As the last step before adding to the library, you can trace the outline by hand
 - Double-clicking the line adds a point.
 - Right-clicking a marker removes it.
 
+A piece of the outline can also be bent into a circular arc. When you move the mouse over the line, a diamond appears in the middle of the piece. Drag it, and the arc runs through the start, the mouse pointer and the end of the piece, up to a semicircle at most. The radius is shown next to the diamond and in the status bar. Close to the straight connection, the piece snaps back to a straight line. If the arc joins the piece before or after it without a kink, it snaps there, and a green ring marks the point. Hold <kbd>Alt</kbd> and nothing snaps; <kbd>Esc</kbd> cancels the bending. Right-clicking the diamond makes the arc straight again. On a mirrored tool the counterpart bends along; a piece across the axis stays symmetric. If a piece ends on the axis, it can only be bent so far that the arc touches the axis.
+
 The adjusted outline stays even if you change sliders afterwards. “Reset outline” above the image takes the calculated one again. “Done” or <kbd>Esc</kbd> ends fine-tuning.
 
 ### Symmetry {#erfassung_symmetrie}
@@ -202,7 +204,7 @@ Pliers, screwdrivers and wrenches are usually mirror-symmetric. A shadow or a re
 
 - Click the tool. The program looks for the axis at which the outline and its mirror image overlap best. From about 90 % overlap it appears dashed as a suggestion.
 - A click on the dashed axis accepts it. Nothing is ever mirrored on its own.
-- If the suggestion does not fit, draw your own axis with two clicks. Close to horizontal or vertical (from 1.5° deviation) it snaps to 0° or 90°, passing just beside the centroid it runs through it. Hold <kbd>Alt</kbd> while dragging to keep the axis free of this snapping. You can drag the end points afterwards. Drag the line itself (pointer turns into a hand) to move the axis in parallel, angle and length stay; it also snaps to the centroid then, <kbd>Alt</kbd> turns that off.
+- If the suggestion does not fit, draw your own axis with two clicks. Close to horizontal or vertical (from 1.5° deviation) it snaps to 0° or 90°, passing just beside the centroid it runs through it. Hold <kbd>Alt</kbd> while dragging to keep the axis free of this snapping. You can drag the end points afterwards; the other end point stays where it is. Snapping then only rotates the axis about it: to 0° or 90°, otherwise through the centroid. Drag the line itself (pointer turns into a hand) to move the axis in parallel, angle and length stay; it also snaps to the centroid then, <kbd>Alt</kbd> turns that off.
 
 The working side is the half whose outline lies better on real image edges; the other half is drawn dashed in violet. Brush and fine-tuning work on the working side as usual. If you paint on the mirrored side, the stroke lands mirrored on the working side. The eraser erases on both sides at once. In fine-tuning the mirror point moves along, points on the axis stay on it. If one end is slightly skewed to the axis, it becomes a shallow V with a point on the axis. Right-clicking this point in fine-tuning removes it, then the end is straight. If the axis cuts the outline several times, the largest piece counts; if noticeable area is lost, a warning appears. After the offset the finished outline is exactly symmetric, inner outlines stay as detected.
 

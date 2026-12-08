@@ -212,7 +212,7 @@ bild_wert = "158.0 mm"
 
 [erfassung_feinschliff]   # Knopf „Kontur“ der Werkzeugleiste (Feinschliff)
 titel = "轮廓（F）"
-satz = "手动精修：单击工具，拖动完成轮廓上的点。之后即使调整滑块，轮廓也保持不变。"
+satz = "手动精修：单击工具，拖动完成轮廓上的点；拖动线条中点的菱形可将一段弯成圆弧。之后即使调整滑块，轮廓也保持不变。"
 bild = "拖动点 · 轮廓随之变化"
 
 [erfassung_pinselgroesse]   # Regler „Pinselgröße“ über dem Bild (nur beim Pinsel)

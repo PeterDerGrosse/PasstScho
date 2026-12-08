@@ -542,6 +542,58 @@ class Ziehpunkt(QGraphicsItem):
         p.drawEllipse(QRectF(-r, -r, 2 * r, 2 * r))
 
 
+class Bogengriff(QGraphicsItem):
+    """Raute in der Mitte des Segments unter dem Zeiger im Feinschliff (Block 145): Ziehen biegt das Segment zum
+    Bogen. Dunkel gefüllt mit Akzentrand, damit sie neben den runden, akzentgefüllten Eckpunkten nicht wie
+    ein weiterer Punkt aussieht."""
+
+    GROESSE = 6
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setFlag(QGraphicsItem.ItemIgnoresTransformations)
+        self.setZValue(6.5)
+
+    def boundingRect(self) -> QRectF:  # noqa: N802
+        r = self.GROESSE + 2
+        return QRectF(-r, -r, 2 * r, 2 * r)
+
+    def paint(self, p: QPainter, _option, _widget=None) -> None:
+        p.setRenderHint(QPainter.Antialiasing)
+        g = self.GROESSE
+        raute = QPainterPath()
+        raute.moveTo(0, -g)
+        raute.lineTo(g, 0)
+        raute.lineTo(0, g)
+        raute.lineTo(-g, 0)
+        raute.closeSubpath()
+        p.setPen(QPen(farbe("akzent"), 2))
+        p.setBrush(QBrush(farbe("auf_akzent")))
+        p.drawPath(raute)
+
+
+class Fangmarke(QGraphicsItem):
+    """Ring um einen Eckpunkt, solange ein Bogen dort knickfrei anschließt (Feinschliff, Block 145)."""
+
+    RADIUS = 10
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setFlag(QGraphicsItem.ItemIgnoresTransformations)
+        self.setZValue(6.4)
+
+    def boundingRect(self) -> QRectF:  # noqa: N802
+        r = self.RADIUS + 2
+        return QRectF(-r, -r, 2 * r, 2 * r)
+
+    def paint(self, p: QPainter, _option, _widget=None) -> None:
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(QPen(farbe("erfolg"), 2))
+        p.setBrush(Qt.NoBrush)
+        r = self.RADIUS
+        p.drawEllipse(QRectF(-r, -r, 2 * r, 2 * r))
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Bausteine für den Umbau der Seiten (Block 113). Schnittstelle eingefroren, siehe Modul-Docstring.
 # ---------------------------------------------------------------------------------------------------------------

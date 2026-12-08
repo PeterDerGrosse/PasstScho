@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 import sys
 from dataclasses import asdict, replace
 from datetime import date
@@ -93,8 +94,8 @@ from .entzerrung import (STRECKE_MIN_PX, KeinQuadratGefunden, MassstabUngueltig,
 from . import gui_bezugsstrecke as gb
 from .erkennung import PAPIER_GRAU, UMRISS_MAX_MM, quadrat_finden
 from .geometrie import (
-    Darstellung, Kontur, abmessungen, kontur_abtasten, kontur_gueltig, kontur_kopie, mm_nach_px, punkt_einfuegen, punkt_entfernen,
-    offset_punkte, punkt_verschieben, px_nach_mm, segment_bei, vereinfachen,
+    Darstellung, Kontur, abmessungen, bogenmitte, kontur_abtasten, kontur_gueltig, kontur_kopie, mm_nach_px,
+    punkt_einfuegen, punkt_entfernen, offset_punkte, punkt_verschieben, px_nach_mm, segment_abstand, segment_bei, vereinfachen,
 )
 from .korrektur import Ziel, strich_maske
 from . import gui_exportdialog, gui_hilfe, gui_rad
@@ -143,7 +144,9 @@ from .bausteine import (
     Abschnitt,
     Aktionsleiste,
     Bildflaeche,
+    Bogengriff,
     Eckpunkt,
+    Fangmarke,
     Gruppe,
     Inspektor,
     KurzLabel,
@@ -219,7 +222,7 @@ from .uebernahme import (
 from .protokoll import log, schritt
 from .verlauf import Schritt, Verlauf
 from .gui_symmetrie import SymmetrieErfassung, _SpiegelPfad
-from .symmetrie import Symmetrie, seite_aus_mm
+from .symmetrie import STOSS_GLATT_MM, Symmetrie, seite_aus_mm
 
 ABWEICHUNG_WEITER_MM = 0.5   # erkannte Kontur weicht beim Weiterbearbeiten mehr ab: die gespeicherte gilt (Block 95)
 
@@ -638,6 +641,30 @@ class Startflaeche(QWidget):
 def zahl(wert: float, stellen: int = 1) -> str:
     """Zahl für Beschriftungen, mit dem Dezimalzeichen der Sprache (Block 123)."""
     return sprache.zahl(wert, stellen)
+
+
+def _konturen_gleich(a: Kontur, b: Kontur, toleranz: float = 1e-9) -> bool:
+    """Gleiche Segmente bis auf Rundungsrauschen (Feinschliff: ein Zug ohne Änderung ist kein Schritt)."""
+    if len(a.segmente) != len(b.segmente):
+        return False
+    return all(math.dist(s.start, t.start) <= toleranz and math.dist(s.ende, t.ende) <= toleranz
+               and abs(s.bulge - t.bulge) <= toleranz for s, t in zip(a.segmente, b.segmente))
+
+
+def _ecken_bleiben(alt: Kontur, neu: Kontur, toleranz: float = STOSS_GLATT_MM + 1e-6) -> bool:
+    """Liegt jeder Eckpunkt von `alt` noch auf `neu`? (Biegen ändert keine Eckpunkte; ein Achspunkt darf beim Spiegeln
+    in einem glatten Stoß aufgehen, er liegt dann auf dem vereinten Bogen. Das Spiegeln vereint schon bei einer
+    Abweichung bis STOSS_GLATT_MM, deshalb dieselbe Toleranz.) Eckpunkte, die unverändert auch in `neu` vorkommen,
+    werden vorab vektorisiert aussortiert; nur die übrigen gehen über `segment_abstand` (sonst quadratisch langsam)."""
+    p_alt, p_neu = np.asarray(alt.punkte, dtype=float), np.asarray(neu.punkte, dtype=float)
+    if len(p_alt) == 0:
+        return True
+    if len(p_neu):
+        naechster = np.sqrt(((p_alt[:, None, :] - p_neu[None, :, :]) ** 2).sum(axis=2)).min(axis=1)
+        p_alt = p_alt[naechster > 1e-9]
+    return all(min(segment_abstand(s, tuple(p)) for s in neu.segmente) <= toleranz for p in p_alt)
+
+
 # Zeichenfarben über dem Foto, aus den Tokens des dunklen Satzes: Sie liegen auf dem Foto, nicht auf der Oberfläche,
 # und bleiben deshalb in beiden Farbmodi gleich (Block 120)
 FARBE_KONTUR = QColor(DUNKEL["kontur"])
@@ -1509,6 +1536,8 @@ class Vorschau(QGraphicsView):
         self._mess_start: tuple[float, float] | None = None
         self._mess_items: list = []
         self._zug_index: int | None = None      # Feinschliff: Index des gezogenen Eckpunkts
+        self._bieg_index: int | None = None     # Feinschliff: Segment, dessen Bogengriff gezogen wird (Block 145)
+        self._bieg_druck: QPointF | None = None # Viewport-Position beim Greifen; None, sobald gezogen wird
         self._sym_zug: int | str | None = None  # Symmetrie: gezogener Endpunkt (0, 1) oder "achse" (Block 142, 143)
         self._sym_start: tuple[float, float] | None = None   # Druckpunkt beim Verschieben der Achse
         self._rechts = RechtsZiehen(self)       # Rechts-Ziehen schiebt den Ausschnitt (Block 97)
@@ -1583,6 +1612,8 @@ class Vorschau(QGraphicsView):
         self._mess_vorschau_entfernen()
         self._mess_start = None
         self._zug_index = None
+        self._bieg_index = None
+        self._bieg_druck = None
         self._sym_zug = None
         if bezug and (self._bezug_zug is not None or self._bezug_start is not None):
             self._bezug_zug = None
@@ -1660,6 +1691,10 @@ class Vorschau(QGraphicsView):
             return
         if event.key() == Qt.Key_Escape:
             zog_achse = self._sym_zug is not None
+            if self.modus is Modus.FEINSCHLIFF and self._bieg_index is not None:
+                self.abbrechen()                        # Biegen abbrechen, der Feinschliff bleibt an (Block 145)
+                self.fenster.feinschliff_zug_abbrechen()
+                return
             self.abbrechen()
             if self.modus in (Modus.HELLIGKEIT, Modus.BEZUGSSTRECKE):
                 self.fenster.modus_setzen(Modus.ZEIGER)
@@ -1740,6 +1775,15 @@ class Vorschau(QGraphicsView):
                     self._start_klick = None
                     self.viewport().setCursor(Qt.ClosedHandCursor)
                     return
+                # Bogengriff (Block 145): gebogen wird erst beim Ziehen, ein Klick ändert nichts
+                segment = self.fenster.feinschliff_griff_treffer(punkt.x(), punkt.y(), self.fangradius())
+                if segment is not None:
+                    self._bieg_index = segment
+                    self._bieg_druck = event.position()
+                    self._start_klick = None
+                    self.setFocus()                     # Esc bricht den Zug ab
+                    self.viewport().setCursor(Qt.ClosedHandCursor)
+                    return
             super().mousePressEvent(event)
             return
         if self.modus is Modus.SYMMETRIE:
@@ -1784,6 +1828,15 @@ class Vorschau(QGraphicsView):
             punkt = self.mapToScene(event.position().toPoint())
             self.fenster.feinschliff_ziehen(self._zug_index, punkt.x(), punkt.y())
             return
+        if self._bieg_index is not None:
+            if self._bieg_druck is not None:
+                if (event.position() - self._bieg_druck).manhattanLength() < QApplication.startDragDistance():
+                    return                          # noch kein Ziehen: ein Klick biegt nichts
+                self._bieg_druck = None
+            punkt = self.mapToScene(event.position().toPoint())
+            self.fenster.feinschliff_biegen(self._bieg_index, punkt.x(), punkt.y(), self.fangradius(),
+                                            bool(event.modifiers() & Qt.AltModifier))
+            return
         if self._sym_zug is not None:
             punkt = self.mapToScene(event.position().toPoint())
             frei = bool(event.modifiers() & Qt.AltModifier)
@@ -1800,7 +1853,7 @@ class Vorschau(QGraphicsView):
         super().mouseMoveEvent(event)
         if self.modus is Modus.FEINSCHLIFF and event.buttons() == Qt.NoButton:
             punkt = self.mapToScene(event.position().toPoint())
-            ueber = self.fenster.feinschliff_treffer(punkt.x(), punkt.y(), self.fangradius(), vorbereiten=False)
+            ueber = self.fenster.feinschliff_hover(punkt.x(), punkt.y(), self.fangradius())
             self.viewport().setCursor(Qt.OpenHandCursor if ueber is None else Qt.PointingHandCursor)
 
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802
@@ -1810,7 +1863,7 @@ class Vorschau(QGraphicsView):
                 if self.modus in (Modus.MESSEN, Modus.ZEIGER, Modus.BEZUGSSTRECKE):
                     self.fenster.messung_menue(*punkt)      # entfernen oder als Bezugsstrecke (F53, F60)
                 elif self.modus is Modus.FEINSCHLIFF:
-                    self.fenster.feinschliff_entfernen(*punkt, self.fangradius())
+                    self.fenster.feinschliff_rechtsklick(*punkt, self.fangradius())
                 elif self.modus is Modus.SYMMETRIE:
                     self.fenster.symmetrie_menue(*punkt)
             return
@@ -1819,6 +1872,13 @@ class Vorschau(QGraphicsView):
                 self._zug_index = None
                 self.viewport().setCursor(Qt.OpenHandCursor)
                 self.fenster.feinschliff_loslassen()
+            return
+        if self._bieg_index is not None:
+            if event.button() == Qt.LeftButton:
+                self._bieg_index = None
+                self._bieg_druck = None
+                self.viewport().setCursor(Qt.OpenHandCursor)
+                self.fenster.feinschliff_biegen_loslassen()
             return
         if self._sym_zug is not None:
             if event.button() == Qt.LeftButton:
@@ -1934,6 +1994,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self._linien_entfernt: list[tuple[float, float]] = []
         self.messungen: list[tuple[tuple[float, float], tuple[float, float]]] = []   # Strecken in Pixeln (F53)
         self._messung_items: list = []
+        self._fs_bogen_items_leeren()                   # Bogengriff im Feinschliff (Block 145)
         self._symmetrie_init()                          # Symmetrie-Modus (Block 142)
         # Eigener Maßstab (F60): Strecke und Länge hängen am Vorbereiteten (gehören zum Foto). Für andere Fotos der
         # Sitzung gemerkt, beim Weiterbearbeiten aus der Herkunft vorgegeben.
@@ -3674,6 +3735,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self._fs_linie = None
         self._fs_marker = []
         self._fs_zug = None
+        self._fs_bogen_items_leeren()
         self._bezug_zeichnen()
         self._liste_fuellen()
         self.label_warnungen.setText("")
@@ -5110,6 +5172,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self._fs_spiegel = None
         self._fs_marker = []
         self._fs_zug = None
+        self._fs_bogen_items_leeren()
         self._sym_zug = None                         # ein Zug überlebt keine Neuzeichnung (Undo, Seite tauschen)
         self._sym_schieb = False
         self._messungen_zeichnen()
@@ -5895,6 +5958,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         w = self._feinschliff_werkzeug()
         if w is None or not 0 <= index < len(w.kontur.segmente):
             return
+        self._fs_griff_zeigen(None)
         # mit Achse (Block 142) wandert der Spiegelpunkt mit, Punkte auf der Achse bleiben auf ihr
         self._fs_zug = self.fs_verschieben(w, index, self._in_mm(x, y))
         if self._fs_linie is not None:
@@ -5940,6 +6004,160 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.feinschliff_ohne_punkt"))
             return
         self._hand_setzen(self.auswahl, neu, tx("erfassung.verlauf.punkt_entfernt"))
+
+    # Bögen von Hand (Block 145): Griff in der Segmentmitte, Ziehen biegt, Rechtsklick macht gerade
+
+    def _fs_bogen_items_leeren(self) -> None:
+        """Verweise auf Bogengriff, Radiusschild und Fangmarke vergessen (die Szene ist neu gezeichnet)."""
+        self._fs_griff: Bogengriff | None = None
+        self._fs_griff_index: int | None = None
+        self._fs_schild: Massschild | None = None
+        self._fs_fangmarke: Fangmarke | None = None
+
+    def _fs_in_szene(self, item) -> bool:
+        # szene.clear() (neues Bild) löscht Items, ohne dass der Python-Verweis davon erfährt
+        return item is not None and shiboken6.isValid(item) and item.scene() is self.vorschau.szene
+
+    def _fs_griff_zeigen(self, index: int | None, mitte_px: tuple[float, float] | None = None) -> None:
+        """Bogengriff auf Segment `index` setzen (an `mitte_px`, sonst in seiner Mitte); None blendet ihn aus."""
+        w = self._feinschliff_werkzeug()
+        if index is None or w is None or not 0 <= index < len(w.kontur.segmente):
+            if self._fs_in_szene(self._fs_griff):
+                self._fs_griff.setVisible(False)
+            self._fs_griff_index = None
+            return
+        if not self._fs_in_szene(self._fs_griff):
+            self._fs_griff = Bogengriff()
+            self.vorschau.szene.addItem(self._fs_griff)
+        if mitte_px is None:
+            x, y = mm_nach_px(np.array([bogenmitte(w.kontur.segmente[index])]), self._bild_hoehe())[0]
+            mitte_px = (float(x), float(y))
+        self._fs_griff.setPos(*mitte_px)
+        self._fs_griff.setVisible(True)
+        self._fs_griff_index = index
+
+    def feinschliff_griff_treffer(self, x: float, y: float, radius_px: float) -> int | None:
+        """Segment, dessen Bogengriff (Segmentmitte) innerhalb von radius_px unter (x, y) liegt, sonst None.
+        Eckpunkte haben Vorrang: auf einem Eckpunkt gibt es keinen Griff."""
+        w = self._feinschliff_werkzeug()
+        if w is None or self.feinschliff_treffer(x, y, radius_px, vorbereiten=False) is not None:
+            return None
+        mitten = mm_nach_px(np.array([bogenmitte(s) for s in w.kontur.segmente]), self._bild_hoehe())
+        abstand = np.hypot(mitten[:, 0] - x, mitten[:, 1] - y)
+        i = int(np.argmin(abstand))
+        return i if abstand[i] <= radius_px else None
+
+    def feinschliff_hover(self, x: float, y: float, radius_px: float) -> str | None:
+        """Zeiger ohne gedrückte Taste: Griff auf dem Segment unter dem Zeiger zeigen, nur dort. Liefert "punkt",
+        "griff" oder None (für die Zeigerform)."""
+        w = self._feinschliff_werkzeug()
+        if w is None:
+            self._fs_griff_zeigen(None)
+            return None
+        if self.feinschliff_treffer(x, y, radius_px, vorbereiten=False) is not None:
+            self._fs_griff_zeigen(None)
+            return "punkt"
+        griff = self.feinschliff_griff_treffer(x, y, radius_px)
+        if griff is not None:
+            self._fs_griff_zeigen(griff)
+            return "griff"
+        segment, abstand_mm = segment_bei(w.kontur, self._in_mm(x, y))
+        self._fs_griff_zeigen(segment if abstand_mm * PX_PRO_MM <= radius_px else None)
+        return None
+
+    def _fs_zug_zeigen(self, w, kontur: Kontur) -> None:
+        """Linie (mit Achse beide Hälften und die Marker) während eines Zugs nachführen, nichts rechnen."""
+        if self._fs_linie is not None:
+            self._fs_linie.setPath(self._pfad(kontur_abtasten(kontur), self._bild_hoehe()))
+        if w.symmetrie is not None:
+            self.fs_vorschau(kontur)
+
+    def feinschliff_biegen(self, index: int, x: float, y: float, radius_px: float, frei: bool = False) -> None:
+        """Während des Biegens: Bogen durch Anfang, Zeiger und Ende des Segments zeigen, Radius neben dem Griff und in
+        der Statuszeile, bei knickfreiem Anschluss einen Ring am Eckpunkt. `frei` (Alt): ohne Fang."""
+        w = self._feinschliff_werkzeug()
+        if w is None or not 0 <= index < len(w.kontur.segmente):
+            return
+        neu, info = self.fs_biegen(w, index, self._in_mm(x, y), radius_px / PX_PRO_MM, frei)
+        self._fs_zug = neu
+        self._fs_zug_zeigen(w, neu)
+        hoehe = self._bild_hoehe()
+        gx, gy = mm_nach_px(np.array([info.mitte]), hoehe)[0]
+        self._fs_griff_zeigen(index, (float(gx), float(gy)))
+        szene = self.vorschau.szene
+        if self._fs_in_szene(self._fs_schild):
+            szene.removeItem(self._fs_schild)
+        if info.radius > 0:
+            wert = zahl(info.radius)
+            text = tx("erfassung.bild.bogen_radius", wert=wert)
+            status = tx("erfassung.status.feinschliff_bogen_tangente" if info.fang == "tangente"
+                        else "erfassung.status.feinschliff_bogen", wert=wert)
+        else:
+            text = tx("erfassung.bild.bogen_gerade")
+            status = tx("erfassung.status.feinschliff_bogen_gerade")
+        self._fs_schild = Massschild(text)
+        self._fs_schild.setZValue(7)
+        self._fs_schild.setPos(float(gx) + 12 / max(self.vorschau.transform().m11(), 1e-6), float(gy))
+        szene.addItem(self._fs_schild)
+        if info.fang == "tangente" and info.anschluss is not None:
+            if not self._fs_in_szene(self._fs_fangmarke):
+                self._fs_fangmarke = Fangmarke()
+                szene.addItem(self._fs_fangmarke)
+            px, py = mm_nach_px(w.kontur.punkte[info.anschluss:info.anschluss + 1], hoehe)[0]
+            self._fs_fangmarke.setPos(float(px), float(py))
+            self._fs_fangmarke.setVisible(True)
+        elif self._fs_in_szene(self._fs_fangmarke):
+            self._fs_fangmarke.setVisible(False)
+        self.statusBar().melden(BEREICH_ERFASSUNG, status)
+
+    def feinschliff_biegen_loslassen(self) -> None:
+        """Biegen beenden: ein Schritt „Segment gebogen“, außer es hat sich nichts geändert oder die Kontur kreuzte
+        sich selbst (dann zurück, mit der Meldung wie beim Punktverschieben)."""
+        neu, self._fs_zug = self._fs_zug, None
+        w = self._feinschliff_werkzeug()
+        if neu is None or w is None:
+            return
+        if _konturen_gleich(neu, w.kontur):
+            self._anzeige_aktualisieren()
+            return
+        if not kontur_gueltig(neu):
+            self._anzeige_aktualisieren()
+            self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.feinschliff_bogen_kreuzt"))
+            return
+        if not _ecken_bleiben(w.kontur, neu):
+            # Sicherung: Spiegeln hätte Eckpunkte verschoben (Bogen über die Achse), Endpunkte bleiben aber
+            self._anzeige_aktualisieren()
+            self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.feinschliff_bogen_achse"))
+            return
+        self._hand_setzen(self.auswahl, neu, tx("erfassung.verlauf.segment_gebogen"))
+
+    def feinschliff_zug_abbrechen(self) -> None:
+        """Esc während des Biegens: alles wie vor dem Zug, kein Schritt; der Feinschliff bleibt an."""
+        self._fs_zug = None
+        self._anzeige_aktualisieren()
+
+    def feinschliff_rechtsklick(self, x: float, y: float, radius_px: float) -> None:
+        """Rechtsklick ohne Bewegung: auf einem Eckpunkt entfernen, auf dem Bogengriff das Segment gerade machen."""
+        if self.feinschliff_treffer(x, y, radius_px) is not None:
+            self.feinschliff_entfernen(x, y, radius_px)
+            return
+        segment = self.feinschliff_griff_treffer(x, y, radius_px)
+        if segment is not None:
+            self.feinschliff_gerade(segment)
+
+    def feinschliff_gerade(self, index: int) -> None:
+        """Segment `index` wieder gerade, als Schritt „Segment gerade“ (mit Achse auch sein Spiegelbild)."""
+        w = self._feinschliff_werkzeug()
+        if w is None or not 0 <= index < len(w.kontur.segmente):
+            return
+        if not w.kontur.segmente[index].ist_bogen:
+            self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.feinschliff_schon_gerade"))
+            return
+        neu = self.fs_gerade(w, index)
+        if not kontur_gueltig(neu):
+            self.statusBar().melden(BEREICH_ERFASSUNG, tx("erfassung.status.feinschliff_kreuzt_gerade"))
+            return
+        self._hand_setzen(self.auswahl, neu, tx("erfassung.verlauf.segment_gerade"))
 
     def feinschliff_klick(self, x: float, y: float) -> None:
         """Klick im Feinschliff wählt ein Werkzeug (auch im Rand zwischen Fläche und Kontur); Papier ändert nichts."""

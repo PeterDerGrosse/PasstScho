@@ -192,6 +192,8 @@ Als letzter Schritt vor der Übernahme lässt sich der Umriss von Hand nachziehe
 - Doppelklick auf die Linie fügt einen Punkt ein.
 - Rechtsklick auf einen Marker entfernt ihn.
 
+Ein Stück der Kontur lässt sich auch zum Kreisbogen biegen. Fährst du mit der Maus über die Linie, erscheint in der Mitte des Stücks eine Raute. Zieh an ihr, und der Bogen läuft durch Anfang, Mauszeiger und Ende des Stücks, höchstens bis zum Halbkreis. Neben der Raute und in der Statuszeile steht dabei der Radius. Nahe der geraden Verbindung rastet das Stück wieder als Gerade ein. Passt der Bogen ohne Knick an das Stück davor oder danach, rastet er dort ein, und ein grüner Ring markiert den Punkt. Mit gedrückter <kbd>Alt</kbd>-Taste rastet nichts ein, <kbd>Esc</kbd> bricht das Biegen ab. Ein Rechtsklick auf die Raute macht den Bogen wieder gerade. Bei einem gespiegelten Werkzeug biegt das Gegenstück mit; ein Stück quer über die Achse bleibt symmetrisch. Endet ein Stück auf der Achse, lässt es sich nur so weit biegen, dass der Bogen die Achse berührt.
+
 Die angepasste Kontur bleibt, auch wenn du danach Regler verstellst. „Kontur zurücksetzen“ über dem Bild nimmt wieder die gerechnete. „Fertig“ oder <kbd>Esc</kbd> beendet den Feinschliff.
 
 ### Symmetrie {#erfassung_symmetrie}
@@ -202,7 +204,7 @@ Zangen, Schraubendreher und Schlüssel sind meist spiegelgleich. Ein Schatten od
 
 - Klick das Werkzeug an. Das Programm sucht die Achse, an der Umriss und Spiegelbild am besten übereinander liegen. Ab etwa 90 % Deckung erscheint sie gestrichelt als Vorschlag.
 - Ein Klick auf die gestrichelte Achse übernimmt sie. Von selbst wird nie gespiegelt.
-- Passt der Vorschlag nicht, ziehst du mit zwei Klicks eine eigene Achse. Fast waagrecht oder senkrecht (ab 1,5° Abweichung) rastet sie auf 0° oder 90° ein, knapp am Schwerpunkt vorbei läuft sie durch ihn. Mit <kbd>Alt</kbd> beim Ziehen bleibt die Achse ohne diesen Fang. Die Endpunkte lassen sich danach ziehen. An der Linie selbst (Zeiger wird zur Hand) verschiebst du die Achse parallel, Winkel und Länge bleiben; auch dabei rastet sie am Schwerpunkt ein, <kbd>Alt</kbd> schaltet das ab.
+- Passt der Vorschlag nicht, ziehst du mit zwei Klicks eine eigene Achse. Fast waagrecht oder senkrecht (ab 1,5° Abweichung) rastet sie auf 0° oder 90° ein, knapp am Schwerpunkt vorbei läuft sie durch ihn. Mit <kbd>Alt</kbd> beim Ziehen bleibt die Achse ohne diesen Fang. Die Endpunkte lassen sich danach ziehen, der andere Endpunkt bleibt dabei liegen. Der Fang dreht die Achse nur um ihn: auf 0° oder 90°, sonst durch den Schwerpunkt. An der Linie selbst (Zeiger wird zur Hand) verschiebst du die Achse parallel, Winkel und Länge bleiben; auch dabei rastet sie am Schwerpunkt ein, <kbd>Alt</kbd> schaltet das ab.
 
 Als Arbeitsseite gilt die Hälfte, deren Kontur besser an echten Bildkanten liegt; die andere Hälfte ist violett gestrichelt gezeichnet. Pinsel und Feinschliff wirken wie gewohnt auf die Arbeitsseite. Malst du auf der Spiegelseite, landet der Strich gespiegelt auf der Arbeitsseite. Der Radierer löscht auf beiden Seiten zugleich. Im Feinschliff wandert der Spiegelpunkt mit, Punkte auf der Achse bleiben auf ihr. Steht ein Ende leicht schief zur Achse, wird daraus ein flaches V mit einem Punkt auf der Achse. Ein Rechtsklick auf diesen Punkt im Feinschliff entfernt ihn, dann ist das Ende gerade. Schneidet die Achse den Umriss mehrfach, gilt das größte Stück; fällt dabei spürbar Fläche weg, steht eine Warnung da. Die fertige Kontur ist nach dem Offset genau symmetrisch, Innenkonturen bleiben, wie sie erkannt sind.
 

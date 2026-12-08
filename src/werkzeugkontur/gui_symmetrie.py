@@ -3,9 +3,10 @@
 
 Werkzeug „Symmetrie“ (Taste S) in der linken Leiste. Am gewählten Werkzeug sucht das Programm die Achse mit bester
 Deckung von Umriss und Spiegelbild; ab DECKUNG_VORSCHLAG erscheint sie gestrichelt als Vorschlag, wirksam nur per
-Klick darauf. Zwei Klicks ziehen eine eigene Achse, ihre Endpunkte lassen sich ziehen (Fang auf 0°/90° und den
-Schwerpunkt). Die Spiegelseite wird gestrichelt und abgeblendet gezeichnet. „Seite tauschen“ und „Spiegelung lösen“
-stehen im Rechtsklickmenü und in der Seitenleiste. Jede Aktion ist ein Schritt im Verlauf.
+Klick darauf. Zwei Klicks ziehen eine eigene Achse (Fang auf 0°/90° und den Schwerpunkt), ihre Endpunkte lassen sich
+ziehen; der andere Endpunkt bleibt dabei fest, der Fang dreht nur um ihn (Block 145). Die Spiegelseite wird
+gestrichelt und abgeblendet gezeichnet. „Seite tauschen“ und „Spiegelung lösen“ stehen im Rechtsklickmenü und in der
+Seitenleiste. Jede Aktion ist ein Schritt im Verlauf.
 
 `SymmetrieErfassung` ist eine Mischklasse für `gui.Hauptfenster` (kein QObject); sie benutzt dessen Zustand
 (`vorbereitet`, `ergebnis`, `auswahl`, `vorschau`, `verlauf`) und Methoden (`_merken`, `neu_rechnen`, `werkzeug_auswaehlen`,
@@ -19,6 +20,7 @@ Werkzeug selbst (Anker, Treffer im Bild) bleibt das der Tasche.
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 import cv2
 import numpy as np
@@ -31,8 +33,8 @@ from . import gui_kontextmenue as km
 from . import symmetrie as sy
 from .bausteine import Ziehpunkt, expertenmodus_aktiv
 from .bibliothek import schwerpunkt_und_achse
-from .geometrie import (Kontur, kontur_abtasten, kontur_kopie, mm_nach_px, punkt_einfuegen, punkt_entfernen,
-                        punkt_verschieben, segment_bei)
+from .geometrie import (Biegung, Kontur, Segment, bogenmitte, kontur_abtasten, kontur_kopie, mm_nach_px,
+                        punkt_einfuegen, punkt_entfernen, punkt_verschieben, segment_bei, segment_biegen, segment_gerade)
 from .pipeline import Handkontur, Stufe, handkontur_fuer, punkt_im_werkzeug, symmetrisch_machen
 from .protokoll import schritt
 from .sprache import tx, zahl
@@ -304,14 +306,15 @@ class SymmetrieErfassung:
         return "achse" if _abstand_zur_strecke((x, y), sym.a0, sym.a1) <= radius else None
 
     def symmetrie_ziehen(self, index: int, x: float, y: float, frei: bool = False) -> None:
-        """Endpunkt ziehen: nur Linie und Griffe nachführen (Fang auf 0°/90° und den Schwerpunkt)."""
+        """Endpunkt ziehen: nur Linie und Griffe nachführen. Der andere Endpunkt bleibt fest (Block 145); Fang auf
+        0°/90° um ihn, sonst Drehung durch den Schwerpunkt (Alt: kein Fang)."""
         sym = self.symmetrie_von(self.auswahl) if self.auswahl is not None else None
         if sym is None:
             return
         fest = sym.a1 if index == 0 else sym.a0
         p0, p1 = ((x, y), fest) if index == 0 else (fest, (x, y))
         a0, a1 = sy.achse_fangen(p0, p1, self._schwerpunkt_px(self._sym_ziel()), self._fang_px(), bewegt=index,
-                                frei=frei)
+                                frei=frei, gegenpunkt_fest=True)
         self._sym_zug = (a0, a1)
         self._sym_schieb = False
         self._sym_achse_nachfuehren(a0, a1)
@@ -613,6 +616,85 @@ class SymmetrieErfassung:
         # Punkt und Partner zusammen entfernen (den höheren Index zuerst), sonst knickt ein Segment über die Achse
         for k in sorted({index, index if j is None else j}, reverse=True):
             neu = punkt_entfernen(neu, k)
+        return self._fs_symmetrisch(w, neu)
+
+    def fs_biegen(self, w, index: int, punkt: tuple[float, float], fang: float = 0.0,
+                  frei: bool = False) -> tuple[Kontur, Biegung]:
+        """Segment `index` durch `punkt` (mm) biegen (Block 145). Mit Achse: ein Segment der Spiegelseite biegt sein
+        Gegenstück auf der Arbeitsseite mit gespiegeltem Zeiger, das Spiegelbild folgt beim Spiegeln. Bei einem
+        Segment über die Achse (seine Endpunkte sind Spiegelpartner) bleibt der Zeiger auf der Achse, der Bogen
+        bleibt so symmetrisch. Ein Segment auf der Achse bleibt, wie es ist. Biegung.mitte und Biegung.anschluss
+        beziehen sich auf das gezogene Segment und die Eckpunkte von w.kontur."""
+        achse = self._fs_achse(w)
+        if achse is None:
+            return segment_biegen(w.kontur, index, punkt, fang, frei)
+        a0, a1, seite = achse
+        k = w.kontur
+        n = len(k.segmente)
+        i = index % n
+        s = k.segmente[i]
+        lage = (sy.seite_von(s.start, a0, a1, 1e-6), sy.seite_von(s.ende, a0, a1, 1e-6))
+        if lage == (0, 0):
+            return kontur_kopie(k), Biegung(s.bulge, s.radius(), mitte=bogenmitte(s))
+        if lage[0] == -lage[1] and sy.partner(k, i, a0, a1) == (i + 1) % n:
+            neu, info = segment_biegen(k, i, sy.auf_achse(punkt, a0, a1), fang, frei)
+            return self._fs_symmetrisch(w, neu), info
+        gespiegelt = False
+        if seite not in lage:
+            # Spiegelseite: das Gegenstück läuft vom Partner des Endes zum Partner des Anfangs
+            j = sy.partner(k, (i + 1) % n, a0, a1)
+            if j is None or sy.partner(k, i, a0, a1) != (j + 1) % n:
+                return segment_biegen(k, i, punkt, fang, frei)
+            i, punkt, gespiegelt = j, sy.punkt_spiegeln(punkt, a0, a1), True
+        m = sy.partner(k, (i + 1) % n, a0, a1)
+        # Liegt eine Ecke auf der Achse, ist der Nachbar dort das Spiegelbild und biegt mit: knickfrei ist dann nur
+        # die Richtung senkrecht zur Achse. Für den Fang tritt eine Gerade in dieser Richtung an seine Stelle.
+        # Ein Bogen an einem Achspunkt darf die Achse berühren, aber nicht kreuzen (sonst verschöbe das Spiegeln den
+        # Achspunkt): Grenze ist die Tangente längs der Achse.
+        _o, richtung, normale = sy._achse(a0, a1)
+        fang_kontur = kontur_kopie(k)
+        s = k.segmente[i]
+        bereich = [-1.0, 1.0]
+        sehne = math.atan2(s.ende[1] - s.start[1], s.ende[0] - s.start[0])
+        for ecke, nachbar, vorher in ((s.start, (i - 1) % n, True), (s.ende, (i + 1) % n, False)):
+            if sy.seite_von(ecke, a0, a1, 1e-6) != 0:
+                continue
+            for d in (richtung, -richtung):
+                phi = math.atan2(d[1], d[0])
+                w_halb = (sehne - phi) if vorher else (phi - sehne)
+                b = math.tan(((w_halb + math.pi) % (2 * math.pi) - math.pi) / 2)
+                if b < 0:
+                    bereich[0] = max(bereich[0], b)
+                else:
+                    bereich[1] = min(bereich[1], b)
+            if nachbar == m:
+                p = np.asarray(ecke, dtype=float)
+                d = seite * normale if vorher else -seite * normale
+                fang_kontur.segmente[nachbar] = (Segment(tuple(p - d), ecke) if vorher else Segment(ecke, tuple(p + d)))
+        gebogen, info = segment_biegen(fang_kontur, i, punkt, fang, frei, bereich=tuple(bereich))
+        neu = kontur_kopie(k)
+        neu.segmente[i] = gebogen.segmente[i]
+        if m is not None and m != i and sy.partner(k, i, a0, a1) == (m + 1) % n:
+            # Gegenstück gleich mit: gespiegelt und rückwärts behält der Bulge sein Vorzeichen
+            g = neu.segmente[m]
+            neu.segmente[m] = Segment(g.start, g.ende, info.bulge, "bogen" if info.bulge else "gerade")
+        if gespiegelt:
+            anschluss = None if info.anschluss is None else sy.partner(k, info.anschluss, a0, a1)
+            info = replace(info, anschluss=anschluss, mitte=sy.punkt_spiegeln(info.mitte, a0, a1))
+        return self._fs_symmetrisch(w, neu), info
+
+    def fs_gerade(self, w, index: int) -> Kontur:
+        """Segment `index` gerade machen; mit Achse auch sein Spiegelbild."""
+        neu = segment_gerade(w.kontur, index)
+        achse = self._fs_achse(w)
+        if achse is None:
+            return neu
+        a0, a1, _seite = achse
+        n = len(neu.segmente)
+        i = index % n
+        m = sy.partner(w.kontur, (i + 1) % n, a0, a1)
+        if m is not None and sy.partner(w.kontur, i, a0, a1) == (m + 1) % n:
+            neu = segment_gerade(neu, m)
         return self._fs_symmetrisch(w, neu)
 
     def fs_vorschau(self, kontur: Kontur) -> None:

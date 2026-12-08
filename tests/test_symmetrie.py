@@ -1009,6 +1009,128 @@ def test_alt_ziehen_am_endpunkt_laesst_1_grad_schief_stehen_ohne_alt_rastet(fens
         ansicht.abbrechen()
 
 
+# Block 145, Teil A: beim Ziehen eines Endpunkts bleibt der andere fest
+
+def _schraege_achse(fenster, zange, grad: float = 30.0):
+    """Achse übernehmen und schräg (`grad`, fern von 0°/90°) durch den Schwerpunkt legen. Liefert den Schwerpunkt."""
+    w = _mit_achse(fenster, zange)
+    sym = fenster.vorbereitet.symmetrien[0]
+    schwer = np.array(fenster._schwerpunkt_px(w))
+    laenge = math.dist(sym.a0, sym.a1)
+    r = math.radians(grad)
+    u = np.array([math.cos(r), math.sin(r)])
+    fenster.symmetrie_setzen(fenster.auswahl, tuple(schwer - laenge / 2 * u), tuple(schwer + laenge / 2 * u))
+    return schwer
+
+
+def _knapp_vorbei(fest, laenge: float, schwer, abstand: float, vorzeichen: float = 1.0) -> np.ndarray:
+    """Ziel für den bewegten Endpunkt: um `fest` gedreht, die Achse läuft `abstand` am Schwerpunkt vorbei."""
+    f = np.asarray(fest, dtype=float)
+    d = np.asarray(schwer, dtype=float) - f
+    phi = math.atan2(d[1], d[0]) + vorzeichen * math.asin(abstand / float(np.hypot(*d)))
+    return f + laenge * np.array([math.cos(phi), math.sin(phi)])
+
+
+def test_ziehen_am_endpunkt_knapp_am_schwerpunkt_laesst_den_anderen_fest(fenster, zange):
+    schwer = _schraege_achse(fenster, zange)
+    sym = fenster.vorbereitet.symmetrien[0]
+    a0_vorher, a1_vorher = sym.a0, sym.a1
+    fang = fenster._fang_px()
+    ziel = _knapp_vorbei(a0_vorher, math.dist(a0_vorher, a1_vorher), schwer, fang / 5)
+    ansicht = fenster.vorschau
+    ansicht.mousePressEvent(_maus(ansicht, "druck", a1_vorher, Qt.LeftButton, Qt.LeftButton))
+    assert ansicht._sym_zug == 1
+    ansicht.mouseMoveEvent(_maus(ansicht, "bewegt", ziel, Qt.NoButton, Qt.LeftButton))
+    a0, a1 = fenster._sym_zug
+    assert a0 == a0_vorher, f"fester Punkt um {math.dist(a0, a0_vorher):.3f} px gewandert (fang {fang:.3f} px)"
+    assert abs(sy.abstand(schwer, a0, a1)) < 1e-6                       # gerastet: durch den Schwerpunkt
+    ansicht.mouseReleaseEvent(_maus(ansicht, "los", ziel, Qt.LeftButton, Qt.NoButton))
+    assert fenster.vorbereitet.symmetrien[0].a0 == a0_vorher
+
+
+def test_ziehen_an_endpunkt_0_laesst_a1_fest(fenster, zange):
+    schwer = _schraege_achse(fenster, zange)
+    sym = fenster.vorbereitet.symmetrien[0]
+    a0_vorher, a1_vorher = sym.a0, sym.a1
+    fang = fenster._fang_px()
+    ziel = _knapp_vorbei(a1_vorher, math.dist(a0_vorher, a1_vorher), schwer, fang / 5, -1.0)
+    ansicht = fenster.vorschau
+    ansicht.mousePressEvent(_maus(ansicht, "druck", a0_vorher, Qt.LeftButton, Qt.LeftButton))
+    assert ansicht._sym_zug == 0
+    ansicht.mouseMoveEvent(_maus(ansicht, "bewegt", ziel, Qt.NoButton, Qt.LeftButton))
+    a0, a1 = fenster._sym_zug
+    assert a1 == a1_vorher
+    assert abs(sy.abstand(schwer, a0, a1)) < 1e-6
+    fenster.symmetrie_zug_abbrechen()
+    ansicht.abbrechen()
+
+
+def test_gegenpunkt_fest_dreht_durch_den_schwerpunkt_bei_gleicher_laenge():
+    r = math.radians(30.0)
+    f = (10.0, 20.0)
+    schwer = (10.0 + 60 * math.cos(r), 20.0 + 60 * math.sin(r))
+    m = _knapp_vorbei(f, 100.0, schwer, 2.0)                    # Achse 2 px neben dem Schwerpunkt
+    for bewegt in (1, 0):
+        p0, p1 = (f, tuple(m)) if bewegt == 1 else (tuple(m), f)
+        q0, q1 = sy.achse_fangen(p0, p1, schwer, 5.0, bewegt=bewegt, gegenpunkt_fest=True)
+        fest, neu = (q0, q1) if bewegt == 1 else (q1, q0)
+        assert fest == f                                         # bitgenau
+        assert abs(sy.abstand(schwer, q0, q1)) < 1e-9
+        assert math.dist(fest, neu) == pytest.approx(100.0)
+        assert math.dist(neu, m) < 5.0                           # auf der Seite des bewegten Punkts
+    # Schwerpunkt hinter dem festen Punkt: Rastlage trotzdem auf der Seite von m
+    hinten = (10.0 - 60 * math.cos(r), 20.0 - 60 * math.sin(r))
+    q0, q1 = sy.achse_fangen(f, tuple(m), hinten, 5.0, gegenpunkt_fest=True)
+    assert q0 == f and abs(sy.abstand(hinten, q0, q1)) < 1e-9 and math.dist(q1, m) < 5.0
+    # zu weit weg: unverändert
+    weit = _knapp_vorbei(f, 100.0, schwer, 20.0)
+    assert sy.achse_fangen(f, tuple(weit), schwer, 5.0, gegenpunkt_fest=True) == (f, tuple(weit))
+
+
+def test_gegenpunkt_fest_winkel_vor_schwerpunkt():
+    # fast waagrecht, Schwerpunkt 1,5 px neben der Achse: der Winkel rastet. Ein Dreh-Fang danach würde ebenfalls
+    # greifen (Sprung des Griffs etwa 3 px < fang) und die Achse wieder schief stellen; der Winkel hat Vorrang
+    f = (0.0, 0.0)
+    m = (100.0, math.tan(math.radians(1.0)) * 100)
+    schwer = (50.0, 1.5)
+    q0, q1 = sy.achse_fangen(f, m, schwer, 5.0, gegenpunkt_fest=True)
+    assert q0 == f and q1 == (pytest.approx(math.hypot(*m)), 0.0)
+    # bewegt 0: dreht um a1
+    q0, q1 = sy.achse_fangen(m, f, schwer, 5.0, bewegt=0, gegenpunkt_fest=True)
+    assert q1 == f and q0 == (pytest.approx(math.hypot(*m)), 0.0)
+    # ohne gegenpunkt_fest bleibt es beim alten Verhalten (Parallelschub, der feste Punkt wandert)
+    q0, q1 = sy.achse_fangen(f, m, schwer, 5.0)
+    assert q0 == pytest.approx((0.0, 1.5)) and q1[1] == pytest.approx(1.5)
+
+
+def test_gegenpunkt_fest_rastet_nach_dem_sprung_des_griffs_nicht_nach_dem_achsabstand():
+    # Schwerpunkt 60 px vom festen Punkt, Achse 100 lang, 4 px am Schwerpunkt vorbei (< fang 5). Der Griff müsste
+    # aber etwa 6,7 px springen (> fang): kein Fang
+    f = (10.0, 20.0)
+    r = math.radians(30.0)
+    schwer = (10.0 + 60 * math.cos(r), 20.0 + 60 * math.sin(r))
+    m = tuple(_knapp_vorbei(f, 100.0, schwer, 4.0))
+    assert abs(sy.abstand(schwer, f, m)) == pytest.approx(4.0)
+    z = np.asarray(f) + 100.0 * (np.asarray(schwer) - np.asarray(f)) / 60.0
+    assert float(np.hypot(*(z - np.asarray(m)))) == pytest.approx(6.67, abs=0.01)
+    assert sy.achse_fangen(f, m, schwer, 5.0, gegenpunkt_fest=True) == (f, m)
+
+
+def test_gegenpunkt_fest_schwerpunkt_am_festen_punkt_und_alt():
+    f = (10.0, 20.0)
+    m = (10.0 + 100 * math.cos(math.radians(30.0)), 20.0 + 100 * math.sin(math.radians(30.0)))
+    # Schwerpunkt näher als fang am festen Punkt (3 px, 1° neben der Achse): kein Fang, obwohl der Griff nur
+    # 1,7 px von der Rastlage entfernt wäre
+    nah = (10.0 + 3 * math.cos(math.radians(31.0)), 20.0 + 3 * math.sin(math.radians(31.0)))
+    assert sy.achse_fangen(f, m, nah, 5.0, gegenpunkt_fest=True) == (f, m)
+    # Alt: kein Fang, auch nicht knapp neben dem Schwerpunkt
+    schwer = (10.0 + 60 * math.cos(math.radians(32.0)), 20.0 + 60 * math.sin(math.radians(32.0)))
+    assert abs(sy.abstand(schwer, f, m)) < 5.0
+    assert sy.achse_fangen(f, m, schwer, 5.0, frei=True, gegenpunkt_fest=True) == (f, m)
+    q0, q1 = sy.achse_fangen(f, m, schwer, 5.0, gegenpunkt_fest=True)
+    assert q0 == f and abs(sy.abstand(schwer, q0, q1)) < 1e-9
+
+
 def test_schwerpunktfang_nimmt_den_ungespiegelten_umriss(fenster, zange):
     w = _mit_achse(fenster, zange)
     sym = fenster.vorbereitet.symmetrien[0]
@@ -1144,3 +1266,138 @@ def test_spiegelhaelfte_ist_violett_gestrichelt_mit_weisser_unterlage(fenster, z
     ganz = fenster._pfad(kontur_abtasten(fenster.ergebnis.werkzeuge[0].kontur), fenster._bild_hoehe())
     assert pfade[0].path().length() < 0.7 * ganz.length()
     assert unterlage.path().length() == pytest.approx(pfade[0].path().length())
+
+
+# Bögen von Hand mit Achse (Block 145)
+
+def _durch(kontur: Kontur, punkt, toleranz=1e-6) -> bool:
+    """Läuft die Kontur durch `punkt`?"""
+    from werkzeugkontur.geometrie import segment_abstand
+    return min(segment_abstand(s, punkt) for s in kontur.segmente) < toleranz
+
+
+@pytest.mark.parametrize("seite_mm", [1, -1])
+def test_biegen_mit_achse_partner_biegt_gespiegelt_mit(fenster, seite_mm):
+    rechteck = _kontur([(-10.0, 0.0), (10.0, 0.0), (10.0, 5.0), (-10.0, 5.0)])
+    w, a0, a1 = _fake(fenster, rechteck, seite_mm)
+    for x in (11.5, -11.5):                         # einmal Arbeitsseite, einmal Spiegelseite
+        kante = next(k for k, s in enumerate(w.kontur.segmente)
+                     if abs(s.start[0] - math.copysign(10.0, x)) < 1e-9 and abs(s.ende[0] - s.start[0]) < 1e-9)
+        neu, info = fenster.fs_biegen(w, kante, (x, 2.5))
+        assert len(neu.segmente) == 4 and _abgetastet_symmetrisch(neu, a0, a1) and kontur_gueltig(neu)
+        assert _durch(neu, (x, 2.5)) and _durch(neu, (-x, 2.5))
+        boegen = [s for s in neu.segmente if s.ist_bogen]
+        # gespiegelt läuft das Gegenstück rückwärts: gleiches Vorzeichen des Bulge
+        assert len(boegen) == 2 and boegen[0].bulge == pytest.approx(boegen[1].bulge)
+        assert info.radius == pytest.approx(boegen[0].radius()) and info.mitte == pytest.approx((x, 2.5))
+    # gerade machen nimmt das Spiegelbild mit
+    w.kontur = neu
+    k = next(k for k, s in enumerate(neu.segmente) if s.ist_bogen)
+    gerade = fenster.fs_gerade(w, k)
+    assert not any(s.ist_bogen for s in gerade.segmente) and sy.ist_symmetrisch(gerade, a0, a1)
+
+
+def test_biegen_eines_segments_ueber_die_achse_bleibt_symmetrisch(fenster):
+    rechteck = _kontur([(-10.0, 0.0), (10.0, 0.0), (10.0, 5.0), (-10.0, 5.0)])
+    w, a0, a1 = _fake(fenster, rechteck, 1)
+    unten = next(k for k, s in enumerate(w.kontur.segmente) if abs(s.start[1]) < 1e-9 and abs(s.ende[1]) < 1e-9)
+    neu, info = fenster.fs_biegen(w, unten, (3.0, -4.0))           # Zeiger neben der Achse: Griff bleibt auf ihr
+    assert info.mitte == pytest.approx((0.0, -4.0))
+    assert len(neu.segmente) == 4 and _abgetastet_symmetrisch(neu, a0, a1) and _durch(neu, (0.0, -4.0))
+    bogen = [s for s in neu.segmente if s.ist_bogen]
+    assert len(bogen) == 1 and {bogen[0].start, bogen[0].ende} == {(-10.0, 0.0), (10.0, 0.0)}
+    # mit Fang auf eine Gerade (Zeiger nah an der Sehne): wieder gerade
+    neu, info = fenster.fs_biegen(w, unten, (3.0, -0.2), fang=0.5)
+    assert info.fang == "gerade" and not any(s.ist_bogen for s in neu.segmente)
+
+
+@pytest.mark.parametrize("seite_mm", [1, -1])
+def test_tangentenfang_an_einer_ecke_auf_der_achse_ist_knickfrei(fenster, seite_mm):
+    """Am Achspunkt ist der Nachbar das Spiegelbild und biegt mit: knickfrei heißt senkrecht zur Achse."""
+    sechseck = _kontur([(0.0, -5.0), (10.0, 0.0), (10.0, 5.0), (0.0, 10.0), (-10.0, 5.0), (-10.0, 0.0)])
+    w, a0, a1 = _fake(fenster, sechseck, seite_mm)
+    x = 10.0 * seite_mm
+    k = next(k for k, s in enumerate(w.kontur.segmente) if {s.start, s.ende} == {(0.0, -5.0), (x, 0.0)})
+    # Kreis mit Mittelpunkt auf der Achse durch (0, −5) und (±10, 0): (0, 7,5), r = 12,5; Zeiger auf der Bogenmitte
+    c, r = np.array([0.0, 7.5]), 12.5
+    m = np.array([x / 2, -2.5]) - c
+    zeiger = tuple(c + r * m / np.hypot(*m) + np.array([0.1, 0.0]))
+    neu, info = fenster.fs_biegen(w, k, zeiger, fang=0.5)
+    assert info.fang == "tangente" and _abgetastet_symmetrisch(neu, a0, a1) and _durch(neu, (0.0, -5.0))
+    # beide Bögen liegen auf demselben Kreis: das Spiegeln legt sie am glatten Stoß zu einem zusammen
+    rein = [s for s in neu.segmente if np.allclose(s.ende, (0.0, -5.0))]
+    if not rein:
+        bogen = next(s for s in neu.segmente if {s.start, s.ende} == {(10.0, 0.0), (-10.0, 0.0)})
+        assert bogen.radius() == pytest.approx(12.5)
+        return
+    rein = rein[0]
+    raus = next(s for s in neu.segmente if np.allclose(s.start, (0.0, -5.0)))
+
+    def richtung(s, am_ende):
+        sehne = math.atan2(s.ende[1] - s.start[1], s.ende[0] - s.start[0])
+        return sehne + (2 if am_ende else -2) * math.atan(s.bulge)
+
+    knick = abs((richtung(rein, True) - richtung(raus, False) + math.pi) % (2 * math.pi) - math.pi)
+    assert knick < 1e-6 and _abgetastet_symmetrisch(neu, a0, a1)
+
+
+SECHSECK_ACHSE = [(0.0, -5.0), (10.0, 0.0), (10.0, 5.0), (0.0, 10.0), (-10.0, 5.0), (-10.0, 0.0)]
+
+
+@pytest.mark.parametrize("seite_mm", [1, -1])
+@pytest.mark.parametrize("x", [10.0, -10.0])                  # je nach seite_mm Arbeits- oder Spiegelseite
+@pytest.mark.parametrize("zeiger", [(1.0, 3.0), (3.0, 0.5)])
+def test_bogen_am_achspunkt_kreuzt_die_achse_nicht(fenster, seite_mm, x, zeiger):
+    """Nacharbeit: ein Bogen an einem Achspunkt darf die Achse höchstens berühren; die Endpunkte bleiben."""
+    w, a0, a1 = _fake(fenster, _kontur(SECHSECK_ACHSE), seite_mm)
+    k = next(k for k, s in enumerate(w.kontur.segmente) if {s.start, s.ende} == {(0.0, -5.0), (x, 0.0)})
+    zeiger = (math.copysign(zeiger[0], x), zeiger[1])
+    neu, info = fenster.fs_biegen(w, k, zeiger)
+    assert all(_durch(neu, tuple(p)) for p in w.kontur.punkte)          # kein Eckpunkt gewandert
+    assert _abgetastet_symmetrisch(neu, a0, a1) and kontur_gueltig(neu)
+    bogen = next(s for s in neu.segmente if {s.start, s.ende} == {(0.0, -5.0), (x, 0.0)})
+    seite = 1 if x > 0 else -1
+    assert (kontur_abtasten(Kontur([bogen]), 0.05)[:, 0] * seite).min() >= -1e-9   # nicht über die Achse
+    assert abs(info.bulge) == pytest.approx(abs(bogen.bulge)) and _durch(neu, info.mitte)
+    if zeiger[1] == 3.0:                                    # Grenze: Tangente längs der Achse, tan(31,7°)
+        assert abs(bogen.bulge) == pytest.approx(math.tan((math.pi / 2 - math.atan2(5.0, 10.0)) / 2))
+
+
+def test_partner_bulge_hat_dasselbe_vorzeichen_ohne_nachspiegeln(fenster, monkeypatch):
+    rechteck = _kontur([(-10.0, 0.0), (10.0, 0.0), (10.0, 5.0), (-10.0, 5.0)])
+    w, a0, a1 = _fake(fenster, rechteck, 1)
+    monkeypatch.setattr(fenster, "_fs_symmetrisch", lambda _w, kontur: kontur)   # nur fs_biegen selbst prüfen
+    for x in (11.5, -11.5):
+        kante = next(k for k, s in enumerate(w.kontur.segmente)
+                     if abs(s.start[0] - math.copysign(10.0, x)) < 1e-9 and abs(s.ende[0] - s.start[0]) < 1e-9)
+        neu, info = fenster.fs_biegen(w, kante, (x, 2.5))
+        boegen = [s for s in neu.segmente if s.ist_bogen]
+        assert len(boegen) == 2 and all(s.bulge == pytest.approx(info.bulge) for s in boegen)
+        assert _abgetastet_symmetrisch(neu, a0, a1)
+
+
+@pytest.mark.parametrize("seite_mm", [1, -1])
+def test_geradeziehen_von_beiden_seiten_nimmt_den_partner_mit(fenster, seite_mm):
+    rechteck = _kontur([(-10.0, 0.0), (10.0, 0.0), (10.0, 5.0), (-10.0, 5.0)])
+    w, a0, a1 = _fake(fenster, rechteck, seite_mm)
+    kante = next(k for k, s in enumerate(w.kontur.segmente) if s.start[0] == 10.0 and s.ende[0] == 10.0)
+    gebogen, _info = fenster.fs_biegen(w, kante, (11.5, 2.5))
+    w.kontur = gebogen
+    for k, s in enumerate(gebogen.segmente):
+        if s.ist_bogen:
+            gerade = fenster.fs_gerade(w, k)
+            assert not any(t.ist_bogen for t in gerade.segmente) and sy.ist_symmetrisch(gerade, a0, a1)
+
+
+@pytest.mark.parametrize("seite_mm", [1, -1])
+def test_ring_beim_ziehen_von_der_spiegelseite_am_richtigen_eckpunkt(fenster, seite_mm):
+    sechseck = _kontur([(-10.0, 0.0), (10.0, 0.0), (14.0, 4.0), (10.0, 8.0), (-10.0, 8.0), (-14.0, 4.0)])
+    w, a0, a1 = _fake(fenster, sechseck, seite_mm)
+    for x in (-1.0, 1.0):                                    # einmal Spiegel-, einmal Arbeitsseite
+        k = next(k for k, s in enumerate(w.kontur.segmente) if {s.start, s.ende} == {(14.0 * x, 4.0), (10.0 * x, 0.0)})
+        # Viertelkreis um (±10, 4) mit r = 4: tangential an die Unterkante im Punkt (±10, 0)
+        zeiger = (10.0 * x + x * 2 * math.sqrt(2), 4.0 - 2 * math.sqrt(2))
+        neu, info = fenster.fs_biegen(w, k, zeiger, fang=0.5)
+        assert info.fang == "tangente"
+        assert tuple(w.kontur.punkte[info.anschluss]) == pytest.approx((10.0 * x, 0.0))
+        assert info.mitte == pytest.approx(zeiger, abs=1e-9)

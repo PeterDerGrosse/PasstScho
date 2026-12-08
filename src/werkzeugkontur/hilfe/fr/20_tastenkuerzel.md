@@ -26,7 +26,7 @@ Certaines lettres ont un sens différent selon la page, <kbd>F</kbd> par exemple
 | <kbd>F</kbd> | Contour (finition) |
 | <kbd>S</kbd> | Miroir (symétrie) : modifier une moitié, l'autre est mise en miroir (<kbd>Échap</kbd> termine) |
 | <kbd>F2</kbd> | renommer l'outil sélectionné |
-| <kbd>Échap</kbd> | supprimer les segments de mesure, annuler la pipette, terminer la finition et le miroir |
+| <kbd>Échap</kbd> | supprimer les segments de mesure, annuler la pipette, terminer la finition et le miroir ; en courbant un arc, annuler seulement le glissement |
 
 ## Bibliothèques {#tasten_bibliotheken}
 
@@ -94,7 +94,7 @@ Cela vaut pour la photo dans la Capture, la vue de dessus de l'insert et le plan
 
 Si vous avez vous-même déplacé ou zoomé, la vue ne s'ajuste plus d'elle-même à une nouvelle taille de fenêtre. « Réinitialiser la vue » dans la vue de dessus et un clic sur le pourcentage dans la Capture l'ajustent de nouveau.
 
-Exceptions pour le bouton droit : avec le pinceau, il efface. En mesure et en finition, un clic droit sans mouvement supprime le segment ou le point. Pendant le tracé d'une ligne de coupe, un clic droit termine la ligne, glisser avec le bouton droit continue de déplacer la vue. Dans le planificateur, un clic droit pendant le glissement tourne l'insert.
+Exceptions pour le bouton droit : avec le pinceau, il efface. En mesure et en finition, un clic droit sans mouvement supprime le segment ou le point ; sur le losange au milieu d'un arc, il le redresse. Pendant le tracé d'une ligne de coupe, un clic droit termine la ligne, glisser avec le bouton droit continue de déplacer la vue. Dans le planificateur, un clic droit pendant le glissement tourne l'insert.
 
 La molette ne modifie jamais une valeur. Au-dessus des champs numériques, des listes déroulantes et des curseurs, elle fait défiler la zone qui les entoure, même si le champ a le focus. Les nombres se modifient en tapant ou avec les flèches dans le champ.
 
@@ -122,6 +122,7 @@ Dans l'Insert, les éléments s'aimantent quand on les déplace ou les trace. Ce
 | <kbd>Maj</kbd> à l'extrémité d'une encoche | entièrement libre |
 | <kbd>Alt</kbd>+clic sur une encoche | saisir l'outil en dessous |
 | <kbd>Alt</kbd> en glissant l'axe de symétrie | sans aimantation à 0°/90° ni au centre de gravité |
+| <kbd>Alt</kbd> en courbant un segment (finition) | sans aimantation à la droite ni au raccord en tangence |
 | <kbd>Ctrl</kbd>+clic sur une cloison dans le bac | sélectionner seulement ce segment |
 | <kbd>Maj</kbd>+glisser depuis une cloison dans le bac | tracer une nouvelle cloison |
 | <kbd>Alt</kbd> en glissant une cloison dans le planificateur | sans aimantation, au mm entier |

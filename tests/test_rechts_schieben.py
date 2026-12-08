@@ -262,7 +262,7 @@ class _Fenster:
     def bezug_pfeile_abschliessen(self):
         pass
 
-    def feinschliff_entfernen(self, x, y, r):
+    def feinschliff_rechtsklick(self, x, y, r):     # Block 145: Punkt entfernen oder Bogen gerade machen
         self.punkt.append((x, y))
 
 

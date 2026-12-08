@@ -26,7 +26,7 @@ Algunas letras significan algo distinto según la página: <kbd>F</kbd>, por eje
 | <kbd>F</kbd> | Contorno (ajuste fino) |
 | <kbd>S</kbd> | Reflejar (simetría): editar una mitad, la otra se refleja (<kbd>Esc</kbd> termina) |
 | <kbd>F2</kbd> | renombrar la herramienta elegida |
-| <kbd>Esc</kbd> | quitar los tramos medidos, cancelar el cuentagotas, terminar el ajuste fino y el reflejo |
+| <kbd>Esc</kbd> | quitar los tramos medidos, cancelar el cuentagotas, terminar el ajuste fino y el reflejo; al curvar un arco, solo cancelar el arrastre |
 
 ## Bibliotecas {#tasten_bibliotheken}
 
@@ -94,7 +94,7 @@ Esto vale para la foto en Captura, la vista superior del inserto y el planificad
 
 Si has desplazado o hecho zoom tú mismo, la vista ya no se ajusta sola cuando cambia el tamaño de la ventana. «Restablecer vista» en la vista superior y un clic en el porcentaje en Captura la vuelven a ajustar.
 
-Excepciones con el botón derecho: con el pincel, borra. Al medir y en el ajuste fino, un clic derecho sin movimiento borra el tramo o el punto. Al dibujar una línea de corte, un clic derecho la termina, y arrastrar con el botón derecho sigue desplazando la vista. En el planificador, un clic derecho mientras arrastras gira el inserto.
+Excepciones con el botón derecho: con el pincel, borra. Al medir y en el ajuste fino, un clic derecho sin movimiento borra el tramo o el punto; sobre el rombo del centro de un arco, lo vuelve a enderezar. Al dibujar una línea de corte, un clic derecho la termina, y arrastrar con el botón derecho sigue desplazando la vista. En el planificador, un clic derecho mientras arrastras gira el inserto.
 
 La rueda del ratón nunca cambia un valor. Sobre campos numéricos, listas desplegables y controles deslizantes desplaza el área que los rodea, aunque el campo tenga el foco. Los números los cambias escribiendo o con las flechas dentro del campo.
 
@@ -122,6 +122,7 @@ En el inserto, los elementos se ajustan al moverlos y al crearlos. Estas teclas 
 | <kbd>Mayús</kbd> en el extremo de una muesca para dedos | totalmente libre |
 | <kbd>Alt</kbd>+clic en una muesca para dedos | agarrar la herramienta que hay debajo |
 | <kbd>Alt</kbd> al arrastrar el eje de simetría | sin ajuste a 0°/90° ni al centro de gravedad |
+| <kbd>Alt</kbd> al curvar un segmento (ajuste fino) | sin ajuste a la recta ni a la unión en tangente |
 | <kbd>Ctrl</kbd>+clic en un separador del bin | elegir solo este tramo |
 | <kbd>Mayús</kbd>+arrastrar desde un separador del bin | dibujar un separador nuevo |
 | <kbd>Alt</kbd> al arrastrar un separador en el planificador | sin ajuste, en mm enteros |
