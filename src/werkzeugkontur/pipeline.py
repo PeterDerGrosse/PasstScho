@@ -460,7 +460,7 @@ class WerkzeugErgebnis:
     symmetrie: Symmetrie | None = None         # gesetzt, wenn die Kontur an einer Achse gespiegelt ist (Block 142)
     # Linienebene (Block 144), nur am Werkzeug der Tasche: `linienebene` ist gesetzt, sobald es eine gibt, `linie` ist
     # ihr Ergebnis (None, wenn nichts gefunden wurde). `linie_hinweise` sind Kennungen für die Oberfläche
-    # (LINIE_NICHT_GEFUNDEN, LINIE_ZERFALLEN, LINIE_SYMMETRIE, LINIE_SCHLEIFEN); sie stehen nicht in den Warnungen.
+    # (LINIE_NICHT_GEFUNDEN, LINIE_ZERFALLEN, LINIE_SYMMETRIE); sie stehen nicht in den Warnungen.
     linie: "WerkzeugErgebnis | None" = None
     linienebene: Linienebene | None = None
     linie_hinweise: list[str] = field(default_factory=list)
@@ -861,8 +861,8 @@ def _taschen_rechnen(vorbereitet: Vorbereitet, einstellungen: Einstellungen, stu
     for nr, w in enumerate(werkzeuge, start=1):
         e, profil = wirksam(w)
 
-        def melden(art: str, **werte) -> None:
-            warnungen.append(tx(_SYMMETRIE_WARNUNG[art], nr=nr, **werte))
+        def melden() -> None:
+            warnungen.append(tx("erfassung.symmetrie.warnung", nr=nr))
 
         ergebnis, dauer = _geometrie(w, e, nachziehen, hoehe_px, stufe, hand_wirksam.get(id(w)),
                                      symmetrie_fuer(vorbereitet.symmetrien, w.aussen), melden)
@@ -920,19 +920,15 @@ def analysieren(vorbereitet: Vorbereitet, einstellungen: Einstellungen,
                     laufzeit_vereinfachen, verwaist)
 
 
-# Schneidet die Achse den Umriss mehrfach und fällt beim Spiegeln mehr als dieser Flächenanteil weg: Warnung
-SCHLEIFEN_WARNUNG_ANTEIL = 0.02
-_SYMMETRIE_WARNUNG = {"symmetrie": "erfassung.symmetrie.warnung", "schleifen": "erfassung.symmetrie.warnung_schleifen"}
-
-
 def _geometrie(w: Werkzeug, e: WerkzeugEinstellungen, nachziehen, hoehe_px: int, stufe: Stufe,
                hand_wirksam: tuple[Handkontur, Kontur] | None, sym: Symmetrie | None,
                melden, richtung: float = 1.0) -> tuple[WerkzeugErgebnis, float]:
     """Geometrie eines Werkzeugs aus seiner Pixelkontur: Kantennachzug, Offset, Vereinfachung, Innenkonturen,
     Hand-Kontur (F59) und Symmetrie (Block 142). Für Tasche und Linie (Block 144) gleich, bis auf die Richtung des
     Offsets: `richtung` +1 schiebt nach außen (Tasche), −1 nach innen (Linie, `e.offset_mm` ist dort der Einzug).
-    `melden(art, **werte)` bekommt „symmetrie“ (Spiegeln ging nicht) und „schleifen“ (prozent=…). Liefert das
-    Ergebnis (ohne Profil) und die Zeit für Offset und Vereinfachung."""
+    `melden()` wird gerufen, wenn das Spiegeln nicht ging. Schneidet die Achse den Umriss mehrfach, gilt still die
+    größte Schleife (Block 146: keine Warnung mehr). Liefert das Ergebnis (ohne Profil) und die Zeit für Offset und
+    Vereinfachung."""
     laufzeit = 0.0
     offset = richtung * e.offset_mm
     # Die Geometrie-Darstellung braucht 5 bis 70 ms je Kontur; beim Reglerziehen (GROB) genügt das Polygon.
@@ -963,17 +959,14 @@ def _geometrie(w: Werkzeug, e: WerkzeugEinstellungen, nachziehen, hoehe_px: int,
     if sym is not None:
         # Symmetrie (Block 142): ganz am Ende an der fertigen Kontur spiegeln, damit sie exakt symmetrisch ist
         # (Kontur und Rohkontur beide oder keine: nie eine ungespiegelte Rohkontur mit Achse in die Bibliothek)
-        bericht: dict = {}
-        gespiegelt = symmetrisch_machen(kontur, sym, hoehe_px, bericht)
+        gespiegelt = symmetrisch_machen(kontur, sym, hoehe_px)
         roh_gespiegelt = symmetrisch_machen(rohkontur, sym, hoehe_px) if gespiegelt is not None else None
         if gespiegelt is None or roh_gespiegelt is None:
-            melden("symmetrie")
+            melden()
             sym = None
         else:
             kontur, rohkontur = gespiegelt, roh_gespiegelt
             masse = abmessungen(kontur_abtasten(kontur))
-            if bericht.get("verworfen", 0.0) > SCHLEIFEN_WARNUNG_ANTEIL:
-                melden("schleifen", prozent=zahl(100 * bericht["verworfen"], 0))
     return WerkzeugErgebnis(w, roh_mm, kontur, rohkontur, innen, masse, e, None, aussen_px, hand, sym), laufzeit
 
 
@@ -990,7 +983,6 @@ LINIE_OFFSET_RICHTUNG = -1.0
 LINIE_NICHT_GEFUNDEN = "nicht_gefunden"      # die Maske der Linie zeigt im Werkzeug nichts
 LINIE_ZERFALLEN = "zerfallen"                # mehrere Teile, nur das größte gilt
 LINIE_SYMMETRIE = "symmetrie"                # Spiegeln ging nicht, Linie ohne Spiegelung
-LINIE_SCHLEIFEN = "schleifen"                # beim Spiegeln fiel mehr als SCHLEIFEN_WARNUNG_ANTEIL weg
 LINIE_VERWAIST = "verwaist"                  # Kennung für `Ergebnis.linien_verwaist` (Anker in keinem Werkzeug)
 
 
@@ -1292,8 +1284,8 @@ def _linien_rechnen(v: Vorbereitet, einstellungen: Einstellungen, ergebnisse: li
             zeiten.nachzug += time.perf_counter() - start
             return np.asarray(fein_px).reshape(-1, 2) + versatz
 
-        def melden(art: str, **_werte) -> None:
-            r.linie_hinweise.append(LINIE_SYMMETRIE if art == "symmetrie" else LINIE_SCHLEIFEN)
+        def melden() -> None:
+            r.linie_hinweise.append(LINIE_SYMMETRIE)
 
         r.linie, dauer = _geometrie(teil, e, nachziehen, hoehe_px, stufe, hand_wirksam, ebene.symmetrie, melden,
                                     richtung=LINIE_OFFSET_RICHTUNG)
@@ -1377,11 +1369,11 @@ def _gespiegelt_gueltig(kontur: Kontur) -> bool:
     return kontur_gueltig(kontur)
 
 
-def symmetrisch_machen(kontur: Kontur, sym: Symmetrie, hoehe_px: int, bericht: dict | None = None) -> Kontur | None:
+def symmetrisch_machen(kontur: Kontur, sym: Symmetrie, hoehe_px: int) -> Kontur | None:
     """Kontur an der Achse von `sym` halbieren, die Arbeitsseite spiegeln (Block 142). None, wenn das nicht geht
-    (Achse schneidet die Kontur nicht) oder das Ergebnis sich selbst kreuzt. `bericht` wie bei `kontur_spiegeln`."""
+    (Achse schneidet die Kontur nicht) oder das Ergebnis sich selbst kreuzt."""
     a0, a1, seite = sym.achse_mm(hoehe_px)
-    neu = kontur_spiegeln(kontur, a0, a1, seite, bericht=bericht)
+    neu = kontur_spiegeln(kontur, a0, a1, seite)
     return neu if neu is not None and _gespiegelt_gueltig(neu) else None
 
 
@@ -1445,12 +1437,17 @@ def nachzug_gesperrt(korrektur: Korrektur, quadrat: Quadrat | None, form: tuple[
     if quadrat is not None:
         radius = int(round(QUADRAT_SPERRZONE_MM * PX_PRO_MM)) + fenster
         x, y, b, h = cv2.boundingRect(np.asarray(quadrat.kontur, dtype=np.int32).reshape(-1, 1, 2))
-        x0, y0 = max(0, x - radius), max(0, y - radius)
-        ausschnitt = (slice(y0, y + h + radius), slice(x0, x + b + radius))
-        flaeche = np.zeros_like(gesperrt[ausschnitt])
-        cv2.drawContours(flaeche, [np.asarray(quadrat.kontur, dtype=np.int32).reshape(-1, 1, 2) - (x0, y0)], -1, 255,
-                         cv2.FILLED)
-        gesperrt[ausschnitt] |= cv2.dilate(flaeche, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * radius + 1,) * 2))
+        # Im Ausschnitt einer Linienebene kann das Quadrat samt Sperrzone ganz außerhalb liegen (leerer Ausschnitt;
+        # ein negatives Ende würde als Slice sogar von hinten zählen), darum auf das Raster beschneiden
+        x0, y0 = min(max(0, x - radius), form[1]), min(max(0, y - radius), form[0])
+        x1, y1 = min(max(0, x + b + radius), form[1]), min(max(0, y + h + radius), form[0])
+        if x1 > x0 and y1 > y0:
+            ausschnitt = (slice(y0, y1), slice(x0, x1))
+            flaeche = np.zeros_like(gesperrt[ausschnitt])
+            cv2.drawContours(flaeche, [np.asarray(quadrat.kontur, dtype=np.int32).reshape(-1, 1, 2) - (x0, y0)], -1,
+                             255, cv2.FILLED)
+            gesperrt[ausschnitt] |= cv2.dilate(flaeche,
+                                               cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * radius + 1,) * 2))
     rand = int(RANDSTREIFEN_MM * PX_PRO_MM) + fenster
     gesperrt[:rand, :] = 255
     gesperrt[-rand:, :] = 255

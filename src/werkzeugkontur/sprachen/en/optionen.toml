@@ -140,6 +140,13 @@ zuruecksetzen = "Reset default …"
 zuruecksetzen_tipp = "Restore the built-in default for new inserts"
 zuruecksetzen_titel = "Reset default"
 zuruecksetzen_frage = "Restore the built-in default for new inserts? Takes effect after “Apply”."
+# Block 146: Bauart und Einbau der Magnete neuer Einsätze (Auswahl in der Karte „Standard für neue Einsätze“)
+bauart = "Type"
+bauart_zugang = "Type of new inserts"
+bauart_tipp = "New inserts start as a Gridfinity bin or flat with a size in mm"
+magnete = "Magnets"
+magnete_zugang = "Magnet mounting in new inserts"
+magnete_tipp = "Open from below or embedded; you turn magnets on in the insert (expert mode)"
 
 [allgemein]
 titel = "General"

@@ -79,13 +79,14 @@ def _rechteck(laenge=100.0, breite=20.0, x0=10.0, y0=10.0) -> Kontur:
 
 
 def _bib() -> dict:
-    """Stab 100 × 20, Rahmen um (60, 20), Höhe 10: Tasche 11 mm, 1 mm Offset."""
-    return {"stab": Eintrag("Stab", _rechteck(), hoehe_mm=10.0, kennung="stab")}
+    """Stab 100 × 20, Rahmen um (60, 20), Höhe 11: Tasche 11 mm, 1 mm Offset (fest gesetzt; Standard seit 10.12.2026:
+    Tasche = Werkzeughöhe, Offset 0,5 mm)."""
+    return {"stab": Eintrag("Stab", _rechteck(), hoehe_mm=11.0, kennung="stab")}
 
 
 def _einsatz(**kw) -> tuple[Einsatz, Platzierung]:
     p = Platzierung("stab", **kw)
-    return Einsatz(breite=4, tiefe=2, groesse_automatisch=False, werkzeuge=[p]), p
+    return Einsatz(breite=4, tiefe=2, groesse_automatisch=False, offset_mm=1.0, werkzeuge=[p]), p
 
 
 def _zone(e, id) -> em.ZoneImBin:
@@ -277,7 +278,7 @@ def test_dichte_kontur_zerlegung_schnell():
         e.werkzeuge[0].drehung_grad = grad
         em.zonen(e, bib)
     assert time.perf_counter() - start < 1.0
-    assert em.zonen(e, bib)[0].tiefe_mm == 16                       # 12 + 1 + 3
+    assert em.zonen(e, bib)[0].tiefe_mm == 15                       # Werkzeughöhe 12 + 3
 
 
 # Block 101a: Befunde aus dem Review
@@ -294,11 +295,11 @@ def test_engstelle_unter_einem_millimeter_ende_gefangen_auf_der_fernen_kante():
 
 
 def _l_tasche():
-    """L-förmiges Werkzeug (60 × 50, Schenkel 20 breit), Tasche mit 1 mm Offset, im Bin mittig."""
+    """L-förmiges Werkzeug (60 × 50, Schenkel 20 breit), Tasche mit 1 mm Offset (fest gesetzt), im Bin mittig."""
     p = [(0, 0), (60, 0), (60, 20), (20, 20), (20, 50), (0, 50)]
     bib = {"l": Eintrag("L", Kontur([Segment(p[i], p[(i + 1) % 6], 0.0) for i in range(6)]), hoehe_mm=10.0,
                         kennung="l")}
-    return Einsatz(breite=4, tiefe=3, groesse_automatisch=False, werkzeuge=[Platzierung("l")]), bib
+    return Einsatz(breite=4, tiefe=3, groesse_automatisch=False, offset_mm=1.0, werkzeuge=[Platzierung("l")]), bib
 
 
 def _gross(t):

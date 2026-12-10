@@ -108,7 +108,7 @@ def test_tiefe_und_offset_standard_und_ueberschrieben():
     hand = Eintrag("Hand", _rechteck(), hoehe_mm=4.0, hand=True, offset_enthalten_mm=1.0, kennung="hand")
     e = Einsatz(offset_mm=1.5)
     t = em.tasche_aufloesen(e, Platzierung("stab"), stab)
-    assert (t.tiefe_mm, t.rest_offset_mm, t.tiefe_ueberschrieben, t.offset_ueberschrieben) == (11.0, 1.5, False, False)
+    assert (t.tiefe_mm, t.rest_offset_mm, t.tiefe_ueberschrieben, t.offset_ueberschrieben) == (10.0, 1.5, False, False)   # Werkzeughöhe
     t = em.tasche_aufloesen(e, Platzierung("stab", tiefe_mm=6.0, offset_mm=0.5), stab)
     assert (t.tiefe_mm, t.rest_offset_mm, t.tiefe_ueberschrieben, t.offset_ueberschrieben) == (6.0, 0.5, True, True)
     assert em.tasche_aufloesen(Einsatz(tiefe_mm=20.0), Platzierung("stab"), stab).tiefe_mm == 20.0
@@ -132,7 +132,8 @@ def test_hoehe_automatisch_aus_der_tiefsten_tasche():
 
 def test_steg_zwischen_zwei_nahen_werkzeugen():
     bib = _bib(a=_stab("a"), b=_stab("b"))
-    e = Einsatz(breite=3, tiefe=2, werkzeuge=[Platzierung("a", 0, -12.5), Platzierung("b", 0, 12.5)])
+    e = Einsatz(breite=3, tiefe=2, offset_mm=1.0,                # Offset fest 1 mm (Standard 0,5)
+                werkzeuge=[Platzierung("a", 0, -12.5), Platzierung("b", 0, 12.5)])
     # Abstand der Werkzeuge 5 mm, je 1 mm Offset → Steg 3 mm
     assert _arten(em.pruefen(e, bib)) == []
     e.werkzeuge[1].y_mm = 10.5                                  # Werkzeuge 3 mm auseinander → Steg 1 mm
@@ -155,7 +156,7 @@ def test_ueberkreuzte_taschen_ohne_ecke_im_anderen():
 
 def test_wand_und_ausserhalb():
     bib = _bib(a=_stab("a"))
-    e = Einsatz(breite=3, tiefe=1, werkzeuge=[Platzierung("a")])  # 125,5 × 41,5; Tasche 102 × 22
+    e = Einsatz(breite=3, tiefe=1, offset_mm=1.0, werkzeuge=[Platzierung("a")])  # 125,5 × 41,5; Tasche 102 × 22
     assert _arten(em.pruefen(e, bib)) == []
     e.werkzeuge[0].y_mm = 8.0                                   # Tasche bis 19 mm, Wand bei 20,75 → 1,75 mm
     befunde = em.pruefen(e, bib)
@@ -166,8 +167,9 @@ def test_wand_und_ausserhalb():
 
 def test_lage_pruefen_nur_fuer_die_bewegten():
     bib = _bib(a=_stab("a"), b=_stab("b"), c=_stab("c"))
-    e = Einsatz(breite=3, tiefe=3, werkzeuge=[Platzierung("a", 0, -12.5, id="a"), Platzierung("b", 0, 10.5, id="b"),
-                                              Platzierung("c", 0, 60, id="c")])     # a–b Steg 1 mm, c ragt hinaus
+    e = Einsatz(breite=3, tiefe=3, offset_mm=1.0,              # Offset fest 1 mm: a–b Steg 1 mm, c ragt hinaus
+                werkzeuge=[Platzierung("a", 0, -12.5, id="a"), Platzierung("b", 0, 10.5, id="b"),
+                           Platzierung("c", 0, 60, id="c")])
     liste, _ = em.taschen(e, bib)
     assert _arten(em.pruefen(e, bib)) == ["steg", "ausserhalb"]
     assert _arten(em.lage_pruefen(e, liste, {"c"})) == ["ausserhalb"]
@@ -252,13 +254,13 @@ def test_groesse_anpassen_mittig_und_beim_verschieben():
     assert (e.breite, e.tiefe) == (3, 2) and [(p.x_mm, p.y_mm) for p in e.werkzeuge] == [(0, -15), (0, 15)]
     assert not em.groesse_anpassen(e, bib)                           # passt schon
     # Verschieben: in der Lücke bis zur Wand bleibt das Werkzeug, wo es hingezogen wurde
-    e = Einsatz(breite=3, tiefe=1, werkzeuge=[Platzierung("a", 5.0, 0.0)])      # 125,5 breit, Tasche 102
+    e = Einsatz(breite=3, tiefe=1, werkzeuge=[Platzierung("a", 5.0, 0.0)])      # 125,5 breit, Tasche 101
     assert not em.groesse_anpassen(e, bib, mittig=False) and e.werkzeuge[0].x_mm == 5.0
     assert em.groesse_anpassen(e, bib, mittig=True) and e.werkzeuge[0].x_mm == 0.0
     # über den Rand gezogen: nur so weit zurück, dass der Steg zur Wand reicht
     e.werkzeuge[0].x_mm = 30.0
     assert em.groesse_anpassen(e, bib, mittig=False)
-    assert e.werkzeuge[0].x_mm == pytest.approx(125.5 / 2 - 2 - 51, abs=0.001) and em.pruefen(e, bib) == []
+    assert e.werkzeuge[0].x_mm == pytest.approx(125.5 / 2 - 2 - 50.5, abs=0.001) and em.pruefen(e, bib) == []
     # fehlt ein Eintrag, bleibt alles
     e.werkzeuge.append(Platzierung("weg", 100, 100))
     assert not em.groesse_anpassen(e, bib) and (e.breite, e.werkzeuge[1].x_mm) == (3, 100)
@@ -316,7 +318,7 @@ def test_mulde_wandert_mit_drehung_und_spiegelung():
         # Mulde liegt 20 mm links der Werkzeugmitte (im Rahmen), quer zur langen Seite
         mitte = (np.array(m.a) + np.array(m.b)) / 2
         assert math.dist(mitte, (5.0, -3.0)) == pytest.approx(20.0)
-        assert m.tiefe_mm == t.tiefe_mm == 11.0 and m.platzierung_id == t.platzierung.id and m.name == "Stab"
+        assert m.tiefe_mm == t.tiefe_mm == 10.0 and m.platzierung_id == t.platzierung.id and m.name == "Stab"
     # gespiegelt: Mulde auf der anderen Seite der Mitte
     a = em.mulden(*_mit_mulde())[0]
     b = em.mulden(*_mit_mulde(gespiegelt=True))[0]
@@ -329,10 +331,10 @@ def test_mulde_querschnitt_und_tiefe():
     assert m.radius_mm == pytest.approx((100 + 16) / 8) and m.wandtiefe_mm == 0.0      # flach: R = (B²/4+T²)/2T
     e, bib = _mit_mulde()
     m = em.mulden(e, bib)[0]
-    assert (m.tiefe_mm, m.radius_mm, m.wandtiefe_mm) == (11.0, 10.0, 1.0)
+    assert (m.tiefe_mm, m.radius_mm, m.wandtiefe_mm) == (10.0, 10.0, 0.0)              # Tasche 10 = Werkzeughöhe
     # frei: tiefste Tasche, ohne Taschen 10 mm
     e.mulden.append(em.Griffmulde(0, 0, 0, 0))
-    assert em.mulden(e, bib)[1].tiefe_mm == 11.0 and em.mulden(e, bib)[1].platzierung_id is None
+    assert em.mulden(e, bib)[1].tiefe_mm == 10.0 and em.mulden(e, bib)[1].platzierung_id is None
     assert em.mulden(Einsatz(mulden=[em.Griffmulde(0, 0, 0, 0)]), {})[0].tiefe_mm == em.MULDE_TIEFE_FREI_MM
 
 
@@ -415,7 +417,8 @@ def test_werkzeug_unter_linie_und_mulde_anlegen():
 def test_umriss_mit_mulde_rundet_und_laesst_stege():
     bib = _bib(a=_stab("a", hoehe=20.0), b=_stab("b", hoehe=20.0))
     # zwei Taschen mit 2 mm Steg (Konturen 4 mm auseinander, je 1 mm Offset); Mulde nur über a
-    e = Einsatz(breite=3, tiefe=2, werkzeuge=[Platzierung("a", 0, 0), Platzierung("b", 0, 24)])
+    e = Einsatz(breite=3, tiefe=2, offset_mm=1.0,                # Offset fest 1 mm (Standard 0,5)
+                werkzeuge=[Platzierung("a", 0, 0), Platzierung("b", 0, 24)])
     a, b = e.werkzeuge
     liste = em.taschen(e, bib)[0]
     ohne = em.taschen_umriss_mit_mulden(liste, [])
@@ -470,7 +473,7 @@ def test_umriss_mit_dichter_kontur_schnell():
 # Formen (S37, S37a, S39)
 
 def _mit_form(drehung=0.0, gespiegelt=False, **form) -> tuple[Einsatz, dict]:
-    """Stab 100 × 20 (Rahmen um (60, 20), Höhe 10, Tasche 11 mm) mit einem Rechteck bei x = 40 im Rahmen."""
+    """Stab 100 × 20 (Rahmen um (60, 20), Höhe 10, Tasche 10 mm) mit einem Rechteck bei x = 40 im Rahmen."""
     bib = _bib(a=_stab(hoehe=10.0))
     werte = dict(breite_mm=8.0, laenge_mm=4.0, drehung_grad=30.0) | form
     p = Platzierung("stab", 0.0, 0.0, drehung, gespiegelt, formen=[em.Form(em.FORM_RECHTECK, 40, 20, **werte)])
@@ -525,13 +528,13 @@ def test_form_wandert_mit_drehung_und_spiegelung(drehung, gespiegelt):
 def test_form_tiefe_relativ_und_wandert_mit_der_werkzeughoehe():
     e, bib = _mit_form(tiefe_mm=4.0)
     f = em.formen(e, bib)[0]
-    assert (f.basis_mm, f.tiefe_mm, f.relativ_mm) == (11.0, 15.0, 4.0) and not f.begrenzt
+    assert (f.basis_mm, f.tiefe_mm, f.relativ_mm) == (10.0, 14.0, 4.0) and not f.begrenzt
     bib["stab"].hoehe_mm = 20.0                                   # Werkzeughöhe ändert sich: Stufe wandert mit
     f = em.formen(e, bib)[0]
-    assert (f.basis_mm, f.tiefe_mm, f.relativ_mm) == (21.0, 25.0, 4.0)
+    assert (f.basis_mm, f.tiefe_mm, f.relativ_mm) == (20.0, 24.0, 4.0)
     e.werkzeuge[0].formen[0].erhoehend = True
     f = em.formen(e, bib)[0]
-    assert (f.tiefe_mm, f.relativ_mm) == (17.0, -4.0)
+    assert (f.tiefe_mm, f.relativ_mm) == (16.0, -4.0)
     # frei: ab Oberkante, nur abziehend
     frei = Einsatz(formen=[em.Form(em.FORM_KREIS, 0, 0, 7, tiefe_mm=9.0)])
     f = em.formen(frei, {})[0]
@@ -543,7 +546,7 @@ def test_form_tiefe_relativ_und_wandert_mit_der_werkzeughoehe():
 
 
 def test_form_bin_hoehe_und_begrenzung():
-    e, bib = _mit_form(tiefe_mm=14.0)                             # 11 + 14 = 25 mm → 5 Einheiten
+    e, bib = _mit_form(tiefe_mm=14.0)                             # 10 + 14 = 24 mm → 5 Einheiten
     liste = em.taschen(e, bib)[0]
     assert em.hoehe_fuer_taschen(e, liste) == 5 and not any(b.art == "form" for b in em.pruefen(e, bib))
     e.hoehe = 3                                                   # lässt 14,25 mm
@@ -554,7 +557,7 @@ def test_form_bin_hoehe_und_begrenzung():
     # Sockel höher als die Tasche tief: höchstens bis zur Oberkante
     e, bib = _mit_form(erhoehend=True, tiefe_mm=15.0)
     f = em.formen(e, bib)[0]
-    assert f.tiefe_gewuenscht_mm == -4.0 and f.tiefe_mm == 0.0 and f.begrenzt
+    assert f.tiefe_gewuenscht_mm == -5.0 and f.tiefe_mm == 0.0 and f.begrenzt
     assert any(b.art == "form" and "Oberkante" in b.text for b in em.pruefen(e, bib))
     # freie Form bestimmt die Höhe
     frei = Einsatz(formen=[em.Form(em.FORM_KREIS, 0, 0, 7, tiefe_mm=30.0)])
@@ -563,12 +566,12 @@ def test_form_bin_hoehe_und_begrenzung():
 
 def test_boden_tiefe_rangfolge():
     """Abziehendes Rechteck, erhöhendes Rechteck mit abziehendem Kreis darin, Form über den Rand, freie Form."""
-    bib = _bib(a=_stab(laenge=100, breite=40, hoehe=10.0))         # Tasche 11 mm, Rahmen um (60, 30)
+    bib = _bib(a=_stab(laenge=100, breite=40, hoehe=10.0))         # Tasche 10 mm, Rahmen um (60, 30)
     p = Platzierung("stab", formen=[
-        em.Form(em.FORM_RECHTECK, 30, 30, 20, 20, erhoehend=True, tiefe_mm=5.0),     # Sockel bei 6 mm
-        em.Form(em.FORM_KREIS, 30, 30, 6, tiefe_mm=2.0),                             # bohrt durch: 13 mm
-        em.Form(em.FORM_RECHTECK, 90, 30, 10, 10, tiefe_mm=4.0),                     # 15 mm
-        em.Form(em.FORM_RECHTECK, 60, 52, 10, 10, tiefe_mm=0.0),                     # über den Rand: 11 mm
+        em.Form(em.FORM_RECHTECK, 30, 30, 20, 20, erhoehend=True, tiefe_mm=5.0),     # Sockel bei 5 mm
+        em.Form(em.FORM_KREIS, 30, 30, 6, tiefe_mm=2.0),                             # bohrt durch: 12 mm
+        em.Form(em.FORM_RECHTECK, 90, 30, 10, 10, tiefe_mm=4.0),                     # 14 mm
+        em.Form(em.FORM_RECHTECK, 60, 52, 10, 10, tiefe_mm=0.0),                     # über den Rand: 10 mm
     ])
     e = Einsatz(breite=4, tiefe=3, werkzeuge=[p], formen=[em.Form(em.FORM_KREIS, -70, 0, 8, tiefe_mm=6.0)])
     liste = em.taschen(e, bib)[0]
@@ -577,12 +580,12 @@ def test_boden_tiefe_rangfolge():
     punkte = {"tasche": (0, 15), "sockel": (-25, -5), "kreis": (-30, 0), "rechteck": (30, 0),
               "ueber_rand": (0, 24), "neben": (0, 40), "frei": (-70, 0), "leer": (-70, 40)}
     tiefen = dict(zip(punkte, em.boden_tiefe(np.array(list(punkte.values()), float), liste, st)))
-    assert tiefen == pytest.approx({"tasche": 11, "sockel": 6, "kreis": 13, "rechteck": 15, "ueber_rand": 11,
+    assert tiefen == pytest.approx({"tasche": 10, "sockel": 5, "kreis": 12, "rechteck": 14, "ueber_rand": 10,
                                     "neben": 0, "frei": 6, "leer": 0})
     # ein Sockel über den Taschenrand wirkt nur in der Tasche
-    p.formen[0].x_mm = 15.0                                       # ragt 5 mm links über die Tasche (Offset 1)
+    p.formen[0].x_mm = 15.0                                       # ragt 5 mm links über die Tasche (Offset 0,5)
     st = em.stufen(e, em.taschen(e, bib)[0])
-    assert em.boden_tiefe(np.array([[-53.5, 0.0], [-45.0, 0.0]]), liste, st) == pytest.approx([0.0, 6.0])
+    assert em.boden_tiefe(np.array([[-53.5, 0.0], [-45.0, 0.0]]), liste, st) == pytest.approx([0.0, 5.0])
 
 
 def test_form_anlegen_haengt_am_werkzeug_oder_frei():
@@ -605,11 +608,11 @@ def test_form_anlegen_haengt_am_werkzeug_oder_frei():
 def test_form_wand_steg_und_groesse():
     bib = _bib(a=_stab("a", laenge=20, breite=20), b=_stab("b", laenge=20, breite=20))
     p = Platzierung("a", -20, 0, formen=[em.Form(em.FORM_RECHTECK, 40, 20, 30, 10)])   # ragt 5 mm rechts hinaus
-    q = Platzierung("b", 30, 0)                                   # Tasche b links bei 19 mm, Form bis 15 mm
+    q = Platzierung("b", 30, 0)                                   # Tasche b links bei 19,5 mm, Form bis 15 mm
     e = Einsatz(breite=3, tiefe=1, steg_mm=5.0, werkzeuge=[p, q])
     befunde = [b for b in em.pruefen(e, bib) if b.form_id is not None]
     steg = next(b for b in befunde if b.art == "steg")
-    assert steg.ids == (p.id, q.id) and steg.wert_mm == pytest.approx(4.0, abs=0.05)
+    assert steg.ids == (p.id, q.id) and steg.wert_mm == pytest.approx(4.5, abs=0.05)
     assert not any(b.art == "steg" and b.form_id is None for b in em.pruefen(e, bib))
     # ein Sockel ragt nicht hinaus: kein Steg-Befund
     p.formen[0].erhoehend = True

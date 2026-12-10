@@ -56,7 +56,7 @@ titel = "INSERTOS"
 suchen = "Buscar"
 suchen_zugang = "Búsqueda en los insertos"
 zugang = "Insertos"
-platzieren_hinweis = "Arrastra a la vista superior, se ajusta a celdas enteras; R o clic derecho gira, Supr libera"
+platzieren_hinweis = "Arrastra a la vista superior: Gridfinity a la cuadrícula, plano a un campo libre. R gira, Supr libera"
 # Eintrag mit Zählung: „Ratschen  ·  1 von 2 platziert“
 eintrag = "{name}  ·  {zaehlung}"
 
@@ -67,6 +67,9 @@ einheiten = "{nx} × {ny} U"
 einheiten_frei = "{nx} × {ny} U · {frei} U libres"
 # Nummer einer Kachel der Grundplatte
 kachel = "P{nummer}"
+# Restmaß am gewählten Einsatz (Block 146): Etikett auf der Maßlinie, im Gridfinity-Feld mit freien Einheiten
+restmass = "{mm} mm"
+restmass_einheiten = "{mm} mm · {n} U"
 
 [zugang]
 draufsicht = "Vista superior del cajón"
@@ -211,6 +214,14 @@ unbekannt = "desconocido"
 hoehe_nutzbar = "{hoehe}, útil {mm} mm"
 drehung_getauscht = "{drehung}° (ancho y fondo intercambiados)"
 lage_wert = "Campo {feld}, celda {i} desde la izq., {j} desde delante, {nb} × {nt} U"
+# flacher Einsatz im freien Feld (Block 146): Lage der vorderen linken Ecke ab der Feldkante
+lage_frei = "Campo {feld}, {x} mm desde la izq., {y} mm desde delante"
+groesse_flach = "{aussen}, plano"
+restmass = "Espacio restante"
+# je Seite „links 12 mm“, im Gridfinity-Feld „rechts 253 mm (6 E)“
+restmass_seite = "{seite} {mm} mm"
+restmass_seite_einheiten = "{seite} {mm} mm ({n} U)"
+restmass_tipp = "Espacio libre hasta el siguiente obstáculo; clic derecho en una línea de cota del plano"
 ueberstand_wert = "{ueberstand} (en los lados del inserto)"
 ueberstand_keiner = "ninguno"
 befund_rot = "Marcado en rojo: {befunde}."
@@ -237,6 +248,13 @@ wand_lage = "Posición del separador…"
 feld_art = "Campo {art}"
 buendig_hier = "Alinear con este borde"
 grundplatten = "Exportar baseplates…"
+# Rechtsklick auf eine Maßlinie des Restmaßes (Block 146)
+luecke = "Nuevo inserto para este espacio…"
+luecke_flach = "plano, {breite} × {tiefe} mm"
+luecke_gridfinity = "Gridfinity, {breite} × {tiefe} U"
+luecke_passt_nicht = "aquí no cabe ningún inserto"
+restmasse_aus = "Ocultar espacios restantes"
+restmasse_ein = "Mostrar espacios restantes"
 
 [menue.raster.x]
 anfang = "Cuadrícula a la izquierda"
@@ -272,6 +290,8 @@ rot = { one = "{n} inserto marcado en rojo", other = "{n} insertos marcados en r
 spiel = "Holgura a la pared {mm} mm por lado"
 # Einsatz beim Ziehen; danach folgt die Drehung („90°“)
 geist = "{name}: campo {feld}, celda {i}, {j}"
+# flacher Einsatz im freien Feld (Block 146), Lage der vorderen linken Ecke
+geist_frei = "{name}: campo {feld}, {x} mm desde la izq., {y} mm desde delante"
 
 # Namen der Schritte für Rückgängig und Wiederholen („Rückgängig: Wand einziehen.“)
 [schritt]
@@ -331,6 +351,10 @@ nichts_druckbar = "Aquí no hay nada que se pueda imprimir."
 drucken_nur_hauptfenster = "Solo se puede imprimir desde la ventana principal."
 platz = "«{name}» en el campo {feld}, celda {i}, {j}, {drehung}°. Se deshace con Ctrl+Z."
 platz_befund = "«{name}» en el campo {feld}, celda {i}, {j}, {drehung}°: {befund}. Se deshace con Ctrl+Z."
+platz_frei = "«{name}» en el campo {feld}, {x} mm desde la izq., {y} mm desde delante, {drehung}°. Se deshace con Ctrl+Z."
+platz_frei_befund = "«{name}» en el campo {feld}, {x} mm desde la izq., {y} mm desde delante, {drehung}°: {befund}. Se deshace con Ctrl+Z."
+# neuer Einsatz für eine Lücke (Block 146)
+luecke_passt_nicht = "En este espacio libre no cabe ningún inserto."
 
 # Rückfrage bei ungespeicherten Änderungen
 [rueckfrage]
@@ -442,3 +466,5 @@ teil_leer = "La parte «{teil}» está vacía"
 [gridmass]
 mindestens_eine_einheit = "El ancho, el fondo y el alto deben ser de al menos 1 unidad"
 hoeher_als_fuss = "El bin debe ser más alto que la base"
+# flacher Einsatz (Block 146): Außenmaß und Höhe in mm
+flach_mass = "La medida exterior y la altura de un inserto plano deben ser mayores que 0 mm"

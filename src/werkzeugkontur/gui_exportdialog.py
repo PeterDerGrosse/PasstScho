@@ -222,13 +222,15 @@ class ExportDialog(QDialog):
     Ordner statt `ziel.parent`, wenn es ihn noch gibt. `dateien`: eigene Dateiliste für Vorschau und
     Überschreib-Warnung (Grundplatten); Standard je Format `wahl.pfad`. `pruefen`: liefert einen Grund, warum
     nicht exportiert werden kann (z. B. Ordner Einsätze), oder None. `formate_start`, `optionen_start`: Anfangswahl
-    aus einer Einstellung der Seite, mit Vorrang vor dem Merker (Zurückschreiben macht die Seite)."""
+    aus einer Einstellung der Seite, mit Vorrang vor dem Merker (Zurückschreiben macht die Seite). `hinweise`: Sätze,
+    die unter den Formaten stehen, etwa die Druckpause für eingedruckte Magnete (Block 146)."""
 
     def __init__(self, parent: QWidget | None, titel: str, formate: Iterable[Format], ziel: Path,
                  optionen: Iterable[Option] = (), merk_schluessel: str = "", merker: dict | None = None,
                  ordner_merken: bool = True, dateien: Callable[[ExportWahl], list[Path]] | None = None,
                  pruefen: Callable[[ExportWahl], str | None] | None = None,
-                 formate_start: set[str] | None = None, optionen_start: dict[str, bool] | None = None) -> None:
+                 formate_start: set[str] | None = None, optionen_start: dict[str, bool] | None = None,
+                 hinweise: Iterable[str] = ()) -> None:
         super().__init__(parent)
         self.formate = tuple(formate)
         self.optionen = tuple(optionen)
@@ -314,6 +316,19 @@ class ExportDialog(QDialog):
                 k.toggled.connect(self._aktualisieren)
                 self.option_haekchen[o.schluessel] = k
                 spalte.addWidget(k)
+
+        # Hinweise der Seite (Block 146: Druckpause bei eingedruckten Magneten)
+        self.label_hinweise: list[QLabel] = []
+        for text in hinweise:
+            if not text:
+                continue
+            h = QLabel(text)
+            h.setObjectName("exporthinweis")
+            h.setProperty("rolle", "warnung")
+            h.setWordWrap(True)
+            h.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            self.label_hinweise.append(h)
+            spalte.addWidget(h)
 
         # Ziel
         karte, raster = self._karte()
@@ -571,7 +586,7 @@ def export_fragen(parent: QWidget | None, titel: str, formate: Iterable[Format],
                   **weitere) -> ExportWahl | None:
     """Dialog modal zeigen; die Wahl oder None bei Abbrechen. Austauschbarer Einstieg für die Seiten und Tests;
     `weitere` geht an `ExportDialog` (ordner_merken, dateien, pruefen, formate_start,
-    optionen_start)."""
+    optionen_start, hinweise)."""
     dialog = ExportDialog(parent, titel, formate, ziel, optionen, merk_schluessel, merker, **weitere)
     angenommen = dialog.exec() == QDialog.Accepted
     wahl = dialog.wahl() if angenommen else None

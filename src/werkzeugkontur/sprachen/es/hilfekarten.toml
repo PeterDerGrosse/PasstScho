@@ -40,7 +40,7 @@ bild = "Vista lateral, dos bins apilados"
 
 [boden]
 titel = "Fondo"
-satz = "Grosor mínimo bajo el hueco más profundo, sobre la base. Con altura automática, el bin crece hasta que alcanza; con altura fija, la comprobación avisa de los huecos demasiado profundos. «aligerar» vacía por dentro el fondo bajo zonas sin hueco y ahorra material."
+satz = "Grosor mínimo bajo el hueco más profundo, sobre la base. Con altura automática, el bin crece hasta que alcanza; con altura fija, la comprobación avisa de los huecos demasiado profundos."
 bild = "Corte por el hueco"
 
 [offset]
@@ -187,6 +187,28 @@ satz = "Se imprime con dos filamentos: 1 es el cuerpo base y en 2 va lo que ajus
 bild_1 = "1 cuerpo base"
 bild_2 = "2 segundo color"
 
+[querschnitt]   # Block 146: Knopf „Querschnitt“ im Kopf der 3D-Vorschau
+titel = "Sección"
+satz = "Abre la vista previa 3D en sección perpendicular a X o Y. Una ventana pequeña muestra la sección a escala con la altura de las herramientas y mide pared, fondo y techo bajo el ratón."
+bild = "Plano por los imanes · sección rellena"
+bild_mass = "Fondo 2,0 mm"
+
+[einsatzbibliothek]   # Block 146: Umschalter „Werkzeuge | Einsätze“ über der linken Liste im Einsatz
+titel = "Herramientas o insertos"
+satz = "A la izquierda están las herramientas de la biblioteca o tus insertos guardados. Un doble clic en un inserto lo abre; el abierto tiene fondo azul."
+bild_werkzeuge = "Herramientas"
+bild_einsaetze = "Insertos"
+bild = "Doble clic abre el inserto"
+
+[magnete_eingedrueckt]   # Block 146: Zeilen „Einbau“ und „Boden darunter“ in der Gruppe „Fuß“ bzw. „Magnete“
+titel = "Imanes embebidos"
+satz = "Los imanes quedan dentro del fondo, con una capa fina debajo (0,6 mm por defecto). La impresora se detiene a la altura indicada bajo la fila. Colocas los imanes, todos con la misma cara hacia arriba, y reanudas la impresión. Entonces no se pueden usar tornillos."
+bild = "Fondo · imán · techo encima"
+bild_pause = "Pausa: coloca los imanes"
+bild_decke = "Techo"
+bild_magnet = "Imán"
+bild_boden = "Fondo"
+
 [eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
 titel = "Escala propia"
 satz = "Traza una línea sobre una medida conocida, p. ej., una regla, e introduce la longitud. Cuanto más largo el tramo, más precisa la escala."
@@ -288,3 +310,15 @@ bild_geometrie = "Geometría"
 titel = "Reflejar · Simetría (S)"
 satz = "Para herramientas simétricas: acepta el eje o trázalo con dos clics. Editas una mitad y la otra se refleja."
 bild = "Arrastra una mitad · el reflejo la sigue"
+
+[erfassung_linienebene]   # Block 146: Zeile „+ Linienebene anlegen“ in der Werkzeugkarte (Expertenmodus)
+titel = "Crear capa de línea"
+satz = "Segundo contorno para el borde real de la herramienta, integrado como línea fina en el fondo de color del inserto. Parte del estado del hueco; después, línea y hueco tienen controles y trazos de pincel separados."
+bild = "Hueco como envolvente lisa · línea en el borde"
+bild_tasche = "Hueco"
+bild_linie = "Línea"
+
+[schublade_restmass]   # Block 146 Spur D: Zeile „Restmaß“ im Inspektor des Schubladenplaners
+titel = "Espacio restante y espacio libre"
+satz = "Líneas de cota desde el inserto seleccionado hasta el siguiente obstáculo. Un clic derecho en una línea crea un inserto vacío con la medida exacta del espacio libre. La holgura no está incluida. Con varios insertos uno junto a otro, deja algo de aire."
+bild = "Clic derecho en una cota: inserto a medida"

@@ -452,8 +452,6 @@ info_ohne = "Reflejado en el eje"
 info_geht_nicht = "Eje fijado, no se puede reflejar: vuelve a fijar el eje"
 liste = " · reflejado"   # Zusatz in der Werkzeugkarte wie „ · von Hand“
 warnung = "Herramienta {nr}: no se puede reflejar en el eje, vale el contorno sin reflejo. Vuelve a fijar el eje."
-# {prozent} Anteil der Fläche, der beim Spiegeln wegfällt
-warnung_schleifen = "Herramienta {nr}: el eje corta el contorno varias veces, al reflejar se pierde un {prozent} % del área."
 # Namen der Schritte im Verlauf
 verlauf_vorschlag = "Eje aceptado"
 verlauf_eigene = "Eje fijado"
@@ -497,5 +495,4 @@ schild = " · capa Línea"
 hinweis_nicht_gefunden = "{name}: La capa de línea no encuentra nada en la herramienta. Ajusta los reguladores o el pincel de la línea."
 hinweis_zerfallen = "{name}: La línea se divide en varias partes; solo se aplica la mayor."
 hinweis_symmetrie = "{name}: No se puede reflejar la línea; se aplica la línea sin reflejo."
-hinweis_schleifen = "{name}: El eje corta la línea varias veces; al reflejar se pierde una parte."
 hinweis_verwaist = { one = "Una capa de línea ya no coincide con ninguna herramienta; su línea no se adopta.", other = "{n} capas de línea ya no coinciden con ninguna herramienta; sus líneas no se adoptan." }

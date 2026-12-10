@@ -22,7 +22,6 @@ Aufbau, gleiche Regeln wie in `einsatz` (dort steht die Begründung der einzelne
   `einsatz.farbschicht`.
 - Alle Schnittkörper gehen in einem `batch_boolean` vom Bin ab.
 
-- Materialsparender Boden (S31, nur mit `sparen`): die Schichten aus `sparboden.hohlraeume` als Prismen.
 - Fächer (Block 88): Innenraum als Querschnitt minus Trennwände, extrudiert, in derselben Abzugsliste; ohne Fase.
   Scoops (Block 136) gehen als Füllkörper vom Innenraum ab (`scoop_koerper`).
 
@@ -30,7 +29,7 @@ Seit Block 84 rechnen Vorschau, STL und 3MF mit dem Netzkern; das exakte B-Rep e
 Hintergrund (`brep_dienst`). `einsatz_netz` liefert dafür dieselbe Form wie `einsatz.einsatz_koerper`, die Teile als
 `NetzTeil` mit Volumen, Rahmen und Netz.
 
-Rückfälle wie im B-Rep-Weg: Scheitern Formen und Zonen, Griffmulden, Fase, sparender Boden, Beschriftung oder die
+Rückfälle wie im B-Rep-Weg: Scheitern Formen und Zonen, Griffmulden, Fase, Beschriftung oder die
 zweite Farbe, fehlt nur dieser Teil, und eine Warnung sagt es (gleicher Wortlaut wie in `einsatz`).
 
 Zwischenspeicher mit fester Grenze, zuletzt benutzt zuletzt verdrängt: Bins (fein tesselliert, groß) BINS_GRENZE,
@@ -214,9 +213,12 @@ def bin_netz(schale: g.Schale) -> m3.Manifold:
         raise ValueError("Bin mit Überstand nur über das B-Rep")
     b, t = schale.aussen_mm
     oben = schale.oberkante_mm
-    fuss = _fuss_netz()
-    teile = [fuss.translate((x, y, 0.0)) for x, y in schale.zellmitten()]
-    teile.append(_prisma(_polygon_cs(_abgerundet_pkt(b, t, g.ECKRADIUS_MM)), g.FUSS_HOEHE_MM, oben))
+    if schale.flach:                     # Block 146: Block mit Fase unten wie `gridfinity._flach_bauen`
+        teile = [_profil_netz(b, t, g.flach_profil(oben))]
+    else:
+        fuss = _fuss_netz()
+        teile = [fuss.translate((x, y, 0.0)) for x, y in schale.zellmitten()]
+        teile.append(_prisma(_polygon_cs(_abgerundet_pkt(b, t, g.ECKRADIUS_MM)), g.FUSS_HOEHE_MM, oben))
     if schale.lippe:
         aussen = _prisma(_polygon_cs(_abgerundet_pkt(b, t, g.ECKRADIUS_MM)), oben, oben + g.LIPPE_HOEHE_MM)
         u = g._UEBERSTAND
@@ -227,17 +229,24 @@ def bin_netz(schale: g.Schale) -> m3.Manifold:
         teile.append(aussen - innen - deckel)
     koerper = _vereinigt(teile)
     l = schale.loecher
+    hohlraeume = 0
     if l is not None and (l.magnete or l.schrauben):
         loecher = []
+        unten, oben_h = l.hohlraum_mm()
         for x, y in schale.alle_lochpositionen():
-            for an, d, tiefe in ((l.magnete, l.magnet_durchmesser_mm, l.magnet_tiefe_mm),
-                                 (l.schrauben, l.schraube_durchmesser_mm, l.schraube_tiefe_mm)):
+            if l.eingedrueckt:            # geschlossener Hohlraum (Block 146) wie `gridfinity._loecher`
+                d = l.magnet_durchmesser_mm
+                loecher.append(m3.Manifold.cylinder(oben_h - unten, d / 2, d / 2, _kreisteile(d / 2))
+                               .translate((x, y, unten)))
+                hohlraeume += 1
+            for an, d, tiefe in ((l.magnete and not l.eingedrueckt, l.magnet_durchmesser_mm, l.magnet_tiefe_mm),
+                                 (l.schrauben_wirksam, l.schraube_durchmesser_mm, l.schraube_tiefe_mm)):
                 if an:
                     loecher.append(m3.Manifold.cylinder(tiefe + g._UEBERSTAND, d / 2, d / 2, _kreisteile(d / 2))
                                    .translate((x, y, -g._UEBERSTAND)))
         koerper = koerper - _vereinigt(loecher)
     koerper = verschweisst(koerper)
-    if koerper.status() != m3.Error.NoError or len(koerper.decompose()) != 1:
+    if koerper.status() != m3.Error.NoError or len(koerper.decompose()) != 1 + hohlraeume:
         raise ValueError("Netz-Bin nicht dicht")
     return koerper
 
@@ -395,13 +404,14 @@ def _vereinigt(teile: list[m3.Manifold]) -> m3.Manifold:
 # Stufen (Formen, Zonen)
 
 def _stufen(k: m3.Manifold, liste: list[em.Tasche], stufen: list[em.Stufe], oben: float,
-            flaechen: dict[str, m3.CrossSection], scoops: dict[str, fs.FormScoopLage] | None = None) -> m3.Manifold:
+            flaechen: dict[str, m3.CrossSection], scoops: dict[str, fs.FormScoopLage] | None = None,
+            fuss_mm: float = g.FUSS_HOEHE_MM) -> m3.Manifold:
     """Stufen wie `einsatz._stufen_schneiden`, aber im Raum der Schnittkörper: `k` ist alles, was aus dem Bin fällt.
     Füllen heißt hier: aus `k` herausnehmen (der Sockel liegt im vollen Bin über dem Fuß). Rechtecke mit Scoop
     (Block 140) schneiden ohne dessen Füllkörper."""
     taschen = {t.platzierung.id: t for t in liste}
     tiefste = {t.platzierung.id: t.tiefe_mm for t in liste}
-    unten_min = g.FUSS_HOEHE_MM + 0.05
+    unten_min = fuss_mm + 0.05             # flach (Block 146): über der Unterseite
     for rang in sorted({s.rang for s in stufen}):
         im_rang = [s for s in stufen if s.rang == rang and (s.tasche_id is None or s.tasche_id in taschen)]
         fuellen = []
@@ -1068,7 +1078,7 @@ def _farbbereich(einsatz, liste, stufen, oben, dicke, flaechen) -> tuple[m3.Mani
             f = f ^ flaechen[s.tasche_id]
         malen(band(f, oben - s.tiefe_mm), an)
     # nicht unter der Rampe eines Rechtecks mit Scoop (Block 140), wie `einsatz._farbbereich`
-    rampen = [_prisma(_polygon_cs(x.grundriss), g.FUSS_HOEHE_MM, oben + 1.0)
+    rampen = [_prisma(_polygon_cs(x.grundriss), em.fuss_mm(einsatz), oben + 1.0)
               for x in fs.rampen(einsatz, [s.form for s in stufen if s.form is not None])]
     if rampen and bereich is not None:
         bereich = bereich - _vereinigt(rampen)
@@ -1092,7 +1102,7 @@ def _farbschicht(einsatz, liste, schale, roh, bin_m, k_ohne_mulden, mulden, tief
             continue
         schicht = roh ^ mulde_koerper(m, oben, tiefe).translate((0.0, 0.0, -dicke))
         if not belegt.is_empty():
-            schicht = schicht - _prisma(belegt, g.FUSS_HOEHE_MM, oben + 2.0)
+            schicht = schicht - _prisma(belegt, em.fuss_mm(einsatz), oben + 2.0)
         if schicht.volume() > 1e-6:
             teile.append(schicht)
     if bereich is not None and bereich.volume() > 1e-6:
@@ -1151,34 +1161,6 @@ def _zweifarbig(einsatz, liste, schale, roh, schilder, schicht, stufen, mulden_l
     if not farbteile:
         return None, None
     return grund, _vereinigt(farbteile)
-
-
-# Sparender Boden
-
-def _sparboden(einsatz: em.Einsatz, liste: list[em.Tasche], schale: g.Schale, warnungen: list[str]
-               ) -> tuple[list[m3.Manifold], object]:
-    """Hohlräume des materialsparenden Bodens (S31) wie `einsatz._boden_sparen`, als Prismen aus den Schichten von
-    `sparboden.hohlraeume`. Scheitert das, bleibt der Boden voll und eine Warnung sagt es."""
-    from . import sparboden as sb
-    try:
-        boden = sb.hohlraeume_gemerkt(einsatz, liste, schale)
-        if not boden.schichten:
-            if boden.hinweis:
-                warnungen.append(boden.hinweis)
-            return [], boden
-        teile = []
-        for schicht in boden.schichten:
-            for aussen, loecher in schicht.flaechen:
-                aussen = np.asarray(aussen, dtype=float).reshape(-1, 2)
-                polygone = [aussen if _flaeche(aussen) > 0 else aussen[::-1]]
-                for loch in loecher:
-                    loch = np.asarray(loch, dtype=float).reshape(-1, 2)
-                    polygone.append(loch if _flaeche(loch) < 0 else loch[::-1])
-                teile.append(_prisma(m3.CrossSection(polygone, m3.FillRule.Positive), schicht.z0, schicht.z1))
-        return teile, boden
-    except Exception as fehler:                          # noqa: BLE001
-        warnungen.append(tx("befunde.koerper.sparender_boden_liess_nicht", fehler=fehler))
-        return [], None
 
 
 # Einfarbige Beschriftung
@@ -1637,14 +1619,12 @@ def _geprueft(m: m3.Manifold, was: str) -> m3.Manifold:
     return m
 
 
-def netzkern_koerper(einsatz: em.Einsatz, eintraege, farben: bool | None = True, sparen: bool = False,
+def netzkern_koerper(einsatz: em.Einsatz, eintraege, farben: bool | None = True,
                      einlagen: bool = False) -> NetzKoerper:
     """Einsatz als Manifold mit denselben Regeln wie `einsatz.einsatz_koerper`.
 
     `farben` wie dort: False nur `teil` einfarbig (STL, STEP), None dazu `grund` und `farbe` (3MF), True nur diese,
     `teil` ist dann gleich `grund` (Vorschau; Standard). Ohne zweite Farbe bleiben `grund` und `farbe` None.
-    `sparen`: mit den Hohlräumen des materialsparenden Bodens, wenn der Einsatz ihn hat (Export und Druck; die
-    Vorschau zeigt ihn wie bisher nicht).
 
     Block 131: Bei „Einlage separat“ hat der Bin in jedem Fall die Vertiefung der Farbschicht und die Bohrungen der
     Zapfen, bei „Label separat“ die Label-Taschen statt der Schrift. Einlagen und Labels selbst gehören nie zu `teil`,
@@ -1666,7 +1646,8 @@ def netzkern_koerper(einsatz: em.Einsatz, eintraege, farben: bool | None = True,
     if stufen:
         with phase("stufen"):
             try:
-                k = _geprueft(_stufen(k, liste, stufen, oben, flaechen, fs.nach_form(einsatz, formen)), "Stufen")
+                k = _geprueft(_stufen(k, liste, stufen, oben, flaechen, fs.nach_form(einsatz, formen),
+                                             em.fuss_mm(einsatz)), "Stufen")
             except Exception as fehler:                  # noqa: BLE001
                 warnungen.append(tx("befunde.koerper.formen_zonen_liessen_nicht", fehler=fehler))
     k_ohne_mulden = k
@@ -1697,11 +1678,6 @@ def netzkern_koerper(einsatz: em.Einsatz, eintraege, farben: bool | None = True,
             fach_formen = em.fach_formen_gebaut(einsatz, liste)
             raum += [fach_form_koerper(einsatz, f, oben) for f in fach_formen if not f.erhoehend]
             sockel = [fach_form_koerper(einsatz, f, oben, fach_formen) for f in fach_formen if f.erhoehend]
-    spar: list[m3.Manifold] = []
-    spar_boden = None                                    # Hohlräume, einmal gerechnet (auch für die Zapfen)
-    if sparen and einsatz.boden_sparen:
-        with phase("sparboden"):
-            spar, spar_boden = _sparboden(einsatz, liste, schale, warnungen)
     with phase("schrift_aufloesen"):
         schilder = em.beschriftungen_aufloesen(einsatz, liste, stufen, mulden)
     # Label separat (S101): keine Schrift im Bin, dafür je Beschriftung eine Tasche; Einlage (S99): Schrift im farbigen
@@ -1722,7 +1698,7 @@ def netzkern_koerper(einsatz: em.Einsatz, eintraege, farben: bool | None = True,
                 warnungen.append(tx("befunde.koerper.werkzeuglinie_liess_nicht", fehler=fehler))
     # vertiefte Schrift gleich in denselben Schnitt, wenn der Körper sie ohnehin einfarbig bekommt
     schrift_im_schnitt = not zwei and not einsatz.erhaben
-    abzug = ([k] if not k.is_empty() else []) + fase + spar + raum
+    abzug = ([k] if not k.is_empty() else []) + fase + raum
     if schrift_im_schnitt:
         abzug += _schrift_schnitte(einsatz, schilder_bin, schale)
     if taschen_label:
@@ -1760,7 +1736,7 @@ def netzkern_koerper(einsatz: em.Einsatz, eintraege, farben: bool | None = True,
                     einlage_schicht = einlage_schicht ^ m3.Manifold.batch_boolean(
                         [_prisma(cs, z0, z1) for cs, z0, z1 in stuecke.vertiefung], m3.OpType.Add) \
                         if stuecke.vertiefung else m3.Manifold()
-                    zapfen = em.zapfen_aufloesen(einsatz, liste, schale, stufen, mulden, spar_boden, schilder)
+                    zapfen = em.zapfen_aufloesen(einsatz, liste, schale, stufen, mulden, schilder)
                     bohrungen = [bohrung_koerper(einsatz, z) for z in zapfen if z.wirksam]
                     neu = m3.Manifold.batch_boolean([roh, einlage_schicht] + bohrungen, m3.OpType.Subtract)
                     _geprueft(neu, "Bin mit Vertiefung")
@@ -1826,12 +1802,41 @@ SPLITTER_MM3 = 1e-3              # Teile mit weniger Volumen sind Splitter aus f
 
 def bereinigt(m: m3.Manifold) -> m3.Manifold:
     """Splitter ohne Volumen entfernen. Sie entstehen, wo Schnittkörper genau auf einer Fläche enden (Bänder der
-    Farbschicht, Zonen an der Mulde), und stören nur die Zählung der Teile, nicht das Bild."""
+    Farbschicht, Zonen an der Mulde), und stören nur die Zählung der Teile, nicht das Bild.
+
+    Geschlossene Hohlräume (eingedrückte Magnete, Block 146) liefert `decompose` als eigene Teile mit negativem
+    Volumen; sie bleiben erhalten (`zusammengesetzt`). Scheitert das Zusammensetzen, bleibt das Netz samt Splittern."""
     teile = m.decompose()
     if len(teile) <= 1:
         return m
     behalten = [t for t in teile if abs(t.volume()) >= SPLITTER_MM3]
-    return m3.Manifold.compose(behalten) if behalten else m3.Manifold()
+    if len(behalten) == len(teile):
+        return m
+    if not behalten:
+        return m3.Manifold()
+    try:
+        return zusammengesetzt(behalten)
+    except ValueError:
+        return m
+
+
+def zusammengesetzt(teile: list[m3.Manifold]) -> m3.Manifold:
+    """Teile aus `decompose` wieder zu einem Manifold. `Manifold.compose` wirft Teile mit negativem Volumen weg, also
+    die Hülle eines geschlossenen Hohlraums, die als eigenes Teil kam: dann die Netze unverändert aneinanderhängen."""
+    if all(t.volume() >= 0 for t in teile):
+        return m3.Manifold.compose(teile) if len(teile) > 1 else teile[0]
+    ecken, dreiecke, n = [], [], 0
+    for t in teile:
+        netz = t.to_mesh64()
+        e = np.asarray(netz.vert_properties, dtype=np.float64)[:, :3]
+        ecken.append(e)
+        dreiecke.append(np.asarray(netz.tri_verts, dtype=np.uint64) + n)
+        n += len(e)
+    ergebnis = m3.Manifold(m3.Mesh64(vert_properties=np.ascontiguousarray(np.vstack(ecken)),
+                                     tri_verts=np.ascontiguousarray(np.vstack(dreiecke))))
+    if ergebnis.status() != m3.Error.NoError:
+        raise ValueError("Teile ließen sich nicht zusammensetzen")
+    return ergebnis
 
 
 def vorschau_netz_manifold(einsatz: em.Einsatz, eintraege) -> ez.VorschauNetz:
@@ -1925,12 +1930,12 @@ class NetzEinsatz:
     einlage_schrift: list = dataclasses.field(default_factory=list)   # Block 135, NetzTeil oder None je Einlage
 
 
-def einsatz_netz(einsatz: em.Einsatz, eintraege, farben: bool | None = False, sparen: bool = True,
+def einsatz_netz(einsatz: em.Einsatz, eintraege, farben: bool | None = False,
                  einlagen: bool = False) -> NetzEinsatz:
     """Einsatz für STL und 3MF aus dem Netzkern (Block 84) wie `einsatz.einsatz_koerper(einsatz, eintraege, …,
-    farben=farben)`, mit sparendem Boden. Befunde prüft der Aufrufer selbst (`einsatzmodell.pruefen`). `einlagen`
+    farben=farben)`. Befunde prüft der Aufrufer selbst (`einsatzmodell.pruefen`). `einlagen`
     (Block 131): auch Einlagen und Labels eingebaut (für `einlage.einlagen_objekte`)."""
-    k = netzkern_koerper(einsatz, eintraege, farben=farben, sparen=sparen, einlagen=einlagen)
+    k = netzkern_koerper(einsatz, eintraege, farben=farben, einlagen=einlagen)
     return NetzEinsatz(NetzTeil(k.teil), k.schale, k.taschen, [], k.warnungen, k.mulden, k.formen, k.beschriftungen,
                        None if k.grund is None else NetzTeil(k.grund), None if k.farbe is None else NetzTeil(k.farbe),
                        [NetzTeil(e) for e in k.einlagen],

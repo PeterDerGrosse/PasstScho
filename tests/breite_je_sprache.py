@@ -232,7 +232,7 @@ def pruefen(code: str, tmp: Path) -> dict:
         from werkzeugkontur import gridmass as gm
         from werkzeugkontur.gui_einsatz_vorgaben import VorgabenDialog
         lang = em.Einsatz(lippe=False, loecher=gm.Loecher(True, True, 10.5, 2.4, 3.5, 6.5, gm.Lochmuster.ECKEN),
-                          boden_mm=12.5, boden_sparen=True, tiefe_mm=25.5, offset_mm=1.5, fase_mm=2.5, steg_mm=8.5,
+                          boden_mm=12.5, tiefe_mm=25.5, offset_mm=1.5, fase_mm=2.5, steg_mm=8.5,
                           schrift=em.SCHRIFT_ERHABEN, schrift_hoehe_mm=1.5, schrift_farbig=True)
         bin_ = em.einsatz_neu()
         bin_.breite, bin_.tiefe, bin_.hoehe = 2, 1, 6

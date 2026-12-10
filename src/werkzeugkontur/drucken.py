@@ -33,6 +33,16 @@ Oberseite der ersten Schicht in der neuen Farbe, gemessen ab der Unterseite des 
 Der Wechsel gilt für die ganze Platte: Mit Stapellippe druckt auch die Lippe in der zweiten Farbe, erhabene Schrift
 auf Taschen-, Zonen- oder Formböden bleibt in der Grundfarbe. Ob PrusaSlicer den Wechsel aus einer 3MF ohne eigene
 Projektdaten übernimmt, prüft B17 am Gerät.
+
+Druckpause für eingedruckte Magnete (Block 146, S30a): Typ 1 (`CustomGCode::Type::PausePrint`, PrusaSlicer
+`CustomGCode.hpp`, gleiche Zählung in Bambu Studio), gcode M601, Text in `extra`, in derselben Datei wie ein
+Farbwechsel. `print_z` ist wie beim Farbwechsel die Oberseite der ersten Schicht nach der Pause, also der ersten
+Deckschicht über dem Hohlraum (`pause_print_z`). PrusaSlicer (Tag version_2.9.4, `3mf.cpp`
+`_extract_custom_gcode_per_print_z_from_archive`) liest die Datei immer; `Plater::priv::load_files` übernimmt die
+Einträge aber nur mit `load_config`, also bei „Projekt öffnen“, nicht bei „Importieren“ oder Ziehen ohne
+Konfiguration. Bambu Studio (Tag v02.09.02.62, `bbs_3mf.cpp`, `_load_model_from_file`) liest
+`Metadata/custom_gcode_per_layer.xml` nur, wenn `Application` mit „BambuStudio-“ beginnt; Dateien der Suite bekommen
+die Pause deshalb nicht in die Datei, der Hinweis (`pause_text`) nennt die Höhe zum Setzen von Hand.
 """
 
 from __future__ import annotations
@@ -52,7 +62,9 @@ from . import sprache
 from .drucker import SLICER_BAMBU, Drucker
 from .sprache import tx
 
-SCHICHT_MM = 0.2                     # angenommene Schichthöhe für den Farbwechsel
+SCHICHT_MM = gm.SCHICHT_MM           # angenommene Schichthöhe für Farbwechsel und Pause
+PAUSE_TYP = 1                        # CustomGCode::Type::PausePrint
+PAUSE_GCODE = "M601"
 FARBWECHSEL_DATEI = "Metadata/Prusa_Slicer_custom_gcode_per_print_z.xml"
 FARBE_ZWEITE_HEX = "#E88A2B"         # Anzeigefarbe der zweiten Farbe wie `gridfinity.FARBE_ZWEITE`
 SCHNELLDRUCK = "Schnelldruck"
@@ -118,22 +130,73 @@ def farbwechsel_hoehe(oberkante_mm: float, unten_mm: float = 0.0, schicht_mm: fl
     return round((n + 1) * schicht_mm, 3)
 
 
-def farbwechsel_xml(print_z: float, farbe: str = FARBE_ZWEITE_HEX) -> str:
+def farbwechsel_xml(print_z: float | None, farbe: str = FARBE_ZWEITE_HEX, pausen=()) -> str:
     """Inhalt von `Metadata/Prusa_Slicer_custom_gcode_per_print_z.xml` mit einem Farbwechsel (Typ 0, M600) für einen
-    Drucker mit einem Extruder. `gcode` steht für PrusaSlicer bis 2.2 dabei, die `type` noch nicht kennen."""
+    Drucker mit einem Extruder. `gcode` steht für PrusaSlicer bis 2.2 dabei, die `type` noch nicht kennen.
+    `pausen` (Block 146): dazu Druckpausen (Typ 1, M601) als (print_z, Text); ohne Farbwechsel `print_z` None. Die
+    Einträge nach der Höhe sortiert."""
+    from xml.sax.saxutils import quoteattr
+    codes = []
+    if print_z is not None:
+        codes.append((print_z, f'<code print_z="{print_z:g}" type="0" extruder="1" color="{farbe}" extra="" '
+                               f'gcode="M600"/>'))
+    for z, text in pausen:
+        codes.append((z, f'<code print_z="{z:g}" type="{PAUSE_TYP}" extruder="1" color="" extra={quoteattr(text)} '
+                         f'gcode="{PAUSE_GCODE}"/>'))
     return ('<?xml version="1.0" encoding="utf-8"?>\n'
             '<custom_gcodes_per_print_z bed_idx="0">\n'
-            f'<code print_z="{print_z:g}" type="0" extruder="1" color="{farbe}" extra="" gcode="M600"/>\n'
-            '<mode value="SingleExtruder"/>\n'
+            + "".join(c + "\n" for _z, c in sorted(codes, key=lambda c: c[0]))
+            + '<mode value="SingleExtruder"/>\n'
             '</custom_gcodes_per_print_z>\n')
 
 
-def farbwechsel_einfuegen(pfad: Path, print_z: float) -> None:
-    """Farbwechsel in eine fertige 3MF schreiben (ZIP, angehängt)."""
+def farbwechsel_einfuegen(pfad: Path, print_z: float | None, pausen=()) -> None:
+    """Farbwechsel und Pausen (Block 146, (print_z, Text)) in eine fertige 3MF schreiben (ZIP, angehängt)."""
+    if print_z is None and not pausen:
+        return
     with zipfile.ZipFile(pfad, "a", compression=zipfile.ZIP_DEFLATED) as z:
         if FARBWECHSEL_DATEI in z.namelist():
             raise ValueError("Die 3MF enthält schon Farbwechsel")
-        z.writestr(FARBWECHSEL_DATEI, farbwechsel_xml(print_z))
+        z.writestr(FARBWECHSEL_DATEI, farbwechsel_xml(print_z, pausen=pausen))
+
+
+# Druckpause für eingedruckte Magnete (Block 146, S30a)
+
+def pause_print_z(loecher: gm.Loecher | None, unten_mm: float = 0.0, schicht_mm: float = SCHICHT_MM) -> float | None:
+    """`print_z` der Pause ab der Unterseite des Objekts: Oberseite der ersten Deckschicht über dem Hohlraum
+    (`gridmass.pause_hoehe_mm` plus eine Schicht), wie `farbwechsel_hoehe`. None ohne eingedruckte Magnete."""
+    oben = gm.pause_hoehe_mm(loecher)
+    if oben is None:
+        return None
+    return round(gm.auf_schicht(oben - unten_mm, schicht_mm) + schicht_mm, 3)
+
+
+def pause_meldung() -> str:
+    """Text der Pause im Slicer (`extra`): was der Drucker in der Pause anzeigt."""
+    return tx("druckauftrag.pause.meldung")
+
+
+def pause_text(drucker: Drucker | None, print_z: float) -> str:
+    """Hinweis zur Pause für Exportdialog und Druckauftrag: Höhe der Schicht, vor der pausiert wird, und Oberkante
+    des Hohlraums. PrusaSlicer: steht in der Datei (wirkt beim Öffnen als Projekt); Bambu Studio: von Hand setzen.
+    Ohne Drucker nur die Höhe."""
+    werte = {"hoehe": em_zahl(print_z), "oberkante": em_zahl(round(print_z - SCHICHT_MM, 3))}
+    if drucker is None:
+        return tx("druckauftrag.pause.hinweis", **werte)
+    if farbwechsel_in_datei(drucker):
+        return tx("druckauftrag.pause.prusa", **werte)
+    return tx("druckauftrag.pause.bambu", **werte)
+
+
+def pausen_lesen(pfad: Path) -> list[tuple[float, str]]:
+    """Pausen (print_z, Text) einer 3MF (für Tests und Meldungen)."""
+    import xml.etree.ElementTree as ET
+    with zipfile.ZipFile(pfad) as z:
+        if FARBWECHSEL_DATEI not in z.namelist():
+            return []
+        wurzel = ET.fromstring(z.read(FARBWECHSEL_DATEI))
+    return [(float(c.get("print_z")), c.get("extra") or "") for c in wurzel.iter("code")
+            if c.get("type") == str(PAUSE_TYP)]
 
 
 def farbwechsel_in_datei(drucker: Drucker) -> bool:
@@ -153,20 +216,23 @@ def farbwechsel_text(drucker: Drucker, print_z: float | None = None) -> str:
     return tx("druckauftrag.hinweis.farbwechsel_bambu", wo=wo)
 
 
-def farbwechsel_fuer_drucker(pfad: Path, print_z: float | None, drucker: Drucker) -> None:
-    """Farbwechsel in die 3MF schreiben, wenn es einen gibt und der Slicer des Druckers ihn liest."""
-    if print_z is not None and farbwechsel_in_datei(drucker):
-        farbwechsel_einfuegen(pfad, print_z)
+def farbwechsel_fuer_drucker(pfad: Path, print_z: float | None, drucker: Drucker | None, pausen=()) -> None:
+    """Farbwechsel und Druckpausen (Block 146, `pausen_fuer`) in die 3MF schreiben, wenn es sie gibt und der Slicer
+    des Druckers sie liest; ohne Drucker wie für PrusaSlicer (die Datei ohne Slicer ist dessen Format)."""
+    if drucker is not None and not farbwechsel_in_datei(drucker):
+        return
+    farbwechsel_einfuegen(pfad, print_z, pausen)
 
 
 def farbwechsel_lesen(pfad: Path) -> list[float]:
-    """`print_z` aller Farbwechsel M600 einer 3MF (für Tests und Meldungen)."""
+    """`print_z` aller Farbwechsel M600 einer 3MF (für Tests und Meldungen); Pausen (Block 146) zählen nicht."""
     import xml.etree.ElementTree as ET
     with zipfile.ZipFile(pfad) as z:
         if FARBWECHSEL_DATEI not in z.namelist():
             return []
         wurzel = ET.fromstring(z.read(FARBWECHSEL_DATEI))
-    return [float(c.get("print_z")) for c in wurzel.iter("code") if c.get("type") == "0" or c.get("gcode") == "M600"]
+    return [float(c.get("print_z")) for c in wurzel.iter("code")
+            if c.get("type") == "0" or (c.get("type") is None and c.get("gcode") == "M600")]
 
 
 # Objekte und 3MF (S78, S79)
@@ -180,6 +246,7 @@ class Objekt:
     art: str | None = None                       # ART_EINLAGE oder ART_LABEL (Block 131), sonst None
     # Block 135: zweifarbige Einlage als ein Körper mit vertiefter Schrift (für STL, die keine Teile kennt)
     einfarbig_teil: object = None
+    pause_mm: float | None = None                # Block 146: Druckpause (print_z ab Unterseite) für Magnete
 
     @property
     def zweifarbig(self) -> bool:
@@ -204,8 +271,11 @@ def objekt_aus_koerper(k, einsatz: em.Einsatz, drucker: Drucker, name: str) -> t
     from . import gridfinity as g
     hinweise: list[str] = []
     if drucker.zweifarbig and k.farbe is not None:
-        return Objekt(name, [(g.TEIL_GRUND, k.grund, g.FARBE_GRUND), (g.TEIL_FARBE, k.farbe, g.FARBE_ZWEITE)]), []
+        objekt = Objekt(name, [(g.TEIL_GRUND, k.grund, g.FARBE_GRUND), (g.TEIL_FARBE, k.farbe, g.FARBE_ZWEITE)])
+        pause_dazu(objekt, k, drucker, hinweise)
+        return objekt, hinweise
     objekt = Objekt(name, [(name, k.teil, None)])
+    pause_dazu(objekt, k, drucker, hinweise)
     if farbwechsel_noetig(einsatz, drucker):
         oben = [x for x in k.beschriftungen if x.oberflaeche and any(x.auf_ebene)]
         if not oben:
@@ -221,6 +291,16 @@ def objekt_aus_koerper(k, einsatz: em.Einsatz, drucker: Drucker, name: str) -> t
     return objekt, hinweise
 
 
+def pause_dazu(objekt: Objekt, k, drucker: Drucker, hinweise: list[str]) -> None:
+    """Druckpause für eingedruckte Magnete (Block 146) am Objekt eintragen und den Hinweis anhängen."""
+    schale = getattr(k, "schale", None)
+    if schale is None or gm.pause_hoehe_mm(schale.loecher) is None:
+        return
+    unten = k.teil.bounding_box().min.Z
+    objekt.pause_mm = pause_print_z(schale.loecher, unten)
+    hinweise.append(pause_text(drucker, objekt.pause_mm))
+
+
 def em_zahl(wert: float) -> str:
     """„21,2“: Zahl für die Anzeige mit dem Dezimalzeichen der Sprache, ohne unnötige Nullen."""
     return f"{wert:g}".replace(".", sprache.dezimalzeichen())
@@ -228,7 +308,7 @@ def em_zahl(wert: float) -> str:
 
 def einsatz_objekt(einsatz: em.Einsatz, eintraege, drucker: Drucker, name: str) -> EinsatzDruck:
     """Einsatz für den Drucker bauen: Objekt der 3MF samt Körper und Hinweisen (S80). Seit Block 84 aus dem Netzkern
-    (`netzkern.einsatz_netz`, mit sparendem Boden), das B-Rep braucht nur STEP."""
+    (`netzkern.einsatz_netz`), das B-Rep braucht nur STEP."""
     from .netzkern import einsatz_netz
     e, hinweise = fuer_drucker(einsatz, drucker, eintraege)
     # mit Einlagen und Labels gleich mitgebaut, damit `einlagen_objekte` den Körper wiederverwendet (Block 131)
@@ -427,9 +507,14 @@ def objekte_schreiben(objekte: list[Objekt], pfad: Path, farbwechsel_mm: float |
             teile = [(objekt.name, *teile[0][1:])]
         eintraege.append((objekt.name, teile, l))
     nd.dreimf_schreiben(eintraege, pfad, slicer)
-    if farbwechsel_mm is not None and not nd.fuer_bambu(slicer):
-        farbwechsel_einfuegen(pfad, farbwechsel_mm)
+    if not nd.fuer_bambu(slicer):          # Bambu Studio liest beides bei fremden 3MF nicht (Block 121, 146)
+        farbwechsel_einfuegen(pfad, farbwechsel_mm, pausen_fuer(objekte))
     return lage
+
+
+def pausen_fuer(objekte: list[Objekt]) -> list[tuple[float, str]]:
+    """Druckpausen aller Objekte einer Platte (Block 146): je Höhe eine; eine Pause hält die ganze Platte an."""
+    return [(z, pause_meldung()) for z in sorted({o.pause_mm for o in objekte if o.pause_mm is not None})]
 
 
 def objekte_fuer_drucker(objekte: list[Objekt], pfad: Path, drucker: Drucker,
@@ -720,12 +805,30 @@ def einsatz_bett_warnung(einsatz: em.Einsatz, eintraege, drucker: Drucker, name:
         return None
     text = tx("druckauftrag.bett.passt_nicht", name=name or einsatz.name, breite=em_zahl(round(b, 1)),
               tiefe=em_zahl(round(t, 1)), drucker=_bett_text(drucker))
+    if einsatz.flach:                       # Block 146: kein Raster, an dem sich teilen ließe
+        return text + tx("druckauftrag.bett.flach_kleiner") + tx("druckauftrag.bett.trotzdem")
     vorschlag = teilung_vorschlagen(einsatz, eintraege, drucker.bett)
     if vorschlag:
         text += tx("druckauftrag.bett.vorschlag", vorschlag=vorschlag)
     else:
         text += tx("druckauftrag.bett.kein_vorschlag")
     return text + tx("druckauftrag.bett.trotzdem")
+
+
+def flach_bett_befund(einsatz: em.Einsatz, drucker: Drucker) -> em.Befund | None:
+    """Befund `druckbett_flach` (Block 146), wenn ein flacher Einsatz größer ist als das Bett des Druckers (auch um
+    90° gedreht); None bei Gridfinity oder wenn er passt. `wert_mm`: Überstand über das Bett in der knappsten Lage
+    (gerade oder gedreht, je die größere Überschreitung der beiden Richtungen)."""
+    if not einsatz.flach:
+        return None
+    b, t = einsatz.aussen_mm
+    if drucker.bett.passt(b, t):
+        return None
+    bb, bt = drucker.bett.breite_mm, drucker.bett.tiefe_mm
+    ueber = min(max(b - bb, t - bt), max(b - bt, t - bb))
+    return em.Befund("druckbett_flach", tx("befunde.bauart.flach_zu_gross", b=em_zahl(round(b, 1)),
+                                           t=em_zahl(round(t, 1)), drucker=_bett_text(drucker)),
+                     wert_mm=ueber)
 
 
 # Schnelldruck (S79)

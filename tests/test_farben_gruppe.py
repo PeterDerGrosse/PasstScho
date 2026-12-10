@@ -73,7 +73,7 @@ def _waehlen(auswahl, daten) -> None:
 
 def test_gruppe_direkt_unter_groesse_und_hoehe(fenster):
     a = fenster.einsatz_ansicht
-    assert list(a.gruppen)[:3] == ["groesse", "farben", "fuss"]
+    assert list(a.gruppen)[:4] == ["bauart", "groesse", "farben", "fuss"]      # Bauart oben (Block 146)
     layout = a.seite_einsatz.layout()
     assert layout.indexOf(a.gruppen["farben"]) == layout.indexOf(a.gruppen["groesse"]) + 1
     assert a.gruppen["farben"].label_titel.text() == "Farben"

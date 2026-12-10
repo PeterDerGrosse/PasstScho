@@ -2,7 +2,7 @@
 
 Im Bereich „Einsatz“ (<kbd>Strg</kbd>+<kbd>3</kbd>) ordnest du Werkzeuge aus der Bibliothek in einem Gridfinity-Bin an. Jedes Werkzeug bekommt eine Tasche in seiner Form. Dazu kommen Griffmulden, Formen ohne Foto, Beschriftungen und auf Wunsch ein farbiger Taschenboden. Heraus kommt ein Druckteil als STL, 3MF oder STEP.
 
-Aufbau der Seite: Die Aktionsleiste hat links „Neu“, „Öffnen …“, „Speichern“, „Importieren …“ und „Standard-Bin …“, rechts den Schalter „3D-Vorschau anzeigen“, „Drucken …“ und die Hauptaktion „Exportieren …“. Links steht die „BIBLIOTHEK“ mit allen Werkzeugen, in der Mitte die Draufsicht mit der Zeichenleiste, daneben die 3D-Vorschau. Der Inspektor rechts hat zwei Reiter: „Einsatz“ mit den Einstellungen des ganzen Bins und „Auswahl“ mit den Feldern des gewählten Elements. Wählst du etwas aus, springt er auf „Auswahl“, ein Klick ins Leere führt zurück.
+Aufbau der Seite: Die Aktionsleiste hat links „Neu“, „Öffnen …“, „Speichern“, „Importieren …“ und „Standard-Bin …“, rechts den Schalter „3D-Vorschau anzeigen“, „Drucken …“ und die Hauptaktion „Exportieren …“. Links stehen wahlweise die Werkzeuge der Bibliothek oder deine gespeicherten Einsätze, in der Mitte die Draufsicht mit der Zeichenleiste, daneben die 3D-Vorschau. Der Inspektor rechts hat zwei Reiter: „Einsatz“ mit den Einstellungen des ganzen Bins und „Auswahl“ mit den Feldern des gewählten Elements. Wählst du etwas aus, springt er auf „Auswahl“, ein Klick ins Leere führt zurück.
 
 ![Leerer Einsatz](bild:einsatz_leer)
 
@@ -18,6 +18,16 @@ Bleibt die Maus eine Sekunde auf einer Zeile des Inspektors oder einem Knopf der
 6. „Speichern“ (<kbd>Strg</kbd>+<kbd>S</kbd>), dann „Drucken …“ oder „Exportieren …“.
 
 ![Einsatz mit der Abisolierzange](bild:einsatz_zange)
+
+## Linke Leiste: Werkzeuge oder Einsätze {#einsatzbibliothek}
+
+{{karte:einsatzbibliothek}}
+
+Über der Liste links schaltest du zwischen „Werkzeuge“ und „Einsätze“ um. Die Wahl bleibt stehen, auch nach einem Neustart.
+
+„Werkzeuge“ zeigt die Bibliothek zum Ablegen im Bin. „Einsätze“ zeigt alle gespeicherten Einsätze mit kleinem Bild, Name, Maßen und der Zahl der Werkzeuge. Gridfinity-Bins tragen „GF“ und ihre Größe in Einheiten, flache Einsätze „Flach“ und ihr Maß in mm. Der Einsatz, den du gerade bearbeitest, ist blau hinterlegt. Lange Namen sind gekürzt, den vollen Namen zeigt die Vorschau-Karte nach einer Sekunde.
+
+Ein Doppelklick auf einen Einsatz öffnet ihn, ebenso <kbd>Enter</kbd> oder „Öffnen“ unten. Hat der offene Einsatz ungespeicherte Änderungen, fragt das Programm vorher nach. Suche und Filter gelten nur für diese Liste; der Filter kennt dieselben Punkte wie im Reiter Bibliotheken › Einsätze, dazu die Bauart.
 
 ## Werkzeuge in der Draufsicht {#einsatz_werkzeuge}
 
@@ -53,9 +63,25 @@ Gruppen sind flach. Gruppierst du eine Auswahl, in der schon Gruppen stecken, en
 
 <kbd>Entf</kbd> entfernt alle Mitglieder, <kbd>Strg</kbd>+<kbd>D</kbd> legt eine Kopie an, die wieder eine Gruppe ist. „Anordnen“ verschiebt eine Gruppe als festen Block und dreht sie nicht. Drehen, Spiegeln und Ausrichten gibt es für Gruppen nicht. Ein neues „Raster …“ ist gleich eine Gruppe. Die Rahmen siehst du nur in der Draufsicht, nicht in der 3D-Vorschau, im Export, im PDF oder im Vorschaubild.
 
+## Querschnitt {#querschnitt}
+
+{{karte:querschnitt}}
+
+„Querschnitt“ im Kopf der 3D-Vorschau schneidet den Einsatz senkrecht auf. In der Leiste darüber wählst du „X“ oder „Y“ und schiebst die Ebene mit dem Schieber. Beim Ziehen rastet er an den Mitten der Magnetlöcher und der Taschen, mit gedrückter <kbd>Alt</kbd> läuft er frei; die Pfeiltasten gehen in Schritten von 0,1 mm. Im Feld daneben steht die Lage in mm ab dem linken bzw. vorderen Rand, dort lässt sie sich auch eintippen. Die Seite zu dir hin fällt weg, die Schnittfläche ist blau gefüllt. Geschlossene Hohlräume, etwa eingedruckte Magnete, bleiben darin als Löcher sichtbar.
+
+Dazu öffnet sich ein kleines Fenster mit dem Schnitt maßstäblich auf einem Millimeterraster. Am Kopf ziehst du es an eine andere Stelle, an der Ecke unten rechts änderst du die Größe, das Mausrad zoomt, mit der rechten Maustaste verschiebst du den Ausschnitt, ein Doppelklick passt den Schnitt wieder ein. Unter der Maus steht die Stärke der Wand, des Bodens, des Bodens unter einem eingedruckten Magneten oder der Decke darüber. Liegt sie unter dem Mindeststeg (Wand), 1 mm (Boden) oder 0,6 mm (unter und über dem Magneten), ist sie rot. Über jeder geschnittenen Tasche zeigt eine gestrichelte Linie, wie hoch das Werkzeug darin steht: die höchste Stelle seiner Tasche, auf der es aufliegt (etwa ein Sockel; Mulden und Nuten überbrückt es), plus die Höhe aus der Bibliothek. Daneben steht das Maß bis zur Oberkante: „Überstand“, wenn es herausragt, „Senkmaß“, wenn es tiefer liegt, sonst „bündig“; ohne Höhe in der Bibliothek fehlt die Linie. „✕“ schließt das Fenster und schaltet den Querschnitt aus.
+
 ## Reiter „Einsatz“ {#einsatz_reiter}
 
 Der Reiter „Einsatz“ hat die Gruppen „Größe und Höhe“, „Farben“, „Fuß“, „Taschen“, „Überstand und Unterseite“, „Fächer“, „Anzeige“, „Beschriftung“ und „Werkzeuge im Einsatz“. Jede Gruppe lässt sich einklappen und zeigt dann eine Kurzfassung im Kopf.
+
+## Bauart {#einsatz_bauart}
+
+Ganz oben im Reiter „Einsatz“ wählst du die Bauart: „Gridfinity“ ist der Bin mit Fuß, Raster und Maßen in Einheiten. „Flach“ ist ein Block mit glatter Unterseite für Schubladen ohne Grundplatte, ohne Fuß, ohne Stapellippe und ohne Überstand. Die Bauart lässt sich jederzeit umschalten, jeder Wechsel ist ein Schritt im Verlauf. Nach „Flach“ bleibt das Maß, wie es war. Zurück nach Gridfinity rundet das Programm auf ganze Einheiten und auf 7-mm-Stufen in der Höhe auf. Ein Bin mit Fächern bleibt Gridfinity. Womit neue Einsätze beginnen, stellst du in den [Optionen](16_optionen.md) unter „Standard für neue Einsätze“ ein.
+
+Bei „Flach“ zeigt „Größe und Höhe“ das Außenmaß in mm. Mit „automatisch“ ergibt es sich aus dem Inhalt plus „Rand“ (Standard 6 mm) und wird auf ganze mm aufgerundet. Den Rand übernimmt „Als Standard setzen …“ für neue Einsätze. Ohne Haken ist das Maß ein Zielmaß, die Taschen bleiben, wo sie sind. Die Höhe ist ebenfalls in mm: ganz unten steht „automatisch“, dann gilt Boden plus tiefste Tasche, aufgerundet auf ganze mm. Darunter steht, ob der Einsatz aufs Druckbett des Standarddruckers passt, gerade oder um 90° gedreht. Ist er größer, kommt eine Warnung; exportieren geht trotzdem, teilen musst du ihn dann im Slicer.
+
+Magnete und Schrauben gibt es auch bei „Flach“. Die Gruppe heißt dann „Magnete“, die Löcher sitzen nur in den vier Ecken, je 8 mm vom Rand, auch bei langen Seiten. Ist der Einsatz so schmal, dass zwei Löcher nebeneinander keinen Platz hätten, sitzt in dieser Richtung eines in der Mitte.
 
 ## Größe und Höhe {#einsatz_groesse}
 
@@ -106,7 +132,19 @@ Standard sind Ø 6,5 mm und 2,4 mm Tiefe, passend für Scheibenmagnete 6 × 2 mm
 
 > **Erfahrungswert:** Die Magnete hält meist ein Tropfen Kleber.
 
-Magnet- und Schraublöcher vertragen sich nicht mit Zapfen und sparendem Boden an derselben Stelle. Was dabei wegfällt, steht unter [Zapfen](#zapfen).
+Magnet- und Schraublöcher vertragen sich nicht mit Zapfen an derselben Stelle. Was dabei wegfällt, steht unter [Zapfen](#zapfen).
+
+### Magnete eingedruckt {#magnete_eingedrueckt}
+
+{{karte:magnete_eingedrueckt}}
+
+Unter „Einbau“ wählst du, wie die Magnete in den Bin kommen: „offen von unten“ wie bisher, eingeklebt in offene Löcher, oder „eingedruckt“. Dann liegt jeder Magnet in einem geschlossenen Hohlraum im Boden. Darunter bleibt „Boden darunter“ (Standard 0,6 mm), darüber eine Decke von mindestens 0,6 mm. Hohlraum und Decke liegen auf dem 0,2-mm-Schichtraster.
+
+Der Drucker muss anhalten, bevor er die Decke druckt. Die Zeile unter „Boden darunter“ nennt die Höhe der Pause, der Export-Dialog nennt sie ebenfalls. PrusaSlicer bekommt die Pause in der 3MF mitgeliefert, sie wirkt, wenn du die Datei als Projekt öffnest. In Bambu Studio setzt du die Pause von Hand im Schichtregler der Vorschau, an der Schicht mit der genannten Höhe. Die Höhe gilt für Schichten von 0,2 mm.
+
+**Polung:** Leg alle Magnete mit derselben Seite nach oben ein. Ein falsch herum liegender Magnet stößt den Nachbarn ab, und das merkst du erst, wenn die Decke zu ist. Am einfachsten nimmst du die Magnete als Stapel und schiebst jeweils den untersten ab.
+
+Bei eingedruckten Magneten ist der Boden unten geschlossen. Schraublöcher gehen dann nicht, der Schalter „Schrauben“ ist gesperrt, seine Werte bleiben aber stehen und gelten wieder bei „offen von unten“.
 
 ### Schraublöcher {#schrauben}
 
@@ -122,7 +160,7 @@ Standard sind Ø 3 mm und 6 mm Tiefe. Erlaubt sind Ø 1 bis 10 mm und 0,5 bis 20
 
 ## Taschen {#einsatz_taschen}
 
-Die Gruppe „Taschen“ gilt für alle Taschen des Einsatzes. „Taschentiefe“ ist Standard „Höhe + 1 mm“, also die Höhe des Werkzeugs aus der Bibliothek plus 1 mm, damit es etwas versenkt liegt. Tiefe und Offset lassen sich je Werkzeug im Reiter „Auswahl“ überschreiben; eigene Werte stehen in der Liste „Werkzeuge im Einsatz“ fett und blau, „Auf Standard“ setzt sie zurück.
+Die Gruppe „Taschen“ gilt für alle Taschen des Einsatzes. „Taschentiefe“ ist Standard „Werkzeughöhe“, also die Höhe des Werkzeugs aus der Bibliothek; das Werkzeug liegt dann bündig mit der Oberkante. Unter dem Feld steht die Werkzeughöhe, mit der der Einsatz rechnet (der Stand des Werkzeugs im Einsatz), bei mehreren Werkzeugen mit verschiedenen Höhen die kleinste und die größte. Im Reiter „Auswahl“ steht unter der Tiefe des gewählten Werkzeugs dessen Höhe, so siehst du auch nach einer Änderung, was es eigentlich braucht. Hat die Bibliothek inzwischen eine andere Höhe, steht sie dahinter, etwa „Werkzeughöhe 10,0 mm · Bibliothek 14,0 mm“; ist das Werkzeug dort gelöscht, steht „nicht in der Bibliothek“. Tiefe und Offset lassen sich je Werkzeug im Reiter „Auswahl“ überschreiben; eigene Werte stehen in der Liste „Werkzeuge im Einsatz“ fett und blau, „Auf Standard“ setzt sie zurück.
 
 ### Boden {#boden}
 
@@ -130,13 +168,11 @@ Die Gruppe „Taschen“ gilt für alle Taschen des Einsatzes. „Taschentiefe�
 
 Standard sind 2 mm, erlaubt 0,4 bis 20 mm. Mehr Boden macht den Bin steifer und schwerer.
 
-„sparen“ höhlt den Körper je Einheit von unten aus, mit Abstand zu Taschen und Löchern. Daneben steht das gesparte Volumen, etwa „sparen (etwa 12 cm³)“. Die 3D-Vorschau zeigt die Hohlräume nicht, STL, 3MF und STEP enthalten sie. Ist der Bin zu niedrig oder liegen Taschen zu dicht, steht dort „sparen (kein Platz)“.
-
 ### Offset {#offset}
 
 {{karte:offset}}
 
-Standard ist 1 mm je Seite, erlaubt 0 bis 5 mm.
+Standard ist 0,5 mm je Seite, erlaubt 0 bis 5 mm.
 
 ![Offset rundum zwischen Werkzeug und Taschenwand, Draufsicht](bild:offset)
 
@@ -300,7 +336,7 @@ Auf einem einfarbigen Drucker bekommt das Label einen Farbwechsel dort, wo die S
 
 {{karte:einsatz_standard}}
 
-Der Knopf „Als Standard setzen …“ steht unter der Gruppe „Beschriftung“, dazu im Rechtsklickmenü der leeren Draufsicht. Er öffnet einen Dialog mit einem Kästchen je Einstellung: Stapellippe, Löcher, Boden, Boden sparen, Taschentiefe, Offset, Fase, Mindeststeg, Schrift und „Label separat“. Jede Zeile zeigt den Wert, darunter „bisher …“, wenn der Standard anders war. „Alle“ und „Keine“ schalten die Kästchen zusammen, „Übernehmen“ macht nur das Angehakte zur Vorgabe.
+Der Knopf „Als Standard setzen …“ steht unter der Gruppe „Beschriftung“, dazu im Rechtsklickmenü der leeren Draufsicht. Er öffnet einen Dialog mit einem Kästchen je Einstellung: Stapellippe, Löcher, Boden, Taschentiefe, Offset, Fase, Mindeststeg, Schrift und „Label separat“. Jede Zeile zeigt den Wert, darunter „bisher …“, wenn der Standard anders war. „Alle“ und „Keine“ schalten die Kästchen zusammen, „Übernehmen“ macht nur das Angehakte zur Vorgabe.
 
 Neue Einsätze, „Neuer Einsatz aus Erfassung“ und Standard-Bins beginnen damit. Gespeicherte Einsätze ändern sich nicht. Bei einem Bin mit Fächern sind nur Lippe, Löcher, Boden und Trennwände frei, ohne Fächer sind die Trennwände gesperrt. Den eingebauten Standard stellt „Standard zurücksetzen …“ in den [Optionen](16_optionen.md#optionen_einsatz) wieder her.
 
@@ -406,7 +442,7 @@ Das Werkzeug „Zapfen“ gibt es nur bei „Farbiger Boden: als Einlage“. Ein
 
 „Zapfen automatisch“ in der Gruppe „Taschen“ setzt je Einlage zwei Zapfen möglichst weit auseinander und ersetzt die vorhandenen. Bei sehr kleinen Einlagen kommt einer in die Mitte oder keiner.
 
-Erlaubt ist ein Zapfen, wenn seine Bohrung ganz in einem farbigen Bereich innerhalb der Stapellippe liegt. Er entfällt, wenn sie ein Magnet- oder Schraubloch, den sparenden Boden oder vertiefte bzw. ausgesparte Schrift trifft oder zu wenig Boden darunter bleibt. Unter zweifarbig gefüllter Schrift darf er sitzen. Die Draufsicht zeigt ihn dann rot gestrichelt, ein Klick darauf nennt den Grund. Sitzt er knapp am Rand der Einlage, kommt ein Hinweis.
+Erlaubt ist ein Zapfen, wenn seine Bohrung ganz in einem farbigen Bereich innerhalb der Stapellippe liegt. Er entfällt, wenn sie ein Magnet- oder Schraubloch oder vertiefte bzw. ausgesparte Schrift trifft oder zu wenig Boden darunter bleibt. Unter zweifarbig gefüllter Schrift darf er sitzen. Die Draufsicht zeigt ihn dann rot gestrichelt, ein Klick darauf nennt den Grund. Sitzt er knapp am Rand der Einlage, kommt ein Hinweis.
 
 Zapfen verschiebst du wie andere Elemente, <kbd>Entf</kbd> entfernt sie. Bei einer anderen Stufe des farbigen Bodens sind sie ausgeblendet, nicht gelöscht.
 
@@ -452,7 +488,7 @@ Die 3D-Vorschau zeigt den fertigen Bin und folgt einer Änderung nach etwa 0,1 b
 
 Linke Maustaste dreht, das Mausrad zoomt, die rechte Maustaste verschiebt. Doppelklick oder „Zurücksetzen“ im Kopf zeigt wieder die Startansicht. Ein Klick auf eine Kante wählt die Öffnung, etwa für eine eigene Fase. Der Schalter „3D-Vorschau anzeigen“ in der Aktionsleiste blendet die Vorschau aus; die Draufsicht bekommt dann die ganze Breite, und es wird nicht gerechnet.
 
-Taschenböden sind nach Tiefe gefärbt, Einlagen und Labels in der zweiten Farbe. Die Hohlräume des sparenden Bodens zeigt die Vorschau nicht.
+Taschenböden sind nach Tiefe gefärbt, Einlagen und Labels in der zweiten Farbe.
 
 ## Speichern, öffnen, importieren {#einsatz_speichern}
 

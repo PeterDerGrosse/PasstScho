@@ -1,7 +1,7 @@
 # 中文. Vorlage: ../de/befunde.toml. Platzhalter und Schlüssel wie dort.
 # Regeln und feste Fachbegriffe: docs/sprachen/glossar.md.
 # Befunde der Prüfung und Meldungen der Modelle ohne Qt (Block 123, Stufe 2).
-# Dateien: einsatzmodell.py, platzierung.py, faecher.py, anordnen.py, sparboden.py, einsatz.py, netzkern.py,
+# Dateien: einsatzmodell.py, platzierung.py, faecher.py, anordnen.py, einsatz.py, netzkern.py,
 # netzdatei.py. Die Texte erscheinen in der Liste der Befunde, in Tooltips und in der Statuszeile.
 # {wer} ist immer ein fertiger Name wie „Griffmulde an „Zange““ oder „Text „Fach A““ (Tabelle [namen]).
 # Zahlen kommen fertig formatiert, {fehler} ist eine Meldung des Programms.
@@ -163,6 +163,8 @@ linie_schmal = "“{name}”的工具线仅 {breite} mm 宽，打印机最小模
 faecher_verstoesse = "带分格的内衬不生成以下部分：{liste}"
 hoehe_fehlt_taschentiefe_mm = "缺少“{name}”的高度，凹槽深度按 {tiefe_ohne_hoehe} mm 计"
 tasche_mm_tief_hoehe = "凹槽“{name}”深 {tiefe} mm，高度 {hoehe} 只留 {platz} mm"
+# flacher Einsatz (Block 146): {hoehe} in mm
+tasche_tief_flach = "凹槽“{name}”深 {tiefe} mm，高度 {hoehe} mm 只留出 {platz} mm"
 tief_mm_mm_begrenzt = "{wer} 过深（{tiefe_gewuenscht} mm），已限制为 {tiefe} mm"
 mulde_angehoben = "{wer} 已抬高至 {tiefe} mm，否则会落入颜色层"
 druckbett_zu_klein = "收纳盒 {b} × {t} mm 大于打印平台（{name}，{breite} × {tiefe} mm）"
@@ -183,8 +185,12 @@ wand = "碰到隔板或抽屉边缘"
 zu_hoch = "高于可用高度"
 fehlt = "该内衬已不存在"
 flach_profil = "不完整格上方有平直外伸（此处选择“底座”）"
+# Block 146: Bauart im Designer umgeschaltet, der Platz passt nicht mehr zum Feld
+bauart = "类型与区块不符"
 ausserhalb_schublade = "在抽屉外。"
-freie_felder_nehmen_keine = "空闲区域不能放置内衬。"
+# falscher Feldtyp beim Ziehen (Block 146), auch als rotes Etikett in der Draufsicht
+flach_nur_frei = "平板内衬只能放入空闲区块。"
+gridfinity_nur_raster = "Gridfinity 内衬只能放入 Gridfinity 区块。"
 diesem_feld_keine_ganze = "此区域没有完整的网格单元。"
 platziert = "已放置 {n}/{m}"
 # E: Einheiten (Rastermaß 42 mm), kurz
@@ -208,7 +214,6 @@ werkzeuge = "工具"
 griffmulden = "指槽"
 formen = "形状"
 beschriftungen = "文本"
-sparender_boden = "省料底面"
 plan_gibt_wand_nicht = "方案中不存在隔板 {wand_id}。"
 wand_traegt_beiden_seiten = "此隔板两侧都连着其他隔板。请先移除一侧的隔板。"
 
@@ -226,10 +231,6 @@ angeordnet_x_einheiten = "已摆放为 {breite} × {tiefe} 单元。"
 # {text}: eine der Meldungen oben
 zuruecknehmen = "{text}Ctrl+Z 可撤销此建议。"
 
-[sparboden]
-bin_niedrig_sparenden_boden = "收纳盒太矮，无法使用省料底面。"
-kein_platz_sparenden_boden = "没有空间做省料底面：凹槽、孔或隔板太密。"
-
 # Warnungen beim Bau des 3D-Körpers (Vorschau, Export); {fehler} ist die Meldung des Geometriekerns
 [koerper]
 griffmulde = "“{name}”上的指槽"
@@ -241,7 +242,6 @@ ergebnis_geometrisch_ungueltig = "结果几何无效"
 formen_zonen_liessen_nicht = "无法生成形状和区域（{fehler}）；内衬不含形状和区域。"
 griffmulden_liessen_nicht_schneiden = "无法切出指槽（{fehler}）；内衬不含指槽。"
 fase_liess_nicht_erzeugen = "无法生成倒角（{fehler}）；内衬不含倒角。"
-sparender_boden_liess_nicht = "无法生成省料底面（{fehler}）；底面保持实心。"
 koerper_geometrisch_ungueltig_vor = "实体几何无效；打印前请在切片软件中检查。"
 beschriftung_ansetzen = "无法添加文本（{fehler}）；内衬不含文本。"
 beschriftung_schneiden = "无法切出文本（{fehler}）；内衬不含文本。"
@@ -280,7 +280,6 @@ gesperrt_abweichung = "STEP 已锁定：精确模型与网格的体积相差 {ab
 ausserhalb = "定位销 {nummer} 未完全位于堆叠唇边以内的彩色部分，已舍弃。"
 schrift = "定位销 {nummer} 位于镂空或凹刻文字中或铭牌凹槽下方，在此无法固定，已舍弃。"
 loch = "定位销 {nummer}：销孔与磁铁孔或螺丝孔重叠，已舍弃。"
-sparboden = "定位销 {nummer}：销孔触及省料底面，已舍弃。"
 boden = "定位销 {nummer}：销孔下方底厚不足，已舍弃。"
 rand = "定位销 {nummer} 距嵌片边缘不足 {rand} mm。可以使用，但固定效果较差。"
 scoop = "定位销 {nummer} 位于 Scoop 上，已取消。"
@@ -333,3 +332,14 @@ schrauben_duenn = "螺丝孔上方仅剩 {rest} mm 材料。请将底厚设为 {
 schrauben_offen = "螺丝孔顶部敞开，上方没有底。请将底厚设为 {boden} mm。"
 magnete_duenn = "磁铁孔上方仅剩 {rest} mm 材料。请将底厚设为 {boden} mm。"
 magnete_offen = "磁铁孔顶部敞开，上方没有底。请将底厚设为 {boden} mm。"
+# eingedruckte Magnete (Block 146): Decke über dem geschlossenen Hohlraum, {minimum}: Mindestdecke in mm
+eingedrueckt_duenn = "内嵌磁铁上方的顶盖只剩 {rest} mm，至少需要 {minimum} mm。请将底厚设为 {boden} mm。"
+eingedrueckt_offen = "内嵌磁铁的空腔顶部开口。请将底厚设为 {boden} mm。"
+# Grund für ausgeschaltete Schraublöcher (Befund und Tooltip)
+schrauben_eingedrueckt = "使用内嵌磁铁时没有螺丝孔：空腔是封闭的。"
+
+[bauart]
+# Bauart Gridfinity oder flach (Block 146)
+faecher_nur_gridfinity = "带分格的收纳盒始终是 Gridfinity 收纳盒。"
+# {drucker}: Name mit Druckbett (druckauftrag.bett.drucker)
+flach_zu_gross = "平板内衬（{b} × {t} mm）大于打印平台 {drucker}。请缩小尺寸或选择其他打印机。"

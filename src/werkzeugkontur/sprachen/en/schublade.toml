@@ -55,7 +55,7 @@ titel = "INSERTS"
 suchen = "Search"
 suchen_zugang = "Search inserts"
 zugang = "Inserts"
-platzieren_hinweis = "Drag into the top view, snaps to whole cells; R or right-click rotates, Del clears"
+platzieren_hinweis = "Drag into the top view: Gridfinity onto the grid, flat into a free section. R rotates, Del clears"
 # Entry with count: "Ratchets  ·  1 of 2 placed"
 eintrag = "{name}  ·  {zaehlung}"
 
@@ -66,6 +66,9 @@ einheiten = "{nx} × {ny} U"
 einheiten_frei = "{nx} × {ny} U · {frei} U free"
 # Number of a baseplate tile
 kachel = "T{nummer}"
+# Restmaß am gewählten Einsatz (Block 146): Etikett auf der Maßlinie, im Gridfinity-Feld mit freien Einheiten
+restmass = "{mm} mm"
+restmass_einheiten = "{mm} mm · {n} U"
 
 [zugang]
 draufsicht = "Top view of the drawer"
@@ -210,6 +213,14 @@ unbekannt = "unknown"
 hoehe_nutzbar = "{hoehe}, usable {mm} mm"
 drehung_getauscht = "{drehung}° (width and depth swapped)"
 lage_wert = "Section {feld}, cell {i} from left, {j} from front, {nb} × {nt} U"
+# flacher Einsatz im freien Feld (Block 146): Lage der vorderen linken Ecke ab der Feldkante
+lage_frei = "Section {feld}, {x} mm from left, {y} mm from front"
+groesse_flach = "{aussen}, flat"
+restmass = "Remaining space"
+# je Seite „links 12 mm“, im Gridfinity-Feld „rechts 253 mm (6 E)“
+restmass_seite = "{seite} {mm} mm"
+restmass_seite_einheiten = "{seite} {mm} mm ({n} U)"
+restmass_tipp = "Free space up to the next obstacle; right-click a dimension line in the plan"
 ueberstand_wert = "{ueberstand} (on the sides of the insert)"
 ueberstand_keiner = "none"
 befund_rot = "Marked red: {befunde}."
@@ -236,6 +247,13 @@ wand_lage = "Divider position …"
 feld_art = "Section {art}"
 buendig_hier = "Flush with this edge"
 grundplatten = "Export baseplates …"
+# Rechtsklick auf eine Maßlinie des Restmaßes (Block 146)
+luecke = "New insert for this gap …"
+luecke_flach = "flat, {breite} × {tiefe} mm"
+luecke_gridfinity = "Gridfinity, {breite} × {tiefe} U"
+luecke_passt_nicht = "no insert fits here"
+restmasse_aus = "Hide remaining space"
+restmasse_ein = "Show remaining space"
 
 [menue.raster.x]
 anfang = "Grid flush left"
@@ -271,6 +289,8 @@ rot = { one = "{n} insert marked red", other = "{n} inserts marked red" }
 spiel = "Wall clearance {mm} mm per side"
 # Insert while dragging; the rotation follows ("90°")
 geist = "{name}: section {feld}, cell {i}, {j}"
+# flacher Einsatz im freien Feld (Block 146), Lage der vorderen linken Ecke
+geist_frei = "{name}: section {feld}, {x} mm from left, {y} mm from front"
 
 # Step names for Undo and Redo ("Undo: Add divider.")
 [schritt]
@@ -330,6 +350,10 @@ nichts_druckbar = "There is nothing printable here."
 drucken_nur_hauptfenster = "Printing only works in the main window."
 platz = "“{name}” in section {feld}, cell {i}, {j}, {drehung}°. Undo with Ctrl+Z."
 platz_befund = "“{name}” in section {feld}, cell {i}, {j}, {drehung}°: {befund}. Undo with Ctrl+Z."
+platz_frei = "“{name}” in section {feld}, {x} mm from left, {y} mm from front, {drehung}°. Undo with Ctrl+Z."
+platz_frei_befund = "“{name}” in section {feld}, {x} mm from left, {y} mm from front, {drehung}°: {befund}. Undo with Ctrl+Z."
+# neuer Einsatz für eine Lücke (Block 146)
+luecke_passt_nicht = "No insert fits into this gap."
 
 # Prompt for unsaved changes
 [rueckfrage]
@@ -441,3 +465,5 @@ teil_leer = "Part “{teil}” is empty"
 [gridmass]
 mindestens_eine_einheit = "Width, depth and height must be at least 1 unit"
 hoeher_als_fuss = "The bin must be taller than its base"
+# flacher Einsatz (Block 146): Außenmaß und Höhe in mm
+flach_mass = "Outer size and height of a flat insert must be greater than 0 mm"

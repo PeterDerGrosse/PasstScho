@@ -6,8 +6,15 @@ import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 
-from test_einsatz_gui import _feste_groesse, _mm, _p  # noqa: F401
+from test_einsatz_gui import _feste_groesse as _feste_groesse_gui, _mm, _p  # noqa: F401
 from test_einsatz_gui import ansicht, app, fenster, ordner  # noqa: F401
+
+
+def _feste_groesse(a, breite=4, tiefe=3):
+    """Wie in test_einsatz_gui, dazu Offset fest 1 mm: Fangpunkte und Koordinaten hier rechnen mit dem Offset vor dem
+    10.12.2026 (Standard seitdem 0,5 mm)."""
+    _feste_groesse_gui(a, breite, tiefe)
+    a.eigenschaft_setzen("offset_mm", 1.0)
 
 
 def _zentrum(v):

@@ -161,6 +161,8 @@ linie_schmal = "Tool line of “{name}” only {breite} mm wide, printer's minim
 faecher_verstoesse = "An insert with compartments does not build these parts: {liste}"
 hoehe_fehlt_taschentiefe_mm = "Height of “{name}” missing, pocket depth {tiefe_ohne_hoehe} mm assumed"
 tasche_mm_tief_hoehe = "Pocket “{name}” is {tiefe} mm deep, height {hoehe} leaves {platz} mm"
+# flacher Einsatz (Block 146): {hoehe} in mm
+tasche_tief_flach = "Pocket “{name}” is {tiefe} mm deep, the height {hoehe} mm leaves {platz} mm"
 tief_mm_mm_begrenzt = "{wer} too deep ({tiefe_gewuenscht} mm), limited to {tiefe} mm"
 mulde_angehoben = "{wer} raised to {tiefe} mm, would otherwise end in the color layer"
 druckbett_zu_klein = "Bin {b} × {t} mm is larger than the print bed ({name}, {breite} × {tiefe} mm)"
@@ -181,8 +183,12 @@ wand = "touches a divider or the edge of the drawer"
 zu_hoch = "is taller than the usable height"
 fehlt = "the insert no longer exists"
 flach_profil = "flat overhang over a partial cell (choose “Base” there)"
+# Block 146: Bauart im Designer umgeschaltet, der Platz passt nicht mehr zum Feld
+bauart = "Type does not match the section"
 ausserhalb_schublade = "Outside the drawer."
-freie_felder_nehmen_keine = "Free areas do not accept inserts."
+# falscher Feldtyp beim Ziehen (Block 146), auch als rotes Etikett in der Draufsicht
+flach_nur_frei = "Flat inserts only in free sections."
+gridfinity_nur_raster = "Gridfinity inserts only in Gridfinity sections."
 diesem_feld_keine_ganze = "This area has no full grid cell."
 platziert = "{n} of {m} placed"
 # U: units (42 mm grid), short
@@ -206,7 +212,6 @@ werkzeuge = "tools"
 griffmulden = "finger notches"
 formen = "shapes"
 beschriftungen = "labels"
-sparender_boden = "filament-saving floor"
 plan_gibt_wand_nicht = "Divider {wand_id} does not exist in the plan."
 wand_traegt_beiden_seiten = "This divider carries further dividers on both sides. Remove the dividers on one side first."
 
@@ -224,10 +229,6 @@ angeordnet_x_einheiten = "Arranged in {breite} × {tiefe} units."
 # {text}: one of the messages above
 zuruecknehmen = "{text} Ctrl+Z reverts the suggestion."
 
-[sparboden]
-bin_niedrig_sparenden_boden = "The bin is too low for a filament-saving floor."
-kein_platz_sparenden_boden = "No room for a filament-saving floor: pockets, holes or dividers are too close."
-
 # Warnings while building the 3D body (preview, export); {fehler} is the geometry kernel's message
 [koerper]
 griffmulde = "Finger notch at “{name}”"
@@ -239,7 +240,6 @@ ergebnis_geometrisch_ungueltig = "Result geometrically invalid"
 formen_zonen_liessen_nicht = "Could not build shapes and zones ({fehler}); insert without shapes and zones."
 griffmulden_liessen_nicht_schneiden = "Could not cut finger notches ({fehler}); insert without finger notches."
 fase_liess_nicht_erzeugen = "Could not create chamfer ({fehler}); insert without chamfer."
-sparender_boden_liess_nicht = "Could not build filament-saving floor ({fehler}); floor stays solid."
 koerper_geometrisch_ungueltig_vor = "The body is geometrically invalid; check it in the slicer before printing."
 beschriftung_ansetzen = "Could not attach label ({fehler}); insert without label."
 beschriftung_schneiden = "Could not cut label ({fehler}); insert without label."
@@ -278,7 +278,6 @@ gesperrt_abweichung = "STEP locked: exact model and mesh differ in volume by {ab
 ausserhalb = "Peg {nummer} is not fully inside a colored area within the stacking lip and is dropped."
 schrift = "Peg {nummer} lies in cut-out or recessed text or under a label pocket and cannot hold there, it is dropped."
 loch = "Peg {nummer}: the hole hits a magnet or screw hole, the peg is dropped."
-sparboden = "Peg {nummer}: the hole hits the filament-saving floor, the peg is dropped."
 boden = "Peg {nummer}: too little floor remains under the hole, the peg is dropped."
 rand = "Peg {nummer} is closer than {rand} mm to the edge of the inlay. That works, but holds less well."
 scoop = "Peg {nummer} lies on a scoop and is left out."
@@ -331,3 +330,14 @@ schrauben_duenn = "Only {rest} mm of material remains above the screw holes. Set
 schrauben_offen = "The screw holes are open at the top, there is no floor above them. Set the floor to {boden} mm."
 magnete_duenn = "Only {rest} mm of material remains above the magnet holes. Set the floor to {boden} mm."
 magnete_offen = "The magnet holes are open at the top, there is no floor above them. Set the floor to {boden} mm."
+# eingedruckte Magnete (Block 146): Decke über dem geschlossenen Hohlraum, {minimum}: Mindestdecke in mm
+eingedrueckt_duenn = "Only {rest} mm of ceiling remains above the embedded magnets, at least {minimum} mm is needed. Set the floor to {boden} mm."
+eingedrueckt_offen = "The cavities of the embedded magnets are open at the top. Set the floor to {boden} mm."
+# Grund für ausgeschaltete Schraublöcher (Befund und Tooltip)
+schrauben_eingedrueckt = "With embedded magnets there are no screw holes: the cavity is closed."
+
+[bauart]
+# Bauart Gridfinity oder flach (Block 146)
+faecher_nur_gridfinity = "A bin with compartments is always a Gridfinity bin."
+# {drucker}: Name mit Druckbett (druckauftrag.bett.drucker)
+flach_zu_gross = "The flat insert ({b} × {t} mm) is larger than the print bed {drucker}. Reduce the size or choose another printer."

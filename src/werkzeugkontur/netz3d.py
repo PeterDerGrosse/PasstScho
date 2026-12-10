@@ -85,8 +85,9 @@ class Netz:
         laenge[laenge < 1e-12] = 1.0
         return (n / laenge[:, None]).astype(np.float32)
 
-    def treffer(self, anfang, richtung) -> np.ndarray | None:
-        """Nächster Schnittpunkt des Strahls mit dem Netz (Möller-Trumbore, alle Dreiecke auf einmal); None ohne."""
+    def treffer(self, anfang, richtung, ebene: tuple[np.ndarray, float] | None = None) -> np.ndarray | None:
+        """Nächster Schnittpunkt des Strahls mit dem Netz (Möller-Trumbore, alle Dreiecke auf einmal); None ohne.
+        Mit `ebene` (n, d) zählen nur Treffer mit n · p ≤ d (Querschnitt, Block 146: die weggeschnittene Seite nicht)."""
         if len(self.dreiecke) == 0:
             return None
         o, d = np.asarray(anfang, dtype=np.float64), np.asarray(richtung, dtype=np.float64)
@@ -102,6 +103,9 @@ class Netz:
         v = f * (q @ d)
         t = f * np.einsum("ij,ij->i", e2, q)
         getroffen = gueltig & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-9)
+        if ebene is not None:
+            n_, d_ = np.asarray(ebene[0], dtype=np.float64), float(ebene[1])
+            getroffen &= (o @ n_ + t * float(d @ n_)) <= d_
         if not getroffen.any():
             return None
         return o + d * float(t[getroffen].min())

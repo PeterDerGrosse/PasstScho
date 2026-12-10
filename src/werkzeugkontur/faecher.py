@@ -3,7 +3,7 @@
 Trennwände. Ohne Qt und ohne build123d.
 
 Ein Einsatz mit Fächern (`Einsatz.faecher` gesetzt) ist der frühere Standard-Bin: keine Werkzeuge oder Griffmulden,
-keine Fase, kein sparender Boden. Formen, Texte und Codes im Fach regelt seit Block 136 `faecher_elemente`. Der Innenraum ist der Außenumriss samt Überstand
+keine Fase. Formen, Texte und Codes im Fach regelt seit Block 136 `faecher_elemente`. Der Innenraum ist der Außenumriss samt Überstand
 (`Einsatz.koerper_rahmen`, Block 127: die Fächer wachsen in den Überstand) minus `gridmass.BIN_WAND_MM` je Seite, mit
 dem Eckradius `ECKRADIUS_MM − BIN_WAND_MM`, vom Boden (`Einsatz.boden_mm` über dem Fußprofil) bis zur Wandoberkante.
 Ohne Überstand liegt er mittig um den Ursprung, mit Überstand entsprechend verschoben. Ein zweifarbiger Boden ist eine
@@ -218,7 +218,7 @@ def gleich_teilen(breite: float, tiefe: float, x: int, y: int, wand_mm: float | 
 def faecher_gleich(einsatz, x: int, y: int, wand_mm: float | None = None,
                    radius_mm: float | None = None) -> Faecherplan:
     """Einsatz zum Bin mit `x` × `y` gleichen Fächern machen (Anlegen). Setzt die Regeln eines Einsatzes mit Fächern
-    durch: Werkzeuge, Griffmulden und der sparende Boden fallen weg (`regelverstoesse`). Formen und Beschriftungen
+    durch: Werkzeuge und Griffmulden fallen weg (`regelverstoesse`). Formen und Beschriftungen
     wären erlaubt (Block 136), der neue Bin beginnt aber leer, weil sie zur alten Aufteilung gehörten. Die Größe bleibt
     fest. Überstand, Unterseite und zweifarbiger Boden bleiben (Block 127), die Fächer teilen den Innenraum samt
     Überstand. Ohne eigene Höhe gilt `FAECHER_STANDARD_HOEHE`. Der Boden wird höchstens angehoben, bis über den
@@ -237,7 +237,6 @@ def faecher_gleich(einsatz, x: int, y: int, wand_mm: float | None = None,
     einsatz.mulden = []
     einsatz.formen = []
     einsatz.beschriftungen = []
-    einsatz.boden_sparen = False
     einsatz.groesse_automatisch = False
     if einsatz.hoehe is None:
         einsatz.hoehe = gm.FAECHER_STANDARD_HOEHE
@@ -251,7 +250,7 @@ def boden_fuer_loecher(einsatz) -> float:
     l = einsatz.loecher
     if l is None or not (l.magnete or l.schrauben):
         return 0.0
-    oben = max(([l.magnet_tiefe_mm] if l.magnete else []) + ([l.schraube_tiefe_mm] if l.schrauben else []))
+    oben = l.loch_oberkante_mm()                   # eingedruckt: Oberkante des Hohlraums (Block 146)
     noetig = oben + gm.BODEN_UNTER_MAGNET_MM - gm.FUSS_HOEHE_MM
     if getattr(einsatz, "boden_einlage", False):
         noetig += max(einsatz.farbschicht_mm, 0.1)
@@ -310,8 +309,6 @@ def regelverstoesse(einsatz) -> list[str]:
                                                                                tx("befunde.faecher.griffmulden"))):
         if liste:
             teile.append(name)
-    if einsatz.boden_sparen:
-        teile.append(tx("befunde.faecher.sparender_boden"))
     return teile
 
 

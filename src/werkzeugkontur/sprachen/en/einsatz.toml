@@ -8,7 +8,7 @@ automatisch = "auto"
 hoehe_tipp = "Relative height: negative = lower (cut in), positive = higher (raised)"
 hoehe_tipp_zone = "Height relative to the floor of the base pocket: negative lower, positive higher"
 hoehe_tipp_form = "Height relative to the pocket floor: negative lower, positive higher (pedestal only in the pocket)"
-faecher_gesperrt = "A bin with compartments has no tools, finger notches, split lines, chamfer or filament-saving floor"
+faecher_gesperrt = "A bin with compartments has no tools, finger notches, split lines or chamfer"
 export_tooltip = "Check and export the insert: STL, 3MF, STEP, DXF, SVG, PDF 1:1 or copy"
 ueberstand_alt_hinweis = "Overhang uses the new rules: cut base instead of chamfer, no arrow. An automatic height may get smaller."
 
@@ -160,7 +160,20 @@ aktuellen_stand_3mf_unter_tipp = "Open the current state as 3MF in the slicer, e
 exportieren = "Export …"
 
 [vorrat]
-bibliothek = "LIBRARY"
+# Block 146: Umschalter über der linken Liste, die Leiste ist 232 px breit (beide Wörter passen nebeneinander)
+werkzeuge = "Tools"
+einsaetze = "Inserts"
+umschalter_zugang = "Left list: tools or inserts"
+werkzeuge_tipp = "Show the library tools to place them in the bin"
+einsaetze_tipp = "Show saved inserts; double-click opens one"
+einsaetze_suchen = "Search"
+einsaetze_suche_zugang = "Search the inserts"
+einsaetze_zugang = "Inserts"
+einsaetze_liste_tipp = "Double-click opens the insert in the designer"
+doppelklick_oeffnet = "Double-click opens in the designer"
+einsatz_oeffnen = "Open"
+einsatz_oeffnen_tipp = "Open the selected insert in the designer"
+keine_einsaetze = "No inserts saved yet."
 suchen = "Search"
 suche_bibliothek = "Search the library"
 draufsicht_ziehen_doppelklicken_werkzeug_tipp = "Drag onto the top view or double-click to place the tool"
@@ -316,11 +329,9 @@ loecher = "Holes"
 taschen = "Pockets"
 boden = "Floor"
 boden_unter_taschen_fussprofil_tipp = "Floor below the pockets, above the base profile"
-boden_sparen = "Saver floor"
-materialsparender_boden_s31_je_tipp = "Cavities from below under areas without pockets, only in the solid (S31)"
 taschentiefe = "Pocket depth"
-hoehe_1_mm = "Height + 1 mm"
-tiefe_alle_taschen_hoehe_tipp = "Depth for all pockets; “Height + 1 mm”: tool height plus 1 mm. Can be overridden per tool"
+hoehe_1_mm = "Tool height"
+tiefe_alle_taschen_hoehe_tipp = "Depth for all pockets; the default is the tool height. Can be overridden per tool"
 offset = "Offset"
 abstand_tasche_werkzeug_alle_tipp = "Gap between pocket and tool for all tools; can be overridden per tool"
 fase = "Chamfer"
@@ -353,7 +364,6 @@ werkzeuge_einsatz = "Tools in the insert"
 werkzeug = "Tool"
 tiefe = "Depth"
 fett_blau_eigener_wert_tipp = "Bold and blue: custom value instead of default. Yellow: height or entry missing."
-sparen = "hollow"
 
 [werkzeugseite]
 kein_werkzeug_gewaehlt = "No tool selected"
@@ -381,6 +391,18 @@ kopie_daneben_legen_strg_tipp = "Place a copy next to it (Ctrl+D)"
 entfernen = "Remove"
 werkzeug_einsatz_nehmen_entf_tipp = "Remove the tool from the insert (Del)"
 waehlst_du_griffmulde_form = "If you select a finger notch, shape, zone, text, code, divider or the edge of an opening, this tab shows only its properties."
+
+# Nacharbeit Block 146 (10.12.2026): kleine graue Zeile unter dem Feld Taschentiefe (Gruppe „Taschen“) und unter
+# „Tiefe“ des gewählten Werkzeugs (Reiter „Auswahl“); Inspektor 380 px, bricht um. Zahlen kommen fertig formatiert.
+[werkzeughoehe]
+wert = "Tool height {hoehe} mm"
+spanne = "Tool heights {von} to {bis} mm"     # mehrere Werkzeuge im Einsatz mit verschiedenen Höhen
+fehlt = "Tool height missing"
+ohne = { one = "{n} tool without height", other = "{n} tools without height" }   # hinter „wert“ oder „spanne“, mit „ · “
+bibliothek = "Library {hoehe} mm"           # hinter „wert“, mit „ · “: Bibliothek hat eine andere Höhe als der Stand
+bibliothek_ohne = "Library without height"
+nicht_in_bibliothek = "not in the library"
+tipp = "Height the insert works with (version in the insert); it sets the default depth"
 
 [faecherbereich]
 gleich_teilen = "Split equally …"
@@ -761,10 +783,6 @@ ragt_rand = "extends beyond the edge"
 griffmulde = "Finger notch: {text}"
 werkzeug_befund = "“{namen}”: {text}"
 
-[spartext]
-sparen_kein_platz = "hollow (no room)"
-sparen_etwa_cm = "hollow (saves about {wert} cm³)"
-
 [anordnen]
 bibliothek_nicht_geladen = "The library is not loaded."
 nichts_angeordnet = "Nothing arranged."
@@ -1111,7 +1129,6 @@ schrift = "Text style"
 schrift_tiefe = "Text depth"
 schrift_hoehe = "Text height"
 schrift_farbig = "Text in second color"
-boden_sparen = "Saver floor"
 label_separat = "Separate label"
 # Werkzeuglinie (Block 144), Namen der Schritte im Verlauf
 werkzeuglinie = "Tool line"
@@ -1155,6 +1172,71 @@ aus = "off"
 loecher = "Magnets {magnete} · Screws {schrauben}"
 fotos = "Photos {deckkraft}%"
 fotos_aus = "Photos off"
+
+# Block 146 Spur A-UI: Bauart Gridfinity oder flach im Inspektor (Gruppe „Bauart“, Zeilen in „Größe und Höhe“)
+[flach]
+titel = "Type"
+gridfinity = "Gridfinity"
+flach = "Flat"
+bauart_zugang = "Insert type"
+bauart_tipp = "Gridfinity with base and grid, or flat with a free size in mm"
+faecher_gesperrt_tipp = "A bin with compartments stays Gridfinity"
+aussenmass = "Outer size"
+breite_zugang = "Width in mm"
+tiefe_zugang = "Depth in mm"
+mass_tipp = "Outer size in mm, rounded up to whole mm; set by hand it is a target size"
+rand = "Margin"
+rand_zugang = "Margin around the content"
+rand_tipp = "Margin that “auto” leaves around pockets and shapes"
+# Zeile im Dialog „Als Standard setzen“
+rand_vorgabe = "Margin of flat inserts"
+hoehe_zugang = "Height in mm"
+hoehe_tipp = "Height in mm, rounded up to whole mm; at the very bottom: automatic"
+# gedämpft unter der Höhe; {auto}: automatische Höhe, {boden}, {tasche}: ihre Teile (mm)
+hoehe_hinweis_auto = "{auto} mm: floor {boden} mm + deepest pocket {tasche} mm"
+hoehe_hinweis_hand = "automatic would be {auto} mm (floor {boden} + pocket {tasche})"
+# {drucker}: Name, {breite} × {tiefe}: Bett in mm
+bett_passt = "● fits on the print bed {drucker} ({breite} × {tiefe} mm)"
+# {b} × {t}: Außenmaß (mm), {drucker}: Name des Standarddruckers
+bett_warnung = "▲ {b} × {t} mm is larger than the print bed {drucker}"
+# Kurzfassung der Gruppe „Größe und Höhe“
+groesse_kurz = "{breite} × {tiefe} × {hoehe} mm"
+groesse_kurz_auto = "{breite} × {tiefe} × {hoehe} mm · auto"
+# Statuszeile unter der Draufsicht
+masse = "Flat {b} × {t} mm, {hoehe} mm high, {gesamthoehe} mm total · {inhalt}"
+masse_auto = "Flat {b} × {t} mm, {hoehe} mm high (automatic), {gesamthoehe} mm total · {inhalt}"
+# Meldung nach dem Export
+export = "Flat insert {breite} × {tiefe} mm, {hoehe} mm high ({gesamthoehe} mm total), {taschen}: {dateien}"
+# Schritte im Verlauf
+schritt_bauart = "Type"
+schritt_mass = "Outer size"
+schritt_hoehe = "Height"
+schritt_rand = "Margin"
+
+# Block 146 Spur A-UI: Einbau der Magnete in der Gruppe „Fuß“ (bei flach heißt sie „Magnete“)
+[magnete]
+titel_flach = "Magnets"
+einbau = "Mounting"
+offen = "open from below"
+# Segment im Inspektor (schmal): offen von unten
+offen_kurz = "open"
+eingedrueckt = "embedded"
+einbau_zugang = "Magnet mounting"
+boden = "Floor below"
+boden_zugang = "Floor below the magnet"
+# {hoehe}: Schicht, vor der der Drucker anhält (mm)
+pause = "Print pause at {hoehe} mm: insert the magnets, all with the same side up."
+schrauben_gesperrt_tipp = "Locked: magnets embedded, the floor is closed at the bottom"
+# flach: feste Regel statt Lochmuster
+loecher_flach = { one = "Corners · {n} hole", other = "Corners · {n} holes" }
+loecher_flach_tipp = "One hole per corner, 8 mm from the edge; if the insert is too narrow, one in the middle"
+# Kurzfassung der Gruppe
+kurz = "Magnets embedded · pause {hoehe} mm"
+kurz_flach = "{n} embedded · pause {hoehe} mm"
+schritt_einbau = "Magnet mounting"
+schritt_boden = "Floor below the magnet"
+# Dialog „Als Standard setzen“, Zeile Löcher; {boden}: Boden unter dem Magnet (mm)
+vorgabe_eingedrueckt = "embedded, floor below {boden} mm"
 
 [befunde]
 hoehe = "Height {hoehe}"
@@ -1288,7 +1370,6 @@ ausserhalb = "No peg placed: the hole must lie fully in a colored area within th
 # Block 135: Klick im Zapfenmodus an eine Stelle, an der der Zapfen nicht wirken würde (Statuszeile)
 kein_schrift = "No peg placed: it cannot hold in cut-out or recessed text or under a label."
 kein_loch = "No peg placed: the hole would hit a magnet or screw hole."
-kein_sparboden = "No peg placed: the hole would hit the filament-saving floor."
 kein_boden = "No peg placed: too little floor would remain under the hole."
 kein_scoop = "No peg placed: there is no inlay on the ramp of a scoop."
 gesetzt = "Peg {nummer} placed."

@@ -23,12 +23,13 @@ def _rechteck(laenge=30.0, breite=12.0, x0=0.0, y0=0.0) -> Kontur:
     return Kontur([Segment(p[i], p[(i + 1) % 4]) for i in range(4)])
 
 
-def _bib(laenge=30.0, breite=12.0, hoehe=5.0) -> dict:
+def _bib(laenge=30.0, breite=12.0, hoehe=6.0) -> dict:
     return {"stab": Eintrag("Stab", _rechteck(laenge, breite), hoehe_mm=hoehe, kennung="stab")}
 
 
 def _einsatz(y=6.0, **kw) -> Einsatz:
     """Bin 1 × 1 mit einem Stab 30 × 12 mm (Tasche 32 × 14 mm, 6 mm tief) oben in der Mitte."""
+    kw.setdefault("offset_mm", 1.0)                 # Maße unten mit Offset 1 mm und Tasche 6 mm (alter Standard)
     return Einsatz(breite=1, tiefe=1, groesse_automatisch=False, werkzeuge=[Platzierung("stab", 0.0, y)], **kw)
 
 
@@ -337,7 +338,7 @@ def test_text_setzen_mit_taste_t_und_rueckgaengig(ansicht, app):
     assert [b.text for b in p.beschriftungen] == ["Stab"] and a.text_gewaehlt == p.beschriftungen[0].id
     item = a.text_items[a.text_gewaehlt]
     assert isinstance(item, TextItem) and item.parentItem() is a.items[pid] and not item.rot
-    assert a.label_text_ebene.text().startswith("Ebene: Boden 11,0 mm tief")
+    assert a.label_text_ebene.text().startswith("Ebene: Boden 10,0 mm tief")   # Tiefe = Werkzeughöhe
     assert a.feld_text.toPlainText() == "Stab" and a.feld_text_hoehe.value() == em.TEXT_HOEHE_MM
     assert a.rueckgaengig().name == "Text" and not a.einsatz.platzierung(pid).beschriftungen
     assert a.text_gewaehlt is None and not a.text_items

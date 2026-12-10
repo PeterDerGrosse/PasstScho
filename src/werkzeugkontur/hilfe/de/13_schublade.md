@@ -32,7 +32,7 @@ Die schwebende Leiste über dem Plan hat drei Modi:
 
 „Wand“ (<kbd>W</kbd>): Im Inspektor „Senkrecht“ (von vorne nach hinten) oder „Waagrecht“ (von links nach rechts) wählen und ins Feld klicken. Die Wand läuft durch das ganze Feld, danach ist wieder „Auswählen“ aktiv.
 
-„Feld umschalten“ (<kbd>F</kbd>): Ein Klick schaltet ein Feld zwischen Gridfinity und frei. Freie Felder bekommen keine Grundplatte und nehmen keine Einsätze an, etwa für ein Fach mit losem Kleinkram.
+„Feld umschalten“ (<kbd>F</kbd>): Ein Klick schaltet ein Feld zwischen Gridfinity und frei. Freie Felder bekommen keine Grundplatte. Sie nehmen nur flache Einsätze an, siehe [Flache Einsätze und Restmaß](#schublade_restmass), oder bleiben leer für losen Kleinkram.
 
 <kbd>Esc</kbd> führt zurück zu „Auswählen“.
 
@@ -59,6 +59,18 @@ Im Inspektor eines Einsatzes stehen Größe, Höhe, Drehung, Lage und Überstand
 - „Überstand vorschlagen …“
 - „Platz räumen“ (<kbd>Entf</kbd>): Der Einsatz bleibt in der Schublade, nur nicht platziert.
 - „Aus der Schublade nehmen“: räumt den Platz und senkt die Anzahl um eins.
+
+## Flache Einsätze und Restmaß {#schublade_restmass}
+
+Flache Einsätze (Bauart „flach“ im Designer) liegen nur in freien Feldern, Gridfinity-Einsätze nur in Gridfinity-Feldern. Ziehst du einen Einsatz über ein Feld der falschen Art, hängt ein rot gestrichelter Rahmen an der Maus, und loslassen legt ihn dort nicht ab.
+
+Im freien Feld liegt ein flacher Einsatz frei in mm. Seine Kanten fangen bündig an den Feldkanten und an den Kanten anderer Einsätze, ohne Spiel dazwischen; eine gestrichelte Linie zeigt, welche Kanten fluchten. Ohne Fang landet er auf ganzen mm, mit <kbd>Alt</kbd> ist der Fang aus. <kbd>R</kbd> dreht um 90°. Überlappt er einen anderen oder ragt über das Feld, wird er rot. Weil sich Spiel bei mehreren Einsätzen nebeneinander schnell zu Millimetern summiert, gibt das Programm keines vor. Wenn es stramm wird, die Einsätze im Designer etwas kleiner machen.
+
+Am gewählten Einsatz stehen Maßlinien in vier Richtungen bis zum nächsten Hindernis, also Feldkante, Wand oder anderer Einsatz. Im Gridfinity-Feld steht dahinter die Zahl freier ganzer Einheiten, etwa „253 mm · 6 E“. Restmaße unter 10 mm entfallen samt Linie, das ist nur Spiel zum Rand. Im Inspektor stehen alle vier Werte unter „Restmaß“.
+
+{{karte:schublade_restmass}}
+
+Ein Rechtsklick auf eine Maßlinie bietet „Neuer Einsatz für diese Lücke …“. Die Lücke reicht in Richtung der Linie bis zum Hindernis und quer dazu so weit, bis links und rechts bzw. vorne und hinten etwas im Weg ist. Im freien Feld entsteht ein flacher Einsatz genau in diesem Maß, im Gridfinity-Feld einer mit den freien Einheiten. Die Höhe übernimmt er vom gewählten Einsatz. Der neue Einsatz öffnet sich leer im Designer, die Größe steht dort auf fest. Im selben Menü blendet „Restmaße ausblenden“ die Linien aus.
 
 ## Überstand vorschlagen {#schublade_ueberstand}
 

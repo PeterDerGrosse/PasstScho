@@ -37,9 +37,20 @@ passt_nicht = "“{name}” ({breite} × {tiefe} mm) does not fit on the print b
 vorschlag = " Suggestion: in the slicer, {vorschlag}; there is no pocket there."
 kein_vorschlag = " No grid line without a pocket lets both parts fit on the bed; split manually in the slicer."
 trotzdem = " The file is written anyway."
+# flacher Einsatz (Block 146): kein Raster zum Teilen
+flach_kleiner = " Make a flat insert smaller or split it by hand in the slicer."
 # T1, T2 …: tile numbers
 kachel_passt_nicht = "Tile {kachel} does not fit on the print bed of {drucker}."
 kacheln_passen_nicht = "Tiles {kacheln} do not fit on the print bed of {drucker}."
+
+# Druckpause für eingedruckte Magnete (drucken.py, Block 146). {hoehe}: Schicht, vor der pausiert wird (mm),
+# {oberkante}: Oberkante des Hohlraums (mm)
+[pause]
+# erscheint im Slicer bzw. am Drucker
+meldung = "Insert magnets"
+hinweis = "Pause at {hoehe} mm: insert the magnets (before the first layer above the cavities, top {oberkante} mm). The height applies to 0.2 mm layers."
+prusa = "Pause at {hoehe} mm: insert the magnets (before the first layer above the cavities, top {oberkante} mm). It is stored in the file; PrusaSlicer applies it when you open the file as a project, after an import set it by hand. The height applies to 0.2 mm layers."
+bambu = "In Bambu Studio, add a pause by hand before the layer at {hoehe} mm: insert the magnets (top of the cavities {oberkante} mm). The height applies to 0.2 mm layers."
 
 # Quick print (drucken.py)
 [schnelldruck]

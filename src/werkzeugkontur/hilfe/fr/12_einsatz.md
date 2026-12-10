@@ -2,7 +2,7 @@
 
 Dans la zone « Insert » (<kbd>Ctrl</kbd>+<kbd>3</kbd>), vous disposez des outils de la bibliothèque dans un bac Gridfinity. Chaque outil reçoit un logement à sa forme. S'y ajoutent des encoches de préhension, des formes sans photo, des étiquettes et, si vous le souhaitez, un fond de logement coloré. Le résultat est une pièce à imprimer en STL, 3MF ou STEP.
 
-Organisation de la page : la barre d'actions a à gauche « Nouveau », « Ouvrir… », « Enregistrer », « Importer… » et « Bac standard… », à droite l'interrupteur « Afficher l'aperçu 3D », « Imprimer… » et l'action principale « Exporter… ». À gauche se trouve la « BIBLIOTHÈQUE » avec tous les outils, au centre la vue de dessus avec la barre de dessin, à côté l'aperçu 3D. L'inspecteur à droite a deux onglets : « Insert » avec les réglages de tout le bac et « Sélection » avec les champs de l'élément sélectionné. Quand vous sélectionnez quelque chose, il passe à « Sélection » ; un clic dans le vide ramène en arrière.
+Organisation de la page : la barre d'actions a à gauche « Nouveau », « Ouvrir… », « Enregistrer », « Importer… » et « Bac standard… », à droite l'interrupteur « Afficher l'aperçu 3D », « Imprimer… » et l'action principale « Exporter… ». À gauche se trouvent au choix les outils de la bibliothèque ou vos inserts enregistrés, au centre la vue de dessus avec la barre de dessin, à côté l'aperçu 3D. L'inspecteur à droite a deux onglets : « Insert » avec les réglages de tout le bac et « Sélection » avec les champs de l'élément sélectionné. Quand vous sélectionnez quelque chose, il passe à « Sélection » ; un clic dans le vide ramène en arrière.
 
 ![Insert vide](bild:einsatz_leer)
 
@@ -18,6 +18,16 @@ Si la souris reste une seconde sur une ligne de l'inspecteur ou un bouton de la 
 6. « Enregistrer » (<kbd>Ctrl</kbd>+<kbd>S</kbd>), puis « Imprimer… » ou « Exporter… ».
 
 ![Insert avec la pince à dénuder](bild:einsatz_zange)
+
+## Panneau de gauche : outils ou inserts {#einsatzbibliothek}
+
+{{karte:einsatzbibliothek}}
+
+Au-dessus de la liste de gauche, vous basculez entre « Outils » et « Inserts ». Le choix est conservé, même après un redémarrage.
+
+« Outils » affiche la bibliothèque pour déposer dans le bac. « Inserts » affiche tous les inserts enregistrés avec une petite image, le nom, les dimensions et le nombre d'outils. Les bacs Gridfinity portent « GF » et leur taille en unités, les inserts plats « Plat » et leurs dimensions en mm. L'insert en cours d'édition a un fond bleu. Les noms longs sont abrégés, la carte d'aperçu montre le nom complet après une seconde.
+
+Un double-clic sur un insert l'ouvre, de même que <kbd>Entrée</kbd> ou « Ouvrir » en bas. Si l'insert ouvert a des modifications non enregistrées, le programme demande d'abord. Recherche et filtre ne valent que pour cette liste ; le filtre propose les mêmes critères que l'onglet Bibliothèques › Inserts, plus le type.
 
 ## Outils dans la vue de dessus {#einsatz_werkzeuge}
 
@@ -53,9 +63,25 @@ Les groupes sont plats. Si vous groupez une sélection qui contient déjà des g
 
 <kbd>Suppr</kbd> supprime tous les membres, <kbd>Ctrl</kbd>+<kbd>D</kbd> crée une copie qui est à nouveau un groupe. « Disposer » déplace un groupe comme un bloc fixe et ne le tourne pas. Rotation, miroir et alignement ne sont pas disponibles pour les groupes. Une nouvelle « Grille… » est d'emblée un groupe. Les cadres ne sont visibles que dans la vue de dessus, pas dans l'aperçu 3D, l'export, le PDF ou la vignette.
 
+## Section {#querschnitt}
+
+{{karte:querschnitt}}
+
+« Section » dans l'en-tête de l'aperçu 3D coupe l'insert à la verticale. Dans la barre au-dessus, vous choisissez « X » ou « Y » et déplacez le plan avec le curseur. En le faisant glisser, il s'aimante sur les centres des trous d'aimant et des logements ; avec <kbd>Alt</kbd> enfoncée, il se déplace librement, les touches fléchées avancent par pas de 0,1 mm. Le champ à côté indique la position en mm depuis le bord gauche ou avant, et vous pouvez aussi la saisir. Le côté tourné vers vous disparaît, la face coupée est remplie en bleu. Les cavités fermées, par exemple des aimants noyés, y restent visibles comme des trous.
+
+Une petite fenêtre s'ouvre aussi, avec la section à l'échelle sur une grille millimétrique. Faites-la glisser par son en-tête pour la déplacer, changez sa taille par le coin en bas à droite ; la molette zoome, le bouton droit de la souris déplace la vue, un double-clic recadre la section. Sous la souris s'affiche l'épaisseur de la paroi, du fond, du fond sous un aimant noyé ou du plafond au-dessus. Si elle est inférieure à la paroi minimale (paroi), à 1 mm (fond) ou à 0,6 mm (sous et au-dessus de l'aimant), elle est en rouge. Au-dessus de chaque logement coupé, une ligne en tirets montre à quelle hauteur l'outil s'y trouve : le point le plus haut de son logement sur lequel il repose (par exemple un socle ; il enjambe encoches et rainures), plus la hauteur de la bibliothèque. À côté figure la distance au bord supérieur : « Dépasse » s'il dépasse, « Enfoncé » s'il est plus bas, sinon « affleurant » ; sans hauteur dans la bibliothèque, pas de ligne. « ✕ » ferme la fenêtre et désactive la section.
+
 ## Onglet « Insert » {#einsatz_reiter}
 
 L'onglet « Insert » contient les groupes « Taille et hauteur », « Couleurs », « Base », « Logements », « Débord et dessous », « Compartiments », « Affichage », « Étiquetage » et « Outils de l'insert ». Chaque groupe peut se replier et affiche alors un résumé dans son en-tête.
+
+## Type {#einsatz_bauart}
+
+Tout en haut de l'onglet « Insert », vous choisissez le type : « Gridfinity » est le bac avec base, grille et dimensions en unités. « Plat » est un bloc à dessous lisse pour les tiroirs sans plaque de base, sans base, sans lèvre d'empilage et sans débord. Le type peut être changé à tout moment, chaque changement est une étape de l'historique. Après « Plat », les dimensions restent telles quelles. Le retour à Gridfinity arrondit aux unités entières et, en hauteur, à des pas de 7 mm. Un bac à compartiments reste Gridfinity. Le type des nouveaux inserts se règle dans les [Options](16_optionen.md) sous « Valeurs par défaut des nouveaux inserts ».
+
+Avec « Plat », « Taille et hauteur » affiche l'encombrement en mm. Avec « auto », il découle du contenu plus la « Marge » (6 mm par défaut) et est arrondi au mm supérieur. « Définir par défaut… » reprend la marge pour les nouveaux inserts. Sans la coche, les dimensions sont une cote cible, les logements restent où ils sont. La hauteur est aussi en mm : tout en bas se trouve « auto », c'est alors le fond plus le logement le plus profond, arrondi au mm supérieur. En dessous, une ligne indique si l'insert tient sur le plateau de l'imprimante par défaut, droit ou tourné de 90°. S'il est plus grand, un avertissement apparaît ; l'export reste possible, mais il faut alors le découper dans le slicer.
+
+Aimants et vis existent aussi avec « Plat ». Le groupe s'appelle alors « Aimants », les trous se trouvent seulement dans les quatre coins, à 8 mm du bord, même sur les côtés longs. Si l'insert est si étroit que deux trous côte à côte n'auraient pas la place, un seul trou se trouve au milieu dans cette direction.
 
 ## Taille et hauteur {#einsatz_groesse}
 
@@ -106,7 +132,19 @@ Par défaut Ø 6,5 mm et 2,4 mm de profondeur, adaptés aux aimants disques 6 ×
 
 > **En pratique :** une goutte de colle suffit le plus souvent à tenir les aimants.
 
-Les trous d'aimant et de vis ne s'accordent pas avec les ergots et le fond allégé au même endroit. Ce qui est alors supprimé est décrit sous [Ergot](#zapfen).
+Les trous d'aimant et de vis ne s'accordent pas avec les ergots au même endroit. Ce qui est alors supprimé est décrit sous [Ergot](#zapfen).
+
+### Aimants noyés {#magnete_eingedrueckt}
+
+{{karte:magnete_eingedrueckt}}
+
+Sous « Montage », vous choisissez comment les aimants entrent dans le bac : « ouvert par dessous » comme avant, collés dans des trous ouverts, ou « noyé ». Chaque aimant est alors dans une cavité fermée dans le fond. En dessous reste le « Fond dessous » (0,6 mm par défaut), au-dessus un plafond d'au moins 0,6 mm. Cavité et plafond suivent la grille des couches de 0,2 mm.
+
+L'imprimante doit s'arrêter avant d'imprimer le plafond. La ligne sous « Fond dessous » indique la hauteur de la pause, la boîte de dialogue d'export aussi. PrusaSlicer reçoit la pause dans le 3MF ; elle s'applique si vous ouvrez le fichier comme projet. Dans Bambu Studio, vous placez la pause à la main dans le curseur des couches de l'aperçu, sur la couche à la hauteur indiquée. La hauteur vaut pour des couches de 0,2 mm.
+
+**Polarité :** insérez tous les aimants avec la même face vers le haut. Un aimant posé à l'envers repousse son voisin, et on ne s'en aperçoit qu'une fois le plafond fermé. Le plus simple est de prendre les aimants en pile et de faire glisser à chaque fois celui du dessous.
+
+Avec des aimants noyés, le fond est fermé dessous. Les trous de vis ne sont alors pas possibles, l'interrupteur « Vis » est bloqué, mais ses valeurs sont conservées et s'appliquent de nouveau avec « ouvert par dessous ».
 
 ### Trous de vis {#schrauben}
 
@@ -122,7 +160,7 @@ Par défaut Ø 3 mm et 6 mm de profondeur. Sont admis Ø 1 à 10 mm et 0,5 à 20
 
 ## Logements {#einsatz_taschen}
 
-Le groupe « Logements » vaut pour tous les logements de l'insert. « Profondeur des logements » vaut par défaut « Hauteur + 1 mm », c'est-à-dire la hauteur de l'outil dans la bibliothèque plus 1 mm, pour qu'il soit légèrement enfoncé. La profondeur et l'offset peuvent être modifiés par outil dans l'onglet « Sélection » ; les valeurs propres apparaissent en gras et en bleu dans la liste « Outils de l'insert », « Par défaut » les réinitialise.
+Le groupe « Logements » vaut pour tous les logements de l'insert. « Profondeur des logements » vaut par défaut « Hauteur de l'outil », c'est-à-dire la hauteur de l'outil dans la bibliothèque ; l'outil affleure alors le bord supérieur. Sous le champ s'affiche la hauteur d'outil utilisée par l'insert (la version de l'outil dans l'insert), avec plusieurs outils de hauteurs différentes la plus petite et la plus grande. Dans l'onglet « Sélection », la hauteur de l'outil sélectionné figure sous sa profondeur ; vous voyez ainsi, même après une modification, ce dont il a vraiment besoin. Si la bibliothèque a entre-temps une autre hauteur, elle suit, par exemple « Hauteur de l'outil 10,0 mm · Bibliothèque 14,0 mm » ; si l'outil y a été supprimé, on lit « absent de la bibliothèque ». La profondeur et l'offset peuvent être modifiés par outil dans l'onglet « Sélection » ; les valeurs propres apparaissent en gras et en bleu dans la liste « Outils de l'insert », « Par défaut » les réinitialise.
 
 ### Fond {#boden}
 
@@ -130,13 +168,11 @@ Le groupe « Logements » vaut pour tous les logements de l'insert. « Pro
 
 Par défaut 2 mm, admis 0,4 à 20 mm. Un fond plus épais rend le bac plus rigide et plus lourd.
 
-« alléger » évide le corps par unité depuis le dessous, avec un écart aux logements et aux trous. À côté s'affiche le volume économisé, par exemple « alléger (environ 12 cm³) ». L'aperçu 3D ne montre pas les cavités, STL, 3MF et STEP les contiennent. Si le bac est trop bas ou si les logements sont trop serrés, on y lit « alléger (pas de place) ».
-
 ### Offset {#offset}
 
 {{karte:offset}}
 
-Par défaut 1 mm par côté, admis 0 à 5 mm.
+Par défaut 0,5 mm par côté, admis 0 à 5 mm.
 
 ![Offset tout autour entre l'outil et la paroi du logement, vue de dessus](bild:offset)
 
@@ -300,7 +336,7 @@ Sur une imprimante monocolore, l'étiquette reçoit un changement de couleur là
 
 {{karte:einsatz_standard}}
 
-Le bouton « Définir par défaut… » se trouve sous le groupe « Étiquetage », ainsi que dans le menu contextuel de la vue de dessus vide. Il ouvre un dialogue avec une case par réglage : lèvre d'empilage, trous, fond, fond allégé, profondeur des logements, offset, chanfrein, paroi minimale, texte et « Étiquette séparée ». Chaque ligne montre la valeur et, en dessous, « avant : … » si la valeur par défaut était différente. « Tous » et « Aucun » basculent toutes les cases, « Appliquer » ne retient comme valeur par défaut que ce qui est coché.
+Le bouton « Définir par défaut… » se trouve sous le groupe « Étiquetage », ainsi que dans le menu contextuel de la vue de dessus vide. Il ouvre un dialogue avec une case par réglage : lèvre d'empilage, trous, fond, profondeur des logements, offset, chanfrein, paroi minimale, texte et « Étiquette séparée ». Chaque ligne montre la valeur et, en dessous, « avant : … » si la valeur par défaut était différente. « Tous » et « Aucun » basculent toutes les cases, « Appliquer » ne retient comme valeur par défaut que ce qui est coché.
 
 Les nouveaux inserts, « Nouvel insert depuis la capture » et les bacs standard commencent avec ces valeurs. Les inserts enregistrés ne changent pas. Pour un bac à compartiments, seuls la lèvre, les trous, le fond et les cloisons sont disponibles ; sans compartiments, les cloisons sont verrouillées. « Rétablir les défauts… » dans les [Options](16_optionen.md#optionen_einsatz) restaure les valeurs par défaut d'origine.
 
@@ -406,7 +442,7 @@ L'outil « Ergot » n'existe qu'avec « Fond coloré : en incrustation 
 
 « Ergots automatiques » dans le groupe « Logements » place deux ergots par incrustation, aussi éloignés que possible, et remplace ceux qui existent. Sur de très petites incrustations, il en place un au centre ou aucun.
 
-Un ergot est permis si son trou se trouve entièrement dans une surface colorée à l'intérieur de la lèvre d'empilage. Il est supprimé si le trou touche un trou d'aimant ou de vis, le fond allégé ou un texte en creux ou évidé, ou s'il reste trop peu de fond dessous. Il peut en revanche se trouver sous un texte rempli bicolore. La vue de dessus l'affiche alors en tirets rouges, un clic dessus indique la raison. S'il est tout près du bord de l'incrustation, un message apparaît.
+Un ergot est permis si son trou se trouve entièrement dans une surface colorée à l'intérieur de la lèvre d'empilage. Il est supprimé si le trou touche un trou d'aimant ou de vis ou un texte en creux ou évidé, ou s'il reste trop peu de fond dessous. Il peut en revanche se trouver sous un texte rempli bicolore. La vue de dessus l'affiche alors en tirets rouges, un clic dessus indique la raison. S'il est tout près du bord de l'incrustation, un message apparaît.
 
 Vous déplacez les ergots comme les autres éléments, <kbd>Suppr</kbd> les retire. Avec un autre niveau de fond coloré, ils sont masqués, pas supprimés.
 
@@ -452,7 +488,7 @@ L'aperçu 3D montre le bac terminé et suit une modification après environ 0,1 
 
 Le bouton gauche tourne, la molette zoome, le bouton droit déplace. Un double-clic ou « Réinitialiser la vue » dans l'en-tête affiche de nouveau la vue de départ. Un clic sur une arête sélectionne l'ouverture, par exemple pour un chanfrein propre. L'interrupteur « Afficher l'aperçu 3D » dans la barre d'actions masque l'aperçu ; la vue de dessus prend alors toute la largeur, et rien n'est calculé.
 
-Les fonds de logement sont colorés selon la profondeur, les incrustations et étiquettes dans la deuxième couleur. L'aperçu ne montre pas les cavités du fond allégé.
+Les fonds de logement sont colorés selon la profondeur, les incrustations et étiquettes dans la deuxième couleur.
 
 ## Enregistrer, ouvrir, importer {#einsatz_speichern}
 

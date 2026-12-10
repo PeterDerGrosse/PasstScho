@@ -140,6 +140,13 @@ zuruecksetzen = "Rétablir les défauts…"
 zuruecksetzen_tipp = "Rétablir les valeurs par défaut intégrées des nouveaux inserts"
 zuruecksetzen_titel = "Rétablir les défauts"
 zuruecksetzen_frage = "Rétablir les valeurs par défaut intégrées des nouveaux inserts ? Effectif après « Appliquer »."
+# Block 146: Bauart und Einbau der Magnete neuer Einsätze (Auswahl in der Karte „Standard für neue Einsätze“)
+bauart = "Type"
+bauart_zugang = "Type des nouveaux inserts"
+bauart_tipp = "Les nouveaux inserts commencent en bac Gridfinity ou plats avec une taille en mm"
+magnete = "Aimants"
+magnete_zugang = "Montage des aimants dans les nouveaux inserts"
+magnete_tipp = "Ouverts par dessous ou noyés ; les aimants s'activent dans l'insert (mode expert)"
 
 [allgemein]
 titel = "Général"

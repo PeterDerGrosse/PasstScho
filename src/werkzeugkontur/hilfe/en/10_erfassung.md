@@ -206,7 +206,7 @@ Pliers, screwdrivers and wrenches are usually mirror-symmetric. A shadow or a re
 - A click on the dashed axis accepts it. Nothing is ever mirrored on its own.
 - If the suggestion does not fit, draw your own axis with two clicks. Close to horizontal or vertical (from 1.5° deviation) it snaps to 0° or 90°, passing just beside the centroid it runs through it. Hold <kbd>Alt</kbd> while dragging to keep the axis free of this snapping. You can drag the end points afterwards; the other end point stays where it is. Snapping then only rotates the axis about it: to 0° or 90°, otherwise through the centroid. Drag the line itself (pointer turns into a hand) to move the axis in parallel, angle and length stay; it also snaps to the centroid then, <kbd>Alt</kbd> turns that off.
 
-The working side is the half whose outline lies better on real image edges; the other half is drawn dashed in violet. Brush and fine-tuning work on the working side as usual. If you paint on the mirrored side, the stroke lands mirrored on the working side. The eraser erases on both sides at once. In fine-tuning the mirror point moves along, points on the axis stay on it. If one end is slightly skewed to the axis, it becomes a shallow V with a point on the axis. Right-clicking this point in fine-tuning removes it, then the end is straight. If the axis cuts the outline several times, the largest piece counts; if noticeable area is lost, a warning appears. After the offset the finished outline is exactly symmetric, inner outlines stay as detected.
+The working side is the half whose outline lies better on real image edges; the other half is drawn dashed in violet. Brush and fine-tuning work on the working side as usual. If you paint on the mirrored side, the stroke lands mirrored on the working side. The eraser erases on both sides at once. In fine-tuning the mirror point moves along, points on the axis stay on it. If one end is slightly skewed to the axis, it becomes a shallow V with a point on the axis. Right-clicking this point in fine-tuning removes it, then the end is straight. If the axis cuts the outline several times, the largest piece counts. After the offset the finished outline is exactly symmetric, inner outlines stay as detected.
 
 “Swap side” takes the other half as the working side. After fine-tuning this is no longer possible, since the outline is already symmetric; first “Reset outline”. “Release mirroring” keeps the mirrored outline as a free outline (“by hand”) and removes the axis. Both are in the tool's right-click menu and below the tool list. Every action is a step in the history; “Done” or <kbd>Esc</kbd> ends the mode. The axis stays with the tool, also in the library: when you continue editing, it is mirrored again.
 
@@ -217,6 +217,8 @@ The working side is the half whose outline lies better on real image edges; the 
 Right-clicking a card offers “Rename …”, “Export” (like the checkbox), “Outline”, “Apply settings to all objects” and adding to the library.
 
 ### Line layer {#erfassung_linienebene}
+
+{{karte:erfassung_linienebene}}
 
 With “Rubber band”, the pocket becomes a smooth hull and the real silhouette of the tool is lost. The line layer keeps it: next to the pocket, every tool can have a second layer “Line”. In the insert it goes into the colored pocket floor as a thin line; in DXF and SVG it sits on the layer “Linie”. The line layer is only available in expert mode.
 

@@ -452,8 +452,6 @@ info_ohne = "沿轴线镜像"
 info_geht_nicht = "已设轴线，无法镜像：请重新设置轴线"
 liste = " · 已镜像"   # Zusatz in der Werkzeugkarte wie „ · von Hand“
 warnung = "工具 {nr}：无法沿轴线镜像，使用未镜像的轮廓。请重新设置轴线。"
-# {prozent} Anteil der Fläche, der beim Spiegeln wegfällt
-warnung_schleifen = "工具 {nr}：轴线多次切过轮廓，镜像时会丢失 {prozent} % 的面积。"
 # Namen der Schritte im Verlauf
 verlauf_vorschlag = "采用轴线"
 verlauf_eigene = "设置轴线"
@@ -497,5 +495,4 @@ schild = " · 线条图层"
 hinweis_nicht_gefunden = "{name}：线条图层在工具中找不到任何内容。请调整线条的滑块或画笔。"
 hinweis_zerfallen = "{name}：线条分裂为多段，只使用最大的一段。"
 hinweis_symmetrie = "{name}：线条无法镜像，使用未镜像的线条。"
-hinweis_schleifen = "{name}：轴线与线条多次相交，镜像时会丢失一部分。"
 hinweis_verwaist = { other = "{n} 个线条图层已不再对应任何工具；其线条不会被采用。" }

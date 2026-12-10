@@ -62,6 +62,8 @@ SCHLUESSEL_FARBSCHICHT = "farbschicht_mm"
 SCHLUESSEL_EINSATZ_VORGABEN = "einsatz_vorgaben"   # Block 127 (S93): Vorgaben für neue Einsätze
 SCHLUESSEL_RASTUNG = "rastung"             # Block 128 (S96): Leiste unter der Draufsicht
 SCHLUESSEL_VORSCHAU_3D = "vorschau_3d"     # Block 130: 3D-Vorschau im Einsatz ein oder aus
+SCHLUESSEL_EINSATZ_LEISTE = "einsatz_leiste"   # Block 146: linke Liste im Einsatz, „werkzeuge“ oder „einsaetze“
+EINSATZ_LEISTEN = ("werkzeuge", "einsaetze")
 SCHLUESSEL_FARBMODUS = "farbmodus"            # Block 120: dunkel, hell, system
 SCHLUESSEL_VERSIONSSUCHE = "versionssuche"                  # Block 138: einmal am Tag nach neuer Version fragen
 SCHLUESSEL_VERSIONSSUCHE_LETZTE = "versionssuche_letzte"    # Datum des letzten Versuchs (ISO)
@@ -106,6 +108,8 @@ class Optionen:
     rastung: ra.Einstellungen = field(default_factory=ra.standard)
     # 3D-Vorschau im Einsatz sichtbar (Block 130); aus gibt der Draufsicht die ganze Breite
     vorschau_3d: bool = True
+    # linke Liste im Einsatz (Block 146): Werkzeuge der Bibliothek oder gespeicherte Einsätze, bleibt über Neustarts
+    einsatz_leiste: str = "werkzeuge"
     # Farbboden als Einlage separat (S99, Block 131): dritte Stufe neben `boden_farbig` (zweifarbig mitgedruckt);
     # ist `boden_farbig` an, gilt zweifarbig (`bodenart`). Spiel der Einlage und der Labels je Seite
     boden_einlage: bool = False
@@ -193,6 +197,11 @@ class Optionen:
         zweifarbig und Farbschicht sind global und bleiben, wie sie sind."""
         return replace(self, einsatz_vorgaben=em.einsatz_vorgaben_aus(einsatz, self.einsatz_vorgaben, felder))
 
+    def mit_bauart_vorgabe(self, bauart: str | None = None, magnet_art: str | None = None) -> Optionen:
+        """Bauart und Art der Magnete neuer Einsätze (Block 146, `einsatzmodell.bauart_vorgabe_setzen`); None lässt
+        den Wert, wie er ist. Die übrigen Vorgaben bleiben."""
+        return replace(self, einsatz_vorgaben=em.bauart_vorgabe_setzen(self.einsatz_vorgaben, bauart, magnet_art))
+
     def ohne_einsatz_vorgaben(self) -> Optionen:
         """„Standard zurücksetzen“ (S93): eingebaute Vorgaben; der Taschenboden bleibt."""
         return replace(self, einsatz_vorgaben={})
@@ -273,6 +282,7 @@ def laden(extra: dict, dokumente: Path) -> tuple[Optionen, str | None]:
     letzte = extra.get(SCHLUESSEL_VERSIONSSUCHE_LETZTE, "")
     gezeigt = extra.get(SCHLUESSEL_SPENDE_VERSION, "")
     experte = extra.get(SCHLUESSEL_EXPERTENMODUS)
+    leiste = extra.get(SCHLUESSEL_EINSATZ_LEISTE)
     return Optionen(haupt, liste, standard, si.aus_einstellungen(extra, dokumente),
                     oeffnen if isinstance(oeffnen, bool) else True,
                     art == em.BODEN_ZWEIFARBIG, dicke,
@@ -280,6 +290,7 @@ def laden(extra: dict, dokumente: Path) -> tuple[Optionen, str | None]:
                     einsatz_vorgaben=em.einsatz_vorgaben_pruefen(extra.get(SCHLUESSEL_EINSATZ_VORGABEN)),
                     rastung=ra.Einstellungen.aus_dict(extra.get(SCHLUESSEL_RASTUNG), ra.standard()),
                     vorschau_3d=extra.get(SCHLUESSEL_VORSCHAU_3D) is not False,
+                    einsatz_leiste=leiste if leiste in EINSATZ_LEISTEN else EINSATZ_LEISTEN[0],
                     boden_einlage=art == em.BODEN_EINLAGE,
                     einlage_spiel_mm=em.einlage_spiel_begrenzt(extra.get(SCHLUESSEL_EINLAGE_SPIEL,
                                                                         em.EINLAGE_SPIEL_MM)),
@@ -306,6 +317,8 @@ def schreiben(optionen: Optionen, extra: dict) -> None:
     extra[SCHLUESSEL_EINSATZ_VORGABEN] = em.einsatz_vorgaben_pruefen(optionen.einsatz_vorgaben)
     extra[SCHLUESSEL_RASTUNG] = optionen.rastung.nach_dict()
     extra[SCHLUESSEL_VORSCHAU_3D] = bool(optionen.vorschau_3d)
+    extra[SCHLUESSEL_EINSATZ_LEISTE] = (optionen.einsatz_leiste if optionen.einsatz_leiste in EINSATZ_LEISTEN
+                                        else EINSATZ_LEISTEN[0])
     extra[SCHLUESSEL_VERSIONSSUCHE] = bool(optionen.versionssuche)
     extra[SCHLUESSEL_VERSIONSSUCHE_LETZTE] = optionen.versionssuche_letzte
     extra[SCHLUESSEL_NETZHINWEIS] = bool(optionen.netzhinweis_gezeigt)

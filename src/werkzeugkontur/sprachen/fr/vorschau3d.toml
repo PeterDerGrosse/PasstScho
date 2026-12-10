@@ -22,3 +22,41 @@ mass = "{breite} × {tiefe} × {hoehe} · {aussen_breite} × {aussen_tiefe} mm �
 # mit Überstand: {text} wie mass, {seiten} z. B. „vorne 3,0 mm, links 2,0 mm“
 mit_ueberstand = "{text} · Débord {seiten}"
 seite = "{seite} {mm} mm"
+
+# Querschnitt in der 3D-Vorschau (Block 146): Knopf im Kopf, schwebende Leiste, 2D-Fenster. „Schnitt“ heißt schon ein
+# Werkzeug der Zeichenleiste, deshalb „Querschnitt“. {achse}: X oder Y, {lage} und {mm}: Zahl mit einer Nachkommastelle
+[querschnitt]
+knopf = "Section"
+knopf_tipp = "Afficher une section de l'insert, avec une fenêtre 2D pour mesurer"
+knopf_zugang = "Activer ou désactiver la section"
+achse_tipp = "Plan de section perpendiculaire à X ou à Y"
+achse_zugang = "Axe de la section"
+lage_tipp = "Position de la section ; s'aimante sur les aimants et les centres des logements, Alt : libre"
+lage_zugang = "Position de la section"
+feld_tipp = "Position de la section en mm depuis le bord gauche ou avant"
+feld_zugang = "Position de la section en mm"
+bedienung = "Section {achse} {lage} mm · Gauche : tourner · Molette : zoom · Droit : déplacer"
+# 2D-Fenster
+fenster_zugang = "Section en dessin à l'échelle"
+bild_zugang = "Section avec grille millimétrique"
+titel = "Section {achse} = {lage} mm"
+massstab = "{px} px/mm"
+schliessen = "Fermer la section"
+griff_tipp = "Glisser pour déplacer la fenêtre"
+groesse_tipp = "Glisser pour redimensionner la fenêtre"
+fuss_zoom = "Molette : zoom"
+fuss_verschieben = "Glisser clic droit : déplacer"
+fuss_raster = "Grille 1 mm"
+rechnet = "calcul…"
+leer = "Ici, le plan ne coupe aucune matière."
+fehler = "Section impossible : {fehler}"
+# Messung unter der Maus
+wand = "Paroi {mm} mm"
+boden = "Fond {mm} mm"
+unter_hohlraum = "Fond sous l'aimant {mm} mm"   # unter einem geschlossenen Hohlraum (eingedruckter Magnet)
+decke = "Plafond {mm} mm"
+# Werkzeughöhe über der geschnittenen Tasche (Taschenboden plus Höhe im Katalog) und Abstand zur Oberkante
+werkzeug = "Outil {mm} mm"
+ueberstand = "Dépasse de {mm} mm"   # Werkzeug ragt über die Oberkante
+senkmass = "Enfoncé de {mm} mm"       # Werkzeug liegt tiefer als die Oberkante
+buendig = "affleurant"

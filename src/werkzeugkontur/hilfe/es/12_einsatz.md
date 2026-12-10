@@ -2,7 +2,7 @@
 
 En la sección «Inserto» (<kbd>Ctrl</kbd>+<kbd>3</kbd>) organizas herramientas de la biblioteca en un bin Gridfinity. Cada herramienta recibe un hueco con su forma. Se añaden muescas para dedos, formas sin foto, etiquetas y, si quieres, un fondo de color en los huecos. El resultado es una pieza para imprimir en STL, 3MF o STEP.
 
-Estructura de la página: la barra de acciones tiene a la izquierda «Nuevo», «Abrir…», «Guardar», «Importar…» y «Bin estándar…», y a la derecha el interruptor «Mostrar vista previa 3D», «Imprimir…» y la acción principal «Exportar…». A la izquierda está la «BIBLIOTECA» con todas las herramientas, en el centro la vista superior con la barra de dibujo y al lado la vista previa 3D. El inspector de la derecha tiene dos pestañas: «Inserto» con los ajustes de todo el bin y «Selección» con los campos del elemento elegido. Si seleccionas algo, salta a «Selección»; un clic en una zona vacía te devuelve.
+Estructura de la página: la barra de acciones tiene a la izquierda «Nuevo», «Abrir…», «Guardar», «Importar…» y «Bin estándar…», y a la derecha el interruptor «Mostrar vista previa 3D», «Imprimir…» y la acción principal «Exportar…». A la izquierda están, a elegir, las herramientas de la biblioteca o tus insertos guardados, en el centro la vista superior con la barra de dibujo y al lado la vista previa 3D. El inspector de la derecha tiene dos pestañas: «Inserto» con los ajustes de todo el bin y «Selección» con los campos del elemento elegido. Si seleccionas algo, salta a «Selección»; un clic en una zona vacía te devuelve.
 
 ![Inserto vacío](bild:einsatz_leer)
 
@@ -18,6 +18,16 @@ Si el ratón se queda un segundo sobre una fila del inspector o un botón de la 
 6. «Guardar» (<kbd>Ctrl</kbd>+<kbd>S</kbd>) y después «Imprimir…» o «Exportar…».
 
 ![Inserto con el pelacables](bild:einsatz_zange)
+
+## Panel izquierdo: herramientas o insertos {#einsatzbibliothek}
+
+{{karte:einsatzbibliothek}}
+
+Encima de la lista de la izquierda cambias entre «Herramientas» e «Insertos». La elección se mantiene, también tras un reinicio.
+
+«Herramientas» muestra la biblioteca para colocar en el bin. «Insertos» muestra todos los insertos guardados con una imagen pequeña, nombre, medidas y número de herramientas. Los bins Gridfinity llevan «GF» y su tamaño en unidades; los insertos planos, «Plano» y su medida en mm. El inserto que estás editando tiene fondo azul. Los nombres largos se acortan; la tarjeta de vista previa muestra el nombre completo al cabo de un segundo.
+
+Un doble clic en un inserto lo abre, igual que <kbd>Intro</kbd> o «Abrir» abajo. Si el inserto abierto tiene cambios sin guardar, el programa pregunta antes. La búsqueda y el filtro solo valen para esta lista; el filtro ofrece los mismos criterios que la pestaña Bibliotecas › Insertos, más el tipo.
 
 ## Herramientas en la vista superior {#einsatz_werkzeuge}
 
@@ -53,9 +63,25 @@ Los grupos son planos. Si agrupas una selección que ya contiene grupos, se crea
 
 <kbd>Supr</kbd> quita todos los miembros, <kbd>Ctrl</kbd>+<kbd>D</kbd> crea una copia que vuelve a ser un grupo. «Organizar» mueve un grupo como un bloque fijo y no lo gira. Girar, reflejar y alinear no están disponibles para grupos. Una nueva «Cuadrícula» es directamente un grupo. Los marcos solo se ven en la vista superior, no en la vista previa 3D, la exportación, el PDF ni la imagen de vista previa.
 
+## Sección {#querschnitt}
+
+{{karte:querschnitt}}
+
+«Sección», en la cabecera de la vista previa 3D, corta el inserto en vertical. En la barra de encima eliges «X» o «Y» y mueves el plano con el control deslizante. Al arrastrarlo se ajusta a los centros de los orificios para imán y de los huecos; con <kbd>Alt</kbd> pulsada se mueve libre, y las flechas lo mueven en pasos de 0,1 mm. En el campo de al lado está la posición en mm desde el borde izquierdo o delantero, y también puedes escribirla ahí. El lado que queda hacia ti desaparece y la cara de corte se rellena de azul. Las cavidades cerradas, como los imanes embebidos, se ven en ella como agujeros.
+
+Además se abre una ventana pequeña con la sección a escala sobre una cuadrícula milimétrica. Arrástrala por la cabecera para moverla y cambia su tamaño en la esquina inferior derecha; la rueda del ratón hace zoom, el botón derecho desplaza la vista y un doble clic vuelve a encajar la sección. Bajo el ratón aparece el grosor de la pared, del fondo, del fondo bajo un imán embebido o del techo sobre él. Si es menor que la pared mínima (pared), 1 mm (fondo) o 0,6 mm (bajo y sobre el imán), sale en rojo. Sobre cada hueco cortado, una línea discontinua muestra a qué altura queda la herramienta: el punto más alto de su hueco sobre el que se apoya (por ejemplo un pedestal; las muescas y ranuras las salva), más la altura de la biblioteca. Al lado está la distancia al borde superior: «Sobresale» si asoma, «Hundido» si queda más baja y, si no, «enrasado»; sin altura en la biblioteca no hay línea. «✕» cierra la ventana y desactiva la sección.
+
 ## Pestaña «Inserto» {#einsatz_reiter}
 
 La pestaña «Inserto» tiene los grupos «Tamaño y altura», «Colores», «Base», «Huecos», «Voladizo y parte inferior», «Compartimentos», «Visualización», «Etiquetas» y «Herramientas en el inserto». Cada grupo se puede plegar y entonces muestra un resumen en la cabecera.
+
+## Tipo {#einsatz_bauart}
+
+Arriba del todo en la pestaña «Inserto» eliges el tipo: «Gridfinity» es el bin con base, cuadrícula y medidas en unidades. «Plano» es un bloque con la parte inferior lisa para cajones sin baseplate, sin base, sin labio de apilado y sin voladizo. El tipo se puede cambiar en cualquier momento y cada cambio es un paso del historial. Al pasar a «Plano», la medida se queda como estaba. Al volver a Gridfinity, el programa redondea hacia arriba a unidades enteras y a pasos de 7 mm en altura. Un bin con compartimentos sigue siendo Gridfinity. Con qué empiezan los insertos nuevos se ajusta en [Opciones](16_optionen.md), en «Plantilla para insertos nuevos».
+
+Con «Plano», «Tamaño y altura» muestra la medida exterior en mm. Con «automático» resulta del contenido más el «Margen» (6 mm por defecto) y se redondea al mm superior. «Usar como plantilla…» guarda el margen para los insertos nuevos. Sin la marca, la medida es una medida objetivo y los huecos se quedan donde están. La altura también va en mm: abajo del todo está «automático», que equivale a fondo más el hueco más profundo, redondeado al mm superior. Debajo se indica si el inserto cabe en la cama de impresión de la impresora predeterminada, recto o girado 90°. Si es más grande, aparece un aviso; se puede exportar igualmente, pero entonces hay que dividirlo en el slicer.
+
+Imanes y tornillos también están con «Plano». El grupo se llama entonces «Imanes» y los orificios van solo en las cuatro esquinas, a 8 mm del borde, también en lados largos. Si el inserto es tan estrecho que no caben dos orificios uno junto a otro, en esa dirección va uno en el centro.
 
 ## Tamaño y altura {#einsatz_groesse}
 
@@ -106,7 +132,19 @@ Por defecto son Ø 6,5 mm y 2,4 mm de profundidad, adecuados para imanes de disc
 
 > **Por experiencia:** los imanes se suelen fijar con una gota de pegamento.
 
-Los orificios para imán y para tornillo no son compatibles con espigas ni con fondo aligerado en el mismo sitio. Lo que se pierde se explica en [Espiga](#zapfen).
+Los orificios para imán y para tornillo no son compatibles con espigas en el mismo sitio. Lo que se pierde se explica en [Espiga](#zapfen).
+
+### Imanes embebidos {#magnete_eingedrueckt}
+
+{{karte:magnete_eingedrueckt}}
+
+En «Montaje» eliges cómo entran los imanes en el bin: «abierto por abajo», como hasta ahora, pegados en orificios abiertos, o «embebido». Entonces cada imán queda en una cavidad cerrada dentro del fondo. Debajo queda el «Fondo debajo» (0,6 mm por defecto) y encima un techo de al menos 0,6 mm. Cavidad y techo siguen la rejilla de capas de 0,2 mm.
+
+La impresora tiene que detenerse antes de imprimir el techo. La línea bajo «Fondo debajo» indica la altura de la pausa, y el diálogo de exportación también. PrusaSlicer recibe la pausa dentro del 3MF; se aplica si abres el archivo como proyecto. En Bambu Studio añades la pausa a mano en el control de capas de la vista previa, en la capa con la altura indicada. La altura vale para capas de 0,2 mm.
+
+**Polaridad:** coloca todos los imanes con la misma cara hacia arriba. Un imán puesto al revés repele al vecino, y eso solo lo notas cuando el techo ya está cerrado. Lo más fácil es tomar los imanes en una pila y separar cada vez el de abajo.
+
+Con imanes embebidos, el fondo está cerrado por abajo. Entonces no hay orificios para tornillo: el interruptor «Tornillos» está bloqueado, pero sus valores se conservan y vuelven a valer con «abierto por abajo».
 
 ### Orificios para tornillo {#schrauben}
 
@@ -122,7 +160,7 @@ Por defecto son Ø 3 mm y 6 mm de profundidad. Se permiten Ø 1 a 10 mm y 0,5 a 
 
 ## Huecos {#einsatz_taschen}
 
-El grupo «Huecos» se aplica a todos los huecos del inserto. «Profundidad del hueco» es por defecto «Altura + 1 mm», es decir, la altura de la herramienta en la biblioteca más 1 mm, para que quede algo hundida. La profundidad y el offset se pueden sobrescribir por herramienta en la pestaña «Selección»; los valores propios aparecen en la lista «Herramientas en el inserto» en negrita y azul, y «Por defecto» los restablece.
+El grupo «Huecos» se aplica a todos los huecos del inserto. «Profundidad del hueco» es por defecto «Altura de la herramienta», es decir, la altura de la herramienta en la biblioteca; la herramienta queda entonces enrasada con el borde superior. Bajo el campo aparece la altura de herramienta con la que calcula el inserto (la versión de la herramienta en el inserto); con varias herramientas de alturas distintas, la menor y la mayor. En la pestaña «Selección», bajo la profundidad de la herramienta elegida aparece su altura, así ves también tras un cambio lo que de verdad necesita. Si la biblioteca tiene ahora otra altura, aparece detrás, por ejemplo «Altura de la herramienta 10,0 mm · Biblioteca 14,0 mm»; si la herramienta se borró allí, pone «no está en la biblioteca». La profundidad y el offset se pueden sobrescribir por herramienta en la pestaña «Selección»; los valores propios aparecen en la lista «Herramientas en el inserto» en negrita y azul, y «Por defecto» los restablece.
 
 ### Fondo {#boden}
 
@@ -130,13 +168,11 @@ El grupo «Huecos» se aplica a todos los huecos del inserto. «Profundidad del 
 
 Por defecto son 2 mm, se permiten de 0,4 a 20 mm. Más fondo hace el bin más rígido y más pesado.
 
-«aligerar» vacía el cuerpo por debajo en cada unidad, con distancia a huecos y orificios. Al lado aparece el volumen ahorrado, por ejemplo «aligerar (aprox. 12 cm³)». La vista previa 3D no muestra las cavidades; STL, 3MF y STEP sí las contienen. Si el bin es demasiado bajo o los huecos están demasiado juntos, aparece «aligerar (sin espacio)».
-
 ### Offset {#offset}
 
 {{karte:offset}}
 
-Por defecto es 1 mm por lado, se permite de 0 a 5 mm.
+Por defecto es 0,5 mm por lado, se permite de 0 a 5 mm.
 
 ![Offset alrededor entre la herramienta y la pared del hueco, vista superior](bild:offset)
 
@@ -300,7 +336,7 @@ En una impresora monocolor, la etiqueta recibe un cambio de color donde empieza 
 
 {{karte:einsatz_standard}}
 
-El botón «Usar como plantilla…» está bajo el grupo «Etiquetas» y también en el menú contextual de la vista superior vacía. Abre un diálogo con una casilla por ajuste: labio de apilado, orificios, fondo, fondo aligerado, profundidad del hueco, offset, chaflán, pared mínima, texto y «Etiqueta aparte». Cada fila muestra el valor y, debajo, «antes …» si la plantilla era distinta. «Todos» y «Ninguno» cambian todas las casillas a la vez, y «Aplicar» convierte en plantilla solo lo marcado.
+El botón «Usar como plantilla…» está bajo el grupo «Etiquetas» y también en el menú contextual de la vista superior vacía. Abre un diálogo con una casilla por ajuste: labio de apilado, orificios, fondo, profundidad del hueco, offset, chaflán, pared mínima, texto y «Etiqueta aparte». Cada fila muestra el valor y, debajo, «antes …» si la plantilla era distinta. «Todos» y «Ninguno» cambian todas las casillas a la vez, y «Aplicar» convierte en plantilla solo lo marcado.
 
 Los insertos nuevos, «Nuevo inserto desde Captura» y los bins estándar empiezan con ella. Los insertos guardados no cambian. En un bin con compartimentos solo están disponibles labio, orificios, fondo y separadores; sin compartimentos, los separadores están bloqueados. «Restablecer plantilla…» en las [Opciones](16_optionen.md#optionen_einsatz) recupera la plantilla de fábrica.
 
@@ -406,7 +442,7 @@ La herramienta «Espiga» solo existe con «Fondo de color: como incrustación»
 
 «Espigas automáticas» del grupo «Huecos» coloca dos espigas por incrustación lo más separadas posible y sustituye las existentes. En incrustaciones muy pequeñas se coloca una en el centro o ninguna.
 
-Una espiga está permitida si su orificio queda entero dentro de un área de color en el interior del labio de apilado. Se descarta si el orificio toca un orificio para imán o para tornillo, el fondo aligerado o un texto hundido o vaciado, o si queda poco fondo debajo. Bajo un texto con relleno bicolor sí puede ir. La vista superior la muestra entonces con trazos rojos, y un clic en ella indica el motivo. Si está muy cerca del borde de la incrustación, aparece un aviso.
+Una espiga está permitida si su orificio queda entero dentro de un área de color en el interior del labio de apilado. Se descarta si el orificio toca un orificio para imán o para tornillo o un texto hundido o vaciado, o si queda poco fondo debajo. Bajo un texto con relleno bicolor sí puede ir. La vista superior la muestra entonces con trazos rojos, y un clic en ella indica el motivo. Si está muy cerca del borde de la incrustación, aparece un aviso.
 
 Las espigas se mueven como los demás elementos, <kbd>Supr</kbd> las quita. Con otro nivel del fondo de color quedan ocultas, no borradas.
 
@@ -452,7 +488,7 @@ La vista previa 3D muestra el bin terminado y sigue a un cambio en unos 0,1 a 0,
 
 El botón izquierdo gira, la rueda del ratón hace zoom y el botón derecho desplaza. Doble clic o «Restablecer» en la cabecera vuelve a la vista inicial. Un clic en un borde selecciona la abertura, por ejemplo para un chaflán propio. El interruptor «Mostrar vista previa 3D» de la barra de acciones oculta la vista previa; la vista superior ocupa entonces todo el ancho y no se calcula nada.
 
-Los fondos de los huecos se colorean según la profundidad, y las incrustaciones y etiquetas en el segundo color. La vista previa no muestra las cavidades del fondo aligerado.
+Los fondos de los huecos se colorean según la profundidad, y las incrustaciones y etiquetas en el segundo color.
 
 ## Guardar, abrir, importar {#einsatz_speichern}
 

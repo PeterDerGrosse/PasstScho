@@ -58,7 +58,7 @@ titel = "EINSÄTZE"
 suchen = "Suchen"
 suchen_zugang = "Suche in den Einsätzen"
 zugang = "Einsätze"
-platzieren_hinweis = "In die Draufsicht ziehen, rastet auf ganze Zellen; R oder Rechtsklick dreht, Entf räumt"
+platzieren_hinweis = "In die Draufsicht ziehen: Gridfinity ins Raster, flach ins freie Feld. R dreht, Entf räumt"
 # Eintrag mit Zählung: „Ratschen  ·  1 von 2 platziert“
 eintrag = "{name}  ·  {zaehlung}"
 
@@ -69,6 +69,9 @@ einheiten = "{nx} × {ny} E"
 einheiten_frei = "{nx} × {ny} E · {frei} E frei"
 # Nummer einer Kachel der Grundplatte
 kachel = "K{nummer}"
+# Restmaß am gewählten Einsatz (Block 146): Etikett auf der Maßlinie, im Gridfinity-Feld mit freien Einheiten
+restmass = "{mm} mm"
+restmass_einheiten = "{mm} mm · {n} E"
 
 [zugang]
 draufsicht = "Draufsicht der Schublade"
@@ -215,6 +218,14 @@ unbekannt = "unbekannt"
 hoehe_nutzbar = "{hoehe}, nutzbar {mm} mm"
 drehung_getauscht = "{drehung}° (Breite und Tiefe getauscht)"
 lage_wert = "Feld {feld}, Zelle {i} von links, {j} von vorne, {nb} × {nt} E"
+# flacher Einsatz im freien Feld (Block 146): Lage der vorderen linken Ecke ab der Feldkante
+lage_frei = "Feld {feld}, {x} mm von links, {y} mm von vorne"
+groesse_flach = "{aussen}, flach"
+restmass = "Restmaß"
+# je Seite „links 12 mm“, im Gridfinity-Feld „rechts 253 mm (6 E)“
+restmass_seite = "{seite} {mm} mm"
+restmass_seite_einheiten = "{seite} {mm} mm ({n} E)"
+restmass_tipp = "Freier Platz bis zum nächsten Hindernis; Rechtsklick auf eine Maßlinie im Plan"
 ueberstand_wert = "{ueberstand} (auf den Seiten des Einsatzes)"
 ueberstand_keiner = "keiner"
 befund_rot = "Rot markiert: {befunde}."
@@ -241,6 +252,13 @@ wand_lage = "Lage der Wand …"
 feld_art = "Feld {art}"
 buendig_hier = "Bündig an dieser Kante"
 grundplatten = "Grundplatten exportieren …"
+# Rechtsklick auf eine Maßlinie des Restmaßes (Block 146)
+luecke = "Neuer Einsatz für diese Lücke …"
+luecke_flach = "flach, {breite} × {tiefe} mm"
+luecke_gridfinity = "Gridfinity, {breite} × {tiefe} E"
+luecke_passt_nicht = "hier passt kein Einsatz hinein"
+restmasse_aus = "Restmaße ausblenden"
+restmasse_ein = "Restmaße einblenden"
 
 [menue.raster.x]
 anfang = "Raster bündig links"
@@ -276,6 +294,8 @@ rot = { one = "{n} Einsatz rot markiert", other = "{n} Einsätze rot markiert" }
 spiel = "Spiel zur Wand {mm} mm je Seite"
 # Einsatz beim Ziehen; danach folgt die Drehung („90°“)
 geist = "{name}: Feld {feld}, Zelle {i}, {j}"
+# flacher Einsatz im freien Feld (Block 146), Lage der vorderen linken Ecke
+geist_frei = "{name}: Feld {feld}, {x} mm von links, {y} mm von vorne"
 
 # Namen der Schritte für Rückgängig und Wiederholen („Rückgängig: Wand einziehen.“)
 [schritt]
@@ -334,6 +354,10 @@ nichts_druckbar = "Hier liegt nichts, was sich drucken lässt."
 drucken_nur_hauptfenster = "Drucken geht nur im Hauptfenster."
 platz = "„{name}“ in Feld {feld}, Zelle {i}, {j}, {drehung}°. Rückgängig mit Strg+Z."
 platz_befund = "„{name}“ in Feld {feld}, Zelle {i}, {j}, {drehung}°: {befund}. Rückgängig mit Strg+Z."
+platz_frei = "„{name}“ in Feld {feld}, {x} mm von links, {y} mm von vorne, {drehung}°. Rückgängig mit Strg+Z."
+platz_frei_befund = "„{name}“ in Feld {feld}, {x} mm von links, {y} mm von vorne, {drehung}°: {befund}. Rückgängig mit Strg+Z."
+# neuer Einsatz für eine Lücke (Block 146)
+luecke_passt_nicht = "In diese Lücke passt kein Einsatz."
 
 # Rückfrage bei ungespeicherten Änderungen
 [rueckfrage]
@@ -446,3 +470,5 @@ teil_leer = "Teil „{teil}“ ist leer"
 [gridmass]
 mindestens_eine_einheit = "Breite, Tiefe und Höhe müssen mindestens 1 Einheit sein"
 hoeher_als_fuss = "Der Bin muss höher als der Fuß sein"
+# flacher Einsatz (Block 146): Außenmaß und Höhe in mm
+flach_mass = "Außenmaß und Höhe eines flachen Einsatzes müssen größer als 0 mm sein"

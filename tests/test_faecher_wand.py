@@ -48,14 +48,16 @@ def sprache_zahl(wert: float) -> str:
 
 
 def _basis_bin(name: str) -> em.Einsatz:
+    # offset_mm 1,0 wie bei der Messung: der Offset (Standard seit 10.12.2026 0,5 mm) steht in der Datei und damit im
+    # Stand-Schlüssel; ein Bin mit Fächern hat keine Taschen, die Geometrie hängt nicht davon ab
     if name == "b32_lippe":
-        e = em.Einsatz(breite=3, tiefe=2, hoehe=4, lippe=True)
+        e = em.Einsatz(breite=3, tiefe=2, hoehe=4, lippe=True, offset_mm=1.0)
         em.faecher_gleich(e, 3, 2)
     elif name == "b32_ohne":
-        e = em.Einsatz(breite=3, tiefe=2, hoehe=4, lippe=False)
+        e = em.Einsatz(breite=3, tiefe=2, hoehe=4, lippe=False, offset_mm=1.0)
         em.faecher_gleich(e, 3, 2)
     else:
-        e = em.Einsatz(breite=2, tiefe=1, hoehe=6, lippe=True)
+        e = em.Einsatz(breite=2, tiefe=1, hoehe=6, lippe=True, offset_mm=1.0)
         e.bodenart = em.BODEN_ZWEIFARBIG
         em.faecher_gleich(e, 2, 1)
     return e

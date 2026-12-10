@@ -228,7 +228,7 @@ def plan(einsatz: em.Einsatz, bibliothek) -> Plan:
     """Plan eines Einsatzes; Werkzeuge, die in der Bibliothek fehlen, fallen weg wie im DXF."""
     liste, _ = em.taschen(einsatz, bibliothek)
     schale = em.schale(einsatz, liste)
-    titel = f"{einsatz.name} {schale.breite} × {schale.tiefe} × {schale.hoehe}"
+    titel = f"{einsatz.name} {schale.groesse_name(' × ')}"
     return plan_aus_inhalt(ex.export_inhalt(einsatz, bibliothek), schale.koerper_rahmen, titel)
 
 

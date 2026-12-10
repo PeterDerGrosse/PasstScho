@@ -20,7 +20,6 @@ from werkzeugkontur import gridfinity as g
 from werkzeugkontur import gridmass as gm
 from werkzeugkontur import netzkern as nk
 from werkzeugkontur import optionen as op
-from werkzeugkontur import sparboden as sb
 from werkzeugkontur.bibliothek import Eintrag
 from werkzeugkontur.geometrie import Kontur, Segment
 
@@ -39,8 +38,8 @@ def _mit_bogen() -> Kontur:
 
 def _stab(art=em.BODEN_EINLAGE, zapfen=()):
     """Gedrehter Stab mit Bogen (asymmetrisch), 2 × 1, Fase."""
-    bib = {"stab": Eintrag("Stab", _mit_bogen(), hoehe_mm=8.0, kennung="stab")}
-    e = em.Einsatz(breite=2, tiefe=1, groesse_automatisch=False, fase_mm=0.8,
+    bib = {"stab": Eintrag("Stab", _mit_bogen(), hoehe_mm=9.0, kennung="stab")}     # Tasche 9 mm, Offset 1 mm wie vor
+    e = em.Einsatz(breite=2, tiefe=1, groesse_automatisch=False, fase_mm=0.8, offset_mm=1.0,     # dem 10.12.2026
                    werkzeuge=[em.Platzierung("stab", 0.0, 0.0, drehung_grad=10.0)])
     e.bodenart = art
     e.zapfen = list(zapfen)
@@ -275,17 +274,9 @@ def test_konflikt_mit_magnet_und_schraubloch():
                    gm.Schale(2, 1).alle_lochpositionen())
 
 
-def test_konflikt_mit_sparboden_und_duennem_boden():
-    e, bib = _tief_mit_loechern(None)
-    e.boden_sparen = True
-    liste = em.taschen(e, bib)[0]
-    quadrat = np.array([[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0]])
-    hohl = sb.Sparboden([sb.Schicht([(quadrat, [])], 0.0, 5.5)])
-    z = em.zapfen_pruefen(e, [(0.0, 0.0), (20.0, 0.0)], liste, sparboden_=hohl)
-    assert [x.grund for x in z] == ["sparboden", None]
-    assert em.zapfen_befunde(z)[0].text == "Zapfen 1: Die Bohrung trifft den sparenden Boden, der Zapfen entfällt."
+def test_konflikt_mit_duennem_boden():
     # Bohrung reicht in den Fuß: zwischen zwei Füßen (x = 0) ist dort Luft
-    duenn, _ = _tief_mit_loechern(None)
+    duenn, bib = _tief_mit_loechern(None)
     duenn.tiefe_mm = 14.6                                          # Unterkante der Schicht 5,8 mm
     z = em.zapfen_pruefen(duenn, [(0.0, 0.0), (21.0, 0.0)], em.taschen(duenn, bib)[0])
     assert [x.grund for x in z] == ["boden", None]

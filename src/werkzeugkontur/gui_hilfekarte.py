@@ -15,8 +15,9 @@ Widget schluckt der Filter das Tooltip-Ereignis (Block 126, UI9): dort kommt die
 das Ereignis weiter (Qt schickt es auch an gesperrte Widgets) und zeigt den Grund der Sperre.
 
 `HilfeKarte` ist ein Ereignisfilter: `anmelden(schluessel, *widgets, seite="links")` meldet eine Zeile an. Die Zeile
-ist das umschließende Rechteck ihrer sichtbaren Widgets, die Lücke zwischen Beschriftung und Feld zählt mit. Zum
-Testen lassen sich Mausposition (`maus`) und Uhr (`uhr`) ersetzen.
+ist das umschließende Rechteck ihrer sichtbaren Widgets, die Lücke zwischen Beschriftung und Feld zählt mit.
+`anmelden_bereich` meldet einen gemalten Teil eines Widgets an (Block 146: Zeile „+ Linienebene anlegen“ in der
+Werkzeugkarte der Erfassung). Zum Testen lassen sich Mausposition (`maus`) und Uhr (`uhr`) ersetzen.
 """
 
 from __future__ import annotations
@@ -433,6 +434,31 @@ def _schnitt(p: QPainter, t: float) -> None:
     _text(p, 140, 146, bildtext("schnitt.bild"))
 
 
+def _querschnitt(p: QPainter, t: float) -> None:
+    """Block 146: links der Bin von oben, die Ebene wandert bis zur Reihe der Magnete; rechts erscheint der Schnitt
+    gefüllt, mit Taschenboden oben und zwei eingedruckten Magneten als Löcher."""
+    _form(p, _rechteck(18, 22, 104, 84, 8), "bin", "bin_rand")
+    _form(p, _rechteck(30, 36, 50, 26, 4), "tasche", "kontur", 2)
+    for cx, cy in ((106, 36), (106, 92), (34, 92)):
+        _gestrichelt(p, _kreis(cx, cy, 5), "bin_rand")
+    x = 40 + 66 * keyframes(t, [(0, 0), (.1, 0), (.4, 1), (.85, 1), (1, 0)])
+    _form(p, _linie((x, 12), (x, 116)), rand="akzent", breite=2.5)
+    d = bl(t)
+    # Schnitt bei der Lage der Ebene: Profil 104 breit (y), 40 hoch (z), Raster dahinter
+    for i in range(6):
+        _form(p, _linie((150 + i * 20, 30), (150 + i * 20, 100)), rand="raster", breite=0.6, deckkraft=0.5 * d)
+    profil = _rechteck(150, 50, 104, 40)
+    loch = QPainterPath()
+    loch.addRect(QRectF(158, 78, 12, 6))
+    loch.addRect(QRectF(234, 78, 12, 6))
+    _form(p, profil.subtracted(loch), "akzent", deckkraft=0.45 * d)
+    _form(p, profil, rand="akzent", breite=1.5, deckkraft=d)
+    _form(p, loch, rand="akzent", breite=1.2, deckkraft=d)
+    _form(p, _linie((240, 84), (240, 90)), rand="text_hell", breite=1.5, deckkraft=d)
+    _text(p, 230, 106, bildtext("querschnitt.bild_mass"), "text_hell", deckkraft=d)
+    _text(p, 140, 144, bildtext("querschnitt.bild"))
+
+
 def _gezeichnet(p: QPainter, t: float, pfad: QPainterPath) -> None:
     _bin_oben(p)
     _form(p, pfad, rand="kontur", breite=3, strich=dw(t))
@@ -590,6 +616,36 @@ def _farben(p: QPainter, t: float) -> None:
     _form(p, _rechteck(64, 104, 152, 8), orange, deckkraft=k)              # farbiger Boden
     for x in (110, 124, 138, 152, 166):                                   # erhabene Schrift auf dem Boden
         _form(p, _rechteck(x - 4, 96, 8, 8), orange, deckkraft=k)
+
+
+def _einsatzbibliothek(p: QPainter, t: float) -> None:
+    """Block 146, linke Leiste im Einsatz: Der Umschalter springt von „Werkzeuge“ auf „Einsätze“, die Einsätze
+    erscheinen, ein Doppelklick auf den unteren öffnet ihn (blau hinterlegt wie der offene Einsatz)."""
+    g = keyframes(t, [(0, 0), (.12, 0), (.24, 1), (.9, 1), (1, 0)])
+    _form(p, _rechteck(40, 10, 200, 28, 7), "bin", "bin_rand", 1.0)
+    _form(p, _rechteck(43 + 97 * g, 13, 97, 22, 5), "deckel")
+    _text(p, 91, 28, bildtext("einsatzbibliothek.bild_werkzeuge"), "weiss" if g < 0.5 else "text")
+    _text(p, 189, 28, bildtext("einsatzbibliothek.bild_einsaetze"), "weiss" if g >= 0.5 else "text")
+    zeilen = keyframes(t, [(0, 0), (.2, 0), (.32, 1), (.9, 1), (1, 0)])
+    offen = keyframes(t, [(0, 0), (.62, 0), (.68, 1), (.9, 1), (1, 0)])
+    for i, y in enumerate((46, 72, 98)):
+        if i == 0:                                                  # bisher offen
+            _form(p, _rechteck(40, y, 200, 24, 6), "akzent", deckkraft=0.18 * zeilen * (1 - offen))
+        if i == 2:                                                  # per Doppelklick geöffnet
+            _form(p, _rechteck(40, y, 200, 24, 6), "akzent", deckkraft=0.18 * offen)
+            _form(p, _rechteck(40, y, 200, 24, 6), rand="akzent", breite=1.0, deckkraft=0.6 * offen)
+        _form(p, _rechteck(46, y + 4, 24, 16, 3), "bin", "bin_rand", 1.0, deckkraft=zeilen)
+        _form(p, _rechteck(51, y + 8, 14, 8, 2), "tasche", deckkraft=zeilen)
+        _form(p, _rechteck(78, y + 6, 90 - 16 * i, 5, 2), "text_hell", deckkraft=zeilen)
+        _form(p, _rechteck(78, y + 14, 54, 4, 2), "raster", deckkraft=zeilen)
+    # Zeiger zur unteren Zeile, zweimal kurz gedrückt (Lichthof)
+    x = 150 + 40 * keyframes(t, [(0, 0), (.36, 0), (.5, 1), (1, 1)])
+    y = 60 + 50 * keyframes(t, [(0, 0), (.36, 0), (.5, 1), (1, 1)])
+    for a, b in ((.52, .57), (.58, .63)):
+        klick = keyframes(t, [(0, 0), (a, 0), ((a + b) / 2, 1), (b, 0), (1, 0)])
+        _form(p, _kreis(x, y, 9), "akzent", deckkraft=0.45 * klick)
+    _e_zeiger(p, x, y, zeilen)
+    _text(p, 140, 144, bildtext("einsatzbibliothek.bild"))
 
 
 def _werkzeug(p: QPainter) -> QPainterPath:
@@ -1184,6 +1240,88 @@ def _erf_darstellung(p: QPainter, t: float) -> None:
     _text(p, 189, 125, bildtext("erfassung_darstellung.bild_geometrie"), "weiss" if g >= 0.5 else "text_hell")
 
 
+F.update({
+    "linie": DUNKEL["linie"],     # Linienebene im Bild: Lime mit dunklem Saum (FARBE_LINIE in gui.py, Block 144)
+    "linie_saum": "#1b2600",
+})
+
+
+def _erf_linienebene(p: QPainter, t: float) -> None:
+    """Linienebene (Block 146): Die Tasche liegt als glatte Hülle um das Werkzeug, die Linie zeichnet sich danach
+    entlang der echten Werkzeugkante (Lime mit Saum, wie im Bild)."""
+    _e_blatt(p)
+    _e_werkzeug(p)
+    huelle = _rechteck(48, 33, 174, 44, 16)
+    _form(p, huelle, "kontur", deckkraft=0.25)
+    _form(p, huelle, rand="kontur", breite=2)
+    kante = _e_griff().united(_e_schaft()).simplified()
+    strich = dw(t)
+    _form(p, kante, rand="linie_saum", breite=4.5, strich=strich)
+    _form(p, kante, rand="linie", breite=2.5, strich=strich)
+    for x, farbe, text in ((78, "kontur", bildtext("erfassung_linienebene.bild_tasche")),
+                           (172, "linie", bildtext("erfassung_linienebene.bild_linie"))):
+        _form(p, _rechteck(x - 34, 119, 16, 4, 1.5), farbe)
+        _text(p, x + 10, 125, text, "text_hell")
+    _text(p, 140, 144, bildtext("erfassung_linienebene.bild"))
+
+
+def _schublade_restmass(p: QPainter, t: float) -> None:
+    """Restmaß im Schubladenplaner (Block 146): gewählter Einsatz mit Maßlinien zu Feldrand und Nachbar; die Lücke
+    rechts leuchtet auf, dann erscheint dort ein neuer Einsatz im selben Maß (Kante an Kante, ohne Spiel)."""
+    _form(p, _rechteck(20, 10, 240, 106, 4), "schnitt", "bin_rand", 1.0)
+    _form(p, _rechteck(36, 32, 60, 66, 4), "bin", "akzent", 2.0)            # gewählt
+    _form(p, _rechteck(196, 10, 64, 106, 4), "bin", "bin_rand", 1.5)        # Nachbar
+    lueck = ease(min(1.0, max(0.0, (t - 0.25) / 0.2))) * (1.0 - ease(min(1.0, max(0.0, (t - 0.6) / 0.2))))
+    _form(p, _rechteck(96, 10, 100, 106), "akzent", deckkraft=0.22 * lueck)
+    neu = ease(min(1.0, max(0.0, (t - 0.6) / 0.2)))
+    _form(p, _rechteck(96, 10, 100, 106, 4), "bin", "akzent", 1.5, deckkraft=neu)
+    linie = 1.0 - neu
+    for (x0, y0, x1, y1), text, tx_, ty in (((20, 65, 36, 65), "16", 28, 58), ((96, 65, 196, 65), "100", 146, 58),
+                                             ((66, 98, 66, 116), "18", 78, 111)):
+        pfad = _linie((x0, y0), (x1, y1))
+        _form(p, pfad, rand="akzent", breite=1.5, deckkraft=linie)
+        _text(p, tx_, ty, text, "akzent", deckkraft=linie)
+    _text(p, 140, 138, bildtext("schublade_restmass.bild"))
+
+
+F.update({
+    "nord": "#e5484d",            # Nordpol der Magnete (rot), Block 146
+    "sued": "#3b82f6",            # Südpol (blau)
+})
+
+
+def _magnet_np(p: QPainter, x: float, y: float, b: float = 34, h: float = 24, deckkraft: float = 1.0) -> None:
+    """Scheibenmagnet im Schnitt: oben Nordpol (rot, „N“), unten Südpol (blau, „S“)."""
+    _form(p, _rechteck(x, y, b, h / 2), "nord", deckkraft=deckkraft)
+    _form(p, _rechteck(x, y + h / 2, b, h / 2), "sued", deckkraft=deckkraft)
+    _text(p, x + b / 2, y + h / 2 - 2, "N", "weiss", deckkraft)
+    _text(p, x + b / 2, y + h - 2, "S", "weiss", deckkraft)
+
+
+def _magnete_eingedrueckt(p: QPainter, t: float) -> None:
+    """Block 146 (S30a): Schnitt durch den Boden mit zwei Hohlräumen. Der Drucker baut Boden und Wände der
+    Hohlräume, hält an, die Magnete senken sich hinein (alle mit dem Nordpol oben), dann schließt die Decke."""
+    x0, x1, unten = 20.0, 196.0, 120.0
+    boden, hohl, decke = 112.0, 82.0, 74.0              # Oberkanten: Boden 0,6 · Hohlraum · Decke 0,6
+    oben = keyframes(t, [(0, boden), (.3, hohl), (.66, hohl), (.86, 52), (1, 52)])
+    _form(p, _rechteck(x0, oben, x1 - x0, unten - oben), "schnitt")
+    lagen = (48.0, 140.0)
+    if oben < boden:
+        for x in lagen:
+            _form(p, _rechteck(x, max(oben, hohl), 40, boden - max(oben, hohl)), "grund")
+    deckkraft = keyframes(t, [(0, 0), (.3, 0), (.34, 1), (.95, 1), (1, 0)])
+    versatz = keyframes(t, [(0, -60), (.34, -60), (.56, 0), (1, 0)])
+    for x in lagen:
+        _magnet_np(p, x + 3, boden - 26 + versatz, deckkraft=deckkraft)
+    pause = keyframes(t, [(0, 0), (.3, 0), (.34, 1), (.62, 1), (.66, 0), (1, 0)])
+    _form(p, _linie((x0 - 6, hohl), (x1 + 6, hohl)), rand="akzent", breite=1.5, deckkraft=pause)
+    _text(p, (x0 + x1) / 2, 30, bildtext("magnete_eingedrueckt.bild_pause"), "akzent", pause)
+    _text(p, 238, decke + 6, bildtext("magnete_eingedrueckt.bild_decke"), "text_hell")
+    _text(p, 238, 97, bildtext("magnete_eingedrueckt.bild_magnet"), "text_hell")
+    _text(p, 238, unten - 1, bildtext("magnete_eingedrueckt.bild_boden"), "text_hell")
+    _text(p, 140, 144, bildtext("magnete_eingedrueckt.bild"))
+
+
 @dataclass(frozen=True)
 class Karte:
     """Eine Hilfe-Karte: Schlüssel und Grafik (`zeichnen(p, phase)` auf 280 × 150). Titel und Satz kommen beim Abruf
@@ -1215,6 +1353,9 @@ KARTEN: dict[str, Karte] = {s: Karte(s, z) for s, z in (
     ("scoop", _scoop),
     ("trennwand", _trennwand), ("wandradius", _wandradius),
     ("farben", _farben),            # Block 140: Gruppe „Farben“
+    ("querschnitt", _querschnitt),  # Block 146: Querschnitt in der 3D-Vorschau
+    ("einsatzbibliothek", _einsatzbibliothek),     # Block 146: Werkzeuge | Einsätze links im Einsatz
+    ("magnete_eingedrueckt", _magnete_eingedrueckt),   # Block 146: Zeilen „Einbau“ und „Boden darunter“
     ("eigener_massstab", _eigener_massstab),
     # Erfassung (Block 135): Werkzeugleiste, Pinselgröße, Schritte Maßstab, Erkennung und Kontur
     ("erfassung_zeiger", _erf_zeiger), ("erfassung_pinsel", _erf_pinsel), ("erfassung_messen", _erf_messen),
@@ -1226,6 +1367,8 @@ KARTEN: dict[str, Karte] = {s: Karte(s, z) for s, z in (
     ("erfassung_toleranz", _erf_toleranz), ("erfassung_offset", _erf_offset),
     ("erfassung_darstellung", _erf_darstellung),
     ("erfassung_symmetrie", _erf_symmetrie),       # Block 142: Werkzeug „Symmetrie“
+    ("erfassung_linienebene", _erf_linienebene),   # Block 146: Zeile „+ Linienebene anlegen“ (gemalter Bereich)
+    ("schublade_restmass", _schublade_restmass),   # Block 146 Spur D: Zeile „Restmaß“ im Inspektor des Planers
 )}
 
 
@@ -1350,6 +1493,8 @@ class HilfeKarte(QObject):
         self._teile: dict[str, list[list[QWidget]]] = {}
         self._teil_seiten: dict[str, list[str]] = {}        # Seite je Anmeldung (Knopf im Inspektor, Werkzeug rechts)
         self._widgets: dict[int, str] = {}
+        # gemalte Bereiche (Block 146): Schlüssel, Widget, Rechteck am Punkt (global) oder None, Seite
+        self.bereiche: list[tuple[str, QWidget, Callable[[QPoint], QRect | None], str]] = []
         self.maus: Callable[[], QPoint] = QCursor.pos        # für Tests ersetzbar
         self.uhr: Callable[[], float] = time.monotonic
         self.fenster = KartenFenster(parent)
@@ -1386,12 +1531,44 @@ class HilfeKarte(QObject):
                 kind.installEventFilter(self)
                 self._widgets[id(kind)] = schluessel
 
+    def anmelden_bereich(self, schluessel: str, widget: QWidget, rechteck: Callable[[QPoint], QRect | None],
+                         seite: str = "links") -> None:
+        """Gemalten Teil eines Widgets anmelden (Block 146), etwa eine Zeile, die ein Delegate in eine Listenkarte
+        zeichnet. `rechteck(punkt)` liefert zum globalen Punkt das globale Rechteck des Bereichs, in dem er liegt,
+        sonst None. Anders als bei `anmelden` gehört nicht das ganze Widget zur Zeile: Den Tooltip schluckt der Filter
+        nur im Bereich, sonst zeigt das Widget seine eigenen."""
+        if schluessel not in KARTEN:
+            raise KeyError(schluessel)
+        self.bereiche.append((schluessel, widget, rechteck, seite))
+        widget.installEventFilter(self)
+
+    def _bereich_unter(self, punkt: QPoint, widget: QWidget | None = None) -> tuple[str, QRect, str] | None:
+        """Schlüssel, Rechteck und Seite des angemeldeten Bereichs am globalen Punkt (nur auf `widget`, wenn
+        angegeben), sonst None."""
+        for schluessel, w, rechteck, seite in self.bereiche:
+            if (widget is not None and w is not widget) or not shiboken6.isValid(w) or not w.isVisible():
+                continue
+            r = rechteck(punkt)
+            if r is not None and r.contains(punkt):
+                return schluessel, r, seite
+        return None
+
+    def _ueber_bereich_widget(self, punkt: QPoint) -> bool:
+        """Liegt der Punkt auf einem Widget mit angemeldeten Bereichen? Dort läuft der Takt weiter, auch wenn kein
+        Bereich unter der Maus ist: Innerhalb des Widgets kommt beim Wechsel auf einen Bereich kein Enter."""
+        for _s, w, _r, _seite in self.bereiche:
+            if shiboken6.isValid(w) and w.isVisible() and QRect(w.mapToGlobal(QPoint(0, 0)), w.size()).contains(punkt):
+                return True
+        return False
+
     def eventFilter(self, objekt, ereignis) -> bool:  # noqa: N802
         art = ereignis.type()
         if objekt is self.seite and art == QEvent.Hide:
             self.takt.stop()
             self.schliessen()
             return False
+        if any(objekt is w for _s, w, _r, _seite in self.bereiche) and id(objekt) not in self._widgets:
+            return self._bereich_ereignis(objekt, ereignis)
         if art == QEvent.Enter and id(objekt) in self._widgets:
             if not self.takt.isActive():
                 self.takt.start()
@@ -1410,6 +1587,26 @@ class HilfeKarte(QObject):
                 self._bedient.add(unter)
         elif art == QEvent.ToolTip and id(objekt) in self._widgets and objekt.isEnabled():
             return True                                        # Karte statt Tooltip (Block 126); gesperrt: Grund
+        return False
+
+    def _bereich_ereignis(self, objekt: QWidget, ereignis) -> bool:
+        """Ereignisse eines Widgets mit gemalten Bereichen: Takt bei Enter und Mausbewegung starten, Bedienen sperrt
+        den Bereich unter der Maus, Tooltip nur im Bereich schlucken."""
+        art = ereignis.type()
+        if art in (QEvent.Enter, QEvent.MouseMove, QEvent.HoverMove, QEvent.HoverEnter):
+            if not self.takt.isActive():
+                self.takt.start()
+                self.pruefen()
+        elif art in (QEvent.Leave, QEvent.HoverLeave):
+            self.pruefen()
+        elif art in (QEvent.MouseButtonPress, QEvent.Wheel, QEvent.KeyPress):
+            unter = self._bereich_unter(self.maus(), objekt)
+            if unter is not None:
+                self.schliessen()
+                self._ruhe_seit = self.uhr()
+                self._bedient.add(unter[0])
+        elif art == QEvent.ToolTip and objekt.isEnabled():
+            return self._bereich_unter(objekt.mapToGlobal(ereignis.pos()), objekt) is not None
         return False
 
     # Zustand
@@ -1447,6 +1644,9 @@ class HilfeKarte(QObject):
                 r = self._rechteck(teil)
                 if r is not None and r.contains(punkt):
                     return schluessel if self._frei(punkt) else None
+        unter = self._bereich_unter(punkt)
+        if unter is not None:
+            return unter[0] if self._frei(punkt) else None
         return None
 
     def _bereit(self) -> bool:
@@ -1471,7 +1671,8 @@ class HilfeKarte(QObject):
         if zeile is None:
             self.schliessen()
             self.aktiv = None
-            self.takt.stop()
+            if not (self.bereiche and self._bereit() and self._ueber_bereich_widget(punkt)):
+                self.takt.stop()
             return
         if zeile in self._bedient:
             self.schliessen()
@@ -1499,10 +1700,15 @@ class HilfeKarte(QObject):
             r = self._rechteck(teil)
             if r is not None and r.contains(punkt):
                 return r, seite
+        bereich = self._bereich_unter(punkt)
+        if bereich is not None and bereich[0] == schluessel:
+            return bereich[1], bereich[2]
         return None
 
     def zeigen(self, schluessel: str) -> None:
         unter = self._teil_unter(schluessel)
+        if unter is None and schluessel not in self.zeilen:
+            return                                             # nur als Bereich angemeldet, die Maus ist weg
         r, seite = unter if unter is not None else (self.zeile_rechteck(schluessel), self.zeilen[schluessel][1])
         if r is None:
             return

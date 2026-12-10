@@ -44,7 +44,7 @@ Pour contrôler : « Mesurer » (<kbd>M</kbd>) et mesurer dans l'image une 
 
 ## Logement trop serré ou trop large {#problem_tasche}
 
-Si l'échelle est juste, c'est l'offset. Par défaut, il est de 1 mm par côté. Si l'outil coince, augmentez l'« Offset » dans l'Insert sous « Logements », pour un seul outil dans l'onglet « Sélection ». S'il a du jeu, réduisez-le.
+Si l'échelle est juste, c'est l'offset. Par défaut, il est de 0,5 mm par côté. Si l'outil coince, augmentez l'« Offset » dans l'Insert sous « Logements », pour un seul outil dans l'onglet « Sélection ». S'il a du jeu, réduisez-le.
 
 Avant l'impression, le [PDF 1:1](15_export_drucken.md#export_pdf) vaut la peine : l'imprimer, mesurer les règles, poser l'outil dessus.
 

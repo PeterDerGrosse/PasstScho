@@ -594,6 +594,31 @@ def test_weiterbearbeiten_mit_versatz(ohne_feinabgleich):
         assert linie_abgleichen(v, w, eintrag, 0.5) is None
 
 
+@pytest.mark.parametrize("seite", [1, -1])
+def test_mehrfach_geschnittene_achse_meldet_nichts(ohne_feinabgleich, seite):
+    """Block 146: Schneidet die Achse den Umriss mehrfach (quer durch die Schenkel des U), gilt still das größte
+    Stück. Weder die Tasche (Warnung) noch die Linie (Hinweis) meldet etwas; gespiegelt wird wie bisher."""
+    from werkzeugkontur import symmetrie as sy
+    v, einst, erg = _mit_linie()
+    einst.umriss_schliessen_mm = 0.0                                   # auch die Tasche ist ein U
+    quer = ((float(_px(10)), float(_px(40))), (float(_px(60)), float(_px(40))))
+    ebene = v.linien[0]
+    ebene.symmetrie = pipeline.Symmetrie(ebene.punkt, *quer, seite)
+    schenkel = (float(_px(23)), float(_px(50)))                        # Anker im U, nicht im Spalt
+    v.symmetrien.append(pipeline.Symmetrie(schenkel, *quer, seite))
+    v.cache_ebenen.clear()                                             # die Achse steht nicht im Schlüssel des Stands
+    erg = pipeline.analysieren(v, einst, stufe=pipeline.Stufe.GROB)
+    w = erg.werkzeuge[0]
+    hoehe = v.erkennungsbild.shape[0]
+    for ergebnis in (w, w.linie):
+        assert ergebnis.symmetrie is not None
+        a0, a1, _s = ergebnis.symmetrie.achse_mm(hoehe)
+        assert sy.ist_symmetrisch(ergebnis.kontur, a0, a1)
+    assert w.linie_hinweise == []
+    assert not [t for t in erg.warnungen if "Achse" in t or "Spiegeln" in t], erg.warnungen
+    assert not hasattr(pipeline, "LINIE_SCHLEIFEN") and not hasattr(pipeline, "SCHLEIFEN_WARNUNG_ANTEIL")
+
+
 def test_symmetrie_und_einzug_samt_uebernahme_und_weiterbearbeiten(ohne_feinabgleich):
     from werkzeugkontur import symmetrie as sy
     v, einst, erg = _mit_linie()

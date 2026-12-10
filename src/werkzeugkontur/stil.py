@@ -54,6 +54,7 @@ DUNKEL = {
     "verlauf_hell": "#e8eaed",    # helles Ende des Helligkeitsverlaufs (bis Block 119: text)
     "radierer": "#a0c8c8c8",      # Radierer-Vorschau in der Erfassung (hellgrau, Deckkraft 160)
     "bezugsstrecke": "#ff5cd6",   # Bezugsstrecke des eigenen Maßstabs (Block 134): Magenta, neben Blau, Grün, Orange
+    "werkzeughoehe": "#ff5cd6",   # Werkzeughöhe im Querschnitt (Block 146): Magenta, neben Schnitt (Akzent) und Orange
     "gruppe": "#c38bff",          # Rahmen dauerhafter Gruppen im Einsatz (Block 141): Violett, neben Akzentblau
     "linie": "#a8e600",           # Werkzeuglinie/Linienebene (Block 144): Lime, mit dunklem Saum gezeichnet
     "erfolg": "#3ecf8e",
@@ -112,6 +113,7 @@ HELL = {
     "verlauf_hell": "#ffffff",
     "radierer": "#a0c8c8c8",
     "bezugsstrecke": "#b0189a",
+    "werkzeughoehe": "#b0189a",
     "gruppe": "#7a32c4",
     "linie": "#4d7300",
     "erfolg": "#136640",
@@ -363,6 +365,7 @@ SYMBOLE = {
     "messen": '<path d="m3 17 14-14 4 4L7 21z"/><path d="m8 10 2 2M11 7l2 2M5 13l2 2"/>',
     "feinschliff": '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 17c6-1 4-9 10-10"/>',
     # Symmetrie (Block 142): gestrichelte Achse, links ein Umriss, rechts sein Spiegelbild
+    "querschnitt": '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M12 4v16" stroke-dasharray="2 2"/>',  # Block 146
     "symmetrie": '<path d="M12 2v20" stroke-dasharray="2 2.5"/><path d="M9 5 4 18h5z"/><path d="M15 5l5 13h-5z"/>',
     "auge": '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     "ki": '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
@@ -647,6 +650,8 @@ QPushButton[rolle="gefahr"][hoch="true"] {{ min-height: {hh}px; }}
 QPushButton[rolle="ghost"] {{ background: transparent; border: 1px solid transparent; color: {f["text_hell"]}; }}
 QPushButton[rolle="ghost"]:hover {{ background: {f["karte"]}; color: {f["text"]}; }}
 QPushButton[rolle="ghost"]:disabled {{ background: transparent; border-color: transparent; color: {f["text_aus"]}; }}
+QPushButton[rolle="ghost"]:checked {{ background: {f["akzent"]}; border-color: {f["akzent"]}; color: {f["auf_akzent"]};
+                                     font-weight: 500; }}   /* gleich breit wie ungedrückt (Block 146) */
 QPushButton[rolle="link"] {{ background: transparent; border: 2px solid transparent; color: {f["link"]};
                              font-size: {s["klein"]}px; padding: 0 6px 0 0; text-align: left; min-height: 24px; }}
 QPushButton[rolle="link"]:hover {{ color: {f["akzent_text"]}; }}
@@ -817,6 +822,14 @@ QFrame#schwebeleiste {{ background: {f["schwebe_grund"]}; border: 1px solid {f["
 QFrame#schwebeleiste[ausrichtung="senkrecht"] {{ border-radius: 14px; }}
 QFrame#hinweis {{ background: {f["hinweis_grund"]}; border: 1px solid {f["rahmen"]}; border-radius: 10px; }}
 QFrame#hinweis QLabel, QFrame#schwebeleiste QLabel {{ background: transparent; }}
+/* 2D-Fenster „Querschnitt“ der 3D-Vorschau (Block 146) */
+QFrame#querschnittfenster {{ background: {f["panel"]}; border: 1px solid {f["rahmen_hell"]}; border-radius: 12px; }}
+QWidget#querschnittkopf {{ background: transparent; border-bottom: 1px solid {f["rahmen"]};
+                          font-weight: 600; }}
+QWidget#querschnittkopf QLabel {{ background: transparent; font-weight: 600; }}
+QWidget#querschnittkopf QLabel[rolle="hell"] {{ font-weight: 400; }}
+QWidget#querschnittfuss {{ background: transparent; border-top: 1px solid {f["rahmen"]}; }}
+QWidget#querschnittfuss QLabel {{ background: transparent; }}
 QGraphicsView {{ background: {f["bildflaeche"]}; border: none; }}
 """
 

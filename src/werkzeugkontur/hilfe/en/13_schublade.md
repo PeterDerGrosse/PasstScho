@@ -32,7 +32,7 @@ The floating bar above the plan has three modes:
 
 “Divider” (<kbd>W</kbd>): choose “Vertical” (from front to back) or “Horizontal” (from left to right) in the inspector and click into the section. The divider runs through the whole section, then “Select” is active again.
 
-“Toggle section” (<kbd>F</kbd>): a click switches a section between Gridfinity and free. Free sections get no baseplate and accept no inserts, for example for a compartment with loose small parts.
+“Toggle section” (<kbd>F</kbd>): a click switches a section between Gridfinity and free. Free sections get no baseplate. They only accept flat inserts, see [Flat inserts and remaining space](#schublade_restmass), or stay empty for loose small parts.
 
 <kbd>Esc</kbd> returns to “Select”.
 
@@ -59,6 +59,18 @@ The inspector of an insert shows size, height, rotation, position and overhang, 
 - “Suggest overhang …”
 - “Clear spot” (<kbd>Del</kbd>): the insert stays in the drawer, just not placed.
 - “Take out of drawer”: clears the spot and reduces the count by one.
+
+## Flat inserts and remaining space {#schublade_restmass}
+
+Flat inserts (type “flat” in the designer) only go into free sections, Gridfinity inserts only into Gridfinity sections. If you drag an insert over a section of the wrong kind, a red dashed frame hangs on the mouse, and releasing it does not place the insert there.
+
+In a free section a flat insert is placed freely in mm. Its edges snap flush to the section edges and to the edges of other inserts, without clearance in between; a dashed line shows which edges are aligned. Without snapping it lands on whole mm; with <kbd>Alt</kbd> snapping is off. <kbd>R</kbd> rotates by 90°. If it overlaps another insert or sticks out of the section, it turns red. Because clearance quickly adds up to millimeters with several inserts side by side, the program does not set any. If it gets tight, make the inserts a little smaller in the designer.
+
+The selected insert shows dimension lines in four directions up to the next obstacle, i.e. section edge, divider or another insert. In a Gridfinity section, the number of free whole units follows, for example “253 mm · 6 U”. Remaining spaces under 10 mm are left out together with their line; that is only clearance to the edge. The inspector lists all four values under “Remaining space”.
+
+{{karte:schublade_restmass}}
+
+Right-clicking a dimension line offers “New insert for this gap …”. The gap extends along the line up to the obstacle and across it until something is in the way on the left and right or front and back. In a free section this creates a flat insert of exactly this size, in a Gridfinity section one with the free units. It takes its height from the selected insert. The new insert opens empty in the designer, with the size set to fixed. In the same menu, “Hide remaining space” hides the lines.
 
 ## Suggest overhang {#schublade_ueberstand}
 

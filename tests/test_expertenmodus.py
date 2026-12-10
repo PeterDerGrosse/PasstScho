@@ -274,7 +274,7 @@ def test_einsatz_tabelle_stichproben(fenster, ansicht, app):
     fenster.expertenmodus_setzen(False)
     app.processEvents()
     versteckt = [a.knoepfe_form[em.FORM_LANGLOCH], a.knoepfe_form[em.FORM_SECHSKANT], a.knopf_linie, a.knopf_code,
-                 a.schalter_lippe, a.gruppen["fuss"], a.gruppen["ueberstand"], a.feld_boden, a.schalter_boden_sparen,
+                 a.schalter_lippe, a.gruppen["fuss"], a.gruppen["ueberstand"], a.feld_boden,
                  a.feld_steg, a.feld_farbschicht, a.feld_spiel, a.farben.feld_farbschicht, a.farben.feld_spiel,
                  a.gruppe_tasche_werkzeug, a.feld_mulde_tiefe, a.knopf_mulde_tiefe, a.feld_mulde_rundung,
                  a.feld_form_radius, a.schalter_form_gleich, a.feld_form_hoehe, a.schalter_form_farbig]

@@ -39,7 +39,7 @@ bild = "侧视图，两个收纳盒叠放"
 
 [boden]
 titel = "底厚"
-satz = "最深凹槽下方、底座上方的最小厚度。高度设为自动时，收纳盒会加高到满足此厚度；高度固定时，检查会报告过深的凹槽。“省料”会把无凹槽区域下方的底面内部挖空，节省材料。"
+satz = "最深凹槽下方、底座上方的最小厚度。高度设为自动时，收纳盒会加高到满足此厚度；高度固定时，检查会报告过深的凹槽。"
 bild = "凹槽剖面"
 
 [offset]
@@ -186,6 +186,28 @@ satz = "打印使用两种耗材：1 是主体，2 用于此处设置的内容�
 bild_1 = "1 主体"
 bild_2 = "2 第二种颜色"
 
+[querschnitt]   # Block 146: Knopf „Querschnitt“ im Kopf der 3D-Vorschau
+titel = "剖面"
+satz = "沿垂直于 X 或 Y 的方向剖开 3D 预览。小窗口按比例显示剖面和工具高度，并测量鼠标处的侧壁、底厚和顶盖。"
+bild = "剖切面穿过磁铁 · 剖面填充"
+bild_mass = "底厚 2.0 mm"
+
+[einsatzbibliothek]   # Block 146: Umschalter „Werkzeuge | Einsätze“ über der linken Liste im Einsatz
+titel = "工具或内衬"
+satz = "左侧显示库中的工具或已保存的内衬。双击内衬即可打开，当前打开的内衬底色为蓝色。"
+bild_werkzeuge = "工具"
+bild_einsaetze = "内衬"
+bild = "双击打开内衬"
+
+[magnete_eingedrueckt]   # Block 146: Zeilen „Einbau“ und „Boden darunter“ in der Gruppe „Fuß“ bzw. „Magnete“
+titel = "内嵌磁铁"
+satz = "磁铁完全位于底部内，下方留一层薄底（默认 0.6 mm）。打印机在该行下方显示的高度暂停。放入磁铁，全部同一面朝上，然后继续打印。此时无法使用螺丝。"
+bild = "底厚 · 磁铁 · 上方顶盖"
+bild_pause = "暂停：放入磁铁"
+bild_decke = "顶盖"
+bild_magnet = "磁铁"
+bild_boden = "底厚"
+
 [eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
 titel = "自定义比例"
 satz = "沿已知尺寸（例如直尺）画一条线，并输入长度。线段越长，比例越准确。"
@@ -287,3 +309,15 @@ bild_geometrie = "几何"
 titel = "镜像 · 对称（S）"
 satz = "适用于对称工具：采用建议的轴线，或单击两次画出轴线。只需编辑一半，另一半自动镜像。"
 bild = "拖动一半 · 镜像随之变化"
+
+[erfassung_linienebene]   # Block 146: Zeile „+ Linienebene anlegen“ in der Werkzeugkarte (Expertenmodus)
+titel = "创建线条图层"
+satz = "第二条轮廓，对应工具的真实边缘，以细线一体打印在内衬的彩色底面中。它以凹槽的当前状态为起点，之后线条和凹槽各有独立的滑块和画笔笔触。"
+bild = "凹槽为平滑外壳 · 线条贴着边缘"
+bild_tasche = "凹槽"
+bild_linie = "线条"
+
+[schublade_restmass]   # Block 146 Spur D: Zeile „Restmaß“ im Inspektor des Schubladenplaners
+titel = "剩余空间与空位"
+satz = "从所选内衬到下一个障碍物的尺寸线。右键单击尺寸线，会新建一个与空位尺寸完全相同的空内衬。未计入间隙。多个内衬并排时请留少许余量。"
+bild = "右键单击尺寸：为空位新建内衬"

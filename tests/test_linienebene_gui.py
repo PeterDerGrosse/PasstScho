@@ -329,6 +329,92 @@ def test_klick_und_rechtsklick_auf_ebenenzeilen(fenster, tmp_path, app):
     assert tx("erfassung.ebene.anlegen_aktion") in texte
 
 
+def _tooltip_bei(widget, pos):
+    """Tooltip-Ereignis an `pos` (lokal) durch die Filter schicken; der gezeigte Text oder None."""
+    from PySide6.QtCore import QEvent
+    from PySide6.QtGui import QHelpEvent
+    from PySide6.QtWidgets import QToolTip
+
+    def weg():
+        QToolTip.hideText()
+        for _ in range(100):
+            if not QToolTip.isVisible():
+                return
+            QTest.qWait(20)
+    weg()
+    QApplication.sendEvent(widget, QHelpEvent(QEvent.ToolTip, pos, widget.mapToGlobal(pos)))
+    text = QToolTip.text() if QToolTip.isVisible() else None
+    weg()
+    return text
+
+
+def test_hilfekarte_auf_der_zeile_linienebene_anlegen(fenster, tmp_path, app):
+    """Block 146: Über „+ Linienebene anlegen“ erscheint nach 1 s die Hilfe-Karte (F1 springt zum Abschnitt), über
+    „Tasche“ und dem Kopf der Karte nicht; dort bleiben die Tooltips. Auf der Zeile schluckt die Karte den Tooltip,
+    ohne Karte nennt er die Linienebene."""
+    from werkzeugkontur import gui_hilfekarte as hk
+    from werkzeugkontur import hilfe_inhalt as hi
+    fenster.show()
+    fenster.activateWindow()
+    u = _laden(fenster, tmp_path)
+    app.processEvents()
+    liste = fenster.liste_werkzeuge
+    fenster.inspektor_erfassung.scroll.ensureWidgetVisible(liste)
+    app.processEvents()
+    vp = liste.viewport()
+
+    def lokal(art):
+        rect = liste.visualItemRect(liste.item(u))
+        return next(r for a, r in liste.karte.zeilen(rect, liste.model().index(u, 0)) if a == art).center().toPoint()
+
+    kopf = liste.visualItemRect(liste.item(u)).topLeft() + QPoint(60, 20)
+    h = fenster.hilfekarte
+    lage, uhr = {"p": QPoint()}, {"t": 100.0}
+    h.maus = lambda: lage["p"]
+    h.uhr = lambda: uhr["t"]
+
+    def nach_ruhe(pos):
+        h.schliessen()
+        fenster.activateWindow()
+        app.processEvents()
+        assert h._bereit()
+        lage["p"] = vp.mapToGlobal(pos)
+        h.aktiv = None
+        h._bedient.clear()
+        h.pruefen()
+        uhr["t"] += 1.1
+        h.pruefen()
+        gezeigt = h.sichtbar
+        h.schliessen()
+        return gezeigt
+
+    assert "erfassung_linienebene" not in h.zeilen and h.bereiche[0][0] == "erfassung_linienebene"
+    assert nach_ruhe(lokal(EBENE_ANLEGEN)) == "erfassung_linienebene"
+    lage["p"] = vp.mapToGlobal(lokal(EBENE_ANLEGEN))
+    assert hk.karte_fuer_f1() == "erfassung_linienebene"
+    assert hi.kapitel_mit_anker("erfassung_linienebene", "de") == "10_erfassung.md"
+    assert nach_ruhe(lokal(EBENE_TASCHE)) is None
+    assert nach_ruhe(kopf) is None
+    # über der Liste läuft der Takt weiter: Innerhalb des Viewports kommt beim Wechsel auf die Zeile kein Enter
+    lage["p"] = vp.mapToGlobal(kopf)
+    h.takt.start()
+    h.pruefen()
+    assert h.takt.isActive()
+    lage["p"] = vp.mapToGlobal(kopf) + QPoint(0, 2000)
+    h.pruefen()
+    assert not h.takt.isActive()
+    # Tooltips: auf der Zeile geschluckt, auf der Karte wie bisher
+    assert _tooltip_bei(vp, lokal(EBENE_ANLEGEN)) is None
+    assert _tooltip_bei(vp, kopf) not in (None, tx("erfassung.ebene.anlegen_tipp"))        # Tooltip der Karte
+    gemerkt = list(h.bereiche)
+    h.bereiche.clear()                                     # ohne Karte: eigener Tooltip der Zeile
+    try:
+        tipp = _tooltip_bei(vp, lokal(EBENE_ANLEGEN))
+    finally:
+        h.bereiche[:] = gemerkt
+    assert tipp == tx("erfassung.ebene.anlegen_tipp") and len(tipp) <= 90
+
+
 def test_bibliothek_zeigt_die_linie(fenster, tmp_path):
     from werkzeugkontur.stil import farbe
     _mit_linie(fenster, tmp_path)

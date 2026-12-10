@@ -15,7 +15,7 @@ Die Suche findet bei Werkzeugen Name, Kategorie, Hersteller, Artikelnummer, Beze
 „Filter“ klappt ein Feld auf, dessen Einstellungen sofort wirken und zusätzlich zur Suche gelten. Mit aktiven Filtern heißt der Knopf etwa „Filter (2)“. „Zurücksetzen“ hebt alle auf, unten steht das Ergebnis, etwa „3 von 12 Werkzeuge“. Grenzen von–bis gelten einschließlich, „–“ heißt offen.
 
 - Werkzeuge: Kategorie, Hersteller, Tags, Länge und Breite in mm, „Nur unbenutzte (in keinem Einsatz)“, „Höhe fehlt“ und „Ohne „nicht mehr verwenden““.
-- Einsätze: Größe und Höhe in Einheiten, Tags, „Nur unbenutzte (in keiner Schublade)“ und Fächer.
+- Einsätze: Bauart (Alle, Gridfinity, Flach), Größe und Höhe in Einheiten, Tags, „Nur unbenutzte (in keiner Schublade)“ und Fächer. Größe und Höhe gelten nur für Gridfinity-Bins; bei Bauart „Flach“ sind sie gesperrt.
 - Schubladen: Tags und Schrank.
 
 Jede Liste behält ihren Filter bis zum Programmende. Springst du zu einem Eintrag, den Suche oder Filter ausblenden, werden beide zurückgesetzt.
@@ -54,7 +54,7 @@ Der Tag „nicht mehr verwenden“ ist reserviert. Ein so markiertes Werkzeug l�
 
 ![Bibliotheken › Einsätze](bild:bibliothek_einsaetze)
 
-Die Liste zeigt jeden gespeicherten Einsatz mit Vorschaubild, Größe in Einheiten und Zahl der Werkzeuge. Einsätze mit Überstand tragen das Abzeichen „Überstand“.
+Die Liste zeigt jeden gespeicherten Einsatz mit Vorschaubild, Bauart („GF“ oder „Flach“), Größe und Zahl der Werkzeuge. Gridfinity-Bins stehen in Einheiten, flache Einsätze in mm. Einsätze mit Überstand tragen das Abzeichen „Überstand“.
 
 Im Inspektor stehen „Name“, „Bemerkung“ und „Tags“, darunter „Werkzeuge“ (die enthaltenen Werkzeuge) und „Liegt in“ (die Schubladen). Ein Klick auf ein Werkzeug oder eine Schublade zeigt sie im eigenen Reiter. Ein neuer Name ändert den Dateinamen nicht.
 

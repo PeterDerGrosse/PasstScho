@@ -99,7 +99,7 @@ def test_behaltener_stand_wirkt_in_taschen_und_export(bib):
     bib.speichern(x)
     liste, befunde = em.taschen(e, bib)
     stab = next(t for t in liste if t.platzierung.kennung == "stab")
-    assert _laenge(stab) == 100.0 and stab.tiefe_mm == 11.0 and em.ist_alter_stand(stab.eintrag)
+    assert _laenge(stab) == 100.0 and stab.tiefe_mm == 10.0 and em.ist_alter_stand(stab.eintrag)
     assert not befunde
     assert em.wirksamer_eintrag(e.werkzeuge[1], bib) is bib.eintrag("klotz")   # unverändert: die Bibliothek
     werkzeug = export_inhalt(e, bib).weitere[0]                     # Layer Werkzeug: Konturen wie gerechnet
@@ -132,6 +132,16 @@ def test_brep_schluessel_ohne_herkunft(bib):
     x.herkunft = Herkunft(bild="relativ/foto.jpg", datum="2026-11-26T10:00:00")
     bib.speichern(x)
     assert brep_dienst.stand_schluessel(e, bib) == alt
+
+
+def test_kern_stand_nach_tiefe_ohne_zuschlag(bib, monkeypatch):
+    """Nacharbeit Block 146: Standardtiefe ohne + 1 mm und flach nur Ecklöcher bauen anders; gespeicherte STEP aus
+    dem alten Stand (136.3) dürfen nicht mehr passen."""
+    assert tuple(map(int, brep_dienst.KERN_STAND.split("."))) >= (146, 1)
+    e = _einsatz(bib)
+    neu = brep_dienst.stand_schluessel(e, bib)
+    monkeypatch.setattr(brep_dienst, "KERN_STAND", "136.3")
+    assert brep_dienst.stand_schluessel(e, bib) != neu
 
 
 def test_hoehe_nachziehen_nur_das_feld_bei_altem_stand(bib):
@@ -227,7 +237,7 @@ def test_wechsel_fragt_einmal_behalten_wirkt(fenster, bib):
     assert fenster.bereich_setzen(BEREICH_EINSATZ)
     assert a.stand_frage == [[("stab", ["Höhe: 10 → 14 mm"])]]
     stab = next(t for t in a.taschen_liste if t.platzierung.kennung == "stab")
-    assert stab.tiefe_mm == 11.0 and not a.geaendert                # alter Stand: 10 mm + 1
+    assert stab.tiefe_mm == 10.0 and not a.geaendert                # alter Stand: 10 mm
     assert "(alter Stand)" in a.tabelle.item(0, 0).text()
     fenster.bereich_setzen(BEREICH_ERFASSUNG)
     fenster.bereich_setzen(BEREICH_EINSATZ)                         # ohne neue Änderung: keine Frage
@@ -235,6 +245,27 @@ def test_wechsel_fragt_einmal_behalten_wirkt(fenster, bib):
     _hoehe_aendern(fenster, "stab", 16.0)
     fenster.bereich_setzen(BEREICH_EINSATZ)                         # neuer Stand der Bibliothek: wieder
     assert len(a.stand_frage) == 2 and a.stand_frage[1] == [("stab", ["Höhe: 10 → 16 mm"])]
+
+
+def test_werkzeughoehe_zeigt_stand_und_abweichende_bibliothek(fenster, bib):
+    """Nacharbeit Block 146: die graue Zeile nennt die wirksame Höhe (Stand), die abweichende Bibliothek dahinter."""
+    pfad = _datei(fenster, bib)
+    a = fenster.einsatz_ansicht
+    a.stand_frage = Fragen([])                                      # behalten: Stand 10 mm
+    assert fenster.einsatz_oeffnen(pfad)
+    stab = next(p.id for p in a.einsatz.werkzeuge if p.kennung == "stab")
+    a.waehlen(stab)
+    assert a.label_wz_hoehe.text() == "Werkzeughöhe 10,0 mm"
+    fenster.bereich_setzen(BEREICH_BIBLIOTHEK)
+    _hoehe_aendern(fenster, "stab", 14.0)
+    fenster.bereich_setzen(BEREICH_EINSATZ)
+    a.waehlen(stab)
+    assert a.label_wz_hoehe.text() == "Werkzeughöhe 10,0 mm · Bibliothek 14,0 mm"
+    assert a.label_taschen_hoehe.text() == "Werkzeughöhen 5,0 bis 10,0 mm"     # wirksame Höhen
+    fenster.bibliothek_dienst.sicherstellen(fenster.ablage).loeschen("stab")
+    fenster.bereich_setzen(BEREICH_EINSATZ)
+    a.waehlen(stab)
+    assert a.label_wz_hoehe.text() == "Werkzeughöhe 10,0 mm · nicht in der Bibliothek"
 
 
 def test_uebernehmen_ist_ein_schritt(fenster, bib):
@@ -249,10 +280,10 @@ def test_uebernehmen_ist_ein_schritt(fenster, bib):
     fenster.bereich_setzen(BEREICH_EINSATZ)
     assert [k for k, _z in a.stand_frage[0]] == ["stab", "klotz"]
     assert len(a.verlauf._zurueck) == schritte + 1 and a.geaendert
-    assert {t.platzierung.kennung: t.tiefe_mm for t in a.taschen_liste} == {"stab": 15.0, "klotz": 8.0}
+    assert {t.platzierung.kennung: t.tiefe_mm for t in a.taschen_liste} == {"stab": 14.0, "klotz": 7.0}
     assert not em.stand_abweichungen(a.einsatz, a.bib) and "übernommen" in a.letzte_meldung
     a.rueckgaengig()
-    assert {t.platzierung.kennung: t.tiefe_mm for t in a.taschen_liste} == {"stab": 11.0, "klotz": 6.0}
+    assert {t.platzierung.kennung: t.tiefe_mm for t in a.taschen_liste} == {"stab": 10.0, "klotz": 5.0}
 
 
 def test_oeffnen_prueft_nur_einmal(fenster, bib):
@@ -374,7 +405,7 @@ def test_rechtsklick_uebernimmt_und_hinzufuegen_mit_altem_stand(fenster, bib):
     a.waehlen(stab.id)
     assert a._alte_kennungen({stab.id}) == ["stab"]
     assert a.stand_uebernehmen([stab.id]) and not em.stand_abweichungen(a.einsatz, a.bib)
-    assert {t.tiefe_mm for t in a.taschen_liste if t.platzierung.kennung == "stab"} == {15.0}
+    assert {t.tiefe_mm for t in a.taschen_liste if t.platzierung.kennung == "stab"} == {14.0}
 
 
 def test_hoehe_aus_dem_einsatz_gegen_den_wirksamen_stand(fenster, bib):

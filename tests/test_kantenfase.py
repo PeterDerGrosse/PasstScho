@@ -36,7 +36,7 @@ def _koerper(einsatz, bib, fase: bool):
     liste, _ = em.taschen(einsatz, bib)
     schale = em.schale(einsatz, liste)
     warnungen: list[str] = []
-    teil = ez._kern(einsatz, liste, schale, fase, False, warnungen, sparen=False)[0]
+    teil = ez._kern(einsatz, liste, schale, fase, False, warnungen)[0]
     return teil, schale.oberkante_mm, warnungen, liste, schale
 
 

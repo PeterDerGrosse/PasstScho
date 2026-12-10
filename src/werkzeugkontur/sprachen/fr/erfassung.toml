@@ -447,8 +447,6 @@ info_ohne = "En miroir par rapport à l'axe"
 info_geht_nicht = "Axe défini, miroir impossible : redéfinissez l'axe"
 liste = " · en miroir"   # Zusatz in der Werkzeugkarte wie „ · von Hand“
 warnung = "Outil {nr} : le miroir par rapport à l'axe est impossible, le contour sans miroir s'applique. Redéfinissez l'axe."
-# {prozent} Anteil der Fläche, der beim Spiegeln wegfällt
-warnung_schleifen = "Outil {nr} : l'axe coupe le contour plusieurs fois, le miroir fait perdre {prozent} % de la surface."
 # Namen der Schritte im Verlauf
 verlauf_vorschlag = "Axe adopté"
 verlauf_eigene = "Axe défini"
@@ -492,5 +490,4 @@ schild = " · calque Ligne"
 hinweis_nicht_gefunden = "{name} : le calque de ligne ne trouve rien dans l'outil. Ajustez les curseurs ou le pinceau de la ligne."
 hinweis_zerfallen = "{name} : la ligne se divise en plusieurs parties, seule la plus grande s'applique."
 hinweis_symmetrie = "{name} : impossible de mettre la ligne en miroir, la ligne sans miroir s'applique."
-hinweis_schleifen = "{name} : l'axe coupe la ligne plusieurs fois, une partie disparaît au miroir."
 hinweis_verwaist = { one = "Un calque de ligne ne touche plus aucun outil ; sa ligne n'est pas reprise.", other = "{n} calques de ligne ne touchent plus aucun outil ; leurs lignes ne sont pas reprises." }

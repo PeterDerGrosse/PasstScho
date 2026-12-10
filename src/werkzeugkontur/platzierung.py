@@ -24,7 +24,19 @@ Körper. So ragt ein Überstand über Teilzellen, ohne dass etwas rot wird.
 
 Rot markiert, aber erlaubt (S51a): Überlappung zweier Körper (samt Überstand), Ragen des Fußes über die ganzen
 Zellen des Felds, Ragen des Körpers über das Feld (an eine Wand oder den Rand der Schublade, Block 62), zu hoch für
-die nutzbare Höhe. Freie Felder nehmen keine Einsätze an (`einrasten` liefert dann keinen Platz).
+die nutzbare Höhe.
+
+Flache Einsätze (Block 146, Bauart flach) liegen nur in freien Feldern, Gridfinity-Einsätze nur in
+Gridfinity-Feldern; beim falschen Typ liefert `einrasten` keinen Platz und nennt den Grund. Ein flacher Platz hat
+die Lage seiner vorderen linken Ecke in mm ab der vorderen linken Ecke des Felds (`lage_mm`) und daneben die Zelle
+[0, 0], damit ältere Programme den Eintrag lesen können. Er rastet bündig an Feldkanten und an Kanten anderer
+Einsätze im Feld, ohne Spiel (Peter: Spiel summiert sich), sonst auf ganze mm; Körper und Fuß sind das Außenmaß.
+Passt die Bauart des Einsatzes nicht mehr zum Feld (im Designer umgeschaltet), bleibt der Platz liegen und wird rot
+(`BAUART`).
+
+Restmaß (Block 146): `restmasse` misst vom Körper des gewählten Einsatzes in vier Richtungen bis zum nächsten
+Hindernis (Feldkante, Wand, anderer Einsatz im Feld), im Gridfinity-Feld dazu die freien ganzen Einheiten, und
+liefert je Richtung die Lücke, in die ein neuer Einsatz passt.
 
 Gelb (Warnung, Block 69): Die Unterseite des Überstands passt nicht zum Feld darunter, also eine flache Unterseite
 über einer Teilzelle oder ganzen Zelle mit Aufnahmeprofil (hält, verschenkt aber den Sitz). Maßgebend ist, was
@@ -62,13 +74,17 @@ WAND = "wand"                           # Körper samt Überstand ragt über das
 ZU_HOCH = "zu_hoch"
 FEHLT = "fehlt"                         # Einsatz gibt es nicht mehr: Größe unbekannt, gezeichnet als 1 × 1
 FLACH_PROFIL = "flach_profil"           # flacher Überstand über einer Teilzelle oder ganzen Zelle (Warnung)
+BAUART = "bauart"                       # Bauart des Einsatzes passt nicht zum Feld (Block 146)
+LAGE_MM = "lage_mm"                     # Lage eines flachen Platzes im freien Feld (Block 146)
+RESTMASS_MIN_MM = 10.0                  # kürzere Restmaße sind nur Spiel zum Rand und entfallen samt Linie
 
 
 def befund_texte() -> dict[str, str]:
     """Anzeigetext je Befund eines Platzes (früher die Konstante BEFUND_TEXT)."""
     return {UEBERLAPPUNG: tx("befunde.platzierung.ueberlappung"), AUSSERHALB: tx("befunde.platzierung.ausserhalb"),
             WAND: tx("befunde.platzierung.wand"), ZU_HOCH: tx("befunde.platzierung.zu_hoch"),
-            FEHLT: tx("befunde.platzierung.fehlt"), FLACH_PROFIL: tx("befunde.platzierung.flach_profil")}
+            FEHLT: tx("befunde.platzierung.fehlt"), FLACH_PROFIL: tx("befunde.platzierung.flach_profil"),
+            BAUART: tx("befunde.platzierung.bauart")}
 
 
 def __getattr__(name):
@@ -88,15 +104,26 @@ _EPS = 1e-6
 
 @dataclass
 class Platz:
-    """Lage eines Exemplars: Feld, vordere linke ganze Zelle (i, j) und Drehung in Grad."""
+    """Lage eines Exemplars: Feld, vordere linke ganze Zelle (i, j) und Drehung in Grad. Ein flacher Einsatz im
+    freien Feld hat dazu `mm`: Lage der vorderen linken Ecke ab der vorderen linken Ecke des Felds (Block 146);
+    i und j sind dann 0."""
     feld: str
     i: int
     j: int
     drehung: int = 0
     extra: dict = field(default_factory=dict)
+    mm: tuple[float, float] | None = None
+
+    @property
+    def frei(self) -> bool:
+        """Platz in einem freien Feld (Lage in mm)?"""
+        return self.mm is not None
 
     def nach_json(self) -> dict:
-        return {**self.extra, "feld": self.feld, "zelle": [self.i, self.j], "drehung": self.drehung}
+        d = {**self.extra, "feld": self.feld, "zelle": [self.i, self.j], "drehung": self.drehung}
+        if self.mm is not None:
+            d[LAGE_MM] = [round(float(self.mm[0]), 3), round(float(self.mm[1]), 3)]
+        return d
 
     @classmethod
     def aus_json(cls, d) -> Platz | None:
@@ -111,8 +138,16 @@ class Platz:
             return None
         if isinstance(drehung, bool) or not isinstance(drehung, (int, float)) or int(drehung) % 90:
             return None
+        lage = d.get(LAGE_MM)
+        mm = None
+        if lage is not None:
+            if (not isinstance(lage, list) or len(lage) != 2
+                    or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+                           for v in lage)):
+                return None
+            mm = (float(lage[0]), float(lage[1]))
         return cls(feld_id, zelle[0], zelle[1], int(drehung) % 360,
-                   {k: v for k, v in d.items() if k not in ("feld", "zelle", "drehung")})
+                   {k: v for k, v in d.items() if k not in ("feld", "zelle", "drehung", LAGE_MM)}, mm)
 
     def mit(self, **aenderung) -> Platz:
         neu = copy.deepcopy(self)
@@ -154,12 +189,23 @@ class Groesse:
     hoehe: float | None = None
     ueberstand: tuple[tuple[str, float], ...] = ()
     flach: tuple[str, ...] = ()
+    flach_mm: tuple[float, float] | None = None     # Bauart flach (Block 146): Außenmaß B × T in mm
+
+    @property
+    def ist_flach(self) -> bool:
+        return self.flach_mm is not None
 
     @classmethod
     def aus_daten(cls, daten: dict, hoehe: float | None = None) -> Groesse:
-        """Aus der JSON eines Einsatzes (`breite`, `tiefe` in Einheiten, Standard 1)."""
+        """Aus der JSON eines Einsatzes (`breite`, `tiefe` in Einheiten, Standard 1). Bauart flach ohne Fächer: Maß
+        in mm (`einsatzmodell.flach_aus_json`), Einheiten aufgerundet, ohne Überstand."""
         def einheiten(wert) -> int:
             return int(wert) if isinstance(wert, (int, float)) and not isinstance(wert, bool) and wert >= 1 else 1
+        if daten.get("bauart") == gm.BAUART_FLACH and daten.get("faecher") is None:
+            from .einsatzmodell import flach_aus_json
+            _bauart, mass, _hoehe = flach_aus_json(daten)
+            b, t = float(mass[0]), float(mass[1])
+            return cls(gm.einheiten_fuer(b), gm.einheiten_fuer(t), hoehe, (), (), (b, t))
         roh = daten.get("ueberstand") if isinstance(daten.get("ueberstand"), dict) else {}
         ueberstand = tuple((s, float(roh[s])) for s in SEITEN
                            if isinstance(roh.get(s), (int, float)) and not isinstance(roh.get(s), bool) and roh[s] > 0)
@@ -177,6 +223,18 @@ def flach_gedreht(groesse: Groesse, drehung: int) -> set[str]:
 def masse(groesse: Groesse, drehung: int) -> tuple[int, int]:
     """Einheiten in x und y nach der Drehung."""
     return (groesse.tiefe, groesse.breite) if drehung % 180 == 90 else (groesse.breite, groesse.tiefe)
+
+
+def masse_mm(groesse: Groesse, drehung: int) -> tuple[float, float]:
+    """Außenmaß des Körpers in mm in x und y nach der Drehung: flach das freie Maß, Gridfinity Einheiten minus Spiel
+    samt Überstand."""
+    if groesse.flach_mm is not None:
+        b, t = groesse.flach_mm
+    else:
+        u = dict(groesse.ueberstand)
+        b = groesse.breite * sp.EINHEIT_MM - gm.SPIEL_MM + u.get("links", 0.0) + u.get("rechts", 0.0)
+        t = groesse.tiefe * sp.EINHEIT_MM - gm.SPIEL_MM + u.get("vorne", 0.0) + u.get("hinten", 0.0)
+    return (t, b) if drehung % 180 == 90 else (b, t)
 
 
 def ueberstand_gedreht(groesse: Groesse, drehung: int) -> dict[str, float]:
@@ -204,9 +262,12 @@ class Abdruck:
     koerper: sp.Rechteck
     feldrand: sp.Rechteck | None = None      # Rechteck des Felds (Wände und Rand der Schublade)
     ueberstand: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)   # auf den Seiten der Schublade
+    frei: bool = False                       # flacher Platz im freien Feld: Fuß und Körper sind das Außenmaß
 
     @property
     def ausserhalb(self) -> bool:
+        if self.frei:
+            return False
         return self.i0 < 0 or self.j0 < 0 or self.i0 + self.nb > self.nx or self.j0 + self.nt > self.ny
 
     @property
@@ -223,7 +284,9 @@ class Abdruck:
 
     @property
     def grundkoerper(self) -> sp.Rechteck:
-        """Körper ohne Überstand (Umriss des Bins über dem Fuß)."""
+        """Körper ohne Überstand (Umriss des Bins über dem Fuß); flach der Körper selbst."""
+        if self.frei:
+            return self.koerper
         rand = gm.SPIEL_MM / 2
         f = self.fuss
         return sp.Rechteck(f.x0 + rand, f.y0 + rand, f.x1 - rand, f.y1 - rand)
@@ -235,16 +298,26 @@ class Abdruck:
 
 
 def liegt(plan: sp.Plan, platz: Platz) -> bool:
-    """Ein Platz zählt als platziert, wenn sein Feld da ist und Gridfinity."""
+    """Ein Platz zählt als platziert, wenn sein Feld da ist und zur Art des Platzes passt: Zelle im Gridfinity-Feld,
+    Lage in mm (Block 146) im freien Feld."""
     lage = plan.feld(platz.feld)
-    return lage is not None and lage.feld.art == sp.GRIDFINITY
+    return lage is not None and lage.feld.art == (sp.FREI if platz.frei else sp.GRIDFINITY)
 
 
 def abdruck(plan: sp.Plan, platz: Platz, groesse: Groesse) -> Abdruck | None:
-    """Lage in mm; None, wenn das Feld fehlt oder frei ist. Auch außerhalb des Rasters gibt es ein Rechteck."""
+    """Lage in mm; None, wenn das Feld fehlt oder nicht zur Art des Platzes passt. Auch außerhalb des Rasters gibt
+    es ein Rechteck."""
     lage = plan.feld(platz.feld)
     if lage is None:
         return None
+    if platz.frei:
+        if lage.feld.art != sp.FREI:
+            return None
+        r = lage.rechteck
+        b, t = masse_mm(groesse, platz.drehung)
+        x0, y0 = r.x0 + platz.mm[0], r.y0 + platz.mm[1]
+        koerper = sp.Rechteck(x0, y0, x0 + b, y0 + t)
+        return Abdruck(platz.feld, 0, 0, 0, 0, 0, 0, koerper, koerper, r, frei=True)
     raster = sp.raster(lage, plan.spiel_mm)
     if raster is None:
         return None
@@ -277,22 +350,92 @@ def _rastachse(wert: float, start: float, n_feld: int, n_einsatz: int, griff: fl
 
 
 def einrasten(plan: sp.Plan, x: float, y: float, groesse: Groesse, drehung: int = 0,
-              griff: tuple[float, float] = (0.5, 0.5)) -> tuple[Platz | None, str]:
-    """Platz im Gridfinity-Feld unter der Maus (x, y in mm). `griff` ist die Stelle des Einsatzes unter der Maus als
-    Anteil von Breite und Tiefe nach der Drehung (Mitte beim Hineinziehen). Die Ecke rastet auf eine ganze Zelle;
-    Teilzellen nimmt der Einsatz nicht ein. Liefert (None, Grund) außerhalb der Schublade und in freien Feldern."""
+              griff: tuple[float, float] = (0.5, 0.5), belegt: list[Belegt] | None = None, fang_mm: float = 0.0,
+              ausser: tuple[str, int] | None = None) -> tuple[Platz | None, str]:
+    """Platz im Feld unter der Maus (x, y in mm). `griff` ist die Stelle des Einsatzes unter der Maus als Anteil von
+    Breite und Tiefe nach der Drehung (Mitte beim Hineinziehen). Gridfinity: Die Ecke rastet auf eine ganze Zelle;
+    Teilzellen nimmt der Einsatz nicht ein. Flach (Block 146): frei in mm im freien Feld, Fang bündig an Feldkanten
+    und an den Körpern in `belegt` (ohne den Platz `ausser`, den man gerade verschiebt) im Umkreis `fang_mm`; 0
+    schaltet den Fang ab (Alt). Liefert (None, Grund) außerhalb der Schublade und im Feld der falschen Art."""
     lage = plan.feld_an(x, y)
     if lage is None:
         return None, tx("befunde.platzierung.ausserhalb_schublade")
+    if groesse.ist_flach:
+        if lage.feld.art != sp.FREI:
+            return None, tx("befunde.platzierung.flach_nur_frei")
+        return platz_frei(lage, x, y, groesse, drehung, griff, belegt or [], fang_mm, ausser), ""
     raster = sp.raster(lage, plan.spiel_mm)
     if raster is None:
-        return None, tx("befunde.platzierung.freie_felder_nehmen_keine")
+        return None, tx("befunde.platzierung.gridfinity_nur_raster")
     if raster.nx == 0 or raster.ny == 0:
         return None, tx("befunde.platzierung.diesem_feld_keine_ganze")
     nb, nt = masse(groesse, drehung)
     i = _rastachse(x, raster.x.raster_start, raster.nx, nb, griff[0])
     j = _rastachse(y, raster.y.raster_start, raster.ny, nt, griff[1])
     return Platz(lage.id, i, j, drehung % 360), ""
+
+
+def falscher_typ(plan: sp.Plan, x: float, y: float, groesse: Groesse) -> bool:
+    """Liegt unter dem Punkt ein Feld, das die Bauart des Einsatzes nicht annimmt (Block 146)?"""
+    lage = plan.feld_an(x, y)
+    return lage is not None and (lage.feld.art == sp.FREI) != groesse.ist_flach
+
+
+def _fang_achse(lo: float, laenge: float, f0: float, f1: float, ziele_lo: list[float], ziele_hi: list[float],
+                fang: float) -> float:
+    """Anfang auf einer Achse: im Feld gehalten, solange der Einsatz hineinpasst, dann bündig an das nächste Ziel im
+    Fangbereich (Anfang an `ziele_lo`, Ende an `ziele_hi`), sonst auf ganze mm ab der Feldkante."""
+    def halten(wert: float) -> float:
+        return min(max(wert, f0), f1 - laenge) if laenge <= f1 - f0 + _EPS else f0
+    lo = halten(lo)
+    bester = None
+    if fang > 0:
+        for ziel in ziele_lo:
+            d = ziel - lo
+            if abs(d) <= fang and (bester is None or abs(d) < abs(bester)):
+                bester = d
+        for ziel in ziele_hi:
+            d = ziel - (lo + laenge)
+            if abs(d) <= fang and (bester is None or abs(d) < abs(bester)):
+                bester = d
+    if bester is not None:
+        return lo + bester
+    return halten(f0 + round(lo - f0))
+
+
+def platz_frei(lage: sp.FeldLage, x: float, y: float, groesse: Groesse, drehung: int = 0,
+               griff: tuple[float, float] = (0.5, 0.5), belegt: list[Belegt] | None = None, fang_mm: float = 0.0,
+               ausser: tuple[str, int] | None = None) -> Platz:
+    """Flacher Platz im freien Feld `lage` mit dem Griffpunkt an (x, y), siehe `einrasten`. Bündig heißt ohne
+    Spiel: Kante auf Kante."""
+    r = lage.rechteck
+    b, t = masse_mm(groesse, drehung)
+    andere = [o.abdruck.koerper for o in belegt or [] if o.abdruck.feld == lage.id and o.schluessel != ausser]
+    x0 = _fang_achse(x - griff[0] * b, b, r.x0, r.x1, [r.x0] + [k.x1 for k in andere] + [k.x0 for k in andere],
+                     [r.x1] + [k.x0 for k in andere] + [k.x1 for k in andere], fang_mm)
+    y0 = _fang_achse(y - griff[1] * t, t, r.y0, r.y1, [r.y0] + [k.y1 for k in andere] + [k.y0 for k in andere],
+                     [r.y1] + [k.y0 for k in andere] + [k.y1 for k in andere], fang_mm)
+    return Platz(lage.id, 0, 0, drehung % 360, mm=(round(x0 - r.x0, 3), round(y0 - r.y0, 3)))
+
+
+def fanglinien(b: Belegt, belegt: list[Belegt]) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+    """Hilfslinien für einen flachen Platz: je Kante, die mit einer Kante eines anderen Körpers im Feld fluchtet,
+    eine Linie über beide (Feldkanten nicht)."""
+    if not b.abdruck.frei:
+        return []
+    k = b.abdruck.koerper
+    linien = set()
+    for o in belegt:
+        if o.schluessel == b.schluessel or o.abdruck.feld != b.abdruck.feld:
+            continue
+        a = o.abdruck.koerper
+        for x in (k.x0, k.x1):
+            if any(abs(x - w) < 1e-3 for w in (a.x0, a.x1)):
+                linien.add(((round(x, 3), round(min(k.y0, a.y0), 3)), (round(x, 3), round(max(k.y1, a.y1), 3))))
+        for y in (k.y0, k.y1):
+            if any(abs(y - w) < 1e-3 for w in (a.y0, a.y1)):
+                linien.add(((round(min(k.x0, a.x0), 3), round(y, 3)), (round(max(k.x1, a.x1), 3), round(y, 3))))
+    return sorted(linien)
 
 
 def griff_an(abdr: Abdruck, x: float, y: float) -> tuple[float, float]:
@@ -306,6 +449,17 @@ def gedreht(plan: sp.Plan, platz: Platz, groesse: Groesse, schritt: int = 90) ->
     so weit zurück, dass er passt."""
     neu = platz.mit(drehung=(platz.drehung + schritt) % 360)
     lage = plan.feld(platz.feld)
+    if platz.frei:                      # flach: vordere linke Ecke bleibt, im Feld gehalten (Block 146)
+        if lage is not None:
+            b, t = masse_mm(groesse, neu.drehung)
+            r = lage.rechteck
+            mx, my = platz.mm
+            if b <= r.breite + _EPS:
+                mx = max(0.0, min(mx, r.breite - b))
+            if t <= r.tiefe + _EPS:
+                my = max(0.0, min(my, r.tiefe - t))
+            neu.mm = (round(mx, 3), round(my, 3))
+        return neu
     raster = sp.raster(lage, plan.spiel_mm) if lage is not None else None
     if raster is not None:
         nb, nt = masse(groesse, neu.drehung)
@@ -365,7 +519,9 @@ def belegung(s: Schublade, plan: sp.Plan, groesse_von: GroesseVon) -> list[Beleg
             grenze = s.innenmass.hoehe
             if grenze is not None and g.hoehe is not None and g.hoehe > grenze + 1e-9:
                 befunde.add(ZU_HOCH)
-            if not fehlt:
+            if not fehlt and g.ist_flach != pl.frei:
+                befunde.add(BAUART)
+            if not fehlt and not a.frei:
                 befunde |= unterseite_befunde(plan, a, flach_gedreht(g, pl.drehung))
             ergebnis.append(Belegt(p.kennung, index, pl, g, a, befunde))
     for n, a in enumerate(ergebnis):
@@ -378,8 +534,8 @@ def belegung(s: Schublade, plan: sp.Plan, groesse_von: GroesseVon) -> list[Beleg
 
 def befund_text(b: Belegt) -> str:
     texte = befund_texte()
-    return tx("befunde.trenner").join(texte[k] for k in (FEHLT, UEBERLAPPUNG, AUSSERHALB, WAND, ZU_HOCH,
-                                                         FLACH_PROFIL) if k in b.befunde)
+    return tx("befunde.trenner").join(texte[k] for k in (FEHLT, BAUART, UEBERLAPPUNG, AUSSERHALB, WAND,
+                                                         ZU_HOCH, FLACH_PROFIL) if k in b.befunde)
 
 
 def unter_ueberstand(plan: sp.Plan, a: Abdruck, seite: str) -> str | None:
@@ -432,6 +588,8 @@ def ueberstand_platz(b: Belegt, alle: list[Belegt]) -> dict[str, float]:
     `gridmass.UEBERSTAND_MAX_MM`. 0 auf Seiten, an denen noch ganze Zellen des Felds frei liegen, und bei weniger
     als 0,1 mm."""
     a = b.abdruck
+    if a.frei or b.groesse.ist_flach:                   # flach ohne Überstand (Block 146)
+        return {seite: 0.0 for seite in SEITEN}
     k, rand = a.grundkoerper, a.feldrand
     am_ende = {"links": a.i0 <= 0, "rechts": a.i0 + a.nb >= a.nx, "vorne": a.j0 <= 0, "hinten": a.j0 + a.nt >= a.ny}
     ergebnis = {}
@@ -462,13 +620,141 @@ def ueberstand_vorschlag(belegt: list[Belegt], kennung: str) -> dict[str, float]
     """Vorschlag je Seite des Einsatzes für alle seine Plätze in der Schublade: je Seite der kleinste Wert, damit
     jedes Exemplar passt. None, wenn der Einsatz nicht platziert ist."""
     eigene = [b for b in belegt if b.kennung == kennung]
-    if not eigene:
+    if not eigene or eigene[0].groesse.ist_flach:       # flach hat keinen Überstand (Block 146)
         return None
     vorschlag = None
     for b in eigene:
         werte = _auf_einsatz(ueberstand_platz(b, belegt), b.platz.drehung)
         vorschlag = werte if vorschlag is None else {s: min(vorschlag[s], werte[s]) for s in SEITEN}
     return vorschlag
+
+
+# Restmaß und Lücke (Block 146)
+
+@dataclass(frozen=True)
+class Restmass:
+    """Freier Weg vom Körper eines Einsatzes auf der Seite `seite` der Schublade bis zum nächsten Hindernis.
+    `linie` ist die Maßlinie in mm, `luecke` das freie Rechteck dahinter (quer so breit, bis links und rechts bzw.
+    vorne und hinten etwas im Weg ist). Im Gridfinity-Feld: `einheiten` freie ganze Zellen in dieser Richtung und
+    `luecke_einheiten` (Breite, Tiefe) des freien Zellblocks, sonst None."""
+    seite: str
+    mm: float
+    linie: tuple[tuple[float, float], tuple[float, float]]
+    luecke: sp.Rechteck
+    einheiten: int | None = None
+    luecke_einheiten: tuple[int, int] | None = None
+    frei: bool = True                   # im freien Feld (flacher Einsatz), sonst im Gridfinity-Feld
+
+    @property
+    def flach(self) -> bool:
+        return self.frei
+
+
+def _quer_spanne(rand: sp.Rechteck, hindernisse: list[sp.Rechteck], streifen: sp.Rechteck, achse: str,
+                 lo: float, hi: float) -> tuple[float, float]:
+    """Quer zur Richtung: von [lo, hi] nach beiden Seiten bis zum nächsten Hindernis, das den Streifen (Lücke in
+    Richtung) echt überlappt, höchstens bis zum Feldrand. `achse` ist die Querachse."""
+    unten, oben = (rand.x0, rand.x1) if achse == sp.X else (rand.y0, rand.y1)
+    for h in hindernisse:
+        if achse == sp.X:
+            ueber = min(h.y1, streifen.y1) - max(h.y0, streifen.y0) > _EPS
+            h0, h1 = h.x0, h.x1
+        else:
+            ueber = min(h.x1, streifen.x1) - max(h.x0, streifen.x0) > _EPS
+            h0, h1 = h.y0, h.y1
+        if not ueber:
+            continue
+        if h1 <= lo + _EPS:
+            unten = max(unten, h1)
+        elif h0 >= hi - _EPS:
+            oben = min(oben, h0)
+    return unten, oben
+
+
+def _freie_zellen(b: Belegt, alle: list[Belegt], seite: str) -> tuple[int, tuple[int, int]] | None:
+    """Gridfinity: freie ganze Zellen ab dem Fuß in Richtung `seite` (über alle Zeilen bzw. Spalten des Einsatzes)
+    und der freie Block (Breite, Tiefe in Einheiten), quer erweitert, solange die ganze Reihe frei ist."""
+    a = b.abdruck
+    if a.frei or a.ausserhalb:
+        return None
+    besetzt = {z for o in alle if o.schluessel != b.schluessel and o.abdruck.feld == a.feld
+               for z in o.abdruck.zellen()}
+
+    def frei(zellen) -> bool:
+        return all(0 <= i < a.nx and 0 <= j < a.ny and (i, j) not in besetzt for i, j in zellen)
+    waagrecht = seite in ("links", "rechts")
+    schritt = 1 if seite in ("rechts", "hinten") else -1
+    if waagrecht:
+        reihe = list(range(a.j0, a.j0 + a.nt))
+        start = a.i0 + a.nb if schritt > 0 else a.i0 - 1
+    else:
+        reihe = list(range(a.i0, a.i0 + a.nb))
+        start = a.j0 + a.nt if schritt > 0 else a.j0 - 1
+    weg = []
+    k = start
+    while frei([(k, q) for q in reihe] if waagrecht else [(q, k) for q in reihe]):
+        weg.append(k)
+        k += schritt
+    if not weg:
+        return 0, (0, 0)
+    lo, hi = reihe[0], reihe[-1]
+    while frei([(w, lo - 1) for w in weg] if waagrecht else [(lo - 1, w) for w in weg]):
+        lo -= 1
+    while frei([(w, hi + 1) for w in weg] if waagrecht else [(hi + 1, w) for w in weg]):
+        hi += 1
+    quer = hi - lo + 1
+    return len(weg), ((len(weg), quer) if waagrecht else (quer, len(weg)))
+
+
+def restmasse(b: Belegt, alle: list[Belegt], min_mm: float = RESTMASS_MIN_MM) -> list[Restmass]:
+    """Restmaße des Einsatzes `b` in den vier Richtungen (Reihenfolge `SEITEN`), gemessen vom Körper bis zur
+    Feldkante oder zum Körper eines anderen Einsatzes im selben Feld. Restmaße unter `min_mm` entfallen (nur Spiel
+    zum Rand)."""
+    a = b.abdruck
+    k, rand = a.koerper, a.feldrand
+    if rand is None:
+        return []
+    hindernisse = [o.abdruck.koerper for o in alle if o.schluessel != b.schluessel and o.abdruck.feld == a.feld]
+    ergebnis = []
+    for seite in SEITEN:
+        wege = [{"rechts": rand.x1 - k.x1, "links": k.x0 - rand.x0, "hinten": rand.y1 - k.y1,
+                 "vorne": k.y0 - rand.y0}[seite]]
+        for h in hindernisse:
+            weg = _abstand_seite(k, seite, h)
+            if weg is not None:
+                wege.append(weg)
+        d = max(0.0, min(wege))
+        if d < min_mm - _EPS:
+            continue
+        if seite in ("links", "rechts"):
+            x0, x1 = (k.x1, k.x1 + d) if seite == "rechts" else (k.x0 - d, k.x0)
+            ym = (max(k.y0, rand.y0) + min(k.y1, rand.y1)) / 2
+            linie = ((x0, ym), (x1, ym))
+            y0, y1 = _quer_spanne(rand, hindernisse, sp.Rechteck(x0, k.y0, x1, k.y1), sp.Y, k.y0, k.y1)
+            luecke = sp.Rechteck(x0, y0, x1, y1)
+        else:
+            y0, y1 = (k.y1, k.y1 + d) if seite == "hinten" else (k.y0 - d, k.y0)
+            xm = (max(k.x0, rand.x0) + min(k.x1, rand.x1)) / 2
+            linie = ((xm, y0), (xm, y1))
+            x0, x1 = _quer_spanne(rand, hindernisse, sp.Rechteck(k.x0, y0, k.x1, y1), sp.X, k.x0, k.x1)
+            luecke = sp.Rechteck(x0, y0, x1, y1)
+        zellen = None if a.frei else _freie_zellen(b, alle, seite)
+        ergebnis.append(Restmass(seite, round(d, 3), linie, luecke, None if zellen is None else zellen[0],
+                                 None if zellen is None or not zellen[0] else zellen[1], a.frei))
+    return ergebnis
+
+
+def luecke_mass(r: Restmass) -> tuple[float, float] | tuple[int, int] | None:
+    """Maß eines neuen Einsatzes für die Lücke, ohne Abzug für Spiel (Peter, Block 146): flach (B, T) in mm, auf
+    0,1 mm abgerundet; Gridfinity (B, T) in Einheiten. None, wenn nichts hineinpasst (flach unter
+    `gridmass.FLACH_MIN_MM`, Gridfinity keine ganze Zelle)."""
+    if not r.flach:
+        return r.luecke_einheiten
+    b = math.floor(r.luecke.breite * 10 + 1e-6) / 10
+    t = math.floor(r.luecke.tiefe * 10 + 1e-6) / 10
+    if min(b, t) < gm.FLACH_MIN_MM - _EPS:
+        return None
+    return min(b, gm.FLACH_MAX_MM), min(t, gm.FLACH_MAX_MM)
 
 
 def platziert(s: Schublade, plan: sp.Plan | None, kennung: str) -> int:

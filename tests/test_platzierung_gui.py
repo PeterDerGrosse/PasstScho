@@ -119,9 +119,9 @@ def test_hineinziehen_rastet_dreht_und_zaehlt(fenster):
 def test_freie_felder_nehmen_nichts_an(fenster):
     a, _k = _offen(fenster)
     assert a.feld_umschalten("f1")
-    assert a.ablegen_bei("ratschen", 100, 100) is None and "Freie Felder" in a.letzte_meldung
+    assert a.ablegen_bei("ratschen", 100, 100) is None and "Gridfinity-Einsätze nur" in a.letzte_meldung
     a.liste_zug("ratschen", 100, 100)
-    assert a.zeichenstand.geist is None and "Freie Felder" in a.label_status.text()
+    assert a.zeichenstand.geist is None and "Gridfinity-Einsätze nur" in a.label_status.text()
     assert a.liste_los() is None and _plaetze(a) == []
     # Feld wieder Gridfinity, platzieren, dann frei: der Platz gilt als nicht platziert und kommt zurück
     a.rueckgaengig()
@@ -160,7 +160,7 @@ def test_verschieben_drehen_raeumen_und_herausnehmen(fenster):
     a.maus_druck(X0 + 10, Y0 + 10)
     a.maus_zug(400, 100)
     a.maus_los(400, 100)
-    assert _plaetze(a) == [("f1", 0, 0, 0)] and "Freie Felder" in a.letzte_meldung
+    assert _plaetze(a) == [("f1", 0, 0, 0)] and "Gridfinity-Einsätze nur" in a.letzte_meldung
     # R über die Aktion dreht den gewählten Einsatz
     a.waehlen(("einsatz", "ratschen", 0))
     taste = next(x for x in a.sicht.actions() if x.text() == "Drehen 90°")
@@ -171,7 +171,7 @@ def test_verschieben_drehen_raeumen_und_herausnehmen(fenster):
     a.menue_abfrage = lambda eintraege: menues.append(eintraege) or "Drehen 90°"
     a.maus_rechts(X0 + 10, Y0 + 10)
     assert menues == [["Drehen 90°", "Im Einsatz-Designer öffnen", "Überstand vorschlagen …", "Drucken …",
-                       "Platz räumen", "Aus der Schublade nehmen"]]
+                       "Platz räumen", "Aus der Schublade nehmen", "Restmaße ausblenden"]]
     assert _plaetze(a) == [("f1", 0, 0, 180)]
     # Entf räumt den Platz, die Anzahl bleibt
     a.waehlen(("einsatz", "ratschen", 0))

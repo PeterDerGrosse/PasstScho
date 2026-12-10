@@ -44,9 +44,8 @@ from .sprache import tx
 FORMAT = 1                       # Version des Einsatz-Formats (S62)
 UEBERSTAND_REGEL = 2             # Regeln des Überstands in der Datei: 2 geschnittener Fuß (Block 69), fehlt: Fase
 
-OFFSET_STANDARD_MM = 1.0         # Abstand Tasche zum Werkzeug (S23)
+OFFSET_STANDARD_MM = 0.5         # Abstand Tasche zum Werkzeug (S23, bis 10.12.2026: 1 mm)
 OFFSET_MAX_MM = 5.0
-TIEFE_ZUSCHLAG_MM = 1.0          # Tiefe = Werkzeughöhe + 1 mm (S22)
 TIEFE_OHNE_HOEHE_MM = 15.0       # wenn die Höhe fehlt und nicht abgefragt wurde (S22a)
 FASE_STANDARD_MM = 0.5           # Fase an der Oberkante der Tasche (S24)
 STEG_STANDARD_MM = 2.0           # Mindeststeg zwischen Taschen und zur Außenwand (S21a)
@@ -271,16 +270,17 @@ EINSATZ_VORGABE_FELDER_WAENDE = ("trennwand_mm", "trennwand_radius_mm")
 # ein Bin mit Fächern gibt nur diese weiter, seine übrigen Werte setzt `faecher_gleich` zurück (Block 127)
 EINSATZ_VORGABE_FELDER_FAECHER = ("lippe", "loecher", "boden_mm", *EINSATZ_VORGABE_FELDER_WAENDE)
 # ein Einsatz ohne Fächer gibt diese weiter
-EINSATZ_VORGABE_FELDER = ("lippe", "loecher", "boden_mm", "boden_sparen", "tiefe_mm", "offset_mm", "fase_mm",
+EINSATZ_VORGABE_FELDER = ("lippe", "loecher", "boden_mm", "tiefe_mm", "offset_mm", "fase_mm",
                           "steg_mm", "schrift", "schrift_tiefe_mm", "schrift_hoehe_mm", "schrift_farbig",
-                          "label_separat", "werkzeuglinie", "linie_breite_mm", "linie_abstand_mm")
+                          "label_separat", "werkzeuglinie", "linie_breite_mm", "linie_abstand_mm", "flach_rand_mm")
 EINSATZ_VORGABE_LINIE = ("werkzeuglinie", "linie_breite_mm", "linie_abstand_mm")   # Block 144
 EINSATZ_VORGABE_ALLE = EINSATZ_VORGABE_FELDER + EINSATZ_VORGABE_FELDER_WAENDE
 # Zeilen des Dialogs „Als Standard setzen“ (Block 129): je Zeile ein Kästchen und die Felder, die es übernimmt. Die
 # Schrift ist eine Zeile, denn Ausführung, Tiefe, Höhe und Farbe hängen voneinander ab
 EINSATZ_VORGABE_ZEILEN = (("lippe", ("lippe",)), ("loecher", ("loecher",)), ("boden", ("boden_mm",)),
-                          ("boden_sparen", ("boden_sparen",)), ("tiefe", ("tiefe_mm",)), ("offset", ("offset_mm",)),
+                          ("tiefe", ("tiefe_mm",)), ("offset", ("offset_mm",)),
                           ("fase", ("fase_mm",)), ("steg", ("steg_mm",)),
+                          ("flach_rand", ("flach_rand_mm",)),          # Rand „Kontur + Rand“, flach (Block 146)
                           ("schrift", ("schrift", "schrift_tiefe_mm", "schrift_hoehe_mm", "schrift_farbig")),
                           ("label_separat", ("label_separat",)),      # eigene Zeile (Block 131, S101)
                           ("werkzeuglinie", EINSATZ_VORGABE_LINIE),    # Schalter, Breite, Abstand (Block 144)
@@ -291,10 +291,12 @@ _ZAHL_GRENZEN = {"boden_mm": (0.4, 20.0), "offset_mm": (0.0, OFFSET_MAX_MM), "fa
                  "trennwand_mm": (fc.TRENNWAND_MIN_MM, fc.TRENNWAND_MAX_MM),
                  "trennwand_radius_mm": (0.0, fc.WANDRADIUS_MAX_MM),
                  "linie_breite_mm": (LINIE_BREITE_MIN_MM, LINIE_BREITE_MAX_MM),
-                 "linie_abstand_mm": (LINIE_ABSTAND_MIN_MM, LINIE_ABSTAND_MAX_MM)}
+                 "linie_abstand_mm": (LINIE_ABSTAND_MIN_MM, LINIE_ABSTAND_MAX_MM),
+                 "flach_rand_mm": (0.0, gm.FLACH_RAND_MAX_MM)}
 _TASCHENTIEFE_MAX_MM = 200.0
 _LOCH_GRENZEN = {"magnet_durchmesser_mm": (1.0, 20.0), "magnet_tiefe_mm": (0.2, 10.0),
-                 "schraube_durchmesser_mm": (1.0, 10.0), "schraube_tiefe_mm": (0.5, 20.0)}
+                 "schraube_durchmesser_mm": (1.0, 10.0), "schraube_tiefe_mm": (0.5, 20.0),
+                 "boden_unter_magnet_mm": (0.2, 3.0)}      # eingedruckte Magnete (Block 146)
 _EINSATZ_VORGABEN: dict = {}
 
 
@@ -326,6 +328,10 @@ def _loecher_pruefen(roh) -> dict | None:
             d[k] = z
     if isinstance(roh.get("muster"), str) and roh["muster"] in {m.value for m in gm.Lochmuster}:
         d["muster"] = roh["muster"]
+    if roh.get("magnet_art") in gm.MAGNET_ARTEN:
+        d["magnet_art"] = roh["magnet_art"]
+    if d.get("magnet_art") == gm.MAGNET_OFFEN:
+        d.pop("magnet_art")
     return d
 
 
@@ -335,14 +341,14 @@ def einsatz_vorgaben_pruefen(roh) -> dict:
     if not isinstance(roh, dict):
         return {}
     d: dict = {}
-    for k in ("lippe", "boden_sparen", "schrift_farbig", "label_separat", "werkzeuglinie"):
+    for k in ("lippe", "schrift_farbig", "label_separat", "werkzeuglinie"):
         if isinstance(roh.get(k), bool):
             d[k] = roh[k]
     for k, grenzen in _ZAHL_GRENZEN.items():
         z = _zahl(roh.get(k), grenzen)
         if z is not None:
             d[k] = z
-    if "tiefe_mm" in roh:                         # None heißt „Höhe + 1 mm“ (S22), fehlt: keine Vorgabe
+    if "tiefe_mm" in roh:                         # None heißt Werkzeughöhe (S22), fehlt: keine Vorgabe
         if roh["tiefe_mm"] is None:
             d["tiefe_mm"] = None
         else:
@@ -359,7 +365,35 @@ def einsatz_vorgaben_pruefen(roh) -> dict:
                 pass
     if isinstance(roh.get("schrift"), str) and roh["schrift"] in SCHRIFT_ARTEN:
         d["schrift"] = roh["schrift"]
+    if roh.get("bauart") in gm.BAUARTEN:          # Block 146, nur über die Optionen (`bauart_vorgabe_setzen`)
+        d["bauart"] = roh["bauart"]
     return d
+
+
+def bauart_vorgabe_setzen(vorgaben: dict | None, bauart: str | None = None, magnet_art: str | None = None) -> dict:
+    """Vorgaben mit Bauart und Art der Magnete für neue Einsätze (Block 146); None lässt den Wert. Die Art der Magnete
+    steht in den Löchern der Vorgabe (ohne Löcher-Vorgabe ausgehend von den eingebauten Löchern). Bereinigt. Der
+    eingebaute Wert ist keine eigene Vorgabe: Gridfinity entfernt den Eintrag, „offen“ legt keine Löcher-Vorgabe an,
+    die es vorher nicht gab."""
+    d = einsatz_vorgaben_pruefen(vorgaben)
+    if bauart is not None:
+        if bauart not in gm.BAUARTEN:
+            raise ValueError(bauart)
+        if bauart == gm.BAUART_GRIDFINITY:
+            d.pop("bauart", None)
+        else:
+            d["bauart"] = bauart
+    if magnet_art is not None:
+        if magnet_art not in gm.MAGNET_ARTEN:
+            raise ValueError(magnet_art)
+        eigene_loecher = "loecher" in d
+        loecher = d.get("loecher")
+        loecher = dict(_loecher_nach_json(gm.Loecher()) if loecher is None else loecher)
+        loecher["magnet_art"] = magnet_art
+        d["loecher"] = loecher
+        if magnet_art == gm.MAGNET_OFFEN and (not eigene_loecher or _loecher_pruefen(loecher) == _loecher_pruefen(_loecher_nach_json(gm.Loecher()))):
+            d.pop("loecher")                          # wieder die eingebauten Löcher: keine eigene Vorgabe
+    return einsatz_vorgaben_pruefen(d)
 
 
 def einsatz_vorgaben_werte(einsatz: Einsatz) -> dict:
@@ -367,12 +401,12 @@ def einsatz_vorgaben_werte(einsatz: Einsatz) -> dict:
     Fächern; ohne Fächer Stärke und Radius der Trennwände mit dem Standard."""
     return einsatz_vorgaben_pruefen({
         "lippe": einsatz.lippe, "loecher": _loecher_nach_json(einsatz.loecher), "boden_mm": einsatz.boden_mm,
-        "boden_sparen": einsatz.boden_sparen, "tiefe_mm": einsatz.tiefe_mm, "offset_mm": einsatz.offset_mm,
+        "tiefe_mm": einsatz.tiefe_mm, "offset_mm": einsatz.offset_mm,
         "fase_mm": einsatz.fase_mm, "steg_mm": einsatz.steg_mm, "schrift": einsatz.schrift,
         "schrift_tiefe_mm": einsatz.schrift_tiefe_mm, "schrift_hoehe_mm": einsatz.schrift_hoehe_mm,
         "schrift_farbig": einsatz.schrift_farbig, "label_separat": einsatz.label_separat,
         "werkzeuglinie": einsatz.werkzeuglinie, "linie_breite_mm": einsatz.linie_breite_mm,
-        "linie_abstand_mm": einsatz.linie_abstand_mm,
+        "linie_abstand_mm": einsatz.linie_abstand_mm, "flach_rand_mm": einsatz.flach_rand_mm,
         "trennwand_mm": fc.wanddicke(einsatz.faecher), "trennwand_radius_mm": fc.wandradius(einsatz.faecher)})
 
 
@@ -431,10 +465,13 @@ def einsatz_vorgaben_anwenden(einsatz: Einsatz) -> None:
     Druckt der Standarddrucker einfarbig, wird zweifarbige Schrift vertieft, mindestens SCHRIFT_TIEFE_ALT_MM tief,
     und erhabene Schrift einfarbig (wie `farbvorgaben_setzen`)."""
     v = _EINSATZ_VORGABEN
-    for k in ("lippe", "boden_mm", "boden_sparen", "tiefe_mm", "offset_mm", "fase_mm", "steg_mm", "schrift",
-              "schrift_tiefe_mm", "schrift_hoehe_mm", "schrift_farbig", "label_separat", *EINSATZ_VORGABE_LINIE):
+    for k in ("lippe", "boden_mm", "tiefe_mm", "offset_mm", "fase_mm", "steg_mm", "schrift",
+              "schrift_tiefe_mm", "schrift_hoehe_mm", "schrift_farbig", "label_separat", *EINSATZ_VORGABE_LINIE,
+              "flach_rand_mm"):
         if k in v:
             setattr(einsatz, k, v[k])
+    if v.get("bauart") in gm.BAUARTEN:                # Block 146
+        einsatz.bauart = v["bauart"]
     if "loecher" in v:
         einsatz.loecher = _loecher_aus_json(v["loecher"])
     farbvorgaben_anwenden(einsatz)
@@ -450,6 +487,29 @@ def einsatz_neu() -> Einsatz:
     einsatz = Einsatz()
     einsatz_vorgaben_anwenden(einsatz)
     return einsatz
+
+
+def einsatz_fuer_luecke(werte: dict) -> Einsatz:
+    """Leerer Einsatz für eine Lücke im Schubladenplaner (Block 146, `gui_schublade.luecke_werte`): Bauart wie das
+    Feld, unabhängig von der Vorgabe, Größe fest. Flach genau im Maß `mass_mm` ohne Abzug für Spiel und ohne
+    Aufrunden (sonst passte er nicht mehr), nur auf FLACH_MIN_MM … FLACH_MAX_MM begrenzt; Höhe `hoehe_mm` (None:
+    automatisch). Gridfinity `breite` × `tiefe` Einheiten, Höhe `hoehe` in Einheiten (None: automatisch)."""
+    einsatz = einsatz_neu()
+    einsatz.groesse_automatisch = False
+    if werte.get("bauart") == gm.BAUART_FLACH:
+        b, t = (round(min(max(float(v), gm.FLACH_MIN_MM), gm.FLACH_MAX_MM), 3) for v in werte["mass_mm"])
+        einsatz.bauart = gm.BAUART_FLACH
+        einsatz.flach_mass_mm = (b, t)
+        h = werte.get("hoehe_mm")
+        einsatz.flach_hoehe_mm = None if h is None else round(min(max(float(h), gm.FLACH_MIN_MM), gm.FLACH_MAX_MM), 3)
+        return einsatz
+    einsatz.bauart = gm.BAUART_GRIDFINITY
+    einsatz.breite, einsatz.tiefe = max(1, int(werte["breite"])), max(1, int(werte["tiefe"]))
+    h = werte.get("hoehe")
+    einsatz.hoehe = None if h is None else max(1, int(h))
+    return einsatz
+
+
 ZONE_ZUGABE_MM = 0.25            # Umriss einer Zone für den Körper so viel größer als die Tasche der Draufsicht
 _TOLERANZ_MM = 0.01
 _BERUEHRT_MM = 1e-4             # Ränder so nah gelten als berührt
@@ -1364,7 +1424,18 @@ def _loecher_nach_json(l: gm.Loecher | None) -> dict | None:
     return {"magnete": l.magnete, "schrauben": l.schrauben,
             "magnet_durchmesser_mm": l.magnet_durchmesser_mm, "magnet_tiefe_mm": l.magnet_tiefe_mm,
             "schraube_durchmesser_mm": l.schraube_durchmesser_mm, "schraube_tiefe_mm": l.schraube_tiefe_mm,
-            "muster": l.muster.value}
+            "muster": l.muster.value} | _magnet_art_json(l)
+
+
+def _magnet_art_json(l: gm.Loecher) -> dict:
+    """Art der Magnete und Boden darunter (Block 146) nur, wenn sie vom Standard abweichen: ältere Dateien und
+    Vorgaben bleiben Zeichen für Zeichen gleich."""
+    d = {}
+    if l.magnet_art != gm.MAGNET_OFFEN:
+        d["magnet_art"] = l.magnet_art
+    if abs(l.boden_unter_magnet_mm - gm.BODEN_UNTER_EINGEDRUECKT_MM) > 1e-9:
+        d["boden_unter_magnet_mm"] = l.boden_unter_magnet_mm
+    return d
 
 
 def _loecher_aus_json(d: dict | None) -> gm.Loecher | None:
@@ -1377,13 +1448,16 @@ def _loecher_aus_json(d: dict | None) -> gm.Loecher | None:
                       float(d.get("magnet_tiefe_mm", s.magnet_tiefe_mm)),
                       float(d.get("schraube_durchmesser_mm", s.schraube_durchmesser_mm)),
                       float(d.get("schraube_tiefe_mm", s.schraube_tiefe_mm)),
-                      gm.Lochmuster(d.get("muster", s.muster.value)))
+                      gm.Lochmuster(d.get("muster", s.muster.value)),
+                      d.get("magnet_art") if d.get("magnet_art") in gm.MAGNET_ARTEN else gm.MAGNET_OFFEN,
+                      _zahl(d.get("boden_unter_magnet_mm"), _LOCH_GRENZEN["boden_unter_magnet_mm"])
+                      or s.boden_unter_magnet_mm)
 
 
 @dataclass
 class Einsatz:
     """Bin mit Werkzeugtaschen. `hoehe` None: kleinste Höhe für die tiefste Tasche (S28).
-    `tiefe_mm` None: je Werkzeug Höhe plus 1 mm (S22). `groesse_automatisch`: nach jeder Änderung an den
+    `tiefe_mm` None: je Werkzeug seine Höhe (S22). `groesse_automatisch`: nach jeder Änderung an den
     Werkzeugen die kleinste Größe setzen (S21)."""
 
     name: str = field(default_factory=lambda: tx("befunde.einsatz.name_vorgabe"))
@@ -1429,7 +1503,6 @@ class Einsatz:
     ueberstand: dict[str, float] = field(default_factory=lambda: {s: 0.0 for s in gm.SEITEN})   # mm je Seite (S28a)
     # Unterseite des Überstands je Seite (Block 69): `gridmass.FUSS` (geschnittener Fuß) oder `gridmass.FLACH`
     unterseite: dict[str, str] = field(default_factory=lambda: {s: gm.FUSS for s in gm.SEITEN})
-    boden_sparen: bool = False                                   # materialsparender Boden (S31, `sparboden`)
     # Werkzeuglinie (Block 144): Standard des Einsatzes, je Werkzeug überschreibbar (`Platzierung.linie` …). Im JSON
     # nur, wenn vom eingebauten Standard abweichend; ältere Dateien laden mit dem Standard
     werkzeuglinie: bool = LINIE_STANDARD
@@ -1452,9 +1525,29 @@ class Einsatz:
     # stabile Kennung je Zapfen, gleich lang wie `zapfen` (Block 141 Spur B: Gruppen verweisen darauf). Im JSON nur,
     # wenn eine Gruppe einen Zapfen enthält; fehlt sie, gilt „z1“, „z2“ … nach der Reihenfolge
     zapfen_ids: list[str] = field(default_factory=list, compare=False, repr=False)
+    # Bauart (S28c, Block 146): `gridmass.BAUART_GRIDFINITY` oder `gridmass.BAUART_FLACH`. Flach: Außenmaß
+    # `flach_mass_mm` (Breite, Tiefe) frei in mm, mit `groesse_automatisch` Kontur plus Steg (`groesse_anpassen`),
+    # Höhe `flach_hoehe_mm` frei in mm, None: Automatik (`oberkante_mm`). `breite`, `tiefe` und `hoehe` bleiben
+    # stehen und zählen erst wieder nach dem Umschalten (`bauart_setzen`). Im JSON nur bei Bauart flach
+    bauart: str = gm.BAUART_GRIDFINITY
+    flach_mass_mm: tuple[float, float] = (gm.RASTER_MM - gm.SPIEL_MM, gm.RASTER_MM - gm.SPIEL_MM)
+    flach_hoehe_mm: float | None = None
+    # Rand der Automatik „Kontur + Rand“ (Block 146 Spur A-UI): mindestens so viel um den Inhalt; im JSON nur, wenn
+    # er vom Standard abweicht (gilt auch, solange der Einsatz Gridfinity ist, für das spätere Umschalten)
+    flach_rand_mm: float = gm.FLACH_RAND_MM
 
     def __post_init__(self) -> None:
         zapfen_ids_abgleichen(self)
+
+    @property
+    def flach(self) -> bool:
+        """Bauart flach (S28c, Block 146)? Ein Bin mit Fächern ist immer Gridfinity (die gespeicherte Bauart bleibt)."""
+        return self.bauart == gm.BAUART_FLACH and self.faecher is None
+
+    @property
+    def lippe_wirksam(self) -> bool:
+        """Stapellippe wird gebaut: flach nie."""
+        return self.lippe and not self.flach
 
     @property
     def zweifarbig(self) -> bool:
@@ -1488,12 +1581,16 @@ class Einsatz:
 
     @property
     def aussen_mm(self) -> tuple[float, float]:
-        """Außenmaß des Bins auf dem Raster, ohne Überstand."""
+        """Außenmaß des Bins auf dem Raster, ohne Überstand; flach das freie Maß in mm."""
+        if self.flach:
+            return float(self.flach_mass_mm[0]), float(self.flach_mass_mm[1])
         return self.breite * gm.RASTER_MM - gm.SPIEL_MM, self.tiefe * gm.RASTER_MM - gm.SPIEL_MM
 
     @property
     def ueberstand_tupel(self) -> tuple[float, float, float, float]:
-        """Überstand je Seite in der Reihenfolge `gridmass.SEITEN`."""
+        """Überstand je Seite in der Reihenfolge `gridmass.SEITEN`; flach keiner (die Werte bleiben im Modell)."""
+        if self.flach:
+            return (0.0, 0.0, 0.0, 0.0)
         return tuple(float(self.ueberstand.get(s, 0.0) or 0.0) for s in gm.SEITEN)
 
     @property
@@ -1556,8 +1653,6 @@ class Einsatz:
                      if u > 0 and art == gm.FLACH}
             if flach:                       # nur Abweichungen vom Standard „Fuß“
                 d["ueberstand_unterseite"] = flach
-        if self.boden_sparen:
-            d["boden_sparen"] = True
         if self.faecher is not None:
             d[fc.SCHLUESSEL] = fc.plan_nach_json(self)
         if self.herkunft:
@@ -1575,6 +1670,12 @@ class Einsatz:
         if abs(self.linie_abstand_mm - LINIE_ABSTAND_MM) > 1e-9:
             d["linie_abstand_mm"] = float(self.linie_abstand_mm)
         d |= gruppen_nach_json(self)
+        if self.bauart == gm.BAUART_FLACH:  # Block 146: nur bei flach, ältere Dateien bleiben Zeichen für Zeichen
+            d["bauart"] = self.bauart
+            d["flach_mass_mm"] = [round(float(v), 3) for v in self.flach_mass_mm]
+            d["flach_hoehe_mm"] = None if self.flach_hoehe_mm is None else round(float(self.flach_hoehe_mm), 3)
+        if abs(self.flach_rand_mm - gm.FLACH_RAND_MM) > 1e-9:
+            d["flach_rand_mm"] = round(float(self.flach_rand_mm), 3)
         return d
 
     @classmethod
@@ -1609,7 +1710,6 @@ class Einsatz:
                 zapfen=zapfen_aus_json(d.get("zapfen")), label_separat=d.get("label_separat") is True,
                 ueberstand=ueberstand_aus_json(d.get("ueberstand")),
                 unterseite=unterseite_aus_json(d.get("ueberstand_unterseite")),
-                boden_sparen=bool(d.get("boden_sparen", False)),
                 herkunft=str(d.get("herkunft") or ""), tags=tags_bereinigen(d.get("tags")),
                 werkzeuglinie=d["werkzeuglinie"] if isinstance(d.get("werkzeuglinie"), bool) else LINIE_STANDARD,
                 linie_breite_mm=linie_breite_begrenzt(d.get("linie_breite_mm", LINIE_BREITE_MM)),
@@ -1626,7 +1726,39 @@ class Einsatz:
             e.zapfen_ids = list(roh_ids)
         e.gruppen = gruppen_aus_json(d.get("gruppen"))
         gruppen_bereinigen(e)
+        e.bauart, e.flach_mass_mm, e.flach_hoehe_mm = flach_aus_json(d)
+        e.flach_rand_mm = flach_rand_begrenzt(d.get("flach_rand_mm", gm.FLACH_RAND_MM))
         return e
+
+
+def _flach_mm(wert) -> float | None:
+    if isinstance(wert, bool) or not isinstance(wert, (int, float)) or not math.isfinite(wert):
+        return None
+    return round(min(max(float(wert), gm.FLACH_MIN_MM), gm.FLACH_MAX_MM), 3)
+
+
+def flach_rand_begrenzt(wert) -> float:
+    """Rand der Automatik „Kontur + Rand“ (Block 146) auf 0 … FLACH_RAND_MAX_MM begrenzt; Ungültiges gibt den
+    Standard FLACH_RAND_MM."""
+    if isinstance(wert, bool) or not isinstance(wert, (int, float)) or not math.isfinite(wert):
+        return gm.FLACH_RAND_MM
+    return round(min(max(float(wert), 0.0), gm.FLACH_RAND_MAX_MM), 3)
+
+
+def flach_aus_json(d: dict) -> tuple[str, tuple[float, float], float | None]:
+    """Bauart, Außenmaß und Höhe (Block 146) aus der Datei: fehlt die Bauart oder ist sie unbekannt, gilt Gridfinity
+    (ältere Dateien); Maße außerhalb FLACH_MIN_MM … FLACH_MAX_MM werden begrenzt, ungültige nehmen den Standard.
+    Nie ein Fehler."""
+    s = Einsatz.__dataclass_fields__
+    mass, hoehe = s["flach_mass_mm"].default, None
+    bauart = d.get("bauart") if d.get("bauart") in gm.BAUARTEN else gm.BAUART_GRIDFINITY
+    roh = d.get("flach_mass_mm")
+    if isinstance(roh, (list, tuple)) and len(roh) == 2:
+        b, t = _flach_mm(roh[0]), _flach_mm(roh[1])
+        if b is not None and t is not None:
+            mass = (b, t)
+    hoehe = _flach_mm(d.get("flach_hoehe_mm"))
+    return bauart, mass, hoehe
 
 
 def ueberstand_aus_json(roh) -> dict[str, float]:
@@ -1974,7 +2106,7 @@ def tasche_aufloesen(einsatz: Einsatz, p: Platzierung, eintrag) -> Tasche:
     elif einsatz.tiefe_mm is not None:
         tiefe, fehlt = einsatz.tiefe_mm, False
     elif eintrag.hoehe_mm is not None and eintrag.hoehe_mm > 0:
-        tiefe, fehlt = eintrag.hoehe_mm + TIEFE_ZUSCHLAG_MM, False
+        tiefe, fehlt = eintrag.hoehe_mm, False      # Standard: Werkzeughöhe (S22, bis 10.12.2026 plus 1 mm)
     else:
         tiefe, fehlt = TIEFE_OHNE_HOEHE_MM, True
     offset = einsatz.offset_mm if p.offset_mm is None else p.offset_mm
@@ -2016,7 +2148,7 @@ class Befund:
     (gelb): Tiefe der Schrift über dem Fuß begrenzt; schrift_fehlt (Hinweis, Block 105): Systemschrift nicht
     installiert, gesetzt mit Atkinson; stand_fehlt (Hinweis, Block 109): Werkzeug in der Bibliothek gelöscht, der
     Einsatz rechnet mit seiner Kopie; zapfen (Block 131): Zapfen außerhalb der Farbbereiche oder seine Bohrung trifft
-    ein Loch, den sparenden Boden oder hat zu wenig Boden darunter, er entfällt; scoop (Block 136, rot): Form, Text
+    ein Loch oder hat zu wenig Boden darunter, er entfällt; scoop (Block 136, rot): Form, Text
     oder Code liegt auf der Rampe eines Scoops; scoop_begrenzt (gelb): Radius eines Scoops begrenzt oder Scoop
     entfällt; wandradius_begrenzt (gelb, Block 140): Radius der Trennwände in schmalen Fächern begrenzt;
     loch_rest (gelb, Block 136): über Magnet- oder Schraublöchern bleiben weniger als 0,8 mm Material oder
@@ -2053,8 +2185,67 @@ def taschen(einsatz: Einsatz, bibliothek) -> tuple[list[Tasche], list[Befund]]:
     return ergebnis, befunde
 
 
+def fuss_mm(einsatz: Einsatz) -> float:
+    """Höhe, auf der der Boden unter den Taschen beginnt: Oberkante des Fußprofils, flach 0 (Block 146)."""
+    return gm.boden_unten_mm(gm.BAUART_FLACH if getattr(einsatz, "flach", False) else gm.BAUART_GRIDFINITY)
+
+
+def _tiefste_mm(einsatz: Einsatz, liste: list[Tasche]) -> float:
+    """Tiefste Tasche, Form, Zone oder Griffmulde (gebaute Tiefe, ohne Begrenzung durch die Höhe) ab Oberkante."""
+    ohne_mulden = max([t.tiefe_mm for t in liste] + [tiefe for _, _, tiefe in _formen_roh(einsatz, liste)]
+                      + [tiefe for _, _, tiefe in _zonen_roh(einsatz, liste)], default=0.0)
+    mulden_roh = [tiefe for _, _, tiefe in _mulden_roh(einsatz, liste)]
+    if not mulden_roh or max(mulden_roh) <= ohne_mulden:
+        return ohne_mulden
+    hoch = ohne_grenze(einsatz)
+    return max([ohne_mulden] + mulden_tiefen(hoch, liste, mulden_aufloesen(hoch, liste)))
+
+
+def flach_mm_aufrunden(wert_mm: float) -> float:
+    """Maß oder Höhe eines flachen Einsatzes (S28c): auf ganze mm aufgerundet (bis 1e-6 darüber gilt als ganz) und
+    auf FLACH_MIN_MM … FLACH_MAX_MM begrenzt. Für Automatik, Vorschlag und von Hand eingegebene Werte."""
+    return float(min(max(math.ceil(wert_mm - 1e-6), gm.FLACH_MIN_MM), gm.FLACH_MAX_MM))
+
+
+def flach_boden_mm(einsatz: Einsatz) -> float:
+    """Boden eines flachen Einsatzes für die Höhenautomatik: der eingestellte, mit eingedruckten Magneten (S30a)
+    mindestens Oberkante des Hohlraums plus DECKE_MIN_MM (Standard 0,6 + 2,4 + 0,6 = 3,6 mm)."""
+    l = einsatz.loecher
+    if l is not None and l.eingedrueckt:
+        return max(einsatz.boden_mm, l.hohlraum_mm()[1] + gm.DECKE_MIN_MM)
+    return einsatz.boden_mm
+
+
+def flach_hoehe_automatisch(einsatz: Einsatz, liste: list[Tasche]) -> float:
+    """Höhe eines flachen Einsatzes ohne eigene Angabe (S28c, Block 146): Boden (`flach_boden_mm`, mit eingedruckten
+    Magneten angehoben) plus tiefste Tasche, Form, Zone oder Mulde, auf ganze mm aufgerundet, mindestens
+    FLACH_MIN_MM."""
+    return flach_mm_aufrunden(flach_boden_mm(einsatz) + _tiefste_mm(einsatz, liste))
+
+
+def oberkante_mm(einsatz: Einsatz, liste: list[Tasche]) -> float:
+    """Höhe der Wandoberkante (z, ohne Lippe): Gridfinity `hoehe_fuer_taschen` Einheiten zu 7 mm, flach die
+    eingestellte Höhe oder `flach_hoehe_automatisch`."""
+    if einsatz.flach:
+        if einsatz.flach_hoehe_mm is not None:
+            return float(einsatz.flach_hoehe_mm)
+        return flach_hoehe_automatisch(einsatz, liste)
+    return hoehe_fuer_taschen(einsatz, liste) * gm.HOEHENEINHEIT_MM
+
+
+def ohne_grenze(einsatz: Einsatz) -> Einsatz:
+    """Kopie ohne Begrenzung durch die Höhe (für die gebauten Muldentiefen): HOEHE_OHNE_GRENZE Einheiten bzw. so
+    viele mm."""
+    if einsatz.flach:
+        return replace(einsatz, flach_hoehe_mm=HOEHE_OHNE_GRENZE * gm.HOEHENEINHEIT_MM)
+    return replace(einsatz, hoehe=HOEHE_OHNE_GRENZE)
+
+
 def hoehe_fuer_taschen(einsatz: Einsatz, liste: list[Tasche]) -> int:
-    """Höhe in Einheiten: fest eingestellt oder die kleinste für die tiefste Tasche, Griffmulde, Form oder Zone."""
+    """Höhe in Einheiten: fest eingestellt oder die kleinste für die tiefste Tasche, Griffmulde, Form oder Zone.
+    Flach (Block 146) zählt die Höhe in mm (`oberkante_mm`); hier dann die Einheiten, die sie aufnehmen."""
+    if einsatz.flach:
+        return max(1, math.ceil(oberkante_mm(einsatz, liste) / gm.HOEHENEINHEIT_MM - 1e-9))
     if einsatz.hoehe is not None:
         return einsatz.hoehe
     if einsatz.faecher is not None:
@@ -2069,7 +2260,7 @@ def hoehe_fuer_taschen(einsatz: Einsatz, liste: list[Tasche]) -> int:
         return hoehe
     # Eine Mulde verlangt mehr Höhe: es zählt ihre gebaute Tiefe (Block 132, `mulden_tiefen`), sonst wüchse der Bin
     # für eine Mulde, die über einen farbigen Boden rückt. Gerechnet ohne Begrenzung durch die Höhe.
-    hoch = replace(einsatz, hoehe=HOEHE_OHNE_GRENZE)
+    hoch = ohne_grenze(einsatz)
     gebaut = mulden_tiefen(hoch, liste, mulden_aufloesen(hoch, liste))
     return gm.hoehe_fuer(max([ohne_mulden] + gebaut), einsatz.boden_mm)
 
@@ -2083,13 +2274,17 @@ def bauform(einsatz: Einsatz) -> Einsatz:
     zweifarbiger Boden bleiben seit Block 127, freie Formen, Texte und Codes seit Block 136. Ändert ihn nie."""
     if einsatz.faecher is None or not fc.regelverstoesse(einsatz):
         return einsatz
-    return replace(einsatz, werkzeuge=[], mulden=[], boden_sparen=False)
+    return replace(einsatz, werkzeuge=[], mulden=[])
 
 
 def schale(einsatz: Einsatz, liste: list[Tasche]) -> gm.Schale:
     """Parameter des Bins. Ohne Stapellippe zählt erhabene Schrift über der Oberkante zur Gesamthöhe (Block 70); mit
     Lippe ist diese immer höher (4,4 mm gegen höchstens 2 mm), dann bleibt die Rechnung aus."""
-    erhebung = 0.0 if einsatz.lippe else erhebung_mm(einsatz, liste)
+    erhebung = 0.0 if einsatz.lippe_wirksam else erhebung_mm(einsatz, liste)
+    if einsatz.flach:                                  # Block 146: Maße in mm, ohne Fuß, Lippe und Überstand
+        return gm.Schale(einsatz.breite, einsatz.tiefe, 1, False, einsatz.loecher, erhebung_mm=erhebung,
+                         bauart=gm.BAUART_FLACH, flach_aussen_mm=einsatz.aussen_mm,
+                         flach_hoehe_mm=oberkante_mm(einsatz, liste))
     return gm.Schale(einsatz.breite, einsatz.tiefe, hoehe_fuer_taschen(einsatz, liste), einsatz.lippe,
                      einsatz.loecher, einsatz.ueberstand_tupel, einsatz.unterseite_tupel, erhebung)
 
@@ -2104,7 +2299,7 @@ def schale(einsatz: Einsatz, liste: list[Tasche]) -> gm.Schale:
 
 def platz_mm(einsatz: Einsatz, liste: list[Tasche]) -> float:
     """Tiefe, die die Höhe des Bins über dem Boden lässt."""
-    return hoehe_fuer_taschen(einsatz, liste) * gm.HOEHENEINHEIT_MM - gm.FUSS_HOEHE_MM - einsatz.boden_mm
+    return oberkante_mm(einsatz, liste) - fuss_mm(einsatz) - einsatz.boden_mm
 
 
 # Griffmulden (S25)
@@ -2676,7 +2871,7 @@ def _formen_im_fach(einsatz: Einsatz, liste: list[Tasche]) -> list[FormImBin]:
     vertieft höchstens `faecher_elemente.boden_frei_mm`, erhöhend höchstens bis zur Oberkante der Trennwände; dazu
     Fach und Grund aus `faecher_elemente.lage_pruefen`."""
     from . import faecher_elemente as fe
-    oben = hoehe_fuer_taschen(einsatz, liste) * gm.HOEHENEINHEIT_MM
+    oben = oberkante_mm(einsatz, liste)
     basis = fe.fachboden_tiefe(einsatz, oben)
     faecher, rampen = fe.flaechen(einsatz), fe.scoop_rampen(einsatz)
     hoch = max(fe.hoehe_frei_mm(einsatz, oben), 0.0)
@@ -3265,7 +3460,7 @@ def ebenen_bestimmen(einsatz: Einsatz, liste: list[Tasche], beschriftungen: list
 
     # erhabene Schrift auf der Oberfläche ragt nicht in die Stapellippe (Block 70): Abstand zum Rand mindestens der
     # Einzug der Lippe an ihrem Fuß
-    rand = gm.LIPPE_PROFIL[0][0] if einsatz.erhaben and einsatz.lippe else 0.0
+    rand = gm.LIPPE_PROFIL[0][0] if einsatz.erhaben and einsatz.lippe_wirksam else 0.0
 
     def auf_der_ebene(p: np.ndarray, ebene: float) -> bool:
         return (wandabstand(p, *masse) > (rand if ebene < EBENE_TOLERANZ_MM else 0.0)
@@ -3302,7 +3497,7 @@ def _ebenen_im_fach(einsatz: Einsatz, liste: list[Tasche], beschriftungen: list[
     (`faecher_elemente.lage_pruefen`), sonst keine Ebene mit dem Grund. Zeichen auf einer gebauten Form liegen nicht
     auf der Ebene und fallen weg (beim Code: Kante)."""
     from . import faecher_elemente as fe
-    oben = hoehe_fuer_taschen(einsatz, liste) * gm.HOEHENEINHEIT_MM
+    oben = oberkante_mm(einsatz, liste)
     ebene = fe.fachboden_tiefe(einsatz, oben)
     from . import form_scoop as fs
     gebaute = [f for f in _formen_im_fach(einsatz, liste) if f.gebaut]
@@ -3368,7 +3563,8 @@ def schrift_tiefe_begrenzt(z_ebene: float, tiefe_mm: float, einsatz: Einsatz | N
     if einsatz is not None and einsatz.faecher is not None:
         from . import faecher_elemente as fe
         return max(min(tiefe_mm, z_ebene - fe.untergrenze_z(einsatz, umriss)), 0.0)
-    return max(min(tiefe_mm, z_ebene - gm.FUSS_HOEHE_MM - REST_UNTER_SCHRIFT_MM), 0.0)
+    fuss = gm.FUSS_HOEHE_MM if einsatz is None else fuss_mm(einsatz)
+    return max(min(tiefe_mm, z_ebene - fuss - REST_UNTER_SCHRIFT_MM), 0.0)
 
 
 def _hat_beschriftung(einsatz: Einsatz, liste: list[Tasche]) -> bool:
@@ -3400,7 +3596,7 @@ def _schrift_pruefen(einsatz: Einsatz, liste: list[Tasche], schilder: list[Besch
     REST_UNTER_SCHRIFT_MM. Statt still zu kappen, nennt ein Befund die wirksame Tiefe."""
     if einsatz.erhaben or einsatz.label_separat or not schilder:
         return []
-    oben = hoehe_fuer_taschen(einsatz, liste) * gm.HOEHENEINHEIT_MM
+    oben = oberkante_mm(einsatz, liste)
     befunde = []
     for x in schilder:
         if x.ebene_mm is None:
@@ -4529,7 +4725,7 @@ def pruefen(einsatz: Einsatz, bibliothek, druckbett: Druckbett = H2D_EINE_DUESE,
     befunde += _stege(liste, steg)
     rahmen = einsatz.koerper_rahmen
     befunde += _waende(liste, rahmen, steg)
-    if einsatz.hoehe is not None:
+    if einsatz.hoehe is not None and not einsatz.flach:
         platz = einsatz.hoehe * gm.HOEHENEINHEIT_MM - gm.FUSS_HOEHE_MM - einsatz.boden_mm
         for t in liste:
             if t.tiefe_mm > platz + _TOLERANZ_MM:
@@ -4537,11 +4733,20 @@ def pruefen(einsatz: Einsatz, bibliothek, druckbett: Druckbett = H2D_EINE_DUESE,
                                                   tiefe=sprache.zahl(t.tiefe_mm, 3, kuerzen=True), hoehe=einsatz.hoehe,
                                                   platz=sprache.zahl(platz, 3, kuerzen=True)),
                                       (t.platzierung.id,), t.tiefe_mm - platz))
+    if einsatz.flach and einsatz.flach_hoehe_mm is not None:      # Block 146: Höhe in mm
+        platz = einsatz.flach_hoehe_mm - einsatz.boden_mm
+        for t in liste:
+            if t.tiefe_mm > platz + _TOLERANZ_MM:
+                befunde.append(Befund("tiefe", tx("befunde.pruefen.tasche_tief_flach", name=t.eintrag.name,
+                                                  tiefe=sprache.zahl(t.tiefe_mm, 3, kuerzen=True),
+                                                  hoehe=sprache.zahl(einsatz.flach_hoehe_mm, 3, kuerzen=True),
+                                                  platz=sprache.zahl(platz, 3, kuerzen=True)),
+                                      (t.platzierung.id,), t.tiefe_mm - platz))
     alle_mulden = mulden_aufloesen(einsatz, liste)
     gebaut = mulden_tiefen_gruende(einsatz, liste, alle_mulden)
     # dieselben Mulden ohne Begrenzung durch die Höhe (wie `hoehe_fuer_taschen`): passt die angehobene Mulde in den
     # Platz, ist die Farbschicht der Grund, nicht die Höhe
-    hoch = replace(einsatz, hoehe=HOEHE_OHNE_GRENZE)
+    hoch = ohne_grenze(einsatz)
     unbegrenzt = (mulden_tiefen_gruende(hoch, liste, mulden_aufloesen(hoch, liste))
                   if any(m.begrenzt for m in alle_mulden) else gebaut)
     for m, (tiefe, angehoben), (tiefe_u, angehoben_u) in zip(alle_mulden, gebaut, unbegrenzt):
@@ -4578,6 +4783,8 @@ def pruefen(einsatz: Einsatz, bibliothek, druckbett: Druckbett = H2D_EINE_DUESE,
         befunde += scoop_befunde(einsatz)
         befunde += wandradius_befunde(einsatz)
     befunde += form_scoop_befunde(einsatz, alle_formen)
+    if einsatz.loecher is not None and einsatz.loecher.schrauben and einsatz.loecher.eingedrueckt:
+        befunde.append(Befund("schrauben_aus", schrauben_aus_grund(einsatz.loecher)))     # Block 146, Hinweis
     if einsatz.loecher is not None and (einsatz.loecher.magnete or einsatz.loecher.schrauben):
         befunde += loch_rest_befunde(einsatz, liste, None if einsatz.faecher is not None else
                                      stufen(einsatz, liste, alle_formen, alle_zonen), alle_mulden,
@@ -4585,7 +4792,7 @@ def pruefen(einsatz: Einsatz, bibliothek, druckbett: Druckbett = H2D_EINE_DUESE,
     if einsatz.boden_einlage:
         st = stufen(einsatz, liste, alle_formen, alle_zonen)
         if einsatz.zapfen:
-            befunde += zapfen_befunde(zapfen_aufloesen(einsatz, liste, None, st, alle_mulden, None, schilder))
+            befunde += zapfen_befunde(zapfen_aufloesen(einsatz, liste, None, st, alle_mulden, schilder))
         befunde += einlage_boden_befunde(einsatz, liste, None, st)
         if schilder:
             befunde += einlage_schrift_befunde(einsatz, liste, schilder, st, alle_mulden)
@@ -4699,8 +4906,13 @@ def groesse_anpassen(einsatz: Einsatz, bibliothek, mittig: bool = True) -> bool:
     liste, befunde = taschen(einsatz, bibliothek)
     if any(b.art == "fehlt" for b in befunde):
         return False
-    n, m, dx, dy = groesse_vorschlagen(einsatz, bibliothek)
-    if not mittig and (n, m) == (einsatz.breite, einsatz.tiefe) and (liste or einsatz.mulden or einsatz.formen
+    if einsatz.flach:                                # Block 146: Maß in mm statt Einheiten
+        n, m, dx, dy = flach_mass_vorschlagen(einsatz, bibliothek)
+        aktuell = tuple(einsatz.flach_mass_mm)
+    else:
+        n, m, dx, dy = groesse_vorschlagen(einsatz, bibliothek)
+        aktuell = (einsatz.breite, einsatz.tiefe)
+    if not mittig and (n, m) == aktuell and (liste or einsatz.mulden or einsatz.formen
                                                                      or einsatz.beschriftungen):
         x0, y0, x1, y1 = _gruppe(liste, mulden_aufloesen(einsatz, liste), formen_aufloesen(einsatz, liste),
                                  [x.umriss() for x in beschriftungen_aufloesen(einsatz, liste, ebenen=False)])
@@ -4710,13 +4922,23 @@ def groesse_anpassen(einsatz: Einsatz, bibliothek, mittig: bool = True) -> bool:
         dx = _hinein(x0 - steg - mx, x1 + steg - mx, (rx1 - rx0) / 2)
         dy = _hinein(y0 - steg - my, y1 + steg - my, (ry1 - ry0) / 2)
     def stand() -> tuple:
-        return (einsatz.breite, einsatz.tiefe, [(p.x_mm, p.y_mm) for p in einsatz.werkzeuge],
+        return (einsatz.breite, einsatz.tiefe, tuple(einsatz.flach_mass_mm),
+                [(p.x_mm, p.y_mm) for p in einsatz.werkzeuge],
                 [(g.x1_mm, g.y1_mm, g.x2_mm, g.y2_mm) for g in einsatz.mulden],
                 [(f.x_mm, f.y_mm) for f in einsatz.formen], [(b.x_mm, b.y_mm) for b in einsatz.beschriftungen],
                 list(einsatz.zapfen))
 
     vorher = stand()
-    einsatz.breite, einsatz.tiefe = n, m
+    if einsatz.flach:
+        einsatz.flach_mass_mm = (n, m)
+    else:
+        einsatz.breite, einsatz.tiefe = n, m
+    inhalt_verschieben(einsatz, dx, dy)
+    return vorher != stand()
+
+
+def inhalt_verschieben(einsatz: Einsatz, dx: float, dy: float) -> None:
+    """Werkzeuge, freie Mulden, Formen, Beschriftungen und Zapfen um (dx, dy) rücken (auf 0,001 mm gerundet)."""
     for p in einsatz.werkzeuge:
         if abs(dx) > 1e-6:
             p.x_mm = round(p.x_mm + dx, 3)
@@ -4734,7 +4956,90 @@ def groesse_anpassen(einsatz: Einsatz, bibliothek, mittig: bool = True) -> bool:
             f.y_mm = round(f.y_mm + dy, 3)
     if abs(dx) > 1e-6 or abs(dy) > 1e-6:          # Zapfen liegen im Bin wie freie Formen (Block 131)
         einsatz.zapfen = [(round(x + dx, 3), round(y + dy, 3)) for x, y in einsatz.zapfen]
-    return vorher != stand()
+
+
+def flach_mass_vorschlagen(einsatz: Einsatz, bibliothek) -> tuple[float, float, float, float]:
+    """Außenmaß eines flachen Einsatzes (S28c, Block 146) wie `groesse_vorschlagen`, aber in mm ohne Raster: Rahmen
+    aller Taschen, Mulden, abziehenden Formen und Beschriftungen plus Rand je Seite (`flach_rand_mm`, mindestens der
+    Steg samt Zugabe an den runden Ecken), auf ganze mm aufgerundet,
+    mindestens FLACH_MIN_MM, und die Verschiebung, die die Gruppe mittig setzt. Ohne all das bleibt das Maß."""
+    liste, _ = taschen(einsatz, bibliothek)
+    alle_mulden = mulden_aufloesen(einsatz, liste)
+    alle_formen = [f for f in formen_aufloesen(einsatz, liste) if not f.erhoehend and not f.wirkungslos]
+    schilder = [x.umriss() for x in beschriftungen_aufloesen(einsatz, liste, ebenen=False)]
+    if not liste and not alle_mulden and not alle_formen and not schilder:
+        return float(einsatz.flach_mass_mm[0]), float(einsatz.flach_mass_mm[1]), 0.0, 0.0
+    x0, y0, x1, y1 = _gruppe(liste, alle_mulden, alle_formen, schilder)
+    # Rand je Seite: der Steg, an den runden Ecken des Körpers (ECKRADIUS_MM) so viel mehr, dass auch eine spitze
+    # Ecke des Rahmens den Steg zur Rundung behält (sonst meldet die Prüfung eine zu dünne Wand)
+    steg, r = einsatz.steg_mm, gm.ECKRADIUS_MM
+    rand = max(steg, r - (r - steg) / math.sqrt(2)) if steg < r else steg
+    rand = max(rand, einsatz.flach_rand_mm)          # Rand der Automatik „Kontur + Rand“ (Standard 6 mm)
+
+    def mass(laenge: float) -> float:
+        return flach_mm_aufrunden(laenge + 2 * rand)
+
+    return mass(x1 - x0), mass(y1 - y0), float(-(x0 + x1) / 2), float(-(y0 + y1) / 2)
+
+
+def flach_werte_setzen(einsatz: Einsatz, breite_mm: float | None = None, tiefe_mm: float | None = None,
+                       hoehe_mm: float | None = None, hoehe_automatisch: bool = False) -> None:
+    """Von Hand eingegebenes Maß und Höhe eines flachen Einsatzes übernehmen (S28c): auf ganze mm aufgerundet
+    (`flach_mm_aufrunden`). None lässt den Wert, wie er ist; `hoehe_automatisch` schaltet die Höhe auf Automatik."""
+    b, t = einsatz.flach_mass_mm
+    if breite_mm is not None:
+        b = flach_mm_aufrunden(breite_mm)
+    if tiefe_mm is not None:
+        t = flach_mm_aufrunden(tiefe_mm)
+    einsatz.flach_mass_mm = (b, t)
+    if hoehe_automatisch:
+        einsatz.flach_hoehe_mm = None
+    elif hoehe_mm is not None:
+        einsatz.flach_hoehe_mm = flach_mm_aufrunden(hoehe_mm)
+
+
+def bauart_setzen(einsatz: Einsatz, bauart: str, bibliothek=None) -> bool:
+    """Bauart umschalten (S28c, Block 146). Ändert den Einsatz, True bei Änderung.
+
+    - Nach flach: Das Maß bleibt, wie es ist: Außenmaß samt Überstand (`koerper_rahmen`) wird `flach_mass_mm`, die
+      Mitte des Rahmens rückt mit allem Inhalt auf den Ursprung; eine feste Höhe in Einheiten wird zur Höhe der
+      Oberkante in mm (ohne Lippe), Automatik bleibt Automatik.
+    - Nach Gridfinity: auf ganze Einheiten aufgerundet (`gridmass.einheiten_fuer`, der Überstand zählt mit) und die
+      feste Höhe auf 7-mm-Stufen aufgerundet, mindestens so hoch, dass Fuß, Boden und die tiefste Tasche, Form, Zone
+      oder Mulde hineinpassen (`gridmass.hoehe_fuer`; Taschen nur mit `bibliothek`); der Inhalt rückt auf die Mitte
+      des neuen Rahmens.
+
+    Ein Bin mit Fächern bleibt Gridfinity: ValueError."""
+    if bauart not in gm.BAUARTEN:
+        raise ValueError(bauart)
+    if bauart == gm.BAUART_FLACH and einsatz.faecher is not None:
+        raise ValueError(tx("befunde.bauart.faecher_nur_gridfinity"))
+    if bauart == einsatz.bauart:
+        return False
+    if bauart == gm.BAUART_FLACH:
+        x0, y0, x1, y1 = einsatz.koerper_rahmen
+        einsatz.flach_mass_mm = (round(x1 - x0, 3), round(y1 - y0, 3))
+        einsatz.flach_hoehe_mm = (None if einsatz.hoehe is None
+                                  else max(gm.FLACH_MIN_MM, einsatz.hoehe * gm.HOEHENEINHEIT_MM))
+        einsatz.bauart = gm.BAUART_FLACH
+        inhalt_verschieben(einsatz, -(x0 + x1) / 2, -(y0 + y1) / 2)
+        return True
+    b, t = einsatz.flach_mass_mm
+    v, r, h, l = (float(einsatz.ueberstand.get(s, 0.0) or 0.0) for s in gm.SEITEN)
+    tiefste = 0.0
+    if einsatz.flach_hoehe_mm is not None:           # vor dem Umschalten: Taschentiefen ohne Fuß gemessen
+        liste = taschen(einsatz, bibliothek)[0] if bibliothek is not None else []
+        tiefste = _tiefste_mm(einsatz, liste)
+    einsatz.bauart = gm.BAUART_GRIDFINITY
+    einsatz.breite, einsatz.tiefe = gm.einheiten_fuer(b - l - r), gm.einheiten_fuer(t - v - h)
+    if einsatz.flach_hoehe_mm is not None:
+        einsatz.hoehe = max(1, math.ceil(einsatz.flach_hoehe_mm / gm.HOEHENEINHEIT_MM - 1e-9),
+                            gm.hoehe_fuer(tiefste, einsatz.boden_mm))
+    else:
+        einsatz.hoehe = None
+    x0, y0, x1, y1 = einsatz.koerper_rahmen
+    inhalt_verschieben(einsatz, (x0 + x1) / 2, (y0 + y1) / 2)
+    return True
 
 
 # Rundung, wo Griffmulde und Tasche sich treffen (S25)
@@ -5237,7 +5542,7 @@ EINLAGE_MIN_RADIUS_MM = 1.0      # eine Einlage fasst mindestens einen Kreis von
 @dataclass
 class ZapfenImBin:
     """Ein Zapfen mit aufgelöster Lage: `z_unten` Unterkante der Farbschicht an der Stelle (Oberkante der Bohrung),
-    `grund` None, wenn er wirkt, sonst „ausserhalb“, „schrift“, „loch“, „sparboden“ oder „boden“."""
+    `grund` None, wenn er wirkt, sonst „ausserhalb“, „schrift“, „loch“, „boden“ oder „scoop“."""
     index: int
     x: float
     y: float
@@ -5375,14 +5680,13 @@ def _schrift_sperren(einsatz: Einsatz, schilder: list[BeschriftungImBin], liste:
 
 def zapfen_pruefen(einsatz: Einsatz, punkte, liste: list[Tasche], schale_: gm.Schale | None = None,
                    stufen_liste: list[Stufe] | None = None, mulden_liste: list[Mulde] | None = None,
-                   sparboden_=None, schilder: list[BeschriftungImBin] | None = None) -> list[ZapfenImBin]:
+                   schilder: list[BeschriftungImBin] | None = None) -> list[ZapfenImBin]:
     """Zapfen an den Punkten prüfen (Block 131, S100), ohne Rücksicht auf `boden_einlage`. Ein Zapfen wirkt, wenn
     seine Bohrung ganz in einem farbigen Bereich mit einem Boden liegt, innerhalb der lichten Öffnung der Lippe minus
     Spiel, nicht in ausgesparter Schrift oder unter einer Label-Tasche, mit REST_UNTER_SCHRIFT_MM Abstand zu jedem
-    Magnet- und Schraubloch, ohne den sparenden Boden zu treffen und mit genug Boden darunter. `sparboden_`: schon
-    gerechnete Hohlräume (`sparboden.hohlraeume`); sonst holt die Prüfung sie erst, wenn ein Zapfen so weit kommt
-    (gemerkt je Stand). `schilder`: aufgelöste Beschriftungen, sonst löst die Prüfung sie selbst auf. `rand_knapp`
-    sagt bei wirksamen Zapfen, ob die Mitte näher als ZAPFEN_RAND_MM am Rand der Einlage liegt (Hinweis)."""
+    Magnet- und Schraubloch und mit genug Boden darunter. `schilder`: aufgelöste Beschriftungen, sonst löst die
+    Prüfung sie selbst auf. `rand_knapp` sagt bei wirksamen Zapfen, ob die Mitte näher als ZAPFEN_RAND_MM am Rand der
+    Einlage liegt (Hinweis)."""
     p = np.asarray(punkte, dtype=float).reshape(-1, 2)
     if not len(p):
         return []
@@ -5450,23 +5754,10 @@ def zapfen_pruefen(einsatz: Einsatz, punkte, liste: list[Tasche], schale_: gm.Sc
     if l is not None and (l.magnete or l.schrauben):
         for x, y in schale_.alle_lochpositionen():
             if l.magnete:
-                loecher.append((x, y, l.magnet_durchmesser_mm / 2, l.magnet_tiefe_mm))
-            if l.schrauben:
+                loecher.append((x, y, l.magnet_durchmesser_mm / 2, l.magnet_oberkante_mm()))
+            if l.schrauben_wirksam:
                 loecher.append((x, y, l.schraube_durchmesser_mm / 2, l.schraube_tiefe_mm))
     rest = REST_UNTER_SCHRIFT_MM
-    hohl = [sparboden_]                                 # erst bei Bedarf
-
-    def sparboden_schichten():
-        if not (e.boden_sparen and e.faecher is None):
-            return []
-        if hohl[0] is None:
-            from . import sparboden as sb
-            try:
-                hohl[0] = sb.hohlraeume_gemerkt(e, liste, schale_)
-            except Exception:                            # noqa: BLE001 – dann entsteht auch kein Hohlraum
-                return []
-        return hohl[0].schichten
-
     rampen = fc.scoop_flaechen(e) if e.faecher is not None else []      # Block 136
     rampen += form_scoop_flaechen(e, liste)                             # Block 140: Rechtecke mit Scoop
     for z, ring in zip(ergebnis, proben):
@@ -5484,9 +5775,6 @@ def zapfen_pruefen(einsatz: Einsatz, punkte, liste: list[Tasche], schale_: gm.Sc
                for lx, ly, lr, lt in loecher):
             z.grund = "loch"
             continue
-        if _sparboden_trifft(sparboden_schichten(), ring, z_bohrung[i], z.z_unten):
-            z.grund = "sparboden"
-            continue
         if not _boden_unter_bohrung(schale_, z.x, z.y, rb, z_bohrung[i]):
             z.grund = "boden"
             continue
@@ -5502,24 +5790,10 @@ def _kreis_trifft(ring: np.ndarray, viereck: np.ndarray) -> bool:
     return bool(np.any(np.linalg.norm(viereck - ring[0], axis=1) < r))
 
 
-def _sparboden_trifft(schichten, ring: np.ndarray, z0: float, z1: float) -> bool:
-    """Trifft der Kreis der Bohrung (Mitte und Randpunkte) zwischen z0 und z1 einen Hohlraum des sparenden Bodens?"""
-    for schicht in schichten:
-        if schicht.z1 <= z0 or schicht.z0 >= z1:
-            continue
-        for aussen, loecher in schicht.flaechen:
-            aussen = np.asarray(aussen, dtype=float).reshape(-1, 2)
-            for q in ring:
-                if _innen(q, aussen) and not any(_innen(q, np.asarray(h, dtype=float).reshape(-1, 2))
-                                                 for h in loecher):
-                    return True
-    return False
-
-
 def _boden_unter_bohrung(schale_: gm.Schale, x: float, y: float, r: float, z_bohrung: float) -> bool:
     """Bleibt unter der Bohrung Material? Über dem Fuß braucht sie REST_UNTER_SCHRIFT_MM; reicht sie in den Fuß, muss
     sie innerhalb der Unterseite eines Fußes liegen (dort ist er voll), mit demselben Rest zum Rand."""
-    if z_bohrung >= gm.FUSS_HOEHE_MM + REST_UNTER_SCHRIFT_MM:
+    if z_bohrung >= schale_.boden_unten_mm + REST_UNTER_SCHRIFT_MM:
         return True
     if z_bohrung < REST_UNTER_SCHRIFT_MM:
         return False
@@ -5529,12 +5803,12 @@ def _boden_unter_bohrung(schale_: gm.Schale, x: float, y: float, r: float, z_boh
 
 def zapfen_aufloesen(einsatz: Einsatz, liste: list[Tasche], schale_: gm.Schale | None = None,
                      stufen_liste: list[Stufe] | None = None, mulden_liste: list[Mulde] | None = None,
-                     sparboden_=None, schilder: list[BeschriftungImBin] | None = None) -> list[ZapfenImBin]:
+                     schilder: list[BeschriftungImBin] | None = None) -> list[ZapfenImBin]:
     """Die Zapfen des Einsatzes geprüft (`zapfen_pruefen`); leer ohne „Einlage separat“ (dann wirken sie nicht und
     bleiben nur im Modell)."""
     if not einsatz.boden_einlage or not einsatz.zapfen:
         return []
-    return zapfen_pruefen(einsatz, einsatz.zapfen, liste, schale_, stufen_liste, mulden_liste, sparboden_, schilder)
+    return zapfen_pruefen(einsatz, einsatz.zapfen, liste, schale_, stufen_liste, mulden_liste, schilder)
 
 
 def flaeche_im_rechteck(umriss: np.ndarray, x0: float, y0: float, x1: float, y1: float) -> float:
@@ -5619,7 +5893,7 @@ def _boden_z_fach(einsatz: Einsatz, p: np.ndarray, formen_liste: list[FormImBin]
     if einsatz.boden_einlage:
         abzug = np.where(_faecher_innen(einsatz, p), fc.boden_z(einsatz) - fc.farbschicht_z(einsatz)[0], 0.0)
         z = z - abzug
-    oben = hoehe_fuer_taschen(einsatz, []) * gm.HOEHENEINHEIT_MM
+    oben = oberkante_mm(einsatz, [])
     for f in formen_liste:
         if not f.gebaut:
             continue
@@ -5637,8 +5911,8 @@ def _boden_z_voll(einsatz: Einsatz, p: np.ndarray, liste: list[Tasche], stufen_l
     """Oberkante des Materials im vollen Bin an den Punkten: Böden der Taschen, Formen und Zonen (`boden_tiefe`,
     höchstens bis zum Boden), Griffmulden mit ihrer gebauten Tiefe, bei „Einlage separat“ deren Vertiefung (als
     Abzug je Punkt mitgeliefert)."""
-    oben = hoehe_fuer_taschen(einsatz, liste) * gm.HOEHENEINHEIT_MM
-    platz = oben - gm.FUSS_HOEHE_MM - einsatz.boden_mm
+    oben = oberkante_mm(einsatz, liste)
+    platz = oben - fuss_mm(einsatz) - einsatz.boden_mm
     tiefe = np.minimum(boden_tiefe(p, liste, stufen_liste), platz)
     for m, gebaut in zip(mulden_liste, mulden_gebaut):
         if gebaut <= _TOLERANZ_MM:
@@ -5656,6 +5930,14 @@ def _boden_z_voll(einsatz: Einsatz, p: np.ndarray, liste: list[Tasche], stufen_l
         farbig = farbig_an(einsatz, p, liste, stufen_liste, mulden_liste) & (tiefe > _TOLERANZ_MM)
         abzug = np.where(farbig, max(einsatz.farbschicht_mm, 0.1), 0.0)
     return oben - tiefe - abzug, abzug
+
+
+def schrauben_aus_grund(loecher: gm.Loecher | None) -> str | None:
+    """Grund, warum Schraublöcher nicht gebaut werden (Block 146, für Befund und Tooltip): eingedruckte Magnete sitzen
+    in einem geschlossenen Hohlraum. None, wenn Schrauben möglich sind."""
+    if loecher is None or not loecher.eingedrueckt:
+        return None
+    return tx("befunde.loecher.schrauben_eingedrueckt")
 
 
 def loch_rest_befunde(einsatz: Einsatz, liste: list[Tasche], stufen_liste: list[Stufe] | None = None,
@@ -5688,19 +5970,24 @@ def loch_rest_befunde(einsatz: Einsatz, liste: list[Tasche], stufen_liste: list[
     tiefste = z.argmin(axis=1)
     rest = z[np.arange(len(kreise)), tiefste] - np.array([k[3] for k in kreise])
     befunde = []
+    eingedrueckt = einsatz.loecher is not None and einsatz.loecher.eingedrueckt
     for art in ("schrauben", "magnete"):
-        knapp = [i for i, k in enumerate(kreise) if k[4] == art and rest[i] < LOCH_REST_MIN_MM - _TOLERANZ_MM]
+        # eingedruckte Magnete (Block 146): Decke über dem Hohlraum mindestens DECKE_MIN_MM, eigener Text
+        name, minimum = (("eingedrueckt", gm.DECKE_MIN_MM) if art == "magnete" and eingedrueckt
+                         else (art, LOCH_REST_MIN_MM))
+        knapp = [i for i, k in enumerate(kreise) if k[4] == art and rest[i] < minimum - _TOLERANZ_MM]
         if not knapp:
             continue
         r_min = float(min(rest[i] for i in knapp))
-        noetig = max(kreise[i][3] + LOCH_REST_MIN_MM - gm.FUSS_HOEHE_MM + float(abzug[i, tiefste[i]]) for i in knapp)
+        noetig = max(kreise[i][3] + minimum - fuss_mm(einsatz) + float(abzug[i, tiefste[i]]) for i in knapp)
         boden = sprache.zahl(fe.aufgerundet(noetig), 1)
         if r_min <= _TOLERANZ_MM:
-            text = tx(f"befunde.loecher.{art}_offen", boden=boden)
+            text = tx(f"befunde.loecher.{name}_offen", boden=boden)
         else:
-            text = tx(f"befunde.loecher.{art}_duenn", rest=sprache.zahl(math.floor(r_min * 100 + 1e-6) / 100, 2,
-                                                                         kuerzen=True), boden=boden)
-        befunde.append(Befund("loch_rest", text, wert_mm=LOCH_REST_MIN_MM - r_min))
+            text = tx(f"befunde.loecher.{name}_duenn", rest=sprache.zahl(math.floor(r_min * 100 + 1e-6) / 100, 2,
+                                                                          kuerzen=True), boden=boden,
+                      minimum=sprache.zahl(minimum, 1))
+        befunde.append(Befund("loch_rest", text, wert_mm=minimum - r_min))
     return befunde
 
 
@@ -5741,7 +6028,7 @@ def einlage_boden_befunde(einsatz: Einsatz, liste: list[Tasche], schale_: gm.Sch
         unten += [oben - s.tiefe_mm - dicke for s in stufen_liste if werte.get(s.id, False) and s.tiefe_mm > 0.01]
     if not unten:
         return []
-    rest = min(unten) - gm.FUSS_HOEHE_MM
+    rest = min(unten) - fuss_mm(e)
     if rest >= REST_UNTER_SCHRIFT_MM - _TOLERANZ_MM:
         return []
     return [Befund("einlage_boden", tx("befunde.einlage.boden_duenn", rest=sprache.zahl(max(rest, 0.0), 2),
@@ -5762,7 +6049,7 @@ def label_befunde(einsatz: Einsatz, liste: list[Tasche], schilder: list[Beschrif
         if x.ebene_mm is None:
             continue
         proben = _flaechenproben(x.umriss(LABEL_RAND_MM))
-        rand = gm.LIPPE_PROFIL[0][0] if einsatz.lippe and x.oberflaeche else 0.0
+        rand = gm.LIPPE_PROFIL[0][0] if einsatz.lippe_wirksam and x.oberflaeche else 0.0
         frei = (wandabstand(proben, *masse) > rand
                 and bool(np.all(np.abs(boden_tiefe(proben, liste, stufen_liste) - x.ebene_mm) < EBENE_TOLERANZ_MM)))
         if not frei:
@@ -5815,7 +6102,7 @@ def _label_befunde_fach(einsatz: Einsatz, liste: list[Tasche], schilder: list[Be
         grund = _label_grund_fach(einsatz, x, faecher, formen, rampen)
         if grund == "boden":
             noetig = fe.aufgerundet(LABEL_DICKE_MM + fe.untergrenze_z(einsatz, x.umriss(LABEL_RAND_MM))
-                                    - gm.FUSS_HOEHE_MM)
+                                    - fuss_mm(einsatz))
             text = tx("befunde.faecher_elemente.label_boden", wer=wer, boden=sprache.zahl(noetig, 1))
             befunde.append(Befund("label", text, (), beschriftung_id=x.id))
         elif grund == "scoop":

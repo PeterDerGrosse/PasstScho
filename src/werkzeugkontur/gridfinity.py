@@ -26,7 +26,7 @@ from pathlib import Path
 import build123d as bd
 
 from .gridmass import (  # noqa: F401 – Maße und Parameter gehören zur Schnittstelle dieses Moduls
-    BODEN_STANDARD_MM, ECKRADIUS_MM, FUSS_HOEHE_MM, FUSS_PROFIL, GRUNDPLATTE_ECKRADIUS_MM, GRUNDPLATTE_HOEHE_MM,
+    BODEN_STANDARD_MM, ECKRADIUS_MM, FLACH_FASE_MM, FUSS_HOEHE_MM, FUSS_PROFIL, GRUNDPLATTE_ECKRADIUS_MM, GRUNDPLATTE_HOEHE_MM,
     GRUNDPLATTE_PROFIL, HOEHENEINHEIT_MM, LIPPE_HOEHE_MM, LIPPE_PROFIL, LOCH_ABSTAND_RAND_MM, MAGNET_DURCHMESSER_MM,
     MAGNET_TIEFE_MM, RASTER_MM, SCHLANK, SCHRAUBE_DURCHMESSER_MM, SCHRAUBE_TIEFE_MM, SEITEN, SPIEL_MM, Grundplatte,
     Lochmuster, Loecher, Schale, einheiten_fuer, hoehe_fuer, ueberstand_unterseite_mm)
@@ -137,16 +137,22 @@ def _ueberstand_fuesse(schale: Schale) -> bd.Shape | None:
 
 
 def _loecher(schale: Schale) -> bd.Shape | None:
+    """Magnet- und Schraublöcher von unten; eingedruckte Magnete (Block 146) als geschlossener Hohlraum
+    (`Loecher.hohlraum_mm`), dann ohne Schrauben."""
     l = schale.loecher
     if l is None or not (l.magnete or l.schrauben):
         return None
     koerper = []
+    unten, oben = l.hohlraum_mm()
     for x, y in schale.alle_lochpositionen():
-        if l.magnete:
+        if l.eingedrueckt:
+            koerper.append(bd.Pos(x, y, unten) * bd.Cylinder(
+                l.magnet_durchmesser_mm / 2, oben - unten, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
+        elif l.magnete:
             koerper.append(bd.Pos(x, y, -_UEBERSTAND) * bd.Cylinder(
                 l.magnet_durchmesser_mm / 2, l.magnet_tiefe_mm + _UEBERSTAND,
                 align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
-        if l.schrauben:
+        if l.schrauben_wirksam:
             koerper.append(bd.Pos(x, y, -_UEBERSTAND) * bd.Cylinder(
                 l.schraube_durchmesser_mm / 2, l.schraube_tiefe_mm + _UEBERSTAND,
                 align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
@@ -192,7 +198,27 @@ def zwischenspeicher_leeren() -> None:
         PLATTEN_STATISTIK.update(treffer=0, gebaut=0)
 
 
+def flach_profil(hoehe_mm: float) -> tuple[tuple[float, float], ...]:
+    """Profil des flachen Einsatzes (S28c, Block 146) als (Einzug, Höhe) von unten: Fase FLACH_FASE_MM unten, darüber
+    senkrecht bis zur Oberkante. Gleiches Profil im Netzkern (`netzkern.bin_netz`)."""
+    f = min(FLACH_FASE_MM, hoehe_mm / 2)
+    return ((f, 0.0), (0.0, f), (0.0, hoehe_mm))
+
+
+def _flach_bauen(schale: Schale) -> bd.Shape:
+    """Flacher Einsatz (Block 146): abgerundeter Block mit Fase unten, ohne Fuß, Lippe und Überstand, Löcher wie beim
+    Bin."""
+    b, t = schale.aussen_mm
+    koerper = _profilkoerper(b, t, flach_profil(schale.oberkante_mm))
+    loecher = _loecher(schale)
+    if loecher is not None:
+        koerper = koerper - loecher
+    return koerper.clean()
+
+
 def _bin_bauen(schale: Schale) -> bd.Shape:
+    if schale.flach:
+        return _flach_bauen(schale)
     b, t = schale.aussen_mm
     ein_fuss = fuss()
     teile = [bd.Pos(x, y, 0) * ein_fuss for x, y in schale.zellmitten()]

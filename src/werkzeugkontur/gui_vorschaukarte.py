@@ -113,10 +113,12 @@ def werkzeug_vorschau(e, bilder: "WerkzeugBilder", designer: bool = True) -> Vor
 
 def einsatz_vorschau(datei: ab.Datei, eintraege: dict, bilder: "EinsatzBilder", grund: str = "") -> Vorschau:
     """Karte eines Einsatzes: Draufsicht, B × T × H in Einheiten, Zahl der Werkzeuge, Überstand, Tags, Datei."""
-    from .gui_einsaetze import anzahl_text, masse_text, ueberstand_abzeichen
+    from .gui_einsaetze import anzahl_text, ist_flach, masse_text, ueberstand_abzeichen
     einsatz = em.einsatz_aus_daten(datei.daten)
+    # flach (Block 146): Maße schon in mm, ohne „Einheiten“
+    schluessel = "groesse_flach" if ist_flach(einsatz, datei.daten) else "groesse"
     zeilen: list[tuple[str, str | None]] = [
-        (tx("vorschaukarte.einsatz.groesse", masse=masse_text(einsatz, eintraege),
+        (tx(f"vorschaukarte.einsatz.{schluessel}", masse=masse_text(einsatz, eintraege, datei.daten),
             werkzeuge=anzahl_text(len(einsatz.werkzeuge))), None)]
     abzeichen = ueberstand_abzeichen(einsatz)
     if abzeichen:

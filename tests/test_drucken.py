@@ -314,7 +314,7 @@ def test_schublade_kontextmenue_einsatz_kachel(fenster, slicer, slicer_aufrufe):
     drehung = a.belegung()[0].platz.drehung
     assert a.maus_rechts(x0 + 10, y0 + 10) == "Drehen 90°"
     assert menues[-1] == ["Drehen 90°", "Im Einsatz-Designer öffnen", "Überstand vorschlagen …", "Drucken …",
-                          "Platz räumen", "Aus der Schublade nehmen"]
+                          "Platz räumen", "Aus der Schublade nehmen", "Restmaße ausblenden"]
     assert a.belegung()[0].platz.drehung != drehung
     a.rueckgaengig()
     # Einsatz drucken

@@ -82,8 +82,9 @@ class Uebersprungen(Exception):
 
 def netz_bild(ansicht, breite: int, hoehe: int):
     """Das Netz einer `NetzAnsicht` mit ihrer Kamera als QImage, flach schattiert wie `_SHADER_FLAECHEN`
-    (Grundfarbe, Böden nach Tiefe, zweite Farbe, rote Taschen), Dreiecke von hinten nach vorn gemalt, darüber die
-    Einblendung (Titel oben links, Bedienung unten)."""
+    (Grundfarbe, Böden nach Tiefe, zweite Farbe, rote Taschen, Schnittfläche des Querschnitts), Dreiecke von hinten
+    nach vorn gemalt, darüber die Einblendung (Titel oben links, Bedienung unten). Mit Querschnitt (Block 146) fällt
+    wie im Shader die Seite vor der Ebene weg: Dreiecke, die sie kreuzen, werden an ihr abgeschnitten."""
     import numpy as np
     from PySide6.QtCore import QPointF, QRectF, Qt
     from PySide6.QtGui import QBrush, QColor, QImage, QPainter, QPen, QPolygonF
@@ -104,6 +105,8 @@ def netz_bild(ansicht, breite: int, hoehe: int):
             if ansicht.rote_bereiche:
                 rot = netz.in_bereichen(ansicht.rote_bereiche)
                 daten[np.repeat(rot, 3), 6] = v3.ROT
+            if ansicht._kappe is not None and ansicht.schnitt is not None:
+                daten = np.vstack([daten, ansicht._kappe])
             ecken = daten[:, :3].reshape(-1, 3, 3).astype(float)
             normale = daten[0::3, 3:6].astype(float)
             stufe = daten[0::3, 6].astype(float)
@@ -123,15 +126,29 @@ def netz_bild(ansicht, breite: int, hoehe: int):
             f = np.where((stufe > 0.001)[:, None], boden, grund[None, :])
             f = np.where((stufe <= -0.5)[:, None], rgb(QColor(v3.ZWEITFARBE))[None, :], f)
             f = np.where((stufe <= -1.5)[:, None], rgb(farbe("fehler"))[None, :], f)
+            f = np.where((stufe <= -2.5)[:, None], rgb(farbe("akzent"))[None, :], f)
             f = np.clip(f * hell[:, None], 0, 1)
 
-            h = np.concatenate([ecken.reshape(-1, 3), np.ones((len(ecken) * 3, 1))], axis=1) @ k.matrix().T
+            # je Vieleck vier Ecken (ein Dreieck wiederholt seine letzte), so bleibt die Projektion ein Aufruf
+            vielecke = np.concatenate([ecken, ecken[:, 2:3]], axis=1)
+            gueltig = np.ones(len(vielecke), bool)
+            ebene = ansicht.schnitt_ebene()
+            if ebene is not None:
+                seite = ecken @ np.asarray(ebene[0], dtype=float) - ebene[1]
+                gueltig = ~np.all(seite > 0, axis=1)
+                kreuzt = np.flatnonzero(gueltig & np.any(seite > 0, axis=1))
+                for i, ecke in zip(kreuzt, _abschneiden(list(ecken[kreuzt]), *ebene)):
+                    if ecke is None:
+                        gueltig[i] = False
+                    else:
+                        vielecke[i] = np.vstack([ecke, ecke[-1:]])[:4]
+            h = np.concatenate([vielecke.reshape(-1, 3), np.ones((len(vielecke) * 4, 1))], axis=1) @ k.matrix().T
             w = h[:, 3:4]
             ndc = h[:, :3] / w
-            x = ((ndc[:, 0] + 1) / 2 * breite).reshape(-1, 3)
-            y = ((1 - ndc[:, 1]) / 2 * hoehe).reshape(-1, 3)
-            tiefe = w.reshape(-1, 3).mean(axis=1)               # Abstand vor der Kamera
-            sichtbar = np.all(w.reshape(-1, 3) > 0, axis=1)
+            x = ((ndc[:, 0] + 1) / 2 * breite).reshape(-1, 4)
+            y = ((1 - ndc[:, 1]) / 2 * hoehe).reshape(-1, 4)
+            tiefe = w.reshape(-1, 4).mean(axis=1)               # Abstand vor der Kamera
+            sichtbar = np.all(w.reshape(-1, 4) > 0, axis=1) & gueltig
             reihe = np.argsort(-tiefe)
             p.setRenderHint(QPainter.Antialiasing, True)
             for i in reihe:
@@ -140,20 +157,47 @@ def netz_bild(ansicht, breite: int, hoehe: int):
                 c = QColor.fromRgbF(*f[i])
                 p.setPen(QPen(c, 0.6))
                 p.setBrush(QBrush(c))
-                p.drawPolygon(QPolygonF([QPointF(x[i, j], y[i, j]) for j in range(3)]))
+                p.drawPolygon(QPolygonF([QPointF(x[i, j], y[i, j]) for j in range(4)]))
+            ansicht.weggeschnitten_zeichnen(p, breite, hoehe)
         rand = 12
-        r = QRectF(rand, rand, breite - 2 * rand, hoehe - 2 * rand)
+        r = QRectF(rand, rand + ansicht.oben_frei, breite - 2 * rand, hoehe - 2 * rand - ansicht.oben_frei)
         p.setFont(ansicht.font())
         if ansicht.titel:
             p.setPen(farbe("text"))
             p.drawText(r, Qt.AlignLeft | Qt.AlignTop | Qt.TextWordWrap, ansicht.titel)
-        unten = ansicht.meldung or tx("vorschau3d.bedienung")
+        unten = ansicht.meldung or ansicht.bedienung()
         p.setPen(farbe("fehler" if ansicht.meldung_fehler else "warnung") if ansicht.meldung
                  else farbe("text_gedaempft"))
         p.drawText(r, Qt.AlignLeft | Qt.AlignBottom | Qt.TextWordWrap, unten)
     finally:
         p.end()
     return bild
+
+
+def _abschneiden(vielecke: list, n, d: float) -> list:
+    """Vielecke an der Ebene n · p = d abschneiden (Sutherland-Hodgman), behalten wird n · p ≤ d; ganz dahinter:
+    None. Wie `discard` im Shader der Vorschau (Querschnitt, Block 146)."""
+    import numpy as np
+    n = np.asarray(n, dtype=float)
+    ergebnis = []
+    for ecke in vielecke:
+        s = ecke @ n - d
+        if np.all(s <= 0):
+            ergebnis.append(ecke)
+            continue
+        if np.all(s > 0):
+            ergebnis.append(None)
+            continue
+        neu = []
+        for j in range(len(ecke)):
+            a, b = ecke[j], ecke[(j + 1) % len(ecke)]
+            sa, sb = s[j], s[(j + 1) % len(ecke)]
+            if sa <= 0:
+                neu.append(a)
+            if (sa <= 0) != (sb <= 0):
+                neu.append(a + (b - a) * (sa / (sa - sb)))
+        ergebnis.append(np.array(neu) if len(neu) >= 3 else None)
+    return ergebnis
 
 
 # Ein Lauf (eine Sprache, ein Farbmodus) im eigenen Prozess

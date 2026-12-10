@@ -217,13 +217,19 @@ def loch_kreise(einsatz, mit_art: bool = False) -> list[tuple]:
     l = einsatz.loecher
     if l is None or not (l.magnete or l.schrauben):
         return []
-    schale = gm.Schale(einsatz.breite, einsatz.tiefe, max(int(einsatz.hoehe or 1), 1), einsatz.lippe, l,
-                       einsatz.ueberstand_tupel, einsatz.unterseite_tupel)
+    if getattr(einsatz, "flach", False):                 # Block 146: Höhe zählt nicht
+        schale = gm.Schale(1, 1, 1, False, l, bauart=gm.BAUART_FLACH, flach_aussen_mm=einsatz.aussen_mm,
+                           flach_hoehe_mm=gm.FLACH_MIN_MM)
+    else:
+        schale = gm.Schale(einsatz.breite, einsatz.tiefe, max(int(einsatz.hoehe or 1), 1), einsatz.lippe, l,
+                           einsatz.ueberstand_tupel, einsatz.unterseite_tupel)
+    # eingedruckte Magnete (Block 146): Oberkante des Hohlraums statt der Magnettiefe; Schrauben gibt es dann nicht
+    magnet_oben = l.magnet_oberkante_mm()
     kreise = []
     for x, y in schale.alle_lochpositionen():
         if l.magnete:
-            kreise.append((x, y, l.magnet_durchmesser_mm / 2, l.magnet_tiefe_mm, "magnete"))
-        if l.schrauben:
+            kreise.append((x, y, l.magnet_durchmesser_mm / 2, magnet_oben, "magnete"))
+        if l.schrauben_wirksam:
             kreise.append((x, y, l.schraube_durchmesser_mm / 2, l.schraube_tiefe_mm, "schrauben"))
     return kreise if mit_art else [k[:4] for k in kreise]
 

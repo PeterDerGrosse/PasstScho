@@ -15,7 +15,7 @@ For tools, the search finds name, category, manufacturer, part number, descripti
 “Filter” opens a panel whose settings take effect immediately and apply in addition to the search. With active filters the button reads, for example, “Filter (2)”. “Reset” clears all of them, and the result is shown at the bottom, for example “3 of 12 tools”. From–to limits are inclusive, “–” means open.
 
 - Tools: category, manufacturer, tags, length and width in mm, “Only unused (in no insert)”, “Height missing” and “Without ‘nicht mehr verwenden’”.
-- Inserts: size and height in units, tags, “Only unused (in no drawer)” and compartments.
+- Inserts: type (All, Gridfinity, Flat), size and height in units, tags, “Only unused (in no drawer)” and compartments. Size and height only apply to Gridfinity bins; with type “Flat” they are locked.
 - Drawers: tags and cabinet.
 
 Each list keeps its filter until the program closes. If you jump to an entry hidden by the search or filter, both are reset.
@@ -54,7 +54,7 @@ The tag “nicht mehr verwenden” is reserved. A tool marked this way can still
 
 ![Libraries › Inserts](bild:bibliothek_einsaetze)
 
-The list shows every saved insert with a preview image, size in units and number of tools. Inserts with an overhang carry the badge “Overhang”.
+The list shows every saved insert with a preview image, type (“GF” or “Flat”), size and number of tools. Gridfinity bins are shown in units, flat inserts in mm. Inserts with an overhang carry the badge “Overhang”.
 
 The inspector shows “Name”, “Note” and “Tags”, below them “Tools” (the tools it contains) and “Located in” (the drawers). Clicking a tool or a drawer shows it in its own tab. A new name does not change the file name.
 

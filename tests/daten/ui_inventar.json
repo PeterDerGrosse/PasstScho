@@ -2830,7 +2830,7 @@
    "layoutfrei": false,
    "qt_klasse": "QDoubleSpinBox",
    "schluessel": null,
-   "text": "Höhe + 1 mm",
+   "text": "Werkzeughöhe",
    "versteckt": false
   },
   "einsatz.feld_text": {
@@ -3658,6 +3658,17 @@
    "text": "Tiefe",
    "versteckt": false
   },
+  "einsatz.label_taschen_hoehe": {
+   "angebunden": true,
+   "attr": "label_taschen_hoehe",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
+  },
   "einsatz.label_text": {
    "angebunden": true,
    "attr": "label_text",
@@ -3690,6 +3701,17 @@
    "schluessel": null,
    "text": "",
    "versteckt": false
+  },
+  "einsatz.label_wz_hoehe": {
+   "angebunden": true,
+   "attr": "label_wz_hoehe",
+   "bereich": "einsatz",
+   "klasse": "QLabel",
+   "layoutfrei": false,
+   "qt_klasse": "QLabel",
+   "schluessel": null,
+   "text": "",
+   "versteckt": true
   },
   "einsatz.label_zone": {
    "angebunden": true,

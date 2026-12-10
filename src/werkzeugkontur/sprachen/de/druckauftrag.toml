@@ -39,9 +39,20 @@ passt_nicht = "„{name}“ ({breite} × {tiefe} mm) passt nicht aufs Druckbett 
 vorschlag = " Vorschlag: im Slicer {vorschlag}, dort liegt keine Tasche."
 kein_vorschlag = " Keine Rasterlinie ohne Tasche, nach der beide Teile aufs Bett passen; im Slicer von Hand teilen."
 trotzdem = " Die Datei wird trotzdem geschrieben."
+# flacher Einsatz (Block 146): kein Raster zum Teilen
+flach_kleiner = " Einen flachen Einsatz kleiner stellen oder im Slicer von Hand teilen."
 # K1, K2 …: Nummern der Kacheln
 kachel_passt_nicht = "Kachel {kachel} passt nicht aufs Druckbett {drucker}."
 kacheln_passen_nicht = "Kacheln {kacheln} passen nicht aufs Druckbett {drucker}."
+
+# Druckpause für eingedruckte Magnete (drucken.py, Block 146). {hoehe}: Schicht, vor der pausiert wird (mm),
+# {oberkante}: Oberkante des Hohlraums (mm)
+[pause]
+# erscheint im Slicer bzw. am Drucker
+meldung = "Magnete einlegen"
+hinweis = "Pause bei {hoehe} mm: Magnete einlegen (vor der ersten Schicht über den Hohlräumen, Oberkante {oberkante} mm). Die Höhe gilt für Schichten von 0,2 mm."
+prusa = "Pause bei {hoehe} mm: Magnete einlegen (vor der ersten Schicht über den Hohlräumen, Oberkante {oberkante} mm). Steht in der Datei; PrusaSlicer übernimmt sie beim Öffnen als Projekt, beim Importieren von Hand setzen. Die Höhe gilt für Schichten von 0,2 mm."
+bambu = "In Bambu Studio vor der Schicht bei {hoehe} mm eine Pause von Hand setzen: Magnete einlegen (Oberkante der Hohlräume {oberkante} mm). Die Höhe gilt für Schichten von 0,2 mm."
 
 # Schnelldruck (drucken.py)
 [schnelldruck]

@@ -22,14 +22,13 @@ from .geometrie import Darstellung, Kontur, Segment, abmessungen, kontur_abtaste
 from .netz3d import Netz, netz_aus_teil, netz_vereinigen
 
 from .einsatzmodell import (  # noqa: F401 – Standardwerte gehören zur Schnittstelle
-    FASE_STANDARD_MM, OFFSET_STANDARD_MM, STEG_STANDARD_MM, TIEFE_OHNE_HOEHE_MM, TIEFE_ZUSCHLAG_MM, Befund, Einsatz,
+    FASE_STANDARD_MM, OFFSET_STANDARD_MM, STEG_STANDARD_MM, TIEFE_OHNE_HOEHE_MM, Befund, Einsatz,
     Platzierung, Tasche)
 from . import einsatzmodell as em
 from . import faecher as fc
 from . import faecher_elemente as fe
 from . import form_scoop as fs
 from . import kantenfase as kf
-from . import sparboden as sb
 from .zeitnahme import phase
 from .sprache import tx
 
@@ -80,8 +79,7 @@ class EinzelEinsatz:
 
     @property
     def name(self) -> str:
-        s = self.schale
-        return f"{s.breite}x{s.tiefe}x{s.hoehe}"
+        return self.schale.groesse_name()                # Block 146: flach in mm
 
 
 def ausrichtung_grad(kontur: Kontur, zuschlag_mm: float = 0.0) -> float:
@@ -336,7 +334,8 @@ def _prisma(flaeche: bd.Face, z0: float, z1: float) -> bd.Solid:
 
 
 def _stufen_schneiden(teil: bd.Shape, liste: list[Tasche], stufen: list[em.Stufe], oben: float,
-                      scoops: dict[str, fs.FormScoopLage] | None = None) -> bd.Shape:
+                      scoops: dict[str, fs.FormScoopLage] | None = None, fuss_mm: float = g.FUSS_HOEHE_MM
+                      ) -> bd.Shape:
     """Stufen in einen Bin bauen, dessen Taschen schon geschnitten sind. Rang für Rang: erst füllen, wo eine Stufe ihre
     Tasche flacher macht (Sockel; in Block 45 auch eine flachere Zone), von knapp unter dem tiefsten Boden darunter
     bis zur Stufe und auf die Tasche beschnitten; dann alle Stufen des Rangs von oben bis zu ihrer Tiefe schneiden.
@@ -346,7 +345,7 @@ def _stufen_schneiden(teil: bd.Shape, liste: list[Tasche], stufen: list[em.Stufe
     taschen = {t.platzierung.id: t for t in liste}
     tiefste = {t.platzierung.id: t.tiefe_mm for t in liste}
     taschenflaechen: dict[str, bd.Face] = {}
-    unten_min = g.FUSS_HOEHE_MM + 0.05
+    unten_min = fuss_mm + 0.05             # flach (Block 146): über der Unterseite
 
     def beschnitten(s: em.Stufe, koerper: bd.Shape, z0: float, z1: float) -> bd.Shape:
         t = taschen[s.tasche_id]
@@ -409,11 +408,10 @@ class EinsatzKoerper:
 
 
 def _kern(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, fase: bool, bin_gemerkt: bool,
-          warnungen: list[str], sparen: bool = True, mit_mulden: bool = True
+          warnungen: list[str], mit_mulden: bool = True
           ) -> tuple[bd.Shape, list[em.FormImBin], list[em.Stufe], list[em.Mulde], list[float]]:
     """Bin mit Taschen, Formen, Zonen und Griffmulden, ohne Beschriftung. `fase` False: ohne Fase an den Öffnungen,
-    `sparen` False: ohne die Hohlräume des sparenden Bodens, `mit_mulden` False: ohne Griffmulden (alles Hilfskörper
-    für die Farbschicht). Zuletzt die gebauten Tiefen der Mulden, leer, wenn sie nicht geschnitten sind (wie
+    `mit_mulden` False: ohne Griffmulden (alles Hilfskörper für die Farbschicht). Zuletzt die gebauten Tiefen der Mulden, leer, wenn sie nicht geschnitten sind (wie
     `netzkern`: dann keine Aussparung der Einlage und keine Farbschicht in den Mulden)."""
     with phase("bin"):
         teil = g.bin_koerper(schale, gemerkt=bin_gemerkt)
@@ -447,7 +445,8 @@ def _kern(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, fase: bool, b
         # nach den Taschen, vor den Mulden (Mulden bleiben auf der Tiefe der Grundtasche, S37a)
         try:
             with phase("stufen"):
-                mit = _stufen_schneiden(teil, liste, stufen, oben, fs.nach_form(einsatz, formen))
+                mit = _stufen_schneiden(teil, liste, stufen, oben, fs.nach_form(einsatz, formen),
+                                         em.fuss_mm(einsatz))
                 if not mit.is_valid:
                     raise ValueError(tx("befunde.koerper.ergebnis_geometrisch_ungueltig"))
             teil = mit
@@ -474,10 +473,6 @@ def _kern(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, fase: bool, b
     if fase:
         with phase("fase"):
             teil = _fasen(einsatz, liste, oben, teil, formen, stufen, mulden, warnungen)
-    if einsatz.boden_sparen and sparen and not bin_gemerkt:
-        # nicht in der 3D-Vorschau (gemerkter Bin): der Schnitt kostet etwa eine Sekunde, und von oben sieht man
-        # die Hohlräume nicht; der Designer nennt das gesparte Volumen
-        teil = _boden_sparen(einsatz, liste, schale, teil, warnungen)
     return teil, formen, stufen, mulden, gebaut
 
 
@@ -645,39 +640,6 @@ def _fasen(einsatz: Einsatz, liste: list[Tasche], oben: float, teil: bd.Shape, f
     return ergebnis.teil
 
 
-def _schichtkoerper(schicht: sb.Schicht) -> list[bd.Shape]:
-    koerper = []
-    for aussen, loecher in schicht.flaechen:
-        # Richtung ausdrücklich: Konturen aus OpenCV laufen mal so, mal so herum
-        prisma = bd.extrude(bd.Face(_polygon_draht(aussen, schicht.z0)), amount=schicht.z1 - schicht.z0,
-                            dir=(0, 0, 1))
-        for loch in loecher:
-            prisma = prisma - bd.extrude(bd.Face(_polygon_draht(loch, schicht.z0 - 0.01)),
-                                         amount=schicht.z1 - schicht.z0 + 0.02, dir=(0, 0, 1))
-        koerper.append(prisma)
-    return koerper
-
-
-def _boden_sparen(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, teil: bd.Shape,
-                  warnungen: list[str]) -> bd.Shape:
-    """Hohlräume des materialsparenden Bodens (S31) von unten aus dem Körper schneiden. Scheitert das, bleibt der
-    Boden voll und eine Warnung sagt es."""
-    try:
-        boden = sb.hohlraeume_gemerkt(einsatz, liste, schale)
-        if not boden.schichten:
-            if boden.hinweis:
-                warnungen.append(boden.hinweis)
-            return teil
-        schnitte = [k for s in boden.schichten for k in _schichtkoerper(s)]
-        mit = (teil - _in_einem(schnitte)).clean()
-        if not mit.is_valid:
-            raise ValueError(tx("befunde.koerper.ergebnis_geometrisch_ungueltig"))
-        return mit
-    except Exception as fehler:                          # noqa: BLE001 – Geometriekern meldet vieles
-        warnungen.append(tx("befunde.koerper.sparender_boden_liess_nicht", fehler=fehler))
-        return teil
-
-
 def einsatz_koerper(einsatz: Einsatz, bibliothek, druckbett: em.Druckbett = em.H2D_EINE_DUESE,
                     bin_gemerkt: bool = False, farben: bool | None = False, einlagen: bool = False) -> EinsatzKoerper:
     """Bin mit allen Taschen eines Einsatzes. Fehlende Einträge fehlen auch als Tasche und stehen in den Befunden.
@@ -743,7 +705,7 @@ def einsatz_koerper(einsatz: Einsatz, bibliothek, druckbett: em.Druckbett = em.H
                     einlage_schicht = ((einlage_schicht & _in_einem(
                         [_prisma(f, z0, z1) for f, z0, z1 in stuecke.vertiefung])).clean()
                         if stuecke.vertiefung else None)
-                    zapfen = em.zapfen_aufloesen(einsatz, liste, schale, stufen, mulden, None, schilder)
+                    zapfen = em.zapfen_aufloesen(einsatz, liste, schale, stufen, mulden, schilder)
                     abzug = ([einlage_schicht] if einlage_schicht is not None else []) + [
                         bohrung_koerper(einsatz, z) for z in zapfen if z.wirksam]
                     if abzug:
@@ -1204,10 +1166,10 @@ def _farbbereich(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, dicke:
             continue                                    # Sockel bis zur Oberkante: kein Boden
         k = band(f, oben - s.tiefe_mm)
         if s.nur_in_tasche and s.tasche_id in taschenflaechen:
-            k = k & _prisma(taschenflaechen[s.tasche_id], g.FUSS_HOEHE_MM, oben + 1.0)
+            k = k & _prisma(taschenflaechen[s.tasche_id], em.fuss_mm(einsatz), oben + 1.0)
         malen(k, an)
     # nicht unter der Rampe eines Rechtecks mit Scoop (Block 140): der farbige Boden endet an ihrem Fuß
-    rampen = [_scoop_grundriss(x, g.FUSS_HOEHE_MM, oben + 1.0)
+    rampen = [_scoop_grundriss(x, em.fuss_mm(einsatz), oben + 1.0)
               for x in fs.rampen(einsatz, [s.form for s in stufen if s.form is not None])]
     if rampen and bereich is not None:
         bereich = (bereich - _vereinigt(rampen)).clean()
@@ -1235,7 +1197,7 @@ def _mulden_schicht(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, tei
         try:
             k = teil & _muldenkoerper(m, oben, tiefe).moved(bd.Location((0, 0, -dicke)))
             if belegt and k is not None:
-                k = k - _in_einem([_prisma(f, g.FUSS_HOEHE_MM, oben + 2.0) for f in belegt])
+                k = k - _in_einem([_prisma(f, em.fuss_mm(einsatz), oben + 2.0) for f in belegt])
             if k is not None and k.volume > 1e-6:
                 teile.append(k.clean())
         except Exception as fehler:                      # noqa: BLE001 – Geometriekern meldet vieles
@@ -1266,7 +1228,7 @@ def farbschicht(einsatz: Einsatz, liste: list[Tasche], schale: g.Schale, teil: b
         # der Schnitt mit dem verschobenen Hohlraum still (leeres Ergebnis)
         if em.fase_groesste(einsatz) > 0 or mulden:
             with phase("kern_ohne_fase"):
-                ohne = _kern(einsatz, liste, schale, False, bin_gemerkt, [], sparen=False, mit_mulden=False)[0]
+                ohne = _kern(einsatz, liste, schale, False, bin_gemerkt, [], mit_mulden=False)[0]
         else:
             ohne = teil
         hohl = g.bin_koerper(schale, gemerkt=bin_gemerkt) - ohne

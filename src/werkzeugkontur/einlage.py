@@ -198,8 +198,8 @@ def _weitestes_paar(p: np.ndarray) -> tuple[int, int, float]:
 
 def zapfen_automatisch(einsatz: em.Einsatz, eintraege) -> list[tuple[float, float]]:
     """Vorschlag für die Zapfen (S100): je Einlage zwei möglichst weit auseinander, Mittelpunkt mindestens
-    ZAPFEN_RAND_MM vom Rand der Einlage (nach dem Spiel) und nur, wo die Bohrung kein Loch, keinen sparenden Boden und
-    keinen zu dünnen Boden trifft (`einsatzmodell.zapfen_pruefen`). Liegen die erlaubten Stellen enger als
+    ZAPFEN_RAND_MM vom Rand der Einlage (nach dem Spiel) und nur, wo die Bohrung kein Loch und keinen zu dünnen Boden
+    trifft (`einsatzmodell.zapfen_pruefen`). Liegen die erlaubten Stellen enger als
     ZAPFEN_ABSTAND_MIN_MM beisammen, einer in ihrer Mitte; ohne erlaubte Stelle keiner. Ändert den Einsatz nicht;
     leer ohne „Einlage separat“."""
     if not einsatz.boden_einlage:
@@ -211,13 +211,6 @@ def zapfen_automatisch(einsatz: em.Einsatz, eintraege) -> list[tuple[float, floa
     liste = k.taschen
     stufen = em.stufen(e, liste) if e.faecher is None else []
     mulden = em.mulden_aufloesen(e, liste) if e.faecher is None else []
-    sparboden_ = None
-    if e.boden_sparen and e.faecher is None:
-        from . import sparboden as sb
-        try:
-            sparboden_ = sb.hohlraeume_gemerkt(e, liste, k.schale)
-        except Exception:                                # noqa: BLE001
-            sparboden_ = None
     ergebnis: list[tuple[float, float]] = []
     schriften = list(k.einlage_schrift) or [None] * len(k.einlagen)
     for einlage, schrift in zip(k.einlagen, schriften):
@@ -230,7 +223,7 @@ def zapfen_automatisch(einsatz: em.Einsatz, eintraege) -> list[tuple[float, floa
         p = _kandidaten(innen)
         if not len(p):
             continue
-        geprueft = em.zapfen_pruefen(e, p, liste, k.schale, stufen, mulden, sparboden_)
+        geprueft = em.zapfen_pruefen(e, p, liste, k.schale, stufen, mulden)
         p = np.array([(z.x, z.y) for z in geprueft if z.wirksam])
         if not len(p):
             continue

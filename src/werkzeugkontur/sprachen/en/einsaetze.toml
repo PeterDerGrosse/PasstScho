@@ -40,6 +40,13 @@ anzahl = { one = "{n} insert", other = "{n} inserts" }
 gefiltert = "{gezeigt} of {gesamt}"
 mit_ordner = "{anzahl} · folder {ordner}"
 
+# Bauart (Block 146): Abzeichen in den Listen (Reiter Einsätze, Leiste im Einsatz), kurz
+[bauart]
+flach = "Flat"
+gridfinity = "GF"
+# Maße eines flachen Einsatzes: „186 × 92 × 15,6 mm“
+masse_mm = "{masse} mm"
+
 [ueberstand]
 # badge of an insert that extends beyond its footprint (short)
 abzeichen = "Overhang"
@@ -65,6 +72,8 @@ anklicken = "Click an insert."
 kein_bild = "No preview image"
 # “2 × 1 × 3 units  ·  4 tools”; {masse}: bin size in units, {werkzeuge}: text from liste.werkzeuge
 masse = "{masse} units  ·  {werkzeuge}"
+# flacher Einsatz (Block 146): {masse} schon mit Einheit, „Flach  ·  186 × 92 × 15,6 mm  ·  2 Werkzeuge“
+masse_flach = "Flat  ·  {masse}  ·  {werkzeuge}"
 werkzeug_weg_tipp = "The tool {kennung} no longer exists in the library"
 keine_werkzeuge = "No tools"
 keine_schublade = "Not in any drawer."

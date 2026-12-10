@@ -38,7 +38,13 @@ def fenster(app, tmp_path, monkeypatch):
 
 
 def test_fenster_startet_leer(fenster):
-    assert fenster.windowTitle() == "PasstScho"      # genau so, sonst hängt Qt den Anzeigenamen an
+    # Block 146: Name und Version; genau der Anzeigename aus main, sonst hängt Qt ihn an („… - PasstScho 0.8.0“)
+    from werkzeugkontur import __version__, programm
+    assert fenster.windowTitle() == f"PasstScho {__version__}" == programm.titel()
+    import inspect
+
+    from werkzeugkontur import gui
+    assert "setApplicationDisplayName(programm.titel())" in inspect.getsource(gui.main)
     assert not fenster.knopf_export.isEnabled()
     assert fenster.liste_werkzeuge.count() == 0
 

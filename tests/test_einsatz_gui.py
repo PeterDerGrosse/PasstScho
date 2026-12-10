@@ -138,7 +138,7 @@ def test_hoehe_wird_abgefragt_und_in_der_bibliothek_gespeichert(ansicht, ordner)
     assert gefragt == ["Ohne Höhe"]
     assert Bibliothek.oeffnen(ordner).eintrag("ohne").hoehe_mm == 12.0
     t = next(t for t in a.taschen_liste if t.platzierung.id == id)
-    assert t.tiefe_mm == 13.0 and not t.hoehe_fehlt
+    assert t.tiefe_mm == 12.0 and not t.hoehe_fehlt                  # Tiefe = Werkzeughöhe
     a.hinzufuegen("ohne")                                            # Höhe ist jetzt bekannt
     assert gefragt == ["Ohne Höhe"]
     # Schritte: Höhe, Hinzufügen, Hinzufügen
@@ -284,11 +284,11 @@ def test_groesse_automatisch_nach_jeder_aenderung(ansicht):
 
 def test_automatik_verschieben_bleibt_im_bin(ansicht):
     a = ansicht
-    id = a.hinzufuegen("stab")                                       # 3 × 1: 125,5 breit, Tasche 102
+    id = a.hinzufuegen("stab")                                       # 3 × 1: 125,5 breit, Tasche 101
     a.verschieben([id], 5, 0)
     assert _p(a, id).x_mm == 5.0                                     # in der Lücke: bleibt, wo es hingeschoben wurde
     a.verschieben([id], 30, 0)                                       # über den Rand: nur so weit zurück wie nötig
-    assert _p(a, id).x_mm == pytest.approx(125.5 / 2 - 2 - 51, abs=0.001) and a.befunde == []
+    assert _p(a, id).x_mm == pytest.approx(125.5 / 2 - 2 - 50.5, abs=0.001) and a.befunde == []
     assert a.einsatz.breite == 3
 
 
@@ -510,7 +510,7 @@ def test_live_pruefung_beim_drehen(fenster, ansicht, app):
 def test_tiefe_und_offset_ueberschreiben_und_zuruecksetzen(ansicht):
     a = ansicht
     id = a.hinzufuegen("stab")
-    assert a.tabelle.item(0, 1).text() == "11,0 mm" and not a.tabelle.item(0, 1).font().bold()
+    assert a.tabelle.item(0, 1).text() == "10,0 mm" and not a.tabelle.item(0, 1).font().bold()
     a.feld_wz_tiefe.setValue(6.0)
     a.feld_wz_offset.setValue(2.5)
     p = _p(a, id)
@@ -521,7 +521,7 @@ def test_tiefe_und_offset_ueberschreiben_und_zuruecksetzen(ansicht):
     a.knopf_standard.click()
     p = _p(a, id)
     assert (p.tiefe_mm, p.offset_mm) == (None, None)
-    assert a.tabelle.item(0, 1).text() == "11,0 mm" and not a.tabelle.item(0, 1).font().bold()
+    assert a.tabelle.item(0, 1).text() == "10,0 mm" and not a.tabelle.item(0, 1).font().bold()
     assert not a.knopf_standard.isEnabled()
     a.rueckgaengig()
     assert (_p(a, id).tiefe_mm, _p(a, id).offset_mm) == (6.0, 2.5)
@@ -529,8 +529,56 @@ def test_tiefe_und_offset_ueberschreiben_und_zuruecksetzen(ansicht):
     a.knopf_standard.click()
     a.feld_taschentiefe.setValue(20.0)
     assert a.taschen_liste[0].tiefe_mm == 20.0 and not a.tabelle.item(0, 1).font().bold()
-    a.feld_taschentiefe.setValue(0.0)                               # „Höhe + 1 mm“
-    assert a.einsatz.tiefe_mm is None and a.taschen_liste[0].tiefe_mm == 11.0
+    a.feld_taschentiefe.setValue(0.0)                               # „Werkzeughöhe“
+    assert a.einsatz.tiefe_mm is None and a.taschen_liste[0].tiefe_mm == 10.0
+
+
+def test_werkzeughoehe_text():
+    from werkzeugkontur.gui_einsatz import werkzeughoehe_text
+    assert werkzeughoehe_text([]) == ""
+    assert werkzeughoehe_text([12.0]) == "Werkzeughöhe 12,0 mm"
+    assert werkzeughoehe_text([10.0, 10.0]) == "Werkzeughöhe 10,0 mm"
+    assert werkzeughoehe_text([5.0, 10.0, 7.25]) == "Werkzeughöhen 5,0 bis 10,0 mm"
+    assert werkzeughoehe_text([None]) == "Werkzeughöhe fehlt"
+    assert werkzeughoehe_text([10.0, None, 0.0]) == "Werkzeughöhe 10,0 mm · 2 Werkzeuge ohne Höhe"
+    assert werkzeughoehe_text([5.0, 10.0, None]) == "Werkzeughöhen 5,0 bis 10,0 mm · 1 Werkzeug ohne Höhe"
+    # gerundet wie das Tiefenfeld (eine Stelle, 7,25 → 7,3), gleich gerundete Höhen sind eine
+    assert werkzeughoehe_text([7.25]) == "Werkzeughöhe 7,3 mm"
+    assert werkzeughoehe_text([2.15]) == "Werkzeughöhe 2,1 mm"      # wie das Feld (binär 2,1499…)
+    assert werkzeughoehe_text([10.0, 10.02]) == "Werkzeughöhe 10,0 mm"
+    from werkzeugkontur.gui_einsatz import werkzeug_hoehe_text
+    assert werkzeug_hoehe_text(10.0, 10.04) == "Werkzeughöhe 10,0 mm"
+    assert werkzeug_hoehe_text(10.0, 14.0) == "Werkzeughöhe 10,0 mm · Bibliothek 14,0 mm"
+    assert werkzeug_hoehe_text(10.0, None) == "Werkzeughöhe 10,0 mm · Bibliothek ohne Höhe"
+    assert werkzeug_hoehe_text(10.0) == "Werkzeughöhe 10,0 mm · nicht in der Bibliothek"
+
+
+def test_werkzeughoehe_unter_den_tiefenfeldern(ansicht):
+    """Nacharbeit Block 146: unter der Tiefe steht immer die wirksame Werkzeughöhe, auch nach einer Änderung."""
+    a = ansicht
+    assert a.label_taschen_hoehe.isHidden() and a.label_taschen_hoehe.text() == ""        # leer: nichts
+    assert a.label_wz_hoehe.isHidden() and a.label_wz_hoehe.text() == ""
+    stab = a.hinzufuegen("stab")
+    a.waehlen(stab)
+    assert a.label_wz_hoehe.text() == "Werkzeughöhe 10,0 mm" and a.label_wz_hoehe.isVisibleTo(a)
+    assert a.label_taschen_hoehe.text() == "Werkzeughöhe 10,0 mm"
+    a.feld_wz_tiefe.setValue(6.0)
+    assert _p(a, stab).tiefe_mm == 6.0 and a.label_wz_hoehe.text() == "Werkzeughöhe 10,0 mm"
+    a.feld_taschentiefe.setValue(20.0)
+    assert a.label_taschen_hoehe.text() == "Werkzeughöhe 10,0 mm"
+    klotz = a.hinzufuegen("klotz")
+    assert a.label_taschen_hoehe.text() == "Werkzeughöhen 5,0 bis 10,0 mm"
+    a.waehlen(klotz)
+    assert a.label_wz_hoehe.text() == "Werkzeughöhe 5,0 mm"
+    a.hoehe_abfrage = lambda _e: None                               # Abfrage abgebrochen: Höhe fehlt
+    ohne = a.hinzufuegen("ohne")
+    a.waehlen(ohne)
+    assert a.label_wz_hoehe.text() == "Werkzeughöhe fehlt"
+    assert a.label_taschen_hoehe.text() == "Werkzeughöhen 5,0 bis 10,0 mm · 1 Werkzeug ohne Höhe"
+    a.hoehe_eintragen("ohne", 8.0)
+    assert a.label_wz_hoehe.text() == "Werkzeughöhe 8,0 mm"
+    a.waehlen(None)
+    assert a.label_wz_hoehe.isHidden() and a.label_wz_hoehe.text() == ""
 
 
 # Prüfungen (S21a, S35)
@@ -539,8 +587,8 @@ def test_steg_unterschreitung_wird_rot(ansicht):
     a = ansicht
     a.eigenschaft_setzen("breite", 3)
     a.eigenschaft_setzen("tiefe", 2)
-    eins = a.hinzufuegen("stab", 0, -12.5)
-    zwei = a.hinzufuegen("stab", 0, 10.5)                            # Steg 1 mm statt 2 mm
+    eins = a.hinzufuegen("stab", 0, -12.0)
+    zwei = a.hinzufuegen("stab", 0, 10.0)                            # Steg 1 mm statt 2 mm (Offset 0,5)
     assert a.rote_ids() == {eins, zwei}
     assert a.items[eins].rot and a.items[zwei].rot
     assert a.rahmen_befunde.isVisibleTo(a) and "Steg" in a.label_befunde.text()
@@ -588,7 +636,7 @@ def test_eigenschaften_sind_schritte(ansicht):
     for _ in range(8):
         assert a.rueckgaengig() is not None
     e = a.einsatz
-    assert (e.breite, e.hoehe, e.lippe, e.offset_mm, e.name) == (1, None, True, 1.0, "Einsatz")
+    assert (e.breite, e.hoehe, e.lippe, e.offset_mm, e.name) == (1, None, True, 0.5, "Einsatz")
     assert not e.loecher.schrauben and a.feld_hoehe.value() == 0 and a.feld_hoehe.text() == "automatisch"
 
 
@@ -877,12 +925,12 @@ def test_griffmulde_eigenschaften(ansicht):
     a = ansicht
     _feste_groesse(a)
     a.eigenschaft_setzen("hoehe", 3)
-    pid = a.hinzufuegen("stab")                                      # Taschentiefe 11 mm
+    pid = a.hinzufuegen("stab")                                      # Taschentiefe 10 mm
     assert not a.feld_mulde_breite.isEnabled() and a.label_mulde.text() == "Keine Griffmulde gewählt"
     id = a.mulde_anlegen((20, -25), (20, 25))
     assert a.feld_mulde_breite.isEnabled() and a.feld_mulde_breite.value() == 20.0
     assert a.feld_mulde_tiefe.value() == 0.0 and a.feld_mulde_tiefe.text() == "wie Tasche"
-    assert not a.knopf_mulde_tiefe.isEnabled() and "Wirksam 11,0 mm tief" in a.label_mulde_info.text()
+    assert not a.knopf_mulde_tiefe.isEnabled() and "Wirksam 10,0 mm tief" in a.label_mulde_info.text()
     a.feld_mulde_breite.setValue(30.0)
     a.feld_mulde_rundung.setValue(5.0)
     a.feld_mulde_tiefe.setValue(6.0)
@@ -1260,7 +1308,7 @@ def test_rechteck_per_taste_aufziehen_haengt_am_werkzeug(fenster, ansicht, app):
     assert item.isSelected() and item.parentItem() is a.items[id] and item.beschriftung.text() == "−3,0"
     assert sorted(gr.art for gr in v.form_griffe()) == ["drehen", "groesse", "mitte"]
     assert a.label_form.text() == "Rechteck an „Stab“" and a.label_form_hoehe.text() == "Höhe relativ"
-    assert "−3,0 mm zum Taschenboden" in a.label_form_info.text() and "14,0 mm ab Oberkante" in a.label_form_info.text()
+    assert "−3,0 mm zum Taschenboden" in a.label_form_info.text() and "13,0 mm ab Oberkante" in a.label_form_info.text()
     assert a.feld_form_hoehe.value() == -3.0 and a.feld_form_hoehe.maximum() > 0 and a.feld_form_laenge.isEnabled()
     assert a.rueckgaengig().name == "Rechteck" and _p(a, id).formen == [] and a.form_gewaehlt is None
 
@@ -1343,8 +1391,8 @@ def test_form_eigenschaften_schritte_und_begrenzung(ansicht):
     assert a.feld_form_hoehe.value() == -2.0 and f.form.nach_json()["wirkung"] == "abziehend" and f.form.nach_json()["tiefe_mm"] == 2.0
     a.feld_form_hoehe.setValue(4.0)
     f = _form(a, id)
-    assert f.erhoehend and f.relativ_mm == pytest.approx(-4.0) and f.tiefe_mm == pytest.approx(7.0)
-    assert a.form_items[id].beschriftung.text() == "+4,0" and "7,0 mm ab Oberkante" in a.label_form_info.text()
+    assert f.erhoehend and f.relativ_mm == pytest.approx(-4.0) and f.tiefe_mm == pytest.approx(6.0)    # 10 − 4
+    assert a.form_items[id].beschriftung.text() == "+4,0" and "6,0 mm ab Oberkante" in a.label_form_info.text()
     for name in ("Höhe der Form", "Drehung der Form", "Eckenradius", "Seiten gleich",
                  "Breite der Form"):
         assert a.rueckgaengig().name == name
@@ -1538,7 +1586,7 @@ def test_teil_anklicken_waehlt_zone_tiefe_und_rueckgaengig(fenster, ansicht, app
     a.feld_zone_hoehe.setValue(-3.0)
     assert _zonen_im(a, pid)[0].tiefe_mm == 3.0 and not _zonen_im(a, pid)[0].erhoehend
     assert a.zonen_items[zone.id].beschriftung.text() == "−3,0" and a.zone_gewaehlt == zone.id
-    assert "14,0 mm ab Oberkante" in a.label_zone_info.text()
+    assert "13,0 mm ab Oberkante" in a.label_zone_info.text()
     a.feld_zone_hoehe.setValue(1.5)
     z0 = _zonen_im(a, pid)[0]
     assert z0.erhoehend and z0.tiefe_mm == 1.5 and z0.nach_json()["wirkung"] == "erhoehend"
@@ -1684,7 +1732,7 @@ def test_zonen_wandern_mit_dem_werkzeug_und_speichern(fenster, ansicht, app, tmp
     a.drehen(90.0)
     a.spiegeln()
     z = next(z for z in a.zonen_liste if z.id == zid)
-    assert z.grund is None and z.tiefe_mm == 15
+    assert z.grund is None and z.tiefe_mm == 14
     lage = (z.umriss.min(axis=0), z.umriss.max(axis=0))
     pfad = a.speichern(tmp_path / "zonen.json")
     assert a.oeffnen(pfad)

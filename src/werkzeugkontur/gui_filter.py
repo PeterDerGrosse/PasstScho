@@ -27,10 +27,13 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBo
                                QVBoxLayout, QWidget)
 
 from . import filter as fl
+from .bausteine import Segmente
 from .bibliothek import tag_schluessel
 from .sprache import tx
 from .stil import farbe
 
+# Werte des Umschalters „Bauart“ (Block 146) in der Reihenfolge der Segmente: Alle, Gridfinity, Flach
+BAUART_WERTE = (None, fl.BAUART_GRIDFINITY, fl.BAUART_FLACH)
 FELD_BREITE = 320                   # Klappfeld; die Listen links sind nur 232 px breit, das Feld steht darüber
 TAGS_ZEILEN = 6                     # so viele Tags zeigt die Liste ohne Rollen
 
@@ -93,9 +96,21 @@ class FilterFeld(QFrame):
         def breit(widget: QWidget) -> None:
             form.addWidget(widget, form.rowCount(), 0, 1, 2)
         self.felder: dict[str, QWidget] = {}
+        self._bereich_zeilen: dict[str, tuple[QWidget, QWidget]] = {}      # Beschriftung und Felder je Bereich
         kriterien = fl.KRITERIEN[art]
         for k in kriterien:
-            if k in ("kategorie", "hersteller", "schrank", "faecher"):
+            if k == "bauart":                       # Block 146: Alle | Gridfinity | Flach über die ganze Breite
+                feld = Segmente([tx("allgemein.filter.alle"), tx("allgemein.filter.bauart_gridfinity"),
+                                 tx("allgemein.filter.bauart_flach")])
+                feld.setObjectName("filterbauart")
+                feld.setAccessibleName(tx("allgemein.filter.bauart"))
+                feld.setToolTip(tx("allgemein.filter.bauart_tipp"))
+                feld.gewaehlt.connect(lambda _i: self._aus_feld("bauart"))
+                label = QLabel(tx("allgemein.filter.bauart"))
+                label.setToolTip(tx("allgemein.filter.bauart_tipp"))
+                breit(label)
+                breit(feld)
+            elif k in ("kategorie", "hersteller", "schrank", "faecher"):
                 feld = QComboBox()
                 feld.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
                 feld.setMinimumContentsLength(8)
@@ -141,6 +156,7 @@ class FilterFeld(QFrame):
                 label.setToolTip(tx(f"allgemein.filter.{k}_tipp"))
                 breit(label)
                 breit(zeile)
+                self._bereich_zeilen[k] = (label, zeile)
             else:                                   # Kästchen
                 text = (tx(f"allgemein.filter.nur_unbenutzt_{art}") if k == "nur_unbenutzt"
                         else tx(f"allgemein.filter.{k}"))
@@ -185,7 +201,10 @@ class FilterFeld(QFrame):
             return
         z = self.knopf.zustand
         feld = self.felder[k]
-        if isinstance(feld, QComboBox):
+        if isinstance(feld, Segmente):
+            setattr(z, k, BAUART_WERTE[max(0, feld.index())])
+            self._sperren()
+        elif isinstance(feld, QComboBox):
             setattr(z, k, feld.currentData())
         elif isinstance(feld, QListWidget):
             z.tags = [feld.item(i).data(Qt.UserRole) for i in range(feld.count())
@@ -203,7 +222,9 @@ class FilterFeld(QFrame):
         try:
             for k, feld in self.felder.items():
                 wert = getattr(z, k)
-                if isinstance(feld, QComboBox):
+                if isinstance(feld, Segmente):
+                    feld.waehlen(BAUART_WERTE.index(wert) if wert in BAUART_WERTE else 0)
+                elif isinstance(feld, QComboBox):
                     i = next((i for i in range(feld.count()) if _gleich(feld.itemData(i), wert)), 0)
                     feld.setCurrentIndex(i)
                 elif isinstance(feld, QListWidget):
@@ -218,8 +239,21 @@ class FilterFeld(QFrame):
                 else:
                     feld.setChecked(bool(wert))
             self.knopf_zuruecksetzen.setEnabled(z.aktiv)
+            self._sperren()
         finally:
             self._sperre = False
+
+    def _sperren(self) -> None:
+        """Bei Bauart Flach gelten Größe und Höhe in Einheiten nicht (Block 146): Die Zeilen sind gesperrt, der
+        Tooltip nennt den Grund. Ihr Wert bleibt und wirkt bei Alle weiter auf die Gridfinity-Bins."""
+        flach = getattr(self.knopf.zustand, "bauart", None) == fl.BAUART_FLACH
+        for k, (label, zeile) in self._bereich_zeilen.items():
+            if k not in ("groesse", "hoehe"):
+                continue
+            label.setEnabled(not flach)
+            zeile.setEnabled(not flach)
+            label.setToolTip(tx("allgemein.filter.nur_gridfinity_tipp") if flach
+                             else tx(f"allgemein.filter.{k}_tipp"))
 
     def auswahl_fuellen(self, k: str, werte: list[tuple[object, str]]) -> None:
         """Einträge eines Auswahlfelds (nach „Alle“) bzw. der Tag-Liste: (Wert, Anzeige)."""
@@ -257,6 +291,7 @@ class FilterFeld(QFrame):
         self.setStyleSheet(
             f"QFrame#filterfeld {{ background: {_css('karte')}; border: 1px solid {_css('rahmen_feld')}; "
             f"border-radius: 0; }}"
+            f"QFrame#filterfeld QLabel:disabled {{ color: {_css('text_aus')}; }}"     # Größe bei Flach (Block 146)
             f"QListWidget#filtertags {{ background: {_css('panel')}; border: 1px solid {_css('rahmen')}; "
             f"border-radius: 6px; color: {_css('text')}; padding: 2px; outline: none; }}"
             f"QListWidget#filtertags::item {{ padding: 3px 4px; border: none; }}"

@@ -23,3 +23,41 @@ mass = "{breite} × {tiefe} × {hoehe} · {aussen_breite} × {aussen_tiefe} mm �
 # with overhang: {text} as mass, {seiten} e.g. "front 3.0 mm, left 2.0 mm"
 mit_ueberstand = "{text} · Overhang {seiten}"
 seite = "{seite} {mm} mm"
+
+# Querschnitt in der 3D-Vorschau (Block 146): Knopf im Kopf, schwebende Leiste, 2D-Fenster. „Schnitt“ heißt schon ein
+# Werkzeug der Zeichenleiste, deshalb „Querschnitt“. {achse}: X oder Y, {lage} und {mm}: Zahl mit einer Nachkommastelle
+[querschnitt]
+knopf = "Cross-section"
+knopf_tipp = "Show a cross-section through the insert, with a 2D window for measuring"
+knopf_zugang = "Turn cross-section on or off"
+achse_tipp = "Section plane across X or across Y"
+achse_zugang = "Cross-section axis"
+lage_tipp = "Position of the section; snaps to magnets and pocket centers, Alt: free"
+lage_zugang = "Cross-section position"
+feld_tipp = "Position of the section in mm from the left or front edge"
+feld_zugang = "Cross-section position in mm"
+bedienung = "Cross-section {achse} {lage} mm · Left: rotate · Wheel: zoom · Right: pan"
+# 2D-Fenster
+fenster_zugang = "Cross-section as a scale drawing"
+bild_zugang = "Cross-section with millimeter grid"
+titel = "Cross-section {achse} = {lage} mm"
+massstab = "{px} px/mm"
+schliessen = "Close cross-section"
+griff_tipp = "Drag to move the window"
+groesse_tipp = "Drag to resize the window"
+fuss_zoom = "Wheel: zoom"
+fuss_verschieben = "Right-drag: pan"
+fuss_raster = "Grid 1 mm"
+rechnet = "computing …"
+leer = "The plane does not cut any material here."
+fehler = "Cross-section not possible: {fehler}"
+# Messung unter der Maus
+wand = "Wall {mm} mm"
+boden = "Floor {mm} mm"
+unter_hohlraum = "Floor below magnet {mm} mm"   # unter einem geschlossenen Hohlraum (eingedruckter Magnet)
+decke = "Ceiling {mm} mm"
+# Werkzeughöhe über der geschnittenen Tasche (Taschenboden plus Höhe im Katalog) und Abstand zur Oberkante
+werkzeug = "Tool {mm} mm"
+ueberstand = "Protrudes {mm} mm"   # Werkzeug ragt über die Oberkante
+senkmass = "Sunk {mm} mm"       # Werkzeug liegt tiefer als die Oberkante
+buendig = "flush"

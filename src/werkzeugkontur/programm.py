@@ -28,6 +28,14 @@ ALTER_UNTERORDNER = "werkzeugkontur"        # bisher: %LOCALAPPDATA%\<exe-Name>\
 log = logging.getLogger("werkzeugkontur")
 
 
+def titel() -> str:
+    """Name mit Version, z. B. „PasstScho 0.8.0“ (Block 146). Titel des Hauptfensters und Anzeigename der Anwendung:
+    Qt hängt den Anzeigenamen an jeden Fenstertitel, der nicht auf ihn endet („… - PasstScho 0.8.0“). Sind beide
+    gleich, bleibt der Titel des Hauptfensters genau so stehen."""
+    from . import __version__
+    return f"{NAME} {__version__}"
+
+
 def lokaler_ordner() -> Path:
     """`%LOCALAPPDATA%` unter Windows (GenericConfigLocation), unabhängig vom Programmnamen in Qt."""
     from PySide6.QtCore import QStandardPaths

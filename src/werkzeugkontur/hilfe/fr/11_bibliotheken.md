@@ -15,7 +15,7 @@ Pour les outils, la recherche porte sur le nom, la catégorie, le fabricant, la 
 « Filtre » déplie un panneau dont les réglages agissent immédiatement et s'ajoutent à la recherche. Avec des filtres actifs, le bouton s'appelle par exemple « Filtres (2) ». « Réinitialiser » les lève tous, en bas s'affiche le résultat, par exemple « 3 sur 12 outils ». Les bornes de–à sont incluses, « – » signifie ouvert.
 
 - Outils : catégorie, fabricant, tags, longueur et largeur en mm, « Inutilisés seulement (dans aucun insert) », « Hauteur manquante » et « Sans « nicht mehr verwenden » ».
-- Inserts : taille et hauteur en unités, tags, « Inutilisés seulement (dans aucun tiroir) » et compartiments.
+- Inserts : type (Tous, Gridfinity, Plat), taille et hauteur en unités, tags, « Inutilisés seulement (dans aucun tiroir) » et compartiments. Taille et hauteur ne valent que pour les bacs Gridfinity ; avec le type « Plat », elles sont bloquées.
 - Tiroirs : tags et armoire.
 
 Chaque liste garde son filtre jusqu'à la fermeture du programme. Si vous sautez vers une entrée masquée par la recherche ou le filtre, les deux sont réinitialisés.
@@ -54,7 +54,7 @@ Le tag « nicht mehr verwenden » est réservé. Un outil ainsi marqué peut
 
 ![Bibliothèques › Inserts](bild:bibliothek_einsaetze)
 
-La liste affiche chaque insert enregistré avec une vignette, sa taille en unités et le nombre d'outils. Les inserts avec débord portent le badge « Débord ».
+La liste affiche chaque insert enregistré avec une vignette, son type (« GF » ou « Plat »), sa taille et le nombre d'outils. Les bacs Gridfinity sont indiqués en unités, les inserts plats en mm. Les inserts avec débord portent le badge « Débord ».
 
 L'inspecteur contient « Nom », « Remarque » et « Tags », en dessous « Outils » (les outils contenus) et « Rangé dans » (les tiroirs). Un clic sur un outil ou un tiroir l'affiche dans son onglet. Un nouveau nom ne change pas le nom du fichier.
 

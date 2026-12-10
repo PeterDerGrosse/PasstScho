@@ -1,5 +1,5 @@
 # Befunde der Prüfung und Meldungen der Modelle ohne Qt (Block 123, Stufe 2). Quelle Deutsch.
-# Dateien: einsatzmodell.py, platzierung.py, faecher.py, anordnen.py, sparboden.py, einsatz.py, netzkern.py,
+# Dateien: einsatzmodell.py, platzierung.py, faecher.py, anordnen.py, einsatz.py, netzkern.py,
 # netzdatei.py. Die Texte erscheinen in der Liste der Befunde, in Tooltips und in der Statuszeile.
 # {wer} ist immer ein fertiger Name wie „Griffmulde an „Zange““ oder „Text „Fach A““ (Tabelle [namen]).
 # Zahlen kommen fertig formatiert, {fehler} ist eine Meldung des Programms.
@@ -161,6 +161,8 @@ linie_schmal = "Werkzeuglinie von „{name}“ nur {breite} mm breit, Mindestmod
 faecher_verstoesse = "Ein Einsatz mit Fächern baut diese Teile nicht: {liste}"
 hoehe_fehlt_taschentiefe_mm = "Höhe von „{name}“ fehlt, Taschentiefe {tiefe_ohne_hoehe} mm angenommen"
 tasche_mm_tief_hoehe = "Tasche „{name}“ ist {tiefe} mm tief, die Höhe {hoehe} lässt {platz} mm"
+# flacher Einsatz (Block 146): {hoehe} in mm
+tasche_tief_flach = "Tasche „{name}“ ist {tiefe} mm tief, die Höhe {hoehe} mm lässt {platz} mm"
 tief_mm_mm_begrenzt = "{wer} zu tief ({tiefe_gewuenscht} mm), auf {tiefe} mm begrenzt"
 # Hinweis (Block 132): gebaute Tiefe flacher als eingestellt, weil die Mulde sonst in der Farbschicht endet
 mulde_angehoben = "{wer} auf {tiefe} mm angehoben, liegt sonst in der Farbschicht"
@@ -182,8 +184,12 @@ wand = "stößt an eine Wand oder den Rand der Schublade"
 zu_hoch = "ist höher als die nutzbare Höhe"
 fehlt = "den Einsatz gibt es nicht mehr"
 flach_profil = "flacher Überstand über einer Teilzelle (dort „Fuß“ wählen)"
+# Block 146: Bauart im Designer umgeschaltet, der Platz passt nicht mehr zum Feld
+bauart = "Bauart passt nicht zum Feld"
 ausserhalb_schublade = "Außerhalb der Schublade."
-freie_felder_nehmen_keine = "Freie Felder nehmen keine Einsätze an."
+# falscher Feldtyp beim Ziehen (Block 146), auch als rotes Etikett in der Draufsicht
+flach_nur_frei = "Flache Einsätze nur in freie Felder."
+gridfinity_nur_raster = "Gridfinity-Einsätze nur in Gridfinity-Felder."
 diesem_feld_keine_ganze = "In diesem Feld ist keine ganze Rasterzelle."
 platziert = "{n} von {m} platziert"
 # E: Einheiten (Rastermaß 42 mm), kurz
@@ -210,7 +216,6 @@ werkzeuge = "Werkzeuge"
 griffmulden = "Griffmulden"
 formen = "Formen"
 beschriftungen = "Beschriftungen"
-sparender_boden = "sparender Boden"
 plan_gibt_wand_nicht = "Im Plan gibt es die Wand {wand_id} nicht."
 wand_traegt_beiden_seiten = "Diese Wand trägt auf beiden Seiten weitere Wände. Erst die Wände auf einer Seite entfernen."
 
@@ -228,10 +233,6 @@ angeordnet_x_einheiten = "Angeordnet in {breite} × {tiefe} Einheiten."
 # {text}: eine der Meldungen oben
 zuruecknehmen = "{text} Strg+Z nimmt den Vorschlag zurück."
 
-[sparboden]
-bin_niedrig_sparenden_boden = "Der Bin ist zu niedrig für einen sparenden Boden."
-kein_platz_sparenden_boden = "Kein Platz für einen sparenden Boden: Taschen, Löcher oder Wände liegen zu dicht."
-
 # Warnungen beim Bau des 3D-Körpers (Vorschau, Export); {fehler} ist die Meldung des Geometriekerns
 [koerper]
 griffmulde = "Griffmulde an „{name}“"
@@ -243,7 +244,6 @@ ergebnis_geometrisch_ungueltig = "Ergebnis geometrisch ungültig"
 formen_zonen_liessen_nicht = "Formen und Zonen ließen sich nicht bauen ({fehler}); Einsatz ohne Formen und Zonen."
 griffmulden_liessen_nicht_schneiden = "Griffmulden ließen sich nicht schneiden ({fehler}); Einsatz ohne Griffmulden."
 fase_liess_nicht_erzeugen = "Fase ließ sich nicht erzeugen ({fehler}); Einsatz ohne Fase."
-sparender_boden_liess_nicht = "Sparender Boden ließ sich nicht bauen ({fehler}); Boden bleibt voll."
 koerper_geometrisch_ungueltig_vor = "Der Körper ist geometrisch ungültig; vor dem Druck im Slicer prüfen."
 beschriftung_ansetzen = "Beschriftung ließ sich nicht ansetzen ({fehler}); Einsatz ohne Beschriftung."
 beschriftung_schneiden = "Beschriftung ließ sich nicht schneiden ({fehler}); Einsatz ohne Beschriftung."
@@ -283,7 +283,6 @@ ausserhalb = "Zapfen {nummer} liegt nicht ganz in einem farbigen Bereich innerha
 # Block 135: in zweifarbiger Schrift der Einlage darf ein Zapfen sitzen, in vertiefter nicht
 schrift = "Zapfen {nummer} liegt in ausgesparter oder vertiefter Schrift oder unter einer Label-Tasche und trägt dort nicht, er entfällt."
 loch = "Zapfen {nummer}: Die Bohrung trifft ein Magnet- oder Schraubloch, der Zapfen entfällt."
-sparboden = "Zapfen {nummer}: Die Bohrung trifft den sparenden Boden, der Zapfen entfällt."
 boden = "Zapfen {nummer}: Unter der Bohrung bleibt zu wenig Boden, der Zapfen entfällt."
 rand = "Zapfen {nummer} sitzt näher als {rand} mm am Rand der Einlage. Das geht, hält aber schlechter."
 # Block 136: Zapfen auf der Rampe eines Scoops
@@ -345,3 +344,14 @@ schrauben_duenn = "Über den Schraublöchern bleiben nur {rest} mm Material. Bod
 schrauben_offen = "Die Schraublöcher sind nach oben offen, darüber fehlt der Boden. Boden auf {boden} mm stellen."
 magnete_duenn = "Über den Magnetlöchern bleiben nur {rest} mm Material. Boden auf {boden} mm stellen."
 magnete_offen = "Die Magnetlöcher sind nach oben offen, darüber fehlt der Boden. Boden auf {boden} mm stellen."
+# eingedruckte Magnete (Block 146): Decke über dem geschlossenen Hohlraum, {minimum}: Mindestdecke in mm
+eingedrueckt_duenn = "Über den eingedruckten Magneten bleiben nur {rest} mm Decke, mindestens {minimum} mm. Boden auf {boden} mm stellen."
+eingedrueckt_offen = "Die Hohlräume der eingedruckten Magnete sind nach oben offen. Boden auf {boden} mm stellen."
+# Grund für ausgeschaltete Schraublöcher (Befund und Tooltip)
+schrauben_eingedrueckt = "Mit eingedruckten Magneten gibt es keine Schraublöcher: Der Hohlraum ist geschlossen."
+
+[bauart]
+# Bauart Gridfinity oder flach (Block 146)
+faecher_nur_gridfinity = "Ein Bin mit Fächern ist immer ein Gridfinity-Bin."
+# {drucker}: Name mit Druckbett (druckauftrag.bett.drucker)
+flach_zu_gross = "Der flache Einsatz ({b} × {t} mm) ist größer als das Druckbett {drucker}. Maß verkleinern oder anderen Drucker wählen."

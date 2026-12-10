@@ -20,10 +20,17 @@ Bedienung in der Draufsicht (alle Maße in mm, Ursprung vorne links, vorne ist u
   nach rechts (`sp.Y`). Ein Schritt für Rückgängig, die neue Wand ist danach gewählt.
 - Einsätze (S51a): aus der Liste links in die Draufsicht ziehen. Der Einsatz hängt mit seiner Mitte an der Maus, die
   vordere linke Ecke rastet auf eine ganze Rasterzelle des Gridfinity-Felds darunter. Teilzellen nimmt er nicht ein,
-  freie Felder nehmen ihn nicht an. R oder Rechtsklick dreht um 90°, auch während des Ziehens. Ein platzierter
+  freie Felder nehmen nur flache Einsätze an (siehe unten). R oder Rechtsklick dreht um 90°, auch während des Ziehens. Ein platzierter
   Einsatz lässt sich mit der Maus verschieben (gleiche Rastung, er hängt an der Stelle, an der man ihn gegriffen
   hat). Entf räumt den Platz (das Exemplar bleibt in der Schublade), „Aus der Schublade nehmen“ senkt die Anzahl.
   Rot markiert, aber erlaubt: Überlappung, Ragen über die ganzen Zellen, zu hoch für die nutzbare Höhe.
+- Flache Einsätze (Block 146) liegen nur in freien Feldern, frei in mm; Gridfinity-Einsätze nur in Gridfinity-
+  Feldern. Über dem falschen Feld hängt ein rot gestrichelter Rahmen mit Etikett an der Maus, Loslassen legt dort
+  nichts ab. Flach rastet bündig (ohne Spiel) an Feldkanten und Kanten anderer Einsätze im Fangbereich FANG_PX,
+  eine gestrichelte Hilfslinie zeigt fluchtende Kanten; Alt schaltet den Fang ab (ganze mm).
+- Restmaß (Block 146): Am gewählten Einsatz stehen Maßlinien in vier Richtungen bis zum nächsten Hindernis
+  (`platzierung.restmasse`). Rechtsklick auf eine Linie: „Neuer Einsatz für diese Lücke …“ meldet das Maß über das
+  Signal `luecke_einsatz`, das Hauptfenster legt den Einsatz im Designer an.
 
 Gespeichert wird in die Datei der Schublade: Das Programm liest sie frisch, ersetzt Innenmaß, Plan und die Liste der
 Einsätze samt Plätzen und lässt alle anderen Felder, wie sie sind. Solange der Bereich eine Schublade offen hat,
@@ -103,6 +110,7 @@ from .gui_filter import ROLLE_GRUND, FilterKnopf, GrundZeile
 from .gui_tags import tag_vorschlaege
 from . import gui_kontextmenue as km
 from . import gui_exportdialog
+from .gui_hilfekarte import HilfeKarte
 from .gui_vorschaukarte import ROLLE_BILD, BildDelegate, EinsatzBilder, VorschauKarte, einsatz_vorschau
 from .bausteine import (Aktionsleiste, Gruppe, Inspektor, KurzLabel, SchwebendeLeiste, chip, feldzeile, ghost_knopf,
                         hauptaktion)
@@ -231,6 +239,9 @@ class Zeichenstand:
         self.gruen = False                              # laufende Wand auf einem Rastpunkt
         self.ziehen: str | None = None                  # id der Wand, die gerade gezogen wird
         self.geist: tuple[str, int] | None = None       # Einsatz (Kennung, Index), der gerade gezogen wird
+        self.restmasse = True                           # Restmaße am gewählten Einsatz zeigen (Block 146)
+        self.fanglinien: list = []                      # Hilfslinien fluchtender Kanten beim Ziehen (Block 146)
+        self.fehl: tuple[sp.Rechteck, str] | None = None    # Einsatz über dem falschen Feld: Rahmen und Etikett
 
 
 def _stift(name: str, breite: float = 1.0, stil=Qt.SolidLine, alpha: int | None = None) -> QPen:
@@ -240,7 +251,7 @@ def _stift(name: str, breite: float = 1.0, stil=Qt.SolidLine, alpha: int | None 
 
 
 def _text(p: QPainter, punkt: QPointF, text: str, groesse: int = 11, farbname: str = "text_hell",
-          hinterlegt: bool = True, fett: bool = False) -> None:
+          hinterlegt: bool = True, fett: bool = False, grund: str = "hintergrund", rand: str | None = None) -> None:
     """Text in Bildschirmpixeln, mittig auf `punkt` (Szene); unabhängig vom Zoom."""
     ziel = p.worldTransform().map(punkt)
     p.save()
@@ -253,8 +264,8 @@ def _text(p: QPainter, punkt: QPointF, text: str, groesse: int = 11, farbname: s
     b, h = fm.horizontalAdvance(text) + 8, fm.height() + 2
     rahmen = QRectF(ziel.x() - b / 2, ziel.y() - h / 2, b, h)
     if hinterlegt:
-        p.setPen(Qt.NoPen)
-        p.setBrush(farbe("hintergrund", 210))
+        p.setPen(_stift(rand, 1.5) if rand else Qt.NoPen)
+        p.setBrush(farbe(grund, 210) if grund == "hintergrund" else farbe(grund))
         p.drawRoundedRect(rahmen, 4, 4)
     p.setPen(farbe(farbname))
     p.drawText(rahmen, Qt.AlignCenter, text)
@@ -375,9 +386,11 @@ def plan_zeichnen(p: QPainter, plan: sp.Plan, stand: Zeichenstand | None = None,
         for lage in plan.felder():
             rr = r(lage.rechteck)
             raster = sp.raster(lage, plan.spiel_mm)
-            if raster is None:
-                _text(p, rr.center(), tx("schublade.zeichnung.frei", breite=mm(lage.rechteck.breite),
-                                         tiefe=mm(lage.rechteck.tiefe)), farbname="text_gedaempft")
+            if raster is None:          # oben im Feld (Entwurf Block 146), in der Mitte liegen flache Einsätze
+                oben = p.worldTransform().map(QPointF(rr.center().x(), rr.top()))
+                _text(p, p.worldTransform().inverted()[0].map(QPointF(oben.x(), oben.y() + 14)),
+                      tx("schublade.zeichnung.frei", breite=mm(lage.rechteck.breite), tiefe=mm(lage.rechteck.tiefe)),
+                      farbname="text_gedaempft")
                 continue
             if any(b.abdruck.feld == lage.id for b in belegung):         # S52
                 einheiten = tx("schublade.zeichnung.einheiten_frei", nx=raster.nx, ny=raster.ny,
@@ -400,7 +413,61 @@ def plan_zeichnen(p: QPainter, plan: sp.Plan, stand: Zeichenstand | None = None,
                 kr = k.rechteck
                 _text(p, q(kr.x0 + 14, kr.y0 + 10), tx("schublade.zeichnung.kachel", nummer=k.nummer), 11,
                       "akzent" if k.passt else "fehler", fett=True)
+    # Hilfslinien fluchtender Kanten, Restmaße am gewählten Einsatz, falscher Feldtyp (Block 146)
+    p.setRenderHint(QPainter.Antialiasing, True)
+    for (ax, ay), (bx, by) in stand.fanglinien:
+        ueber = 8.0                                         # über die Körper hinaus, sonst deckt der Rand sie zu
+        dx, dy = (ueber, 0.0) if ay == by else (0.0, ueber)
+        p.setPen(_stift("akzent", 1.0, Qt.DashLine))
+        p.drawLine(q(ax - dx, ay - dy), q(bx + dx, by + dy))
+    if beschriften and stand.restmasse:
+        b = gewaehlter_belegt(stand, belegung)
+        if b is not None:
+            for rm in pz.restmasse(b, belegung):
+                _restmass_zeichnen(p, rm, q)
+    if stand.fehl is not None:
+        rechteck, grund = stand.fehl
+        p.setPen(_stift("fehler", 2.5, Qt.DashLine))
+        p.setBrush(farbe("fehler", 40))
+        p.drawRoundedRect(r(rechteck), gm.ECKRADIUS_MM, gm.ECKRADIUS_MM)
+        mitte = q((rechteck.x0 + rechteck.x1) / 2, rechteck.y1)
+        oben = p.worldTransform().map(mitte)
+        _text(p, p.worldTransform().inverted()[0].map(QPointF(oben.x(), oben.y() - 16)), grund, 12, "fehler",
+              fett=True, grund="karte", rand="fehler")
     p.restore()
+
+
+def gewaehlter_belegt(stand: Zeichenstand, belegung: list[pz.Belegt]) -> pz.Belegt | None:
+    """Der gewählte Einsatz in der gezeichneten Belegung (beim Ziehen an seiner neuen Stelle)."""
+    a = stand.auswahl
+    if a is None or a[0] != "einsatz":
+        return None
+    return next((b for b in belegung if b.schluessel == (a[1], a[2])), None)
+
+
+def restmass_text(rm: pz.Restmass) -> str:
+    """Etikett einer Maßlinie: „114 mm“, im Gridfinity-Feld „253 mm · 6 E“."""
+    if rm.einheiten is None:
+        return tx("schublade.zeichnung.restmass", mm=mm(rm.mm))
+    return tx("schublade.zeichnung.restmass_einheiten", mm=mm(rm.mm), n=rm.einheiten)
+
+
+def _restmass_zeichnen(p: QPainter, rm: pz.Restmass, q) -> None:
+    """Maßlinie mit Endstrichen (Bildschirmpixel) und Etikett in der Mitte."""
+    (ax, ay), (bx, by) = rm.linie
+    a, b = p.worldTransform().map(q(ax, ay)), p.worldTransform().map(q(bx, by))
+    p.save()
+    p.resetTransform()
+    p.setPen(_stift("akzent", 1.5))
+    p.drawLine(a, b)
+    senkrecht = abs(a.x() - b.x()) < abs(a.y() - b.y())
+    for e in (a, b):
+        if senkrecht:
+            p.drawLine(QPointF(e.x() - 5, e.y()), QPointF(e.x() + 5, e.y()))
+        else:
+            p.drawLine(QPointF(e.x(), e.y() - 5), QPointF(e.x(), e.y() + 5))
+    p.restore()
+    _text(p, q((ax + bx) / 2, (ay + by) / 2), restmass_text(rm), 11, "auf_akzent", fett=True, grund="akzent")
 
 
 def _einsatz_zeichnen(p: QPainter, b: pz.Belegt, t: float, bild: QImage | None, name: str, gewaehlt: bool,
@@ -421,7 +488,10 @@ def _einsatz_zeichnen(p: QPainter, b: pz.Belegt, t: float, bild: QImage | None, 
     if bild is not None and not bild.isNull():
         # Das Bild zeigt den Bin ungedreht samt Überstand und Rand (`gui_einsatz.draufsicht_bild`); Drehung gegen
         # den Uhrzeigersinn, in der Szene ist y unten
-        bo, to = b.groesse.breite * gm.RASTER_MM - gm.SPIEL_MM, b.groesse.tiefe * gm.RASTER_MM - gm.SPIEL_MM
+        if b.groesse.flach_mm is not None:        # flach (Block 146): Außenmaß in mm, ohne Überstand
+            bo, to = b.groesse.flach_mm
+        else:
+            bo, to = b.groesse.breite * gm.RASTER_MM - gm.SPIEL_MM, b.groesse.tiefe * gm.RASTER_MM - gm.SPIEL_MM
         u = dict(b.groesse.ueberstand)
         uv, ur, uh, ul = (u.get(seite, 0.0) for seite in gm.SEITEN)
         f = b.abdruck.fuss
@@ -683,6 +753,7 @@ class SchubladeAnsicht(QWidget):
     gespeichert = Signal(str)               # Kennung der Schublade, nach jedem Speichern
     einsatz_oeffnen = Signal(str)           # Pfad der Datei: Einsatz im Bereich Einsatz öffnen
     ueberstand_uebernehmen = Signal(str, dict)   # Pfad und Überstand je Seite: im Designer übernehmen (S28a)
+    luecke_einsatz = Signal(dict)           # Maß für einen neuen Einsatz in einer Lücke (Block 146), siehe luecke_werte
 
     def __init__(self, ablage: ab.Ablage | None = None) -> None:
         super().__init__()
@@ -722,6 +793,7 @@ class SchubladeAnsicht(QWidget):
         self.menue_abfrage: Callable[[list[str]], str | None] | None = None
         self._menue_punkt: tuple[float, float] | None = None    # Punkt des Rechtsklicks für „Drucken …“
         self._menue_kante: tuple[str, str, str] | None = None   # Kante beim Rechtsklick für „Bündig an dieser Kante“
+        self._menue_restmass: pz.Restmass | None = None         # Maßlinie beim Rechtsklick (Block 146)
         # Rückgängig und Wiederholen des Hauptfensters für das Menü der leeren Fläche; setzt das Hauptfenster
         self.verlauf_aktionen: list[QAction] = []
         self.druck_dienst = None            # „Drucken …“ (S79), setzt das Hauptfenster
@@ -746,6 +818,8 @@ class SchubladeAnsicht(QWidget):
         unten.addWidget(self._eigenschaften())
         spalte.addLayout(unten, 1)
         self._aktionen()
+        self.hilfekarte = HilfeKarte(self)          # Block 146: Karte an der Zeile „Restmaß“ im Inspektor
+        self.hilfekarte.anmelden("schublade_restmass", self.label_e_restmass_titel, self.label_e_restmass)
         self._anzeigen()
 
     # Aufbau
@@ -1159,9 +1233,12 @@ class SchubladeAnsicht(QWidget):
         spalte.setSpacing(8)
         r = self._raster()
         (self.label_e_groesse, self.label_e_hoehe, self.label_e_drehung, self.label_e_lage, self.label_e_zahl,
-         self.label_e_ueberstand) = (self._wert(), self._wert(), self._wert(), self._wert(), self._wert(),
-                                     self._wert())
+         self.label_e_ueberstand, self.label_e_restmass) = (self._wert(), self._wert(), self._wert(), self._wert(),
+                                                            self._wert(), self._wert(), self._wert())
         self.label_e_ueberstand.setWordWrap(True)
+        self.label_e_lage.setWordWrap(True)        # Restmaß: je Seite eine Zeile, ohne Umbruch (feste Höhe)
+        self.label_e_restmass_titel = self._hell(tx("schublade.einsatz.restmass"))
+        self.label_e_restmass_titel.setToolTip(tx("schublade.einsatz.restmass_tipp"))
         for zeile, (text, label) in enumerate(((tx("schublade.einsatz.groesse"), self.label_e_groesse),
                                                (tx("schublade.einsatz.hoehe"), self.label_e_hoehe),
                                                (tx("schublade.einsatz.drehung"), self.label_e_drehung),
@@ -1170,6 +1247,8 @@ class SchubladeAnsicht(QWidget):
                                                (tx("schublade.einsatz.ueberstand"), self.label_e_ueberstand))):
             r.addWidget(self._hell(text), zeile, 0, Qt.AlignTop)
             r.addWidget(label, zeile, 1)
+        r.addWidget(self.label_e_restmass_titel, 6, 0, Qt.AlignTop)
+        r.addWidget(self.label_e_restmass, 6, 1)
         spalte.addLayout(r)
         self.label_e_befunde = QLabel("")
         self.label_e_befunde.setProperty("rolle", "fehler")
@@ -1267,6 +1346,14 @@ class SchubladeAnsicht(QWidget):
                                              lambda: self.druckauftrag_erstellen())
         self.aktion_stueckliste = km.aktion(self, tx("schublade.stueckliste.anzeigen"),
                                             lambda: self.stueckliste_anzeigen())
+        # Restmaß (Block 146): neuer Einsatz für die Lücke, das Maß als graue Zeile darunter, Restmaße ein und aus
+        self.aktion_luecke = km.aktion(self, tx("schublade.menue.luecke"),
+                                       lambda: self._menue_restmass is not None
+                                       and self.luecke_einsatz_anlegen(self._menue_restmass))
+        self.aktion_luecke_mass = km.aktion(self, "")
+        self.aktion_luecke_mass.setEnabled(False)
+        self.aktion_restmasse = km.aktion(self, tx("schublade.menue.restmasse_aus"),
+                                          lambda: self.restmasse_zeigen(not self.zeichenstand.restmasse))
 
     # Laden
 
@@ -1883,16 +1970,20 @@ class SchubladeAnsicht(QWidget):
                 return b.schluessel
         return None
 
-    def ablegen_bei(self, kennung: str, x: float, y: float, drehung: int = 0) -> int | None:
+    def _fang_mm(self, alt: bool = False) -> float:
+        """Fangbereich flacher Einsätze in mm (Block 146); 0 mit Alt."""
+        return 0.0 if alt else self._fang(FANG_PX)
+
+    def ablegen_bei(self, kennung: str, x: float, y: float, drehung: int = 0, alt: bool = False) -> int | None:
         """Einsatz aus der Liste bei (x, y) in mm ablegen, die Mitte an der Maus. Liefert den Index des neuen Platzes;
-        None, wenn er hier nicht liegen kann (die Meldung nennt den Grund)."""
+        None, wenn er hier nicht liegen kann (die Meldung nennt den Grund). Flach mit Fang, außer mit `alt`."""
         if self.schublade is None or self.plan is None:
             return None
         g = self.groesse(kennung)
         if g is None:
             self._melden(tx("schublade.meldung.einsatz_fehlt"))
             return None
-        platz, grund = pz.einrasten(self.plan, x, y, g, drehung)
+        platz, grund = pz.einrasten(self.plan, x, y, g, drehung, belegt=self.belegung(), fang_mm=self._fang_mm(alt))
         if platz is None:
             self._melden(tx("schublade.meldung.nicht_platziert", grund=grund))
             return None
@@ -1913,21 +2004,32 @@ class SchubladeAnsicht(QWidget):
         if self._liste_zug is None or self._liste_zug["kennung"] != kennung:
             self._liste_zug = {"kennung": kennung, "drehung": 0, "lage": None}
         self._liste_zug["lage"] = None if x is None else (x, y)
-        self._geist_zeigen(kennung, self._liste_zug["lage"], self._liste_zug["drehung"])
+        self._liste_zug["alt"] = bool(QApplication.keyboardModifiers() & Qt.AltModifier)
+        self._geist_zeigen(kennung, self._liste_zug["lage"], self._liste_zug["drehung"],
+                           alt=self._liste_zug["alt"])
 
     def _geist_zeigen(self, kennung: str, lage: tuple[float, float] | None, drehung: int,
-                      griff: tuple[float, float] = (0.5, 0.5), index: int | None = None) -> pz.Platz | None:
+                      griff: tuple[float, float] = (0.5, 0.5), index: int | None = None,
+                      alt: bool = False) -> pz.Platz | None:
         """Einsatz, der gerade gezogen wird, an der eingerasteten Stelle zeigen (`index` None: neu aus der Liste,
-        sonst der verschobene Platz). Liefert den Platz; None, wenn er hier nicht liegen kann."""
+        sonst der verschobene Platz). Liefert den Platz; None, wenn er hier nicht liegen kann. Über einem Feld der
+        falschen Art hängt ein roter Rahmen an der Maus (Block 146)."""
         self._live_schublade = None
         self.zeichenstand.geist = None
+        self.zeichenstand.fanglinien = []
+        self.zeichenstand.fehl = None
         self.etikett = ""
         g = self.groesse(kennung)
         platz = None
         if lage is not None and g is not None:
-            platz, grund = pz.einrasten(self.plan, *lage, g, drehung, griff)
+            platz, grund = pz.einrasten(self.plan, *lage, g, drehung, griff, belegt=self.belegung(),
+                                        fang_mm=self._fang_mm(alt), ausser=None if index is None else (kennung, index))
             if platz is None:
                 self.etikett = grund
+                if pz.falscher_typ(self.plan, *lage, g):
+                    b, t = pz.masse_mm(g, drehung)
+                    x0, y0 = lage[0] - griff[0] * b, lage[1] - griff[1] * t
+                    self.zeichenstand.fehl = (sp.Rechteck(x0, y0, x0 + b, y0 + t), grund)
             else:
                 self._live_schublade = copy.deepcopy(self.schublade)
                 if index is None:
@@ -1936,6 +2038,9 @@ class SchubladeAnsicht(QWidget):
                     pz.setzen(self._live_schublade, kennung, index, platz)
                 self.zeichenstand.geist = (kennung, index)
                 self.etikett = self._geist_text(kennung, index)
+                live = pz.belegung(self._live_schublade, self.plan, self.groesse)
+                b = next((x for x in live if x.schluessel == (kennung, index)), None)
+                self.zeichenstand.fanglinien = pz.fanglinien(b, live) if b is not None else []
         self._status_zeigen()
         self.sicht.viewport().update()
         return platz
@@ -1945,8 +2050,12 @@ class SchubladeAnsicht(QWidget):
                   if x.schluessel == (kennung, index)), None)
         if b is None:
             return ""
-        teile = [tx("schublade.status.geist", name=self.einsatz_name(kennung), feld=b.platz.feld.upper(),
-                    i=b.platz.i + 1, j=b.platz.j + 1), f"{b.platz.drehung}°"]
+        if b.platz.frei:
+            teile = [tx("schublade.status.geist_frei", name=self.einsatz_name(kennung), feld=b.platz.feld.upper(),
+                        x=mm(b.platz.mm[0]), y=mm(b.platz.mm[1])), f"{b.platz.drehung}°"]
+        else:
+            teile = [tx("schublade.status.geist", name=self.einsatz_name(kennung), feld=b.platz.feld.upper(),
+                        i=b.platz.i + 1, j=b.platz.j + 1), f"{b.platz.drehung}°"]
         if b.befunde:
             teile.append(pz.befund_text(b))
         return " · ".join(teile)
@@ -1957,12 +2066,14 @@ class SchubladeAnsicht(QWidget):
         self.liste_abbrechen()
         if z is None or z["lage"] is None:
             return None
-        return self.ablegen_bei(z["kennung"], *z["lage"], z["drehung"])
+        return self.ablegen_bei(z["kennung"], *z["lage"], z["drehung"], z.get("alt", False))
 
     def liste_abbrechen(self) -> None:
         self._liste_zug = None
         self._live_schublade = None
         self.zeichenstand.geist = None
+        self.zeichenstand.fanglinien = []
+        self.zeichenstand.fehl = None
         self.etikett = ""
         self._status_zeigen()
         self.sicht.viewport().update()
@@ -1986,7 +2097,8 @@ class SchubladeAnsicht(QWidget):
         gezogen wird, sonst den gewählten (oder den angegebenen)."""
         if self._liste_zug is not None:
             self._liste_zug["drehung"] = (self._liste_zug["drehung"] + 90) % 360
-            self._geist_zeigen(self._liste_zug["kennung"], self._liste_zug["lage"], self._liste_zug["drehung"])
+            self._geist_zeigen(self._liste_zug["kennung"], self._liste_zug["lage"], self._liste_zug["drehung"],
+                               alt=self._liste_zug.get("alt", False))
             return True
         z = self._ziehen
         if z is not None and z.get("art") == "einsatz":
@@ -1994,7 +2106,8 @@ class SchubladeAnsicht(QWidget):
             gx, gy = z["griff"]
             z["griff"] = (1.0 - gy, gx)                 # der Griffpunkt dreht mit dem Einsatz
             z["bewegt"] = True
-            z["platz"] = self._geist_zeigen(z["kennung"], z["lage"], z["drehung"], z["griff"], z["index"])
+            z["platz"] = self._geist_zeigen(z["kennung"], z["lage"], z["drehung"], z["griff"], z["index"],
+                                            z.get("alt", False))
             return True
         if kennung is None:
             gewaehlt = self._gewaehlter_einsatz()
@@ -2111,6 +2224,8 @@ class SchubladeAnsicht(QWidget):
         self.zeichenstand.neue_wand = None
         self.zeichenstand.kante = None
         self.zeichenstand.geist = None
+        self.zeichenstand.fanglinien = []
+        self.zeichenstand.fehl = None
         self.etikett = ""
         self.wand_achse = None
         for k in self.knoepfe_wand.values():
@@ -2253,7 +2368,8 @@ class SchubladeAnsicht(QWidget):
             if not bewegt and not z["bewegt"]:
                 return
             z["bewegt"] = True
-            z["platz"] = self._geist_zeigen(z["kennung"], (x, y), z["drehung"], z["griff"], z["index"])
+            z["alt"] = alt
+            z["platz"] = self._geist_zeigen(z["kennung"], (x, y), z["drehung"], z["griff"], z["index"], alt)
         elif z["art"] == "verschieben":
             if not bewegt and not z["bewegt"]:
                 return
@@ -2297,6 +2413,8 @@ class SchubladeAnsicht(QWidget):
         self.zeichenstand.ziehen = None
         self.zeichenstand.gruen = False
         self.zeichenstand.geist = None
+        self.zeichenstand.fanglinien = []
+        self.zeichenstand.fehl = None
         grund = self.etikett
         self.etikett = ""
         if z is None or self.plan is None:
@@ -2351,6 +2469,20 @@ class SchubladeAnsicht(QWidget):
         exportieren …. Außerhalb der Felder die Aktionen der Schublade (Grundplatten, Druckauftrag, Stückliste,
         Speichern, Rückgängig)."""
         self._menue_kante = None
+        self._menue_restmass = rm = self.restmass_an(x, y)
+        if rm is not None:                      # Maßlinie (Block 146): Auswahl bleibt, sonst wären die Linien weg
+            mass = pz.luecke_mass(rm)
+            self.aktion_luecke.setEnabled(mass is not None)
+            if mass is None:
+                self.aktion_luecke_mass.setText(tx("schublade.menue.luecke_passt_nicht"))
+            elif rm.flach:
+                self.aktion_luecke_mass.setText(tx("schublade.menue.luecke_flach", breite=mm(mass[0]),
+                                                   tiefe=mm(mass[1])))
+            else:
+                self.aktion_luecke_mass.setText(tx("schublade.menue.luecke_gridfinity", breite=mass[0],
+                                                   tiefe=mass[1]))
+            self._restmasse_text()
+            return [self.aktion_luecke, self.aktion_luecke_mass, None, self.aktion_restmasse]
         einsatz = self.einsatz_an(x, y)
         if einsatz is not None:
             self.waehlen(("einsatz", *einsatz))
@@ -2358,8 +2490,12 @@ class SchubladeAnsicht(QWidget):
             vorhanden = self.einsaetze.finden(einsatz[0]) is not None
             self.aktion_designer.setEnabled(vorhanden)
             self.aktion_ueberstand.setEnabled(vorhanden)
+            b = self.belegt(*einsatz)
+            if b is not None and b.groesse.ist_flach:
+                self.aktion_ueberstand.setEnabled(False)        # flach ohne Überstand (Block 146)
+            self._restmasse_text()
             return [self.aktion_drehen, self.aktion_designer, self.aktion_ueberstand, self.aktion_drucken_hier, None,
-                    self.aktion_raeumen, self.aktion_heraus]
+                    self.aktion_raeumen, self.aktion_heraus, None, self.aktion_restmasse]
         wand = self.wand_am_griff(x, y) or self.wand_an(x, y)
         if wand is not None:
             self.waehlen(("wand", wand))
@@ -2389,6 +2525,66 @@ class SchubladeAnsicht(QWidget):
         self.waehlen(None)
         return [self.aktion_grundplatten, self.aktion_druckauftrag, self.aktion_stueckliste, None,
                 self.aktion_speichern, *self.verlauf_aktionen]
+
+    # Restmaß und Lücke (Block 146)
+
+    def restmasse(self) -> list[pz.Restmass]:
+        """Restmaße des gewählten Einsatzes, wie die Draufsicht sie zeigt (ab RESTMASS_MIN_MM)."""
+        gewaehlt = self._gewaehlter_einsatz()
+        if gewaehlt is None or not self.zeichenstand.restmasse:
+            return []
+        belegt = self.belegung()
+        b = next((x for x in belegt if x.schluessel == gewaehlt), None)
+        return pz.restmasse(b, belegt) if b is not None else []
+
+    def restmass_an(self, x: float, y: float) -> pz.Restmass | None:
+        """Maßlinie unter dem Punkt (bis 6 px daneben)."""
+        grenze = self._fang(6.0)
+        for rm in self.restmasse():
+            (ax, ay), (bx, by) = rm.linie
+            if ay == by:
+                if min(ax, bx) - grenze <= x <= max(ax, bx) + grenze and abs(y - ay) <= grenze:
+                    return rm
+            elif min(ay, by) - grenze <= y <= max(ay, by) + grenze and abs(x - ax) <= grenze:
+                return rm
+        return None
+
+    def restmasse_zeigen(self, an: bool) -> None:
+        self.zeichenstand.restmasse = an
+        self._restmasse_text()
+        self.sicht.viewport().update()
+
+    def _restmasse_text(self) -> None:
+        self.aktion_restmasse.setText(tx("schublade.menue.restmasse_aus") if self.zeichenstand.restmasse
+                                      else tx("schublade.menue.restmasse_ein"))
+
+    def luecke_werte(self, rm: pz.Restmass) -> dict | None:
+        """Maß für einen neuen Einsatz in der Lücke hinter der Maßlinie, ohne Abzug für Spiel: flach
+        {"bauart": "flach", "mass_mm": [B, T], "hoehe_mm": …}, Gridfinity {"bauart": "gridfinity", "breite": B,
+        "tiefe": T, "hoehe": …}. Die Höhe kommt vom gewählten Einsatz (None: automatisch). None, wenn nichts passt."""
+        mass = pz.luecke_mass(rm)
+        if mass is None:
+            return None
+        gewaehlt = self._gewaehlter_einsatz()
+        d = self.einsaetze.finden(gewaehlt[0]) if gewaehlt is not None else None
+        daten = d.daten if d is not None else {}
+        if rm.flach:
+            hoehe = daten.get("flach_hoehe_mm") if daten.get("bauart") == gm.BAUART_FLACH else None
+            return {"bauart": gm.BAUART_FLACH, "mass_mm": [float(mass[0]), float(mass[1])],
+                    "hoehe_mm": hoehe if isinstance(hoehe, (int, float)) and not isinstance(hoehe, bool) else None}
+        hoehe = daten.get("hoehe") if daten.get("bauart", gm.BAUART_GRIDFINITY) == gm.BAUART_GRIDFINITY else None
+        return {"bauart": gm.BAUART_GRIDFINITY, "breite": int(mass[0]), "tiefe": int(mass[1]),
+                "hoehe": hoehe if isinstance(hoehe, int) and not isinstance(hoehe, bool) and hoehe >= 1 else None}
+
+    def luecke_einsatz_anlegen(self, rm: pz.Restmass) -> dict | None:
+        """„Neuer Einsatz für diese Lücke …“: Maß über das Signal `luecke_einsatz` an das Hauptfenster, das einen
+        leeren Einsatz in diesem Maß im Designer öffnet. Liefert die Werte, None, wenn nichts hineinpasst."""
+        werte = self.luecke_werte(rm)
+        if werte is None:
+            self._melden(tx("schublade.meldung.luecke_passt_nicht"))
+            return None
+        self.luecke_einsatz.emit(werte)
+        return werte
 
     def _gewaehlte_wand(self) -> str | None:
         a = self.zeichenstand.auswahl
@@ -2434,6 +2630,12 @@ class SchubladeAnsicht(QWidget):
         b = self.belegt(kennung, index)
         if b is None:
             return ""
+        if b.platz.frei:
+            werte = {"name": self.einsatz_name(kennung), "feld": b.platz.feld.upper(), "x": mm(b.platz.mm[0]),
+                     "y": mm(b.platz.mm[1]), "drehung": b.platz.drehung}
+            if b.befunde:
+                return tx("schublade.meldung.platz_frei_befund", befund=pz.befund_text(b), **werte)
+            return tx("schublade.meldung.platz_frei", **werte)
         werte = {"name": self.einsatz_name(kennung), "feld": b.platz.feld.upper(), "i": b.platz.i + 1,
                  "j": b.platz.j + 1, "drehung": b.platz.drehung}
         if b.befunde:
@@ -2771,22 +2973,43 @@ class SchubladeAnsicht(QWidget):
         self.label_titel.setText(self.einsatz_name(b.kennung).upper())
         self.seiten.setCurrentIndex(3)
         g, a = b.groesse, b.abdruck
-        aussen = tx("schublade.mass", breite=mm(g.breite * gm.RASTER_MM - gm.SPIEL_MM),
-                    tiefe=mm(g.tiefe * gm.RASTER_MM - gm.SPIEL_MM))
-        self.label_e_groesse.setText(tx("schublade.einsatz.groesse_wert", breite=g.breite, tiefe=g.tiefe, aussen=aussen)
-                                     if pz.FEHLT not in b.befunde else tx("schublade.einsatz.unbekannt"))
+        if g.flach_mm is not None:
+            aussen = tx("schublade.mass", breite=mm(g.flach_mm[0]), tiefe=mm(g.flach_mm[1]))
+            groesse = tx("schublade.einsatz.groesse_flach", aussen=aussen)
+        else:
+            aussen = tx("schublade.mass", breite=mm(g.breite * gm.RASTER_MM - gm.SPIEL_MM),
+                        tiefe=mm(g.tiefe * gm.RASTER_MM - gm.SPIEL_MM))
+            groesse = tx("schublade.einsatz.groesse_wert", breite=g.breite, tiefe=g.tiefe, aussen=aussen)
+        self.label_e_groesse.setText(groesse if pz.FEHLT not in b.befunde else tx("schublade.einsatz.unbekannt"))
         grenze = self.schublade.innenmass.hoehe
         self.label_e_hoehe.setText(tx("schublade.einsatz.hoehe_nutzbar", hoehe=pz.hoehe_text(g), mm=mm(grenze))
                                    if grenze else pz.hoehe_text(g))
         self.label_e_drehung.setText(tx("schublade.einsatz.drehung_getauscht", drehung=b.platz.drehung)
                                      if b.platz.drehung % 180 else f"{b.platz.drehung}°")
-        self.label_e_lage.setText(tx("schublade.einsatz.lage_wert", feld=b.platz.feld.upper(), i=b.platz.i + 1,
-                                     j=b.platz.j + 1, nb=a.nb, nt=a.nt))
+        if b.platz.frei:
+            self.label_e_lage.setText(tx("schublade.einsatz.lage_frei", feld=b.platz.feld.upper(),
+                                         x=mm(b.platz.mm[0]), y=mm(b.platz.mm[1])))
+        else:
+            self.label_e_lage.setText(tx("schublade.einsatz.lage_wert", feld=b.platz.feld.upper(), i=b.platz.i + 1,
+                                         j=b.platz.j + 1, nb=a.nb, nt=a.nt))
+        namen = dict(zip(pz.SEITEN, (tx("schublade.seite.vorne"), tx("schublade.seite.rechts"),
+                                     tx("schublade.seite.hinten"), tx("schublade.seite.links"))))
+        werte = {rm.seite: rm for rm in pz.restmasse(b, self.belegung(), min_mm=0.0)}
+        zeilen = []
+        for seite in ("links", "rechts", "vorne", "hinten"):
+            rm = werte.get(seite)
+            if rm is None:
+                continue
+            zeilen.append(tx("schublade.einsatz.restmass_seite", seite=namen[seite], mm=mm(rm.mm))
+                          if rm.einheiten is None else
+                          tx("schublade.einsatz.restmass_seite_einheiten", seite=namen[seite], mm=mm(rm.mm),
+                             n=rm.einheiten))
+        self.label_e_restmass.setText("\n".join(zeilen))
         self.label_e_zahl.setText(pz.zaehl_text(*self.zaehlung(b.kennung)))
         ueber = em.ueberstand_text(dict(g.ueberstand))
         self.label_e_ueberstand.setText(tx("schublade.einsatz.ueberstand_wert", ueberstand=ueber) if ueber
                                         else tx("schublade.einsatz.ueberstand_keiner"))
-        self.knopf_ueberstand.setEnabled(self.einsaetze.finden(b.kennung) is not None)
+        self.knopf_ueberstand.setEnabled(self.einsaetze.finden(b.kennung) is not None and not g.ist_flach)
         self.aktion_ueberstand.setEnabled(self.knopf_ueberstand.isEnabled())
         befunde = pz.befund_text(b)
         if befunde:

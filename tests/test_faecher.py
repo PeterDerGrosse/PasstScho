@@ -76,10 +76,10 @@ def test_faecher_gleich_3x2_wie_standardbin():
 
 
 def test_anlegen_setzt_regeln_durch_und_hoehe():
-    e = em.Einsatz(breite=1, tiefe=1, werkzeuge=[em.Platzierung("x", 0.0, 0.0)], boden_sparen=True,
+    e = em.Einsatz(breite=1, tiefe=1, werkzeuge=[em.Platzierung("x", 0.0, 0.0)],
                    ueberstand={"rechts": 5.0}, unterseite={"rechts": gm.FLACH}, boden_farbig=True)
     em.faecher_gleich(e, 2, 2)
-    assert e.werkzeuge == [] and not e.boden_sparen and not e.groesse_automatisch
+    assert e.werkzeuge == [] and not e.groesse_automatisch
     # Block 127: Überstand, Unterseite und zweifarbiger Boden bleiben, die Fächer teilen den Innenraum samt Überstand
     assert e.ueberstand["rechts"] == 5.0 and e.unterseite["rechts"] == gm.FLACH and e.boden_farbig
     assert e.faecher.breite == pytest.approx(42 - 0.5 + 5.0 - 2 * gm.BIN_WAND_MM)
@@ -94,11 +94,10 @@ def test_pruefen_meldet_verbotenes_und_bauform_laesst_es_weg():
     e = _bin(2, 1, 2, 1)
     assert not [b for b in em.pruefen(e, {}) if b.art == "faecher"]
     e.werkzeuge.append(em.Platzierung("fehlt", 0.0, 0.0))
-    e.boden_sparen = True
     befund = next(b for b in em.pruefen(e, {}) if b.art == "faecher")
-    assert "Werkzeuge" in befund.text and "sparender Boden" in befund.text
+    assert "Werkzeuge" in befund.text
     bau = em.bauform(e)
-    assert bau.werkzeuge == [] and not bau.boden_sparen and e.werkzeuge and e.boden_sparen
+    assert bau.werkzeuge == [] and e.werkzeuge
     assert em.bauform(em.Einsatz()) is not None
 
 
@@ -200,9 +199,9 @@ def test_innenraum_waechst_in_den_ueberstand():
     (wand,) = em.fachwaende(e)
     assert (wand.x0 + wand.x1) / 2 == pytest.approx((raum.x0 + raum.x1) / 2, abs=0.06)
     assert fc.regelverstoesse(e) == [] and em.bauform(e) is e
-    e.boden_sparen = True
+    e.werkzeuge.append(em.Platzierung("x", 0.0, 0.0))
     bau = em.bauform(e)
-    assert not bau.boden_sparen and bau.ueberstand == e.ueberstand and bau.boden_farbig == e.boden_farbig
+    assert bau.werkzeuge == [] and bau.ueberstand == e.ueberstand and bau.boden_farbig == e.boden_farbig
 
 
 def test_plan_verschieben_haelt_die_waende_im_bin():

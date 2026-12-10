@@ -22,3 +22,41 @@ mass = "{breite} × {tiefe} × {hoehe} · {aussen_breite} × {aussen_tiefe} mm �
 # mit Überstand: {text} wie mass, {seiten} z. B. „vorne 3,0 mm, links 2,0 mm“
 mit_ueberstand = "{text} · 外伸 {seiten}"
 seite = "{seite} {mm} mm"
+
+# Querschnitt in der 3D-Vorschau (Block 146): Knopf im Kopf, schwebende Leiste, 2D-Fenster. „Schnitt“ heißt schon ein
+# Werkzeug der Zeichenleiste, deshalb „Querschnitt“. {achse}: X oder Y, {lage} und {mm}: Zahl mit einer Nachkommastelle
+[querschnitt]
+knopf = "剖面"
+knopf_tipp = "显示内衬剖面，并打开用于测量的 2D 窗口"
+knopf_zugang = "开启或关闭剖面"
+achse_tipp = "垂直于 X 或 Y 的剖切面"
+achse_zugang = "剖面轴向"
+lage_tipp = "剖面位置；吸附到磁铁和凹槽中心，Alt：自由"
+lage_zugang = "剖面位置"
+feld_tipp = "剖面位置，从左侧或前侧边缘起算（mm）"
+feld_zugang = "剖面位置（mm）"
+bedienung = "剖面 {achse} {lage} mm · 左键旋转 · 滚轮缩放 · 右键平移"
+# 2D-Fenster
+fenster_zugang = "按比例绘制的剖面"
+bild_zugang = "带毫米网格的剖面"
+titel = "剖面 {achse} = {lage} mm"
+massstab = "{px} px/mm"
+schliessen = "关闭剖面"
+griff_tipp = "拖动可移动窗口"
+groesse_tipp = "拖动可调整窗口大小"
+fuss_zoom = "滚轮：缩放"
+fuss_verschieben = "右键拖动：平移"
+fuss_raster = "网格 1 mm"
+rechnet = "计算中…"
+leer = "此处剖切面没有切到材料。"
+fehler = "无法生成剖面：{fehler}"
+# Messung unter der Maus
+wand = "侧壁 {mm} mm"
+boden = "底厚 {mm} mm"
+unter_hohlraum = "磁铁下方底厚 {mm} mm"   # unter einem geschlossenen Hohlraum (eingedruckter Magnet)
+decke = "顶盖 {mm} mm"
+# Werkzeughöhe über der geschnittenen Tasche (Taschenboden plus Höhe im Katalog) und Abstand zur Oberkante
+werkzeug = "工具 {mm} mm"
+ueberstand = "高出 {mm} mm"   # Werkzeug ragt über die Oberkante
+senkmass = "下沉 {mm} mm"       # Werkzeug liegt tiefer als die Oberkante
+buendig = "齐平"

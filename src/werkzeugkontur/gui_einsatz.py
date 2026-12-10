@@ -102,7 +102,7 @@ import numpy as np
 import shiboken6
 from werkzeugkontur import gui_ansicht
 from werkzeugkontur.gui_ansicht import RechtsZiehen, benutzer_bewegt_setzen, vom_benutzer_bewegt
-from PySide6.QtCore import QLineF, QMimeData, QPointF, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QLineF, QMimeData, QPoint, QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QAction,
     QBrush,
@@ -153,6 +153,7 @@ from PySide6.QtWidgets import (
     QSlider,
     QSpinBox,
     QSplitter,
+    QStackedWidget,
     QTableWidget,
     QTableWidgetItem,
     QToolButton,
@@ -173,7 +174,6 @@ from . import rastung as ra
 from . import schubladenplan as sp
 from . import schrift
 from .gui_schrift import SchriftAuswahl
-from . import sparboden
 from . import gui_exportdialog as ged
 from .gui_hilfekarte import HilfeKarte
 from .gui_vorschaukarte import ROLLE_BILD, BildDelegate, VorschauKarte, werkzeug_vorschau
@@ -188,6 +188,7 @@ from .gui_bibliothek import BibliothekDienst, sitzung_titel, passt, qbild
 from . import filter as fl
 from .gui_filter import FilterKnopf
 from .gui_einsatz_farben import FarbenBereich
+from .gui_einsatzleiste import EinsatzLeiste
 from .gui_drucken import DRUCKEN_TASTE, slicer_text
 from .gui_einsatz_stand import stand_dialog
 from .gui_einsatz_vorgaben import vorgaben_dialog
@@ -208,6 +209,9 @@ ROLLE_ID = Qt.UserRole + 21
 
 EIGENSCHAFTEN_BREITE = 380      # Inspektor (bausteine.Inspektor, UI5)
 VORRAT_BREITE = 232              # Bibliothek links (Entwurf Einsatz.dc.html)
+# Linke Leiste (Block 146): Werkzeuge der Bibliothek oder gespeicherte Einsätze, Reihenfolge wie im Umschalter
+LEISTE_WERKZEUGE, LEISTE_EINSAETZE = "werkzeuge", "einsaetze"
+LEISTEN = (LEISTE_WERKZEUGE, LEISTE_EINSAETZE)
 SCHRITT_MM = 1.0                 # Pfeiltaste
 SCHRITT_FEIN_MM = 0.1            # Pfeiltaste mit Umschalt
 VERSATZ_DUPLIKAT_MM = 10.0       # Kopie liegt so weit rechts unten vom Original
@@ -332,9 +336,12 @@ def _feldnamen() -> dict[str, str]:
             "schraube_tiefe_mm": tx("einsatz.feld.schraube_tiefe"), "muster": tx("einsatz.feld.muster"),
             "schrift": tx("einsatz.feld.schrift"), "schrift_tiefe_mm": tx("einsatz.feld.schrift_tiefe"),
             "schrift_hoehe_mm": tx("einsatz.feld.schrift_hoehe"), "schrift_farbig": tx("einsatz.feld.schrift_farbig"),
-            "boden_sparen": tx("einsatz.feld.boden_sparen"), "label_separat": tx("einsatz.feld.label_separat"),
+            "label_separat": tx("einsatz.feld.label_separat"),
             "werkzeuglinie": tx("einsatz.feld.werkzeuglinie"), "linie_breite_mm": tx("einsatz.feld.linie_breite"),
-            "linie_abstand_mm": tx("einsatz.feld.linie_abstand")}
+            "linie_abstand_mm": tx("einsatz.feld.linie_abstand"),
+            # Block 146: Rand flach, Einbau der Magnete
+            "flach_rand_mm": tx("einsatz.flach.schritt_rand"), "magnet_art": tx("einsatz.magnete.schritt_einbau"),
+            "boden_unter_magnet_mm": tx("einsatz.magnete.schritt_boden")}
 
 
 _ALTE_NAMEN = {"AUSWAHL_HINWEIS": auswahl_hinweis, "AUSWAHL_NAMEN": auswahl_namen, "WAND_NAMEN": wand_namen,
@@ -370,6 +377,53 @@ def text_drehung_rasten(grad: float, frei: bool = False) -> float:
 def zahl(wert: float, stellen: int = 1) -> str:
     """Zahl mit festen Nachkommastellen im Format der Sprache (`sprache.zahl`)."""
     return sprache.zahl(wert, stellen)
+
+
+def _mm_kurz(wert: float) -> str:
+    """Maß eines flachen Einsatzes für die Anzeige (Block 146): eine Nachkommastelle, ohne „,0“."""
+    return sprache.zahl(round(float(wert), 1), 1, kuerzen=True)
+
+
+def _wie_feld(wert: float) -> float:
+    """Auf eine Nachkommastelle wie ein QDoubleSpinBox mit einer Stelle: kaufmännisch auf dem binären Wert (7,25 → 7,3, 2,15 → 2,1), nicht wie `round`
+    oder `f"{:.1f}"` (7,2)."""
+    from decimal import ROUND_HALF_UP, Decimal
+    return float(Decimal(float(wert)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
+def werkzeughoehe_text(hoehen) -> str:
+    """Graue Zeile unter einem Tiefenfeld (Nacharbeit Block 146): wirksame Höhe der Werkzeuge (Stand im Einsatz, sonst
+    Bibliothek), aus der die Standardtiefe folgt; so sieht man nach einer Änderung der Tiefe, was das Werkzeug braucht.
+    Eine Höhe: „Werkzeughöhe 12,0 mm“, verschiedene: kleinste bis größte, fehlende werden gezählt. Verglichen und
+    gezeigt wird auf eine Stelle wie im Tiefenfeld. `None` oder ≤ 0 heißt ohne Höhe; leer ergibt einen leeren Text."""
+    hoehen = list(hoehen)
+    da = sorted({_wie_feld(h) for h in hoehen if h is not None and h > 0})
+    ohne = sum(1 for h in hoehen if h is None or h <= 0)
+    if not da:
+        return tx("einsatz.werkzeughoehe.fehlt") if ohne else ""
+    if len(da) == 1:
+        text = tx("einsatz.werkzeughoehe.wert", hoehe=zahl(da[0]))
+    else:
+        text = tx("einsatz.werkzeughoehe.spanne", von=zahl(da[0]), bis=zahl(da[-1]))
+    return text + (" · " + tx("einsatz.werkzeughoehe.ohne", n=ohne) if ohne else "")
+
+
+_NICHT_IN_BIBLIOTHEK = object()
+
+
+def werkzeug_hoehe_text(wirksam: float | None, bibliothek=_NICHT_IN_BIBLIOTHEK) -> str:
+    """Zeile unter der Tiefe eines Werkzeugs: wirksame Höhe (`werkzeughoehe_text`); weicht die Höhe des Eintrags in der
+    Bibliothek ab (`bibliothek`, None ohne Höhe) oder fehlt der Eintrag dort, steht das knapp dahinter."""
+    text = werkzeughoehe_text([wirksam])
+    if bibliothek is _NICHT_IN_BIBLIOTHEK:
+        return text + " · " + tx("einsatz.werkzeughoehe.nicht_in_bibliothek")
+    def norm(h):
+        return None if h is None or h <= 0 else _wie_feld(h)
+    if norm(bibliothek) == norm(wirksam):
+        return text
+    if norm(bibliothek) is None:
+        return text + " · " + tx("einsatz.werkzeughoehe.bibliothek_ohne")
+    return text + " · " + tx("einsatz.werkzeughoehe.bibliothek", hoehe=zahl(norm(bibliothek)))
 
 
 def achse_rasten(fest: QPointF, ziel: QPointF, frei: bool = False) -> QPointF:
@@ -605,7 +659,7 @@ def drucker_hinweise(einsatz: Einsatz, drucker: dr.Drucker, eintraege=None) -> l
 
 def export_name(einsatz: Einsatz, schale: gm.Schale) -> str:
     """Stamm der Exportdateien: Dateiname des Einsatzes und Größe, mit Überstand dazu „_Ueberstand“ (S28b)."""
-    name = f"{ab.dateiname(einsatz.name)} {schale.breite}x{schale.tiefe}x{schale.hoehe}"
+    name = f"{ab.dateiname(einsatz.name)} {schale.groesse_name()}"
     return name + (UEBERSTAND_ZUSATZ if einsatz.mit_ueberstand else "")
 
 
@@ -5253,6 +5307,7 @@ class EinsatzAnsicht(QWidget):
     vorschau_3d_geaendert = Signal(bool)     # Schalter „3D-Vorschau“ in der Aktionsleiste (Block 130), je Rechner
     vorgaben_gesetzt = Signal(object)       # „Als Standard setzen“ (S93): gewählte Felder, das Hauptfenster speichert
     optionen_gewuenscht = Signal(str)       # Bereich der Optionen öffnen, etwa "drucker" (Gruppe „Farben“, Block 140)
+    leiste_geaendert = Signal(str)          # Umschalter „Werkzeuge | Einsätze“ geklickt (Block 146), je Rechner
 
     def __init__(self, ablage: ab.Ablage | None = None, dienst: BibliothekDienst | None = None) -> None:
         super().__init__()
@@ -5512,8 +5567,11 @@ class EinsatzAnsicht(QWidget):
         h = self.hilfekarte = HilfeKarte(self)
         l_ = self._hilfe_labels
         h.anmelden("magnete", self.schalter_magnete, self.feld_magnet_d, self.feld_magnet_t)
+        h.anmelden("querschnitt", self.vorschau.knopf_querschnitt)              # Block 146
         h.anmelden("schrauben", self.schalter_schrauben, self.feld_schraube_d, self.feld_schraube_t)
         h.anmelden("lochmuster", l_["lochmuster"], self.auswahl_muster)
+        h.anmelden("magnete_eingedrueckt", self.label_einbau, self.auswahl_einbau, self.label_boden_magnet,
+                   self.feld_boden_magnet)                     # Block 146
         # die Auswahl der Unterseite (eigene Zeilen darunter) gehört nicht zur Zeile: Über ihr bleibt der Tooltip
         # (Fuß oder flach mit Stützen), den die Karte nicht erklärt (Block 126)
         h.anmelden("ueberstand", l_["ueberstand_0"], *self.felder_ueberstand.values(), l_["ueberstand_3"])
@@ -5523,7 +5581,7 @@ class EinsatzAnsicht(QWidget):
         h.anmelden("label_separat", self.schalter_label_separat)
         h.anmelden("zapfen", self.knopf_zapfen_auto)
         h.anmelden("lippe", self.schalter_lippe)
-        h.anmelden("boden", l_["boden"], self.feld_boden, self.schalter_boden_sparen)
+        h.anmelden("boden", l_["boden"], self.feld_boden)
         h.anmelden("offset", l_["offset"], self.feld_offset)
         h.anmelden("fase", l_["fase"], self.feld_fase)
         h.anmelden("steg", l_["steg"], self.feld_steg)
@@ -5553,6 +5611,8 @@ class EinsatzAnsicht(QWidget):
         h.anmelden("rast_fluchten", self.knopf_rast_fluchten, seite="rechts")
         h.anmelden("rast_mitte", self.knopf_rast_mitte, seite="rechts")
         h.anmelden("rast_abstaende", self.knopf_rast_abstaende, seite="rechts")
+        # Block 146: Umschalter „Werkzeuge | Einsätze“ über der linken Liste, Karte rechts daneben
+        h.anmelden("einsatzbibliothek", *self.leiste_umschalter.knoepfe, seite="rechts")
 
     def _leiste(self) -> QWidget:
         """Aktionsleiste (UI8): links Datei-Aktionen und die Datei-Info, rechts Drucken und die Hauptaktion
@@ -5603,12 +5663,30 @@ class EinsatzAnsicht(QWidget):
         flaeche.setObjectName("vorrat")
         flaeche.setAttribute(Qt.WA_StyledBackground, True)
         flaeche.setFixedWidth(VORRAT_BREITE)
-        spalte = QVBoxLayout(flaeche)
-        spalte.setContentsMargins(16, 16, 16, 16)
+        aussen = QVBoxLayout(flaeche)
+        aussen.setContentsMargins(16, 16, 16, 16)
+        aussen.setSpacing(8)
+        # Umschalter „Werkzeuge | Einsätze“ (Block 146) statt der Überschrift; der Stand gilt je Rechner
+        self.leiste_umschalter = Segmente([tx("einsatz.vorrat.werkzeuge"), tx("einsatz.vorrat.einsaetze")])
+        self.leiste_umschalter.setAccessibleName(tx("einsatz.vorrat.umschalter_zugang"))
+        self.leiste_umschalter.knoepfe[0].setToolTip(tx("einsatz.vorrat.werkzeuge_tipp"))
+        self.leiste_umschalter.knoepfe[1].setToolTip(tx("einsatz.vorrat.einsaetze_tipp"))
+        for knopf in self.leiste_umschalter.knoepfe:
+            knopf.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.leiste_umschalter.gewaehlt.connect(lambda i: self.leiste_setzen(LEISTEN[i], melden=True))
+        aussen.addWidget(self.leiste_umschalter)
+        self.leiste_stapel = QStackedWidget()
+        aussen.addWidget(self.leiste_stapel, 1)
+        seite = QWidget()
+        spalte = QVBoxLayout(seite)
+        spalte.setContentsMargins(0, 0, 0, 0)
         spalte.setSpacing(8)
-        titel = QLabel(tx("einsatz.vorrat.bibliothek"))
-        titel.setProperty("rolle", "ueberschrift")
-        spalte.addWidget(titel)
+        self.leiste_stapel.addWidget(seite)
+        self.einsatz_leiste = EinsatzLeiste()
+        self.einsatz_leiste.eintraege_quelle = self._eintraege
+        self.einsatz_leiste.ablage_quelle = lambda: self.ablage
+        self.einsatz_leiste.oeffnen_angefordert.connect(self.einsatz_aus_leiste)
+        self.leiste_stapel.addWidget(self.einsatz_leiste)
         self.feld_suche = QLineEdit()
         self.feld_suche.setPlaceholderText(tx("einsatz.vorrat.suchen"))
         self.feld_suche.setClearButtonEnabled(True)
@@ -6013,9 +6091,43 @@ class EinsatzAnsicht(QWidget):
         v.knopf_zuruecksetzen.setText(tx("einsatz.vorschau_feld.zuruecksetzen"))              # kurz, damit das Fenster in 1280 px passt
         v.knopf_zuruecksetzen.setAccessibleName(tx("einsatz.vorschau_feld.zuruecksetzen_zugang"))
         v.knopf_zuruecksetzen.setToolTip(tx("einsatz.vorschau_feld.ansicht_zuruecksetzen_startansicht_schraeg_tipp"))
+        # Block 146: nur das Symbol, mit Text bräuchte das Fenster 1322 statt 1279 px (Entwurf: dann nur Symbol)
+        v.knopf_querschnitt.setProperty("rolle", "ghost")
+        v.knopf_querschnitt.setText("")
+        v.knopf_querschnitt.setIconSize(QSize(18, 18))
+        v.fenster_start = self._querschnitt_start
+        v.rastpunkte_quelle = self._querschnitt_rastpunkte_rechnen
         spalte.addWidget(v.kopf)
         spalte.addWidget(v, 1)
         return feld
+
+    def _querschnitt_start(self, groesse) -> QPoint:
+        """Startplatz des 2D-Fensters „Querschnitt“ (Block 146): unten links über der Draufsicht, rechts neben der
+        Zeichenleiste."""
+        fenster = self.vorschau.window()
+        unten_links = self.draufsicht.mapTo(fenster, QPoint(0, self.draufsicht.height()))
+        leiste = getattr(self, "zeichenleiste", None)
+        links = 24 if leiste is None or not leiste.isVisible() else leiste.geometry().right() + 16
+        return QPoint(unten_links.x() + links, unten_links.y() - groesse.height() - 24)
+
+    def _querschnitt_rastpunkte(self) -> None:
+        """Nach einer Änderung: Rastziele des Querschnitts veraltet, der Mindeststeg gilt gleich. Gerechnet werden die
+        Rastziele erst, wenn der Schieber sie braucht (`_querschnitt_rastpunkte_rechnen`)."""
+        self.vorschau.rastpunkte_veraltet(self.einsatz.steg_mm)
+
+    def _querschnitt_rastpunkte_rechnen(self) -> list[tuple[float, float]]:
+        """Rastziele des Querschnitts (Block 146): Mitten der Magnetlöcher und der Taschen."""
+        punkte = []
+        try:
+            schale_ = em.schale(self.einsatz, self.taschen_liste)
+            if schale_.loecher is not None and schale_.loecher.magnete:
+                punkte += schale_.alle_lochpositionen()
+        except (ValueError, AttributeError):
+            pass
+        for t in self.taschen_liste:
+            x0, y0, x1, y1 = t.rahmen()
+            punkte.append(((x0 + x1) / 2, (y0 + y1) / 2))
+        return punkte
 
     def _vorschau_zeigen(self, an: bool) -> None:
         """Ganze Vorschau-Spalte ein- oder ausblenden; beim Einblenden wieder im Verhältnis 3 : 2."""
@@ -6090,6 +6202,29 @@ class EinsatzAnsicht(QWidget):
         return label
 
     @staticmethod
+    def _mit_werkzeughoehe(feld: QWidget) -> tuple[QWidget, QLabel]:
+        """Tiefenfeld mit kleiner grauer Zeile darunter, die die Werkzeughöhe aus der Bibliothek nennt (Nacharbeit
+        Block 146, `werkzeughoehe_text`). Liefert den Behälter für die Zelle und die Zeile."""
+        behaelter = QWidget()
+        spalte = QVBoxLayout(behaelter)
+        spalte.setContentsMargins(0, 0, 0, 0)
+        spalte.setSpacing(2)
+        spalte.addWidget(feld)
+        label = QLabel("")
+        label.setProperty("rolle", "gedaempft")
+        label.setWordWrap(True)
+        label.setToolTip(tx("einsatz.werkzeughoehe.tipp"))
+        label.hide()                                   # bis `_werkzeughoehen_fuellen` einen Text hat
+        spalte.addWidget(label)
+        return behaelter, label
+
+    @staticmethod
+    def _oben_buendig(raster: QGridLayout, label: QWidget, feld: QWidget) -> None:
+        """Beschriftung einer Zeile mit Zusatz unter dem Feld auf Höhe des Felds statt in der Mitte der Zelle."""
+        label.setMinimumHeight(feld.sizeHint().height())
+        raster.setAlignment(label, Qt.AlignLeft | Qt.AlignTop)
+
+    @staticmethod
     def _zeile_experte(raster: QGridLayout, zeile: int, text: str | QWidget, *felder: QWidget,
                        abweichend=None) -> QWidget:
         """Zeile wie `_zeile`, aber nur im Expertenmodus sichtbar (Block 144): Beschriftung und Felder liegen in je
@@ -6157,6 +6292,18 @@ class EinsatzAnsicht(QWidget):
         self.seite_auswahl.hide()
         self.gruppen: dict[str, Gruppe] = {}
 
+        # Bauart (S28c, Block 146): Gridfinity oder flach, je Einsatz umschaltbar (`_bauart_feld`)
+        g = self.gruppen["bauart"] = self._gruppe(einsatz, tx("einsatz.flach.titel"), "bauart", aufgeklappt=True)
+        r = self._raster()
+        self.auswahl_bauart = Segmente([tx("einsatz.flach.gridfinity"), tx("einsatz.flach.flach")])
+        self.auswahl_bauart.setAccessibleName(tx("einsatz.flach.bauart_zugang"))
+        self.auswahl_bauart.setToolTip(tx("einsatz.flach.bauart_tipp"))
+        for k in self.auswahl_bauart.knoepfe:
+            k.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.auswahl_bauart.gewaehlt.connect(lambda i: self._bauart_feld(gm.BAUARTEN[i]))
+        self._zeile(r, 0, tx("einsatz.flach.titel"), self.auswahl_bauart)
+        g.inhalt_layout.addLayout(r)
+
         # Größe und Höhe
         g = self.gruppen["groesse"] = self._gruppe(einsatz, tx("einsatz.eigenschaften.groesse_hoehe"), "groesse",
                                                    aufgeklappt=True)
@@ -6172,7 +6319,20 @@ class EinsatzAnsicht(QWidget):
         mal.setObjectName("feldlabel")
         self.feld_breite.valueChanged.connect(lambda v: self._feld("breite", int(v)))
         self.feld_tiefe.valueChanged.connect(lambda v: self._feld("tiefe", int(v)))
-        self._zeile(r, 1, tx("einsatz.eigenschaften.groesse"), self.feld_breite, mal, self.feld_tiefe)
+        # Gridfinity: Größe in Einheiten; flach: Außenmaß in mm (Block 146, `_bauart_zeigen` blendet um)
+        self.huelle_groesse_gf = huelle(self.feld_breite, mal, self.feld_tiefe)
+        self.label_groesse_gf = self._zeile(r, 1, tx("einsatz.eigenschaften.groesse"), self.huelle_groesse_gf)
+        self.feld_flach_breite = self._zahlfeld(tx("einsatz.flach.breite_zugang"), gm.FLACH_MIN_MM, gm.FLACH_MAX_MM,
+                                                1.0)
+        self.feld_flach_tiefe = self._zahlfeld(tx("einsatz.flach.tiefe_zugang"), gm.FLACH_MIN_MM, gm.FLACH_MAX_MM,
+                                               1.0)
+        for feld, achse in ((self.feld_flach_breite, "breite"), (self.feld_flach_tiefe, "tiefe")):
+            feld.setToolTip(tx("einsatz.flach.mass_tipp"))
+            feld.valueChanged.connect(lambda v, a=achse: self._flach_feld(a, float(v)))
+        mal_flach = QLabel("×")
+        mal_flach.setObjectName("feldlabel")
+        self.huelle_flach_mass = huelle(self.feld_flach_breite, mal_flach, self.feld_flach_tiefe)
+        self.label_flach_mass = self._zeile(r, 2, tx("einsatz.flach.aussenmass"), self.huelle_flach_mass)
         self.schalter_groesse = QCheckBox(tx("einsatz.automatisch"))
         self.schalter_groesse.setAccessibleName(tx("einsatz.eigenschaften.groesse_automatisch"))
         self.schalter_groesse.setToolTip(tx("einsatz.eigenschaften.jeder_aenderung_werkzeugen_kleinste_tipp"))
@@ -6180,17 +6340,45 @@ class EinsatzAnsicht(QWidget):
         self.knopf_anordnen = QPushButton(tx("einsatz.eigenschaften.anordnen"))
         self.knopf_anordnen.setToolTip(tx("einsatz.eigenschaften.werkzeuge_platzsparend_anordnen_s21b_tipp"))
         self.knopf_anordnen.clicked.connect(lambda: self.aktion_anordnen.trigger())
-        self._zeile(r, 2, "", self.schalter_groesse, self.knopf_anordnen)
+        self._zeile(r, 3, "", self.schalter_groesse, self.knopf_anordnen)
+        # flach: Rand der Automatik „Kontur + Rand“, gesperrt ohne Automatik (dann ist das Maß ein Zielmaß)
+        self.feld_flach_rand = self._zahlfeld(tx("einsatz.flach.rand_zugang"), 0.0, gm.FLACH_RAND_MAX_MM, 0.5)
+        self.feld_flach_rand.setToolTip(tx("einsatz.flach.rand_tipp"))
+        self.feld_flach_rand.valueChanged.connect(lambda v: self._flach_rand_feld(float(v)))
+        self.label_flach_rand = self._zeile(r, 4, tx("einsatz.flach.rand"), self.feld_flach_rand)
         self.feld_hoehe = self._ganzfeld(tx("einsatz.eigenschaften.hoehe_einheiten"), 0, 40, tx("einsatz.automatisch"))
         self.feld_hoehe.setSuffix(tx("einsatz.eigenschaften.x_7_mm"))
         self.feld_hoehe.setToolTip(tx("einsatz.eigenschaften.hoehe_7_mm_einheiten_tipp"))
         self.feld_hoehe.valueChanged.connect(lambda v: self._feld("hoehe", None if v == 0 else int(v)))
-        self._zeile(r, 3, tx("einsatz.eigenschaften.hoehe"), self.feld_hoehe)
+        self.huelle_hoehe_gf = huelle(self.feld_hoehe)
+        self.label_hoehe_gf = self._zeile(r, 5, tx("einsatz.eigenschaften.hoehe"), self.huelle_hoehe_gf)
+        # flach: Höhe in mm, ganz unten „automatisch“ (Boden + tiefste Tasche); darunter, woraus sie sich ergibt
+        self.feld_flach_hoehe = self._zahlfeld(tx("einsatz.flach.hoehe_zugang"), 0.0, gm.FLACH_MAX_MM, 1.0,
+                                               sonder=tx("einsatz.automatisch"))
+        self.feld_flach_hoehe.setToolTip(tx("einsatz.flach.hoehe_tipp"))
+        self.feld_flach_hoehe.valueChanged.connect(lambda v: self._flach_feld("hoehe", float(v)))
+        self.label_flach_hoehe = self._zeile(r, 6, tx("einsatz.eigenschaften.hoehe"), self.feld_flach_hoehe)
+        self.label_flach_hoehe_hinweis = QLabel("")
+        self.label_flach_hoehe_hinweis.setProperty("rolle", "gedaempft")
+        self.label_flach_hoehe_hinweis.setWordWrap(True)
+        r.addWidget(self.label_flach_hoehe_hinweis, 7, 1)
         self.schalter_lippe = QCheckBox(tx("einsatz.eigenschaften.stapellippe"))
         self.schalter_lippe.toggled.connect(lambda an: self._feld("lippe", bool(an)))
         self.zeile_lippe = huelle(self.schalter_lippe)          # nur im Expertenmodus (Block 144)
-        r.addWidget(self.zeile_lippe, 4, 1)
-        nur_experte(self.zeile_lippe, abweichend=lambda: self.einsatz.lippe != bool(self._stand("lippe")))
+        nur_experte(self.zeile_lippe, abweichend=lambda: not self.einsatz.flach
+                    and self.einsatz.lippe != bool(self._stand("lippe")))
+        self.huelle_lippe_gf = huelle(self.zeile_lippe)         # äußerer Behälter: bei flach aus (Block 146)
+        r.addWidget(self.huelle_lippe_gf, 8, 1)
+        # flach: passt der Einsatz aufs Druckbett? (`drucken.flach_bett_befund`, Block 146)
+        # zwei Labels mit fester Rolle: Wechselt die Rolle nachträglich, rechnet der Umbruch mit der alten Schrift
+        self.label_flach_bett = QLabel("")
+        self.label_flach_bett.setProperty("rolle", "gedaempft")
+        self.label_flach_bett.setWordWrap(True)
+        r.addWidget(self.label_flach_bett, 9, 1)
+        self.label_flach_bett_warnung = QLabel("")
+        self.label_flach_bett_warnung.setProperty("rolle", "warnung")
+        self.label_flach_bett_warnung.setWordWrap(True)
+        r.addWidget(self.label_flach_bett_warnung, 10, 1)
         g.inhalt_layout.addLayout(r)
 
         # Farben (Block 140): Übersicht über Filament 2, spiegelt „Taschen“ und „Beschriftung“ (gui_einsatz_farben)
@@ -6212,6 +6400,21 @@ class EinsatzAnsicht(QWidget):
         self.feld_magnet_t = self._zahlfeld(tx("einsatz.eigenschaften.magnetloch_tiefe"), 0.2, 10.0, 0.1)
         self.feld_magnet_t.valueChanged.connect(lambda v: self._loch("magnet_tiefe_mm", float(v)))
         self._zeile(r, 0, self.schalter_magnete, self.feld_magnet_d, self.feld_magnet_t)
+        # Einbau der Magnete (S30a, Block 146): offen von unten oder eingedruckt (Druckpause); eingedruckt mit dem Boden
+        # darunter und der Höhe der Pause, Schrauben dann gesperrt (`_magnetfelder_fuellen`)
+        self.auswahl_einbau = Segmente([tx("einsatz.magnete.offen_kurz"), tx("einsatz.magnete.eingedrueckt")])
+        self.auswahl_einbau.setAccessibleName(tx("einsatz.magnete.einbau_zugang"))
+        for k in self.auswahl_einbau.knoepfe:
+            k.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.auswahl_einbau.gewaehlt.connect(lambda i: self._loch("magnet_art", gm.MAGNET_ARTEN[i]))
+        self.label_einbau = self._zeile(r, 1, tx("einsatz.magnete.einbau"), self.auswahl_einbau)
+        self.feld_boden_magnet = self._zahlfeld(tx("einsatz.magnete.boden_zugang"), 0.2, 3.0, gm.SCHICHT_MM)
+        self.feld_boden_magnet.valueChanged.connect(lambda v: self._loch("boden_unter_magnet_mm", float(v)))
+        self.label_boden_magnet = self._zeile(r, 2, tx("einsatz.magnete.boden"), self.feld_boden_magnet)
+        self.label_pause = QLabel("")
+        self.label_pause.setProperty("rolle", "gedaempft")
+        self.label_pause.setWordWrap(True)
+        r.addWidget(self.label_pause, 3, 0, 1, 2)
         self.schalter_schrauben = QCheckBox(tx("einsatz.eigenschaften.schrauben"))
         self.schalter_schrauben.setAccessibleName(tx("einsatz.eigenschaften.schraubloecher"))
         self.schalter_schrauben.setToolTip(tx("einsatz.eigenschaften.schraubloecher_fuss_durchmesser_tiefe_tipp"))
@@ -6221,7 +6424,7 @@ class EinsatzAnsicht(QWidget):
         self.feld_schraube_d.valueChanged.connect(lambda v: self._loch("schraube_durchmesser_mm", float(v)))
         self.feld_schraube_t = self._zahlfeld(tx("einsatz.eigenschaften.schraubloch_tiefe"), 0.5, 20.0, 0.5)
         self.feld_schraube_t.valueChanged.connect(lambda v: self._loch("schraube_tiefe_mm", float(v)))
-        self._zeile(r, 1, self.schalter_schrauben, self.feld_schraube_d, self.feld_schraube_t)
+        self._zeile(r, 4, self.schalter_schrauben, self.feld_schraube_d, self.feld_schraube_t)
         self.auswahl_muster = QComboBox()
         self.auswahl_muster.setAccessibleName(tx("einsatz.eigenschaften.lochmuster"))
         self.auswahl_muster.addItem(tx("einsatz.eigenschaften.vier_je_einheit"), gm.Lochmuster.ALLE.value)
@@ -6230,7 +6433,13 @@ class EinsatzAnsicht(QWidget):
             lambda _i: self._loch("muster", gm.Lochmuster(self.auswahl_muster.currentData())))
         self.auswahl_muster.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.auswahl_muster.setMinimumContentsLength(12)      # lange Namen sollen das Panel nicht verbreitern
-        self._hilfe_labels["lochmuster"] = self._zeile(r, 2, tx("einsatz.eigenschaften.loecher"), self.auswahl_muster)
+        # flach: feste Regel statt Lochmuster (nur die vier Ecken, je 8 mm vom Rand, Block 146)
+        self.label_loecher_flach = QLabel("")
+        self.label_loecher_flach.setProperty("rolle", "wert")
+        self.label_loecher_flach.setWordWrap(True)
+        self.label_loecher_flach.setToolTip(tx("einsatz.magnete.loecher_flach_tipp"))
+        self._hilfe_labels["lochmuster"] = self._zeile(r, 5, tx("einsatz.eigenschaften.loecher"),
+                                                       huelle(self.auswahl_muster, self.label_loecher_flach))
         g.inhalt_layout.addLayout(r)
         # ganze Gruppe nur im Expertenmodus (Block 144); weicht sie ab, nennt sie die Hinweiszeile unten im Reiter
         nur_experte(g, abweichend=lambda: em.einsatz_vorgaben_werte(self.einsatz)["loecher"]
@@ -6242,20 +6451,16 @@ class EinsatzAnsicht(QWidget):
         self.feld_boden = self._zahlfeld(tx("einsatz.eigenschaften.boden"), 0.4, 20.0, 0.2)
         self.feld_boden.setToolTip(tx("einsatz.eigenschaften.boden_unter_taschen_fussprofil_tipp"))
         self.feld_boden.valueChanged.connect(lambda v: self._feld("boden_mm", float(v)))
-        self.schalter_boden_sparen = QCheckBox(tx("einsatz.eigenschaften.sparen"))
-        self.schalter_boden_sparen.setAccessibleName(tx("einsatz.eigenschaften.boden_sparen"))
-        self.schalter_boden_sparen.setToolTip(tx("einsatz.eigenschaften.materialsparender_boden_s31_je_tipp"))
-        self.schalter_boden_sparen.toggled.connect(lambda an: self._feld("boden_sparen", bool(an)))
-        # Boden samt „sparen“, Mindeststeg, Dicke der Farbschicht und Spiel nur im Expertenmodus (Block 144)
+        # Boden, Mindeststeg, Dicke der Farbschicht und Spiel nur im Expertenmodus (Block 144)
         self._hilfe_labels["boden"] = self._zeile_experte(
-            r, 0, tx("einsatz.eigenschaften.boden"), self.feld_boden, self.schalter_boden_sparen,
-            abweichend=lambda: (abs(self.einsatz.boden_mm - self._stand("boden_mm")) > 1e-6
-                                or self.einsatz.boden_sparen != bool(self._stand("boden_sparen"))))
+            r, 0, tx("einsatz.eigenschaften.boden"), self.feld_boden,
+            abweichend=lambda: abs(self.einsatz.boden_mm - self._stand("boden_mm")) > 1e-6)
         self.feld_taschentiefe = self._zahlfeld(tx("einsatz.eigenschaften.taschentiefe"), 0.0, 200.0, 0.5,
                                                 sonder=tx("einsatz.eigenschaften.hoehe_1_mm"))
         self.feld_taschentiefe.setToolTip(tx("einsatz.eigenschaften.tiefe_alle_taschen_hoehe_tipp"))
         self.feld_taschentiefe.valueChanged.connect(lambda v: self._feld("tiefe_mm", None if v == 0 else float(v)))
-        self._zeile(r, 1, tx("einsatz.eigenschaften.taschentiefe"), self.feld_taschentiefe)
+        feld, self.label_taschen_hoehe = self._mit_werkzeughoehe(self.feld_taschentiefe)
+        self._oben_buendig(r, self._zeile(r, 1, tx("einsatz.eigenschaften.taschentiefe"), feld), self.feld_taschentiefe)
         self.feld_offset = self._zahlfeld(tx("einsatz.eigenschaften.offset"), 0.0, em.OFFSET_MAX_MM, 0.1)
         self.feld_offset.setToolTip(tx("einsatz.eigenschaften.abstand_tasche_werkzeug_alle_tipp"))
         self.feld_offset.valueChanged.connect(lambda v: self._feld("offset_mm", float(v)))
@@ -6582,7 +6787,8 @@ class EinsatzAnsicht(QWidget):
         self.feld_wz_tiefe.valueChanged.connect(lambda v: self.tiefe_setzen(self.gewaehlt, float(v)))
         self.feld_wz_offset = self._zahlfeld(tx("einsatz.werkzeugseite.offset_werkzeugs"), 0.0, em.OFFSET_MAX_MM, 0.1)
         self.feld_wz_offset.valueChanged.connect(lambda v: self.offset_setzen(self.gewaehlt, float(v)))
-        self._zeile(r, 0, tx("einsatz.werkzeugseite.tiefe"), self.feld_wz_tiefe)
+        feld, self.label_wz_hoehe = self._mit_werkzeughoehe(self.feld_wz_tiefe)
+        self._oben_buendig(r, self._zeile(r, 0, tx("einsatz.werkzeugseite.tiefe"), feld), self.feld_wz_tiefe)
         self._zeile(r, 1, tx("einsatz.werkzeugseite.offset"), self.feld_wz_offset)
         g.inhalt_layout.addLayout(r)
         # Werkzeuglinie dieses Werkzeugs (Block 144): nur bei einem Werkzeug mit Linienebene sichtbar
@@ -7548,6 +7754,7 @@ class EinsatzAnsicht(QWidget):
         self.ladefehler = list(self.dienst.fehler)
         self._vorrat_fuellen()
         self._anzeigen()
+        self._leiste_nachziehen(fuellen=True)          # Namen und automatische Höhen hängen an der Bibliothek
 
     def _bib_geaendert(self, kennungen: list, art: str) -> None:
         """Signal der gemeinsamen Bibliothek (S76): Werkzeugliste und Einsatz neu aufbauen. Ein gelöschtes Werkzeug
@@ -7558,6 +7765,7 @@ class EinsatzAnsicht(QWidget):
             return
         self._vorrat_fuellen()
         self._anzeigen()
+        self._leiste_nachziehen(fuellen=True)          # Namen der Werkzeuge und automatische Höhen (Block 146)
 
     @contextmanager
     def _eigene_aenderung(self):
@@ -7617,6 +7825,7 @@ class EinsatzAnsicht(QWidget):
         else:
             self._vorrat_fuellen()
             self._anzeigen()
+            self._leiste_nachziehen()
         return True
 
     def drucker_setzen(self, drucker: dr.Drucker) -> None:
@@ -7857,6 +8066,7 @@ class EinsatzAnsicht(QWidget):
     def _anzeigen(self) -> None:
         """Taschen und Prüfungen neu rechnen, Szene, Liste und Felder neu aufbauen."""
         self._vorrat_nachziehen()
+        self.einsatz_leiste.offen_setzen(self.pfad)     # Markierung in der Leiste Einsätze (Block 146), billig
         eintraege = self._eintraege()
         em.codes_kante_anpassen(self.einsatz, eintraege, self.mindestmodul_mm)   # Codes mit Automatik (Block 94)
         self.taschen_liste, _ = em.taschen(self.einsatz, eintraege)
@@ -7869,6 +8079,10 @@ class EinsatzAnsicht(QWidget):
         self.texte_liste = em.beschriftungen_aufloesen(self.einsatz, self.taschen_liste, stufen, self.mulden_liste)
         self.linien_baender = self._linien_baender(stufen)
         self.befunde = em.pruefen(self.einsatz, eintraege, self.druckbett, self.mindestmodul_mm)
+        if self.einsatz.flach:                       # Block 146: flach mit eigenem Text, ohne Teilungsvorschlag
+            from . import drucken
+            bett = drucken.flach_bett_befund(self.einsatz, self.drucker)
+            self.befunde = [b for b in self.befunde if b.art != "druckbett"] + ([bett] if bett is not None else [])
         self._rot_in_3d()
         try:
             self.oeffnungen_liste = em.oeffnungen(self.einsatz, self.taschen_liste, self.mulden_liste,
@@ -7912,6 +8126,7 @@ class EinsatzAnsicht(QWidget):
         self._faecher_sperren()
         # zentraler Punkt nach jeder Änderung (Bedienschritte, Rückgängig, Eigenschaften, Bibliothek geladen)
         self.vorschau.anstossen(self.einsatz, eintraege)
+        self._querschnitt_rastpunkte()
         if self.bib is not None:
             self._brep_uhr.start(BREP_ENTPRELLEN_MS)
 
@@ -8072,6 +8287,7 @@ class EinsatzAnsicht(QWidget):
         if auftrag is not None:
             self._live_anstossen(auftrag)
         self._experten_hinweis()                    # Linkfarbe der Zeile „Expertenwerte aktiv“ (Block 144)
+        self.einsatz_leiste.farben_neu()            # Zeilen der Einsätze links (Block 146)
 
     def _szene_fuellen(self) -> None:
         s = self.draufsicht.szene
@@ -8528,10 +8744,10 @@ class EinsatzAnsicht(QWidget):
             for f in (self.feld_schraube_d, self.feld_schraube_t):
                 f.setEnabled(l.schrauben)
             self.auswahl_muster.setCurrentIndex(max(0, self.auswahl_muster.findData(l.muster.value)))
-            self.auswahl_muster.setEnabled(l.magnete or l.schrauben)
+            self.auswahl_muster.setEnabled(l.magnete or l.schrauben_wirksam)
+            self._magnetfelder_fuellen(l)                   # Einbau, Boden darunter, Pause (Block 146)
+            self._bauart_fuellen()
             self.feld_boden.setValue(e.boden_mm)
-            self.schalter_boden_sparen.setChecked(e.boden_sparen)
-            self.schalter_boden_sparen.setText(self._spartext(e))
             self.feld_taschentiefe.setValue(e.tiefe_mm or 0.0)
             self.feld_offset.setValue(e.offset_mm)
             self.feld_fase.setValue(e.fase_mm)
@@ -8572,6 +8788,7 @@ class EinsatzAnsicht(QWidget):
                 self.feld_wz_tiefe.setEnabled(t is not None)
                 self.feld_wz_offset.setEnabled(t is not None)
                 self.knopf_standard.setEnabled(self._abw_tasche(p))
+            self._werkzeughoehen_fuellen(t)
             self._linienfelder_fuellen(p, t)
             self.knopf_als_standard.setEnabled(p is not None and t is not None
                                                and bool(p.formen or p.linien or p.zonen or p.beschriftungen))
@@ -8597,6 +8814,21 @@ class EinsatzAnsicht(QWidget):
             self._auswahl_seite_zeigen()
         finally:
             self._sperre = False
+
+    def _werkzeughoehen_fuellen(self, t: Tasche | None) -> None:
+        """Graue Zeilen unter den Tiefenfeldern (Nacharbeit Block 146): in „Taschen“ die wirksamen Höhen aller Werkzeuge
+        des Einsatzes, im Reiter „Auswahl“ die des gewählten Werkzeugs (`t`, die Tasche, mit der es aufgelöst wurde),
+        dazu die abweichende Höhe der Bibliothek."""
+        alle = werkzeughoehe_text(getattr(x.eintrag, "hoehe_mm", None) for x in self.taschen_liste)
+        self.label_taschen_hoehe.setText(alle)
+        self.label_taschen_hoehe.setVisible(bool(alle))
+        einzeln = ""
+        if t is not None:
+            bib = self._eintraege().get(t.platzierung.kennung)
+            einzeln = werkzeug_hoehe_text(getattr(t.eintrag, "hoehe_mm", None),
+                                          *(() if bib is None else (bib.hoehe_mm,)))
+        self.label_wz_hoehe.setText(einzeln)
+        self.label_wz_hoehe.setVisible(bool(einzeln))
 
     # Inspektor: Reiter und Seiten (Block 116)
 
@@ -8672,11 +8904,28 @@ class EinsatzAnsicht(QWidget):
         l = e.loecher or gm.Loecher(magnete=False, schrauben=False)
         g = self.gruppen
         hoehe = tx("einsatz.kurzfassungen_setzen.hoehe_automatisch") if e.hoehe is None else tx("einsatz.kurzfassungen_setzen.hoehe", hoehe=e.hoehe)
-        g["groesse"].kurz_setzen(tx("einsatz.kurzfassungen_setzen.groesse", breite=e.breite, tiefe=e.tiefe, hoehe=hoehe))
+        g["bauart"].kurz_setzen(tx("einsatz.flach.flach") if e.flach else tx("einsatz.flach.gridfinity"))
+        if e.flach:                                 # Block 146: Außenmaß und Höhe in mm
+            b, t_ = e.aussen_mm
+            g["groesse"].kurz_setzen(tx("einsatz.flach.groesse_kurz" + ("_auto" if e.groesse_automatisch else ""),
+                                        breite=_mm_kurz(b), tiefe=_mm_kurz(t_),
+                                        hoehe=_mm_kurz(em.oberkante_mm(e, self.taschen_liste))))
+        else:
+            g["groesse"].kurz_setzen(tx("einsatz.kurzfassungen_setzen.groesse", breite=e.breite, tiefe=e.tiefe,
+                                        hoehe=hoehe))
         self.farben.aktualisieren()                 # Gruppe „Farben“: Zähler der Formen und Kurzfassung (Block 140)
         an, aus = tx("einsatz.kurz.an"), tx("einsatz.kurz.aus")
-        g["fuss"].kurz_setzen(tx("einsatz.kurz.loecher", magnete=an if l.magnete else aus,
-                                 schrauben=an if l.schrauben else aus))
+        if l.eingedrueckt:                          # Block 146: eingedruckt mit der Höhe der Pause
+            from . import drucken
+            pause = zahl(drucken.pause_print_z(l))
+            if e.flach:
+                n = len(em.schale(e, self.taschen_liste).lochpositionen())
+                g["fuss"].kurz_setzen(tx("einsatz.magnete.kurz_flach", n=n, hoehe=pause))
+            else:
+                g["fuss"].kurz_setzen(tx("einsatz.magnete.kurz", hoehe=pause))
+        else:
+            g["fuss"].kurz_setzen(tx("einsatz.kurz.loecher", magnete=an if l.magnete else aus,
+                                     schrauben=an if l.schrauben else aus))
         g["taschen"].kurz_setzen(tx("einsatz.kurzfassungen_setzen.offset_fase_steg", offset=zahl(e.offset_mm),
                                     fase=zahl(e.fase_mm), steg=zahl(e.steg_mm)))
         g["ueberstand"].kurz_setzen(em.ueberstand_text(e.ueberstand) if e.mit_ueberstand else tx("einsatz.kurzfassungen_setzen.kein_ueberstand"))
@@ -8897,8 +9146,13 @@ class EinsatzAnsicht(QWidget):
         inhalt = tx("einsatz.anzahl.werkzeuge", n=len(e.werkzeuge))
         if e.faecher is not None:
             inhalt = tx("einsatz.anzahl.faecher", n=len(e.faecher.felder()))
-        self.label_masse.setText(tx("einsatz.befunde.masse", breite=e.breite, tiefe=e.tiefe, b=zahl(b), t=zahl(t),
-                                    hoehe=hoehe, gesamthoehe=zahl(s.gesamthoehe_mm), inhalt=inhalt) + ueber)
+        if e.flach:                                 # Block 146: Maße in mm, ohne Einheiten und Überstand
+            self.label_masse.setText(tx("einsatz.flach.masse" + ("_auto" if e.flach_hoehe_mm is None else ""),
+                                        b=_mm_kurz(b), t=_mm_kurz(t), hoehe=_mm_kurz(s.oberkante_mm),
+                                        gesamthoehe=_mm_kurz(s.gesamthoehe_mm), inhalt=inhalt))
+        else:
+            self.label_masse.setText(tx("einsatz.befunde.masse", breite=e.breite, tiefe=e.tiefe, b=zahl(b), t=zahl(t),
+                                        hoehe=hoehe, gesamthoehe=zahl(s.gesamthoehe_mm), inhalt=inhalt) + ueber)
         teile = [f"• {b.text}" for b in self.befunde]
         if self.ladefehler:
             teile.append("• " + tx("einsatz.befunde.ladefehler", n=len(self.ladefehler)))
@@ -9907,21 +10161,6 @@ class EinsatzAnsicht(QWidget):
         self._anzeigen()
         return True
 
-    def _spartext(self, e: Einsatz) -> str:
-        """Text am Schalter „sparen“: mit eingeschaltetem sparendem Boden das gesparte Volumen (S31)."""
-        if not e.boden_sparen or self.bib is None:
-            return tx("einsatz.eigenschaften.sparen")
-        try:
-            liste, befunde = em.taschen(e, self._eintraege())
-            if any(b.art == "fehlt" for b in befunde):
-                return tx("einsatz.eigenschaften.sparen")
-            boden = sparboden.hohlraeume(e, liste, em.schale(e, liste))
-        except (ValueError, KeyError):
-            return tx("einsatz.eigenschaften.sparen")
-        if not boden.schichten:
-            return tx("einsatz.spartext.sparen_kein_platz")
-        return tx("einsatz.spartext.sparen_etwa_cm", wert=sprache.zahl(boden.volumen_mm3 / 1000, 0))
-
     def anordnen(self) -> bool:
         """Auto-Anordnen (S21b) als ein Schritt im Verlauf; die Meldung nennt die Größe vorher und nachher."""
         if self.bib is None:
@@ -10018,7 +10257,7 @@ class EinsatzAnsicht(QWidget):
                     e.faecher = fc.plan_fuer(e)
                     hinweise.extend(e.faecher.hinweise[vorher:])
                     e.faecher.hinweise = []
-        groesse = GROESSE_MITTIG if feld in ("groesse_automatisch", "offset_mm", "steg_mm") else None
+        groesse = GROESSE_MITTIG if feld in ("groesse_automatisch", "offset_mm", "steg_mm", "flach_rand_mm") else None
         geaendert = self._aendern(_feldnamen().get(feld, feld), wirkung, ("einsatz", feld), groesse)
         if hinweise:
             self._melden(saetze(*hinweise))
@@ -10079,6 +10318,146 @@ class EinsatzAnsicht(QWidget):
         def wirkung(e: Einsatz) -> None:
             e.loecher = replace(e.loecher or gm.Loecher(magnete=False, schrauben=False), **{feld: wert})
         return self._aendern(_feldnamen().get(feld, feld), wirkung, ("loecher", feld))
+
+    # Bauart flach und eingedruckte Magnete (S28c, S30a, Block 146)
+
+    def _bauart_feld(self, bauart: str) -> bool:
+        if self._sperre:
+            return False
+        if (bauart == gm.BAUART_FLACH) == self.einsatz.flach:     # Klick auf die schon gewählte Bauart
+            return False
+        return self.bauart_setzen(bauart)
+
+    def bauart_setzen(self, bauart: str) -> bool:
+        """Bauart Gridfinity oder flach, ein Schritt im Verlauf (`einsatzmodell.bauart_setzen`): Nach flach bleibt das
+        Maß (Außenmaß samt Überstand) als festes Zielmaß, die Automatik „Kontur + Rand“ geht aus; nach Gridfinity
+        wird auf Einheiten und 7-mm-Stufen aufgerundet. Ein Bin mit Fächern bleibt Gridfinity (Meldung, nichts ändert
+        sich)."""
+        if bauart not in gm.BAUARTEN:
+            return False
+        if bauart == gm.BAUART_FLACH and self.einsatz.faecher is not None:
+            self._melden(tx("befunde.bauart.faecher_nur_gridfinity"))
+            self._felder_fuellen()
+            return False
+        eintraege = self._eintraege()
+
+        def wirkung(e: Einsatz) -> None:
+            if em.bauart_setzen(e, bauart, eintraege) and bauart == gm.BAUART_FLACH:
+                e.groesse_automatisch = False       # das Maß bleibt, die nächste Änderung springt nicht um
+        geaendert = self._aendern(tx("einsatz.flach.schritt_bauart"), wirkung)
+        if not geaendert:
+            self._felder_fuellen()
+        return geaendert
+
+    def _flach_feld(self, art: str, wert: float) -> bool:
+        if self._sperre:
+            return False
+        if art == "hoehe":
+            # unter dem kleinsten Maß: Automatik (Pfeil runter von 10 mm); aus der Automatik nach oben: 10 mm
+            if wert < gm.FLACH_MIN_MM:
+                if wert > 0 and self.einsatz.flach_hoehe_mm is None:
+                    return self.flach_werte_setzen(hoehe_mm=gm.FLACH_MIN_MM)
+                return self.flach_werte_setzen(hoehe_automatisch=True)
+            return self.flach_werte_setzen(hoehe_mm=wert)
+        return self.flach_werte_setzen(**{f"{art}_mm": wert})
+
+    def flach_werte_setzen(self, breite_mm: float | None = None, tiefe_mm: float | None = None,
+                           hoehe_mm: float | None = None, hoehe_automatisch: bool = False) -> bool:
+        """Außenmaß und Höhe eines flachen Einsatzes von Hand (S28c), auf ganze mm aufgerundet
+        (`einsatzmodell.flach_werte_setzen`), ein Schritt. Breite oder Tiefe von Hand ist ein Zielmaß und schaltet die
+        Automatik „Kontur + Rand“ aus, der Inhalt bleibt, wo er ist. Ändert sich nichts (schon aufgerundet), zeigen
+        die Felder wieder den Wert des Einsatzes."""
+        mass = breite_mm is not None or tiefe_mm is not None
+
+        def wirkung(e: Einsatz) -> None:
+            em.flach_werte_setzen(e, breite_mm, tiefe_mm, hoehe_mm, hoehe_automatisch)
+            if mass:
+                e.groesse_automatisch = False
+        name = tx("einsatz.flach.schritt_mass") if mass else tx("einsatz.flach.schritt_hoehe")
+        geaendert = self._aendern(name, wirkung, ("einsatz", "flach_mass" if mass else "flach_hoehe"))
+        if not geaendert:
+            self._felder_fuellen()
+        return geaendert
+
+    def _flach_rand_feld(self, wert: float) -> bool:
+        if self._sperre:
+            return False
+        return self.eigenschaft_setzen("flach_rand_mm", em.flach_rand_begrenzt(wert))
+
+    def _bauart_fuellen(self) -> None:
+        """Gruppe „Bauart“ und die Zeilen, die von ihr abhängen (Block 146): Gridfinity zeigt Größe in Einheiten,
+        Höhe in 7-mm-Stufen, Stapellippe und Überstand; flach Außenmaß und Höhe in mm, Rand der Automatik, Druckbett.
+        Die Gruppe „Fuß“ heißt bei flach „Magnete“. Teil von `_felder_fuellen` (unter `_sperre`)."""
+        e = self.einsatz
+        flach = e.flach
+        self.auswahl_bauart.waehlen(1 if flach else 0)
+        faecher = e.faecher is not None                 # ein Bin mit Fächern bleibt Gridfinity
+        knopf_flach = self.auswahl_bauart.knoepfe[1]
+        knopf_flach.setEnabled(not faecher)
+        knopf_flach.setToolTip(tx("einsatz.flach.faecher_gesperrt_tipp") if faecher else "")
+        for w in (self.label_groesse_gf, self.huelle_groesse_gf, self.label_hoehe_gf, self.huelle_hoehe_gf,
+                  self.huelle_lippe_gf):
+            w.setVisible(not flach)
+        for w in (self.label_flach_mass, self.huelle_flach_mass, self.label_flach_rand, self.feld_flach_rand,
+                  self.label_flach_hoehe, self.feld_flach_hoehe, self.label_flach_hoehe_hinweis, self.label_flach_bett,
+                  self.label_flach_bett_warnung):
+            w.setVisible(flach)
+        self.gruppen["ueberstand"].setVisible(not flach)
+        self.gruppen["fuss"].label_titel.setText(tx("einsatz.magnete.titel_flach") if flach
+                                                 else tx("einsatz.eigenschaften.fuss"))
+        b, t = e.flach_mass_mm
+        self.feld_flach_breite.setValue(b)
+        self.feld_flach_tiefe.setValue(t)
+        self.feld_flach_rand.setValue(e.flach_rand_mm)
+        self.feld_flach_rand.setEnabled(e.groesse_automatisch)
+        self.feld_flach_hoehe.setValue(e.flach_hoehe_mm or 0.0)
+        if not flach:
+            return
+        liste = self.taschen_liste
+        auto = em.flach_hoehe_automatisch(e, liste)
+        werte = {"auto": _mm_kurz(auto), "boden": _mm_kurz(em.flach_boden_mm(e)),
+                 "tasche": _mm_kurz(em._tiefste_mm(e, liste))}
+        self.label_flach_hoehe_hinweis.setText(tx("einsatz.flach.hoehe_hinweis_auto" if e.flach_hoehe_mm is None
+                                                  else "einsatz.flach.hoehe_hinweis_hand", **werte))
+        from . import drucken
+        befund = drucken.flach_bett_befund(e, self.drucker)
+        bett = self.drucker.bett
+        if befund is None:
+            text = tx("einsatz.flach.bett_passt", drucker=self.drucker.anzeige,
+                      breite=sprache.zahl(bett.breite_mm, 3, kuerzen=True),
+                      tiefe=sprache.zahl(bett.tiefe_mm, 3, kuerzen=True))
+        else:
+            b_, t_ = e.aussen_mm                      # kurz; den ganzen Befund nennt die Liste unter der Draufsicht
+            text = tx("einsatz.flach.bett_warnung", b=_mm_kurz(b_), t=_mm_kurz(t_), drucker=self.drucker.anzeige)
+        self.label_flach_bett.setVisible(befund is None)
+        self.label_flach_bett_warnung.setVisible(befund is not None)
+        (self.label_flach_bett if befund is None else self.label_flach_bett_warnung).setText(text)
+
+    def _magnetfelder_fuellen(self, l: gm.Loecher) -> None:
+        """Einbau der Magnete (S30a, Block 146): „eingedruckt“ zeigt den Boden darunter und die Höhe der Druckpause
+        und sperrt die Schrauben (Tooltip mit Grund; die Werte bleiben stehen). Bei flach statt des Lochmusters die
+        feste Regel mit der Zahl der Löcher. Teil von `_felder_fuellen` (unter `_sperre`)."""
+        from . import drucken
+        e = self.einsatz
+        self.auswahl_einbau.waehlen(1 if l.magnet_art == gm.MAGNET_EINGEDRUECKT else 0)
+        self.auswahl_einbau.setEnabled(l.magnete)
+        self.feld_boden_magnet.setValue(l.boden_unter_magnet_mm)
+        for w in (self.label_boden_magnet, self.feld_boden_magnet, self.label_pause):
+            w.setVisible(l.eingedrueckt)
+        if l.eingedrueckt:
+            self.label_pause.setText(tx("einsatz.magnete.pause", hoehe=zahl(drucken.pause_print_z(l))))
+        gesperrt = l.eingedrueckt
+        self.schalter_schrauben.setEnabled(not gesperrt)
+        self.schalter_schrauben.setToolTip(tx("einsatz.magnete.schrauben_gesperrt_tipp") if gesperrt
+                                           else tx("einsatz.eigenschaften.schraubloecher_fuss_durchmesser_tiefe_tipp"))
+        for f in (self.feld_schraube_d, self.feld_schraube_t):
+            f.setEnabled(l.schrauben and not gesperrt)
+        flach = e.flach
+        self.auswahl_muster.setVisible(not flach)
+        self.label_loecher_flach.setVisible(flach)
+        if flach:
+            n = len(em.schale(e, self.taschen_liste).lochpositionen()) if (l.magnete or l.schrauben_wirksam) else 0
+            self.label_loecher_flach.setText(tx("einsatz.magnete.loecher_flach", n=n))
 
     # Standard-Bin und Fächer (Block 89)
 
@@ -10234,7 +10613,7 @@ class EinsatzAnsicht(QWidget):
         an = self.einsatz.faecher is not None
         # frei seit Block 136: Kreis, Rechteck, Langloch, Sechskant, „Raster …“, Text und Code (im Fach)
         immer = [self.knopf_anordnen, self.schalter_groesse, self.feld_taschentiefe, self.feld_offset, self.feld_fase,
-                 self.feld_steg, self.schalter_boden_sparen, self.knopf_mulde, self.knopf_linie,
+                 self.feld_steg, self.knopf_mulde, self.knopf_linie,
                  self.tabelle, self.aktion_mulde, self.aktion_linie, self.aktion_anordnen,
                  self.aktion_hinzufuegen, self.aktion_fase, self.aktion_fase_standard]
         # Überstand und Unterseite bleiben frei (Block 127): die Fächer wachsen in den Überstand
@@ -10304,6 +10683,7 @@ class EinsatzAnsicht(QWidget):
 
         def wirkung(e: Einsatz) -> None:
             e.name = standardbin_name(werte)
+            e.bauart = gm.BAUART_GRIDFINITY        # auch wenn die Einsatz-Vorgaben über `neu()` flach setzen
             e.breite, e.tiefe, e.hoehe = int(werte["breite"]), int(werte["tiefe"]), int(werte["hoehe"])
             e.groesse_automatisch = False
             e.lippe = bool(werte["lippe"])
@@ -11740,7 +12120,7 @@ class EinsatzAnsicht(QWidget):
     def zapfen_setzen(self, mitte: tuple[float, float]) -> int | None:
         """Zapfen an dieser Stelle (mm im Bin) setzen, ein Schritt. Nur bei „als Einlage“ und nur, wo er wirken kann
         (`einsatzmodell.zapfen_pruefen`: Bohrung ganz in einem farbigen Bereich, nicht in ausgesparter oder vertiefter
-        Schrift, kein Loch, kein sparender Boden, genug Boden darunter); sonst setzt der Klick nichts und die
+        Schrift, kein Loch, genug Boden darunter); sonst setzt der Klick nichts und die
         Statuszeile nennt sofort den Grund (Block 135, auch im Bin mit Fächern). Nah am Rand ist erlaubt (Hinweis).
         Wer einen gesetzten Zapfen an eine solche Stelle zieht, bekommt wie bisher einen Befund."""
         if not self.einsatz.boden_einlage:
@@ -11845,6 +12225,51 @@ class EinsatzAnsicht(QWidget):
             return True
         return False
 
+    # Linke Leiste: Werkzeuge oder Einsätze (Block 146)
+
+    def leiste_ansicht(self) -> str:
+        """LEISTE_WERKZEUGE oder LEISTE_EINSAETZE."""
+        return LEISTEN[self.leiste_stapel.currentIndex()]
+
+    def leiste_setzen(self, ansicht: str, melden: bool = False) -> None:
+        """Linke Liste umschalten. Aus den Optionen ohne `melden`; ein Klick auf den Umschalter meldet
+        `leiste_geaendert`, das Hauptfenster speichert den Stand."""
+        if ansicht not in LEISTEN:
+            ansicht = LEISTE_WERKZEUGE
+        i = LEISTEN.index(ansicht)
+        self.leiste_umschalter.waehlen(i)
+        self.leiste_stapel.setCurrentIndex(i)
+        if ansicht == LEISTE_EINSAETZE:
+            self._leiste_nachziehen(fuellen=self.einsatz_leiste.veraltet)
+        if melden:
+            self.leiste_geaendert.emit(ansicht)
+
+    def _leiste_nachziehen(self, fuellen: bool = False) -> None:
+        """Einsätze der Leiste mit dem Ordner und dem offenen Einsatz abgleichen; gelesen und gefüllt wird nur,
+        solange die Seite gewählt ist (sonst beim Umschalten). Ein anderer Hauptordner liefert beim Lesen eine andere
+        Liste und füllt damit von selbst neu."""
+        leiste = self.einsatz_leiste
+        leiste.offen_setzen(self.pfad)
+        if self.leiste_stapel.currentWidget() is not leiste:
+            if fuellen:
+                leiste.veraltet = True              # beim Umschalten neu füllen (Zeilentexte hängen an der Bibliothek)
+            return
+        if fuellen:
+            leiste.fuellen()
+        else:
+            leiste.nachziehen()
+
+    def einsatz_aus_leiste(self, pfad: str | Path) -> bool:
+        """Doppelklick oder „Öffnen“ in der Leiste (Block 146): wie „Öffnen …“, also mit der Rückfrage bei
+        ungespeicherten Änderungen und der Prüfung auf einen neuen Stand der Bibliothek. Der schon offene Einsatz
+        bleibt, wie er ist."""
+        pfad = Path(pfad)
+        if self.pfad is not None and ab.gleicher_pfad(self.pfad, pfad):
+            return True
+        ok = self.oeffnen(pfad)
+        self._leiste_nachziehen()
+        return ok
+
     # Speichern, Öffnen, Neu (S60)
 
     def _verwerfen_ok(self) -> bool:
@@ -11908,11 +12333,13 @@ class EinsatzAnsicht(QWidget):
         box.exec()
         return {speichern: "speichern", verwerfen: "verwerfen"}.get(box.clickedButton(), "abbrechen")
 
-    def neu(self, fragen: bool = True) -> bool:
-        """Leerer Einsatz. `fragen` False: die Rückfrage bei ungespeicherten Änderungen ist schon gestellt."""
+    def neu(self, fragen: bool = True, einsatz: Einsatz | None = None) -> bool:
+        """Leerer Einsatz. `fragen` False: die Rückfrage bei ungespeicherten Änderungen ist schon gestellt.
+        `einsatz`: dieser statt eines mit den Vorgaben (Block 146: Einsatz für eine Lücke im Planer)."""
         if fragen and not self._verwerfen_ok():
             return False
-        self.einsatz = em.einsatz_neu()     # mit den Vorgaben (S93); Standard-Bin und Einsatz aus Werkzeugen auch
+        # mit den Vorgaben (S93); Standard-Bin und Einsatz aus Werkzeugen auch
+        self.einsatz = einsatz if einsatz is not None else em.einsatz_neu()
         self.pfad = None
         self._gespeichert = self.einsatz.nach_json()
         self._auswahl_vergessen()
@@ -12012,6 +12439,7 @@ class EinsatzAnsicht(QWidget):
         self._melden(text)
         self.gespeichert.emit(str(pfad))
         self._vorrat_nachziehen(immer=True)
+        self._leiste_nachziehen()                       # neuer Name, neues Bild oder neue Datei links (Block 146)
         return pfad
 
     def _step_beim_speichern(self) -> None:
@@ -12051,6 +12479,7 @@ class EinsatzAnsicht(QWidget):
         self.pfad = None
         self._gespeichert = {}
         self._anzeigen()
+        self._leiste_nachziehen()
 
     def kopie_exportieren(self, ziel: str | Path | None = None) -> Path | None:
         """Kopie als JSON an einen anderen Ort (S67). Sie gehört nicht zu den Einsätzen; der offene Einsatz bleibt
@@ -12271,6 +12700,9 @@ class EinsatzAnsicht(QWidget):
             weitere["dateien"] = ged.einsatz_dateien
         if formate_start is not None:
             weitere["formate_start"] = set(formate_start)
+        pause = self.export_pause_hinweis()          # eingedruckte Magnete: Höhe der Pause (Block 146)
+        if pause:
+            weitere["hinweise"] = [pause]
         # Einsatz-Datei (JSON) nur im Expertenmodus (Block 144)
         formate = [f for f in ged.FORMATE_EINSATZ if expertenmodus_aktiv() or f.schluessel != "json"]
         wahl = ged.export_fragen(self, tx("einsatz.exportieren.einsatz_exportieren"), formate,
@@ -12285,6 +12717,14 @@ class EinsatzAnsicht(QWidget):
                 self.slicer_oeffnen = an
                 self.slicer_oeffnen_geaendert.emit(an)
         return self.export_schreiben(wahl)
+
+    def export_pause_hinweis(self) -> str:
+        """Hinweis im Export-Dialog bei eingedruckten Magneten (S30a, Block 146): Höhe der Pause für den
+        Standarddrucker, bei Bambu Studio ausdrücklich „von Hand setzen“ (`drucken.pause_text`); sonst leer. Die Höhe
+        zählt ab der Unterseite des Bins wie im Export (`drucken.pause_print_z`)."""
+        from . import drucken
+        pause = drucken.pause_print_z(self.einsatz.loecher)
+        return "" if pause is None else drucken.pause_text(self.drucker, pause)
 
     def _hat_einlagen(self) -> bool:
         """Hat der Einsatz Einlagen oder Labels (Block 131)? Schnell, ohne Geometrie (`einlage.hat_einlagen`). Ein
@@ -12328,7 +12768,7 @@ class EinsatzAnsicht(QWidget):
                 from .netzkern import einsatz_netz
                 liste, _ = em.taschen(self.einsatz, self.bib)
                 s = em.schale(self.einsatz, liste)
-                name = f"{self.einsatz.name} {s.breite}x{s.tiefe}x{s.hoehe}"
+                name = f"{self.einsatz.name} {s.groesse_name()}"
                 if self.einsatz.mit_ueberstand:
                     name += UEBERSTAND_ZUSATZ
                 # STL und 3MF aus dem Netzkern (Block 84): STL mit vertiefter Schrift, die 3MF mit zweitem Körper,
@@ -12346,15 +12786,18 @@ class EinsatzAnsicht(QWidget):
                     dreimf = wahl.pfad("3mf")
                     if drucken.turm_fuer([objekt], self.drucker) is not None:
                         # S94: Bambu Studio legt den Bin in die Plattenmitte; gedreht, wenn der Turm dann frei ist
-                        turm = drucken.objekte_fuer_drucker([objekt], dreimf, self.drucker)
+                        # schreibt Farbwechsel und Druckpause selbst (`objekte_schreiben`)
+                        turm = drucken.objekte_fuer_drucker([objekt], dreimf, self.drucker, objekt.farbwechsel_mm)
                         if turm:
                             druckhinweise.append(turm)
-                    elif objekt.zweifarbig:
-                        nd.dreimf_zweifarbig(name, k.grund, k.farbe, dreimf, slicer=self.drucker.slicer)
                     else:
-                        nd.dreimf_einfach(name, k.teil, dreimf, slicer=self.drucker.slicer)
-                    if objekt.farbwechsel_mm is not None:
-                        drucken.farbwechsel_fuer_drucker(dreimf, objekt.farbwechsel_mm, self.drucker)
+                        if objekt.zweifarbig:
+                            nd.dreimf_zweifarbig(name, k.grund, k.farbe, dreimf, slicer=self.drucker.slicer)
+                        else:
+                            nd.dreimf_einfach(name, k.teil, dreimf, slicer=self.drucker.slicer)
+                        # Farbwechsel M600 und Druckpause M601 für eingedruckte Magnete (Block 146)
+                        drucken.farbwechsel_fuer_drucker(dreimf, objekt.farbwechsel_mm, self.drucker,
+                                                         drucken.pausen_fuer([objekt]))
                     geschrieben["3mf"] = dreimf
                 # Einlagen und Labels in eine zweite Datei neben dem Bin (S102, Block 131); ein Fehler dort nimmt
                 # den Bin und die übrigen Formate nicht mit
@@ -12411,9 +12854,15 @@ class EinsatzAnsicht(QWidget):
         dateien = tx("befunde.trenner").join(p.name for p in pfade)
         if k is not None:
             sk = k.schale
-            text = tx("einsatz.export_schreiben.einsatz", breite=sk.breite, tiefe=sk.tiefe, hoehe=sk.hoehe,
-                      gesamthoehe=zahl(sk.gesamthoehe_mm), taschen=tx("einsatz.anzahl.taschen", n=len(k.taschen)),
-                      dateien=dateien)
+            if sk.flach:                              # Block 146: flach in mm statt Einheiten
+                b_, t_ = sk.aussen_mm
+                text = tx("einsatz.flach.export", breite=_mm_kurz(b_), tiefe=_mm_kurz(t_),
+                          hoehe=_mm_kurz(sk.oberkante_mm), gesamthoehe=_mm_kurz(sk.gesamthoehe_mm),
+                          taschen=tx("einsatz.anzahl.taschen", n=len(k.taschen)), dateien=dateien)
+            else:
+                text = tx("einsatz.export_schreiben.einsatz", breite=sk.breite, tiefe=sk.tiefe, hoehe=sk.hoehe,
+                          gesamthoehe=zahl(sk.gesamthoehe_mm),
+                          taschen=tx("einsatz.anzahl.taschen", n=len(k.taschen)), dateien=dateien)
             if objekt.zweifarbig and "3mf" in geschrieben:
                 from . import netzdatei as nd
                 text += tx("einsatz.export_schreiben.zweifarbig", grund=nd.teilname_anzeige(nd.TEIL_GRUND),

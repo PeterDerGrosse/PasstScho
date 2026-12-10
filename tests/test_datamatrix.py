@@ -34,11 +34,12 @@ def _rechteck(laenge=60.0, breite=30.0) -> Kontur:
 
 
 def _bib(katalog=WERA, name="Stab") -> dict:
-    return {"stab": Eintrag(name, _rechteck(), hoehe_mm=5.0, kennung="stab", katalog=katalog)}
+    return {"stab": Eintrag(name, _rechteck(), hoehe_mm=6.0, kennung="stab", katalog=katalog)}
 
 
 def _einsatz(**kw) -> Einsatz:
     """Bin 2 × 2 (84 mm) mit einem Stab 60 × 30 mm; Tasche 62 × 32 mm von y = −6 bis 26."""
+    kw.setdefault("offset_mm", 1.0)                 # Maße unten mit Offset 1 mm und Tasche 6 mm (alter Standard)
     return Einsatz(breite=2, tiefe=2, groesse_automatisch=False, werkzeuge=[Platzierung("stab", 0.0, 10.0)], **kw)
 
 

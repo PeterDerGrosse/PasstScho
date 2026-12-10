@@ -54,13 +54,14 @@ def test_einsatz_masse_tiefe_offset():
     e = Eintrag("Stab", _stab(), hoehe_mm=10.0)
     r = einsatz_einzeln(e, offset_mm=1.0, fase_mm=0.0)
     assert r.teil.is_valid and len(r.teil.solids()) == 1 and r.warnungen == []
-    # 110 + 2 Offset + 4 Steg = 116 → 3 Einheiten; 20 + 2 + 4 = 26 → 1 Einheit; Tiefe 11 → 4,75 + 2 + 11 → 3 Einheiten
-    assert (r.schale.breite, r.schale.tiefe, r.schale.hoehe) == (3, 1, 3) and r.tiefe_mm == 11.0
+    # 110 + 2 Offset + 4 Steg = 116 → 3 Einheiten; 20 + 2 + 4 = 26 → 1 Einheit; Tiefe = Werkzeughöhe 10 (seit
+    # 10.12.2026 ohne Zuschlag) → 4,75 + 2 + 10 → 3 Einheiten
+    assert (r.schale.breite, r.schale.tiefe, r.schale.hoehe) == (3, 1, 3) and r.tiefe_mm == 10.0
     oben = r.schale.oberkante_mm
     tasche = (100 + 2) * (20 + 2) + math.pi * 11 ** 2 / 2 - (4 - math.pi) * 1.0 ** 2 / 2   # Offset rundet Ecken
     assert _loch_flaeche(r.teil, oben - 1) == pytest.approx(tasche, rel=0.01)
-    assert _loch_flaeche(r.teil, oben - 10.9) == pytest.approx(tasche, rel=0.01)    # noch in der Tasche
-    assert _loch_flaeche(r.teil, oben - 11.1) == pytest.approx(0, abs=1)             # darunter voll
+    assert _loch_flaeche(r.teil, oben - 9.9) == pytest.approx(tasche, rel=0.01)     # noch in der Tasche
+    assert _loch_flaeche(r.teil, oben - 10.1) == pytest.approx(0, abs=1)             # darunter voll
 
 
 def test_fase_und_bogen_im_step(tmp_path):
@@ -73,9 +74,9 @@ def test_fase_und_bogen_im_step(tmp_path):
     step = g.step_schreiben(mit.teil, tmp_path / "stab.step")
     def radien(teil):
         return {round(k.radius, 2) for k in teil.edges() if k.geom_type == bd.GeomType.CIRCLE}
-    # Halbkreis Radius 10 plus Offset 1 bleibt ein echter Kreisbogen, auch nach STEP
-    assert 11.0 in radien(bd.import_step(str(step)))
-    assert 11.0 not in radien(einsatz_einzeln(Eintrag("Rechteck", _stab(bogen=False), hoehe_mm=10.0)).teil)
+    # Halbkreis Radius 10 plus Standard-Offset 0,5 bleibt ein echter Kreisbogen, auch nach STEP
+    assert 10.5 in radien(bd.import_step(str(step)))
+    assert 10.5 not in radien(einsatz_einzeln(Eintrag("Rechteck", _stab(bogen=False), hoehe_mm=10.0)).teil)
 
 
 def test_fehlende_hoehe_und_hand_offset():
@@ -152,11 +153,12 @@ def test_einsatz_mit_zwei_taschen():
     assert k.befunde == [] and k.warnungen == []
     assert k.teil.is_valid and len(k.teil.solids()) == 1 and k.schale.hoehe == 3
     voll = g.bin_koerper(k.schale).volume
-    tasche_a = ((100 + 2) * (20 + 2) + math.pi * 11 ** 2 / 2 - (4 - math.pi) / 2) * 11
-    tasche_b = ((100 + 2) * (20 + 2) - (4 - math.pi)) * 6
+    # Standard: Offset 0,5 mm, Tiefe = Werkzeughöhe (10.12.2026)
+    tasche_a = ((100 + 1) * (20 + 1) + math.pi * 10.5 ** 2 / 2 - (4 - math.pi) * 0.25 / 2) * 10
+    tasche_b = ((100 + 1) * (20 + 1) - (4 - math.pi) * 0.25) * 5
     assert voll - k.teil.volume == pytest.approx(tasche_a + tasche_b, rel=0.01)
     oben = k.schale.oberkante_mm
-    assert _loch_flaeche(k.teil, oben - 8) == pytest.approx(tasche_a / 11, rel=0.01)   # nur A ist so tief
+    assert _loch_flaeche(k.teil, oben - 8) == pytest.approx(tasche_a / 10, rel=0.01)   # nur A ist so tief
 
 
 def test_dichte_polygonkontur_mit_fase_schnell_und_gueltig():
@@ -186,11 +188,12 @@ def test_dichte_polygonkontur_mit_fase_schnell_und_gueltig():
 
 # Griffmulden (S25)
 
-def _mulden_einsatz(mulden=(), frei=(), hoehe_mm=20.0, **kw):
-    """Stab 100 × 20 mittig im Bin (Rahmen um (50, 10)): x im Bin = x im Rahmen − 50, y im Bin = y − 10."""
+def _mulden_einsatz(mulden=(), frei=(), hoehe_mm=21.0, **kw):
+    """Stab 100 × 20 mittig im Bin (Rahmen um (50, 10)): x im Bin = x im Rahmen − 50, y im Bin = y − 10. Tasche so
+    tief wie `hoehe_mm`, Offset fest 1 mm."""
     from werkzeugkontur.einsatzmodell import Einsatz, Griffmulde, Platzierung
     bib = {"a": Eintrag("A", _stab(bogen=False, x0=0, y0=0), hoehe_mm=hoehe_mm, kennung="a")}
-    e = Einsatz(**({"breite": 3, "tiefe": 2} | kw),
+    e = Einsatz(**({"breite": 3, "tiefe": 2, "offset_mm": 1.0} | kw),
                 werkzeuge=[Platzierung("a", mulden=[Griffmulde(*m) for m in mulden])],
                 mulden=[Griffmulde(*m) for m in frei])
     return e, bib
@@ -286,7 +289,7 @@ def test_rundung_nicht_unter_den_taschenboden():
     """Mulde 20 mm tief an einer 6 mm tiefen Tasche: die Rundung endet über dem Taschenboden, darunter gibt es
     keine Kante zu runden, und der Überstand in die Tasche hinein darf dort keinen Schlitz hinterlassen."""
     from werkzeugkontur.einsatz import einsatz_koerper
-    k = einsatz_koerper(*_mulden_einsatz([(40, -15, 40, 35, 20.0, 20.0)], hoehe_mm=5.0))
+    k = einsatz_koerper(*_mulden_einsatz([(40, -15, 40, 35, 20.0, 20.0)], hoehe_mm=6.0))
     _gueltig(k)
     oben = k.schale.oberkante_mm
     ecke = bd.Pos(-21.5, -11.5, oben - 7) * bd.Box(2, 1.6, 0.02)      # Ecke links unten, unter dem Taschenboden
@@ -329,10 +332,11 @@ def test_dichte_polygonkontur_mit_griffmulde_schnell_und_gueltig():
 # Formen (S37, S37a, S39)
 
 def _formen_einsatz(formen=(), frei=(), mulden=(), **kw):
-    """Stab 100 × 40, Höhe 10 (Tasche 11 mm), mittig im Bin: x im Bin = x im Rahmen − 60, y im Bin = y − 30."""
+    """Stab 100 × 40, Höhe 11 (Tasche 11 mm, Offset fest 1 mm), mittig im Bin: x im Bin = x im Rahmen − 60, y im
+    Bin = y − 30."""
     from werkzeugkontur.einsatzmodell import Einsatz, Form, Griffmulde, Platzierung
-    bib = {"a": Eintrag("A", _stab(100, 40, bogen=False), hoehe_mm=10.0, kennung="a")}
-    e = Einsatz(**({"breite": 4, "tiefe": 3} | kw),
+    bib = {"a": Eintrag("A", _stab(100, 40, bogen=False), hoehe_mm=11.0, kennung="a")}
+    e = Einsatz(**({"breite": 4, "tiefe": 3, "offset_mm": 1.0} | kw),
                 werkzeuge=[Platzierung("a", formen=[Form(*f[:4], **f[4]) if isinstance(f[-1], dict) else Form(*f)
                                                     for f in formen],
                                        mulden=[Griffmulde(*m) for m in mulden])],
@@ -476,8 +480,8 @@ def test_dichte_polygonkontur_mit_sockel_schnell_und_gueltig():
     k = einsatz_koerper(ein, bib)
     assert time.perf_counter() - start < 30
     _gueltig(k)
-    assert _boden_im_koerper(k, 80, 0) == pytest.approx(16, abs=0.05)
-    assert _boden_im_koerper(k, 70, 0) == pytest.approx(8, abs=0.05)
+    assert _boden_im_koerper(k, 80, 0) == pytest.approx(15, abs=0.05)              # Tasche 12 + Kreis 3
+    assert _boden_im_koerper(k, 70, 0) == pytest.approx(7, abs=0.05)
 
 
 def test_stufen_als_polygon_fuer_zonen_aus_block_45():
@@ -614,9 +618,9 @@ def test_dichte_polygonkontur_mit_zonen_schnell_und_gueltig():
     k = einsatz_koerper(ein, bib)
     assert time.perf_counter() - start < 30
     _gueltig(k)
-    assert _boden_im_koerper(k, 80, 0) == pytest.approx(17, abs=0.05)
-    assert _boden_im_koerper(k, 0, 0) == pytest.approx(13, abs=0.05)
-    assert _boden_im_koerper(k, -80, 0) == pytest.approx(10, abs=0.05)
+    assert _boden_im_koerper(k, 80, 0) == pytest.approx(16, abs=0.05)              # Tasche 12 (Werkzeughöhe)
+    assert _boden_im_koerper(k, 0, 0) == pytest.approx(12, abs=0.05)
+    assert _boden_im_koerper(k, -80, 0) == pytest.approx(9, abs=0.05)
 
 
 def test_einsatz_einzeln_bringt_standard_mit():
@@ -627,7 +631,7 @@ def test_einsatz_einzeln_bringt_standard_mit():
     r = einsatz_einzeln(e, fase_mm=0.0)
     [p] = r.einsatz.werkzeuge
     assert len(p.formen) == 1 and p.formen[0].id != standard["formen"][0]["id"]
-    assert em.formen(r.einsatz, {e.kennung: e})[0].tiefe_mm == pytest.approx(13.0)
+    assert em.formen(r.einsatz, {e.kennung: e})[0].tiefe_mm == pytest.approx(12.0)            # Tasche 10 + 2
     kaputt = einsatz_einzeln(Eintrag("Stab", _stab(bogen=False), hoehe_mm=10.0, standard={"formen": [{"art": "x"}]}),
                              fase_mm=0.0)
     assert kaputt.einsatz.werkzeuge[0].formen == [] and any("Standard unbrauchbar" in w for w in kaputt.warnungen)

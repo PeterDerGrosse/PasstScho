@@ -257,7 +257,7 @@ def test_planer_einsatz_wand_feld_leer(planer):
     menues = _abfrage(a)
     a.maus_rechts(X0 + 10, Y0 + 10)
     assert menues[-1] == ["Drehen 90°", "Im Einsatz-Designer öffnen", "Überstand vorschlagen …", "Drucken …",
-                          "Platz räumen", "Aus der Schublade nehmen"]
+                          "Platz räumen", "Aus der Schublade nehmen", "Restmaße ausblenden"]
     assert ("Drehen 90°", True, "R") in km.letztes_menue
     # Platz räumen über das Menü = Knopf „Platz räumen“ = Entf
     _abfrage(a, "Platz räumen")

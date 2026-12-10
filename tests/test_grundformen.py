@@ -167,7 +167,7 @@ def test_raster_mitte_neben_dem_inhalt():
     e = Einsatz(breite=4, tiefe=2, werkzeuge=[Platzierung("stab", 0.0, 0.0)])
     assert em.raster_mitte_vorschlagen(Einsatz(), bib, 50, 10) == (0.0, 0.0)
     x, y = em.raster_mitte_vorschlagen(e, bib, 50, 10)
-    assert x == pytest.approx(50 + 1 + e.steg_mm + 25) and y == pytest.approx(0, abs=1e-9)
+    assert x == pytest.approx(50 + e.offset_mm + e.steg_mm + 25) and y == pytest.approx(0, abs=1e-9)
     # dort angelegt hängt keine Form am Stab, und es gibt keinen Steg-Befund zum Stab
     em.raster_anlegen(e, bib, em.FORM_KREIS, 6.0, spalten=4, mitte=(x, y))
     assert len(e.formen) == 4 and e.werkzeuge[0].formen == []

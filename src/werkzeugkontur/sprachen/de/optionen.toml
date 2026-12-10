@@ -151,6 +151,13 @@ zuruecksetzen = "Standard zurücksetzen …"
 zuruecksetzen_tipp = "Eingebauten Standard für neue Einsätze wiederherstellen"
 zuruecksetzen_titel = "Standard zurücksetzen"   # Titel der Rückfrage
 zuruecksetzen_frage = "Eingebauten Standard für neue Einsätze wiederherstellen? Gilt nach „Übernehmen“."
+# Block 146: Bauart und Einbau der Magnete neuer Einsätze (Auswahl in der Karte „Standard für neue Einsätze“)
+bauart = "Bauart"
+bauart_zugang = "Bauart neuer Einsätze"
+bauart_tipp = "Neue Einsätze beginnen als Gridfinity-Bin oder flach mit Maß in mm"
+magnete = "Magnete"
+magnete_zugang = "Einbau der Magnete in neuen Einsätzen"
+magnete_tipp = "Offen von unten oder eingedruckt; Magnete schaltest du im Einsatz ein (Expertenmodus)"
 
 [allgemein]
 titel = "Allgemein"   # Eintrag der Navigation und Titel der Seite mit Sprache und Farbmodus

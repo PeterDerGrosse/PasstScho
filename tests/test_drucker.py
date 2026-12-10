@@ -539,6 +539,25 @@ def test_export_fuer_mk3s_mit_farbwechsel(fenster, tmp_path, export_wahl):
     assert len(hoehe) == 1 and "Farbwechsel M600" in a.letzte_meldung
 
 
+@pytest.mark.parametrize("standard", [2, 0])
+def test_export_mit_eingedrueckten_magneten_hat_pause(fenster, tmp_path, export_wahl, standard):
+    """Block 146: Der Einzel-Export schreibt die Pause M601 für PrusaSlicer auch ohne Farbwechsel; Bambu Studio liest
+    sie nicht, dort nur der Hinweis."""
+    from werkzeugkontur import gridmass as gm
+    f = fenster
+    a = f.einsatz_ansicht
+    assert f.optionen_anwenden(replace(f.optionen, standard=standard))
+    a.hinzufuegen("stab")
+    a.einsatz.loecher = gm.Loecher(magnete=True, magnet_art=gm.MAGNET_EINGEDRUECKT)
+    export_wahl(tmp_path / "Export" / "magnete")
+    pfade = a.exportieren()
+    dreimf = tmp_path / "Export" / "magnete.3mf"
+    assert dreimf in pfade
+    erwartet = [(3.2, "Magnete einlegen")] if a.drucker == dr.PRUSA_MK3S else []
+    assert drucken.pausen_lesen(dreimf) == erwartet and drucken.farbwechsel_lesen(dreimf) == []
+    assert "3,2" in a.letzte_meldung
+
+
 # H3C und Reinigungsturm (S73, S94, Block 127)
 
 def test_turm_serialisierung():

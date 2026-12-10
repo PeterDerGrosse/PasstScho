@@ -249,14 +249,13 @@ def _schleife(kette: list[Segment], a0, a1, u: np.ndarray) -> Kontur:
     return Kontur(segmente)
 
 
-def kontur_spiegeln(kontur: Kontur, a0, a1, seite: int, eps: float = EPS_ACHSE,
-                    bericht: dict | None = None) -> Kontur | None:
+def kontur_spiegeln(kontur: Kontur, a0, a1, seite: int, eps: float = EPS_ACHSE) -> Kontur | None:
     """Kontur an der Achse halbieren und die Arbeitsseite (`seite`, Vorzeichen wie bei `abstand`) spiegeln.
 
     Bögen, die die Achse kreuzen, werden geteilt und bleiben Bögen; das Spiegelbild hat den Bulge mit gleichem
     Vorzeichen, weil es rückwärts läuft. Schneidet die Kontur die Achse öfter als zweimal, ergibt jedes Stück auf der
     Arbeitsseite mit seinem Spiegelbild eine eigene Schleife; die größte ist der Umriss (die übrigen lägen in ihm oder
-    getrennt daneben); `bericht["verworfen"]` bekommt dann den Flächenanteil der übrigen (0 bis 1). Glatte Stöße
+    getrennt daneben). Glatte Stöße
     auf der Achse (Abweichung bis STOSS_GLATT_MM) werden zu einem Segment. Auf einer symmetrischen Kontur ändert sich
     nichts (gleiche Punkte in gleicher Reihenfolge). None, wenn die Kontur die Achse nicht kreuzt oder auf der
     Arbeitsseite nichts liegt."""
@@ -300,11 +299,7 @@ def kontur_spiegeln(kontur: Kontur, a0, a1, seite: int, eps: float = EPS_ACHSE,
     if not schleifen:
         return None
     flaechen = [abs(_flaeche(k)) for k in schleifen]
-    beste = int(np.argmax(flaechen))
-    if bericht is not None:
-        summe = sum(flaechen)
-        bericht["verworfen"] = (summe - flaechen[beste]) / summe if summe > 0 else 0.0
-    return schleifen[beste]
+    return schleifen[int(np.argmax(flaechen))]
 
 
 def ist_symmetrisch(kontur: Kontur, a0, a1, toleranz: float = 1e-6) -> bool:

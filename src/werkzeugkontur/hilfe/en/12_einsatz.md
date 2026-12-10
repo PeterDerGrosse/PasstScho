@@ -2,7 +2,7 @@
 
 In the “Insert” area (<kbd>Ctrl</kbd>+<kbd>3</kbd>) you arrange tools from the library in a Gridfinity bin. Each tool gets a pocket in its shape. On top of that come finger notches, shapes without a photo, labels and, if you like, a colored pocket floor. The result is a printable part as STL, 3MF or STEP.
 
-Page layout: The action bar has “New”, “Open …”, “Save”, “Import …” and “Standard bin …” on the left, and on the right the switch “Show 3D preview”, “Print …” and the main action “Export …”. On the left is the “LIBRARY” with all tools, in the middle the top view with the drawing bar, next to it the 3D preview. The inspector on the right has two tabs: “Insert” with the settings of the whole bin and “Selection” with the fields of the selected element. When you select something, it switches to “Selection”; a click on empty space takes you back.
+Page layout: The action bar has “New”, “Open …”, “Save”, “Import …” and “Standard bin …” on the left, and on the right the switch “Show 3D preview”, “Print …” and the main action “Export …”. On the left you see either the library tools or your saved inserts, in the middle the top view with the drawing bar, next to it the 3D preview. The inspector on the right has two tabs: “Insert” with the settings of the whole bin and “Selection” with the fields of the selected element. When you select something, it switches to “Selection”; a click on empty space takes you back.
 
 ![Empty insert](bild:einsatz_leer)
 
@@ -18,6 +18,16 @@ If the mouse rests for one second on a row of the inspector or a button of the d
 6. “Save” (<kbd>Ctrl</kbd>+<kbd>S</kbd>), then “Print …” or “Export …”.
 
 ![Insert with the wire stripper](bild:einsatz_zange)
+
+## Left panel: tools or inserts {#einsatzbibliothek}
+
+{{karte:einsatzbibliothek}}
+
+Above the list on the left you switch between “Tools” and “Inserts”. The choice is kept, even after a restart.
+
+“Tools” shows the library for placing in the bin. “Inserts” shows all saved inserts with a small image, name, dimensions and number of tools. Gridfinity bins carry “GF” and their size in units, flat inserts “Flat” and their size in mm. The insert you are editing has a blue background. Long names are shortened; the preview card shows the full name after one second.
+
+Double-clicking an insert opens it, as do <kbd>Enter</kbd> and “Open” at the bottom. If the open insert has unsaved changes, the program asks first. Search and filter apply only to this list; the filter offers the same options as in the Libraries › Inserts tab, plus the type.
 
 ## Tools in the top view {#einsatz_werkzeuge}
 
@@ -53,9 +63,25 @@ Groups are flat. If you group a selection that already contains groups, a single
 
 <kbd>Del</kbd> removes all members, <kbd>Ctrl</kbd>+<kbd>D</kbd> creates a copy that is again a group. “Arrange” moves a group as a fixed block and does not rotate it. Rotate, mirror and align are not available for groups. A new “Grid …” is a group right away. The frames are only visible in the top view, not in the 3D preview, the export, the PDF or the preview image.
 
+## Cross-section {#querschnitt}
+
+{{karte:querschnitt}}
+
+“Cross-section” in the header of the 3D preview cuts the insert open vertically. In the bar above it you choose “X” or “Y” and move the plane with the slider. While dragging, it snaps to the centers of the magnet holes and pockets; with <kbd>Alt</kbd> held down it moves freely, and the arrow keys move it in steps of 0.1 mm. The field next to it shows the position in mm from the left or front edge, and you can also type it there. The side facing you is removed, the cut face is filled blue. Closed cavities, such as embedded magnets, remain visible in it as holes.
+
+A small window also opens, showing the section to scale on a millimeter grid. Drag it by its header to another place, change its size at the bottom right corner; the mouse wheel zooms, the right mouse button pans the view, and a double-click fits the section again. Under the mouse you see the thickness of the wall, the floor, the floor below an embedded magnet or the ceiling above it. If it is below the minimum wall (wall), 1 mm (floor) or 0.6 mm (below and above the magnet), it is red. Above every cut pocket, a dashed line shows how high the tool sits in it: the highest point of its pocket that it rests on (for example a pedestal; it bridges notches and grooves), plus the height from the library. Next to it is the distance to the top edge: “Protrudes” if it sticks out, “Sunk” if it lies lower, otherwise “flush”; without a height in the library there is no line. “✕” closes the window and turns the cross-section off.
+
 ## “Insert” tab {#einsatz_reiter}
 
 The “Insert” tab has the groups “Size and height”, “Colors”, “Base”, “Pockets”, “Overhang and underside”, “Compartments”, “Display”, “Label” and “Tools in the insert”. Each group can be collapsed and then shows a summary in its header.
+
+## Type {#einsatz_bauart}
+
+At the very top of the “Insert” tab you choose the type: “Gridfinity” is the bin with base, grid and dimensions in units. “Flat” is a block with a smooth underside for drawers without a baseplate, with no base, no stacking lip and no overhang. You can switch the type at any time; every change is a step in the history. After “Flat” the size stays as it was. Switching back to Gridfinity rounds up to whole units and to 7 mm steps in height. A bin with compartments stays Gridfinity. What new inserts start with is set in the [Options](16_optionen.md) under “Default for new inserts”.
+
+With “Flat”, “Size and height” shows the outer size in mm. With “auto” it follows from the content plus “Margin” (default 6 mm) and is rounded up to whole mm. “Set as default …” takes over the margin for new inserts. Without the checkmark the size is a target size; the pockets stay where they are. The height is also in mm: at the very bottom is “auto”, which means floor plus deepest pocket, rounded up to whole mm. Below it you see whether the insert fits on the print bed of the default printer, straight or rotated by 90°. If it is larger, a warning appears; you can still export, but then you have to split it in the slicer.
+
+Magnets and screws are also available with “Flat”. The group is then called “Magnets”; the holes sit only in the four corners, each 8 mm from the edge, even on long sides. If the insert is so narrow that two holes side by side would not fit, one sits in the middle in that direction.
 
 ## Size and height {#einsatz_groesse}
 
@@ -106,7 +132,19 @@ The default is Ø 6.5 mm and 2.4 mm depth, suitable for 6 × 2 mm disc magnets. 
 
 > **Rule of thumb:** a drop of glue usually holds the magnets.
 
-Magnet and screw holes do not go together with pegs and a hollowed floor in the same place. What is dropped in that case is described under [Peg](#zapfen).
+Magnet and screw holes do not go together with pegs in the same place. What is dropped in that case is described under [Peg](#zapfen).
+
+### Embedded magnets {#magnete_eingedrueckt}
+
+{{karte:magnete_eingedrueckt}}
+
+Under “Mounting” you choose how the magnets get into the bin: “open from below” as before, glued into open holes, or “embedded”. Then each magnet lies in a closed cavity in the floor. Below it remains “Floor below” (default 0.6 mm), above it a ceiling of at least 0.6 mm. Cavity and ceiling lie on the 0.2 mm layer grid.
+
+The printer has to pause before it prints the ceiling. The line below “Floor below” gives the pause height, and so does the export dialog. PrusaSlicer gets the pause included in the 3MF; it takes effect when you open the file as a project. In Bambu Studio you add the pause by hand in the layer slider of the preview, at the layer with the given height. The height applies to 0.2 mm layers.
+
+**Polarity:** Insert all magnets with the same side facing up. A magnet lying the wrong way round repels its neighbor, and you only notice once the ceiling is closed. The easiest way is to hold the magnets as a stack and slide off the bottom one each time.
+
+With embedded magnets the floor is closed at the bottom. Screw holes are not possible then; the “Screws” switch is locked, but its values are kept and apply again with “open from below”.
 
 ### Screw holes {#schrauben}
 
@@ -122,7 +160,7 @@ The default is Ø 3 mm and 6 mm depth. Allowed are Ø 1 to 10 mm and 0.5 to 20 m
 
 ## Pockets {#einsatz_taschen}
 
-The “Pockets” group applies to all pockets of the insert. “Pocket depth” defaults to “Height + 1 mm”, i.e. the height of the tool from the library plus 1 mm, so that it sits slightly recessed. Depth and offset can be overridden per tool in the “Selection” tab; own values appear bold and blue in the “Tools in the insert” list, and “Reset to default” resets them.
+The “Pockets” group applies to all pockets of the insert. “Pocket depth” defaults to “Tool height”, i.e. the height of the tool from the library; the tool then sits flush with the top edge. Below the field you see the tool height the insert works with (the version of the tool in the insert); with several tools of different heights, the smallest and the largest. In the “Selection” tab, the height of the selected tool appears below its depth, so even after a change you can see what it actually needs. If the library now has a different height, it follows, for example “Tool height 10.0 mm · Library 14.0 mm”; if the tool was deleted there, it says “not in the library”. Depth and offset can be overridden per tool in the “Selection” tab; own values appear bold and blue in the “Tools in the insert” list, and “Reset to default” resets them.
 
 ### Floor {#boden}
 
@@ -130,13 +168,11 @@ The “Pockets” group applies to all pockets of the insert. “Pocket depth”
 
 The default is 2 mm, allowed 0.4 to 20 mm. More floor makes the bin stiffer and heavier.
 
-“hollow” hollows out the body per unit from below, keeping a distance to pockets and holes. Next to it is the saved volume, e.g. “hollow (saves about 12 cm³)”. The 3D preview does not show the cavities; STL, 3MF and STEP contain them. If the bin is too low or pockets are too close together, it says “hollow (no room)”.
-
 ### Offset {#offset}
 
 {{karte:offset}}
 
-The default is 1 mm per side, allowed 0 to 5 mm.
+The default is 0.5 mm per side, allowed 0 to 5 mm.
 
 ![Offset all around between tool and pocket wall, top view](bild:offset)
 
@@ -300,7 +336,7 @@ On a single-color printer, the label gets a color change where the text begins. 
 
 {{karte:einsatz_standard}}
 
-The “Set as default …” button is below the “Label” group, and also in the right-click menu of the empty top view. It opens a dialog with one checkbox per setting: stacking lip, holes, floor, hollow floor, pocket depth, offset, chamfer, minimum wall, font and “Separate label”. Each row shows the value, and below it “previously …” if the default was different. “All” and “None” toggle the checkboxes together, “Apply” makes only the checked ones the default.
+The “Set as default …” button is below the “Label” group, and also in the right-click menu of the empty top view. It opens a dialog with one checkbox per setting: stacking lip, holes, floor, pocket depth, offset, chamfer, minimum wall, font and “Separate label”. Each row shows the value, and below it “previously …” if the default was different. “All” and “None” toggle the checkboxes together, “Apply” makes only the checked ones the default.
 
 New inserts, “New insert from capture” and standard bins start with it. Saved inserts do not change. For a bin with compartments, only lip, holes, floor and dividers are available; without compartments the dividers are locked. “Reset default …” in the [Options](16_optionen.md#optionen_einsatz) restores the built-in default.
 
@@ -406,7 +442,7 @@ The “Peg” tool exists only with “Colored floor: as inlay”. A peg is Ø 2
 
 “Auto pegs” in the “Pockets” group places two pegs per inlay as far apart as possible and replaces the existing ones. For very small inlays, one goes in the middle or none.
 
-A peg is allowed if its hole lies completely in a colored area inside the stacking lip. It is dropped if the hole hits a magnet or screw hole, the hollowed floor or recessed or cut-out text, or if too little floor remains underneath. Under two-color filled text it may sit. The top view then shows it red and dashed, and a click on it names the reason. If it sits close to the edge of the inlay, a hint appears.
+A peg is allowed if its hole lies completely in a colored area inside the stacking lip. It is dropped if the hole hits a magnet or screw hole or recessed or cut-out text, or if too little floor remains underneath. Under two-color filled text it may sit. The top view then shows it red and dashed, and a click on it names the reason. If it sits close to the edge of the inlay, a hint appears.
 
 You move pegs like other elements, <kbd>Del</kbd> removes them. With a different level of the colored floor they are hidden, not deleted.
 
@@ -452,7 +488,7 @@ The 3D preview shows the finished bin and follows a change after about 0.1 to 0.
 
 The left mouse button rotates, the mouse wheel zooms, the right mouse button pans. Double-click or “Reset” in the header shows the start view again. A click on an edge selects the opening, e.g. for an own chamfer. The “Show 3D preview” switch in the action bar hides the preview; the top view then gets the full width, and nothing is calculated.
 
-Pocket floors are colored by depth, inlays and labels in the second color. The preview does not show the cavities of the hollowed floor.
+Pocket floors are colored by depth, inlays and labels in the second color.
 
 ## Saving, opening, importing {#einsatz_speichern}
 

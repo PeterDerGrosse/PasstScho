@@ -32,7 +32,7 @@ La barra flotante sobre el plan tiene tres modos:
 
 «Separador» (<kbd>W</kbd>): en el inspector, elegir «Vertical» (de delante a detrás) u «Horizontal» (de izquierda a derecha) y hacer clic en el campo. El separador atraviesa todo el campo y después vuelve a estar activo «Seleccionar».
 
-«Cambiar campo» (<kbd>F</kbd>): un clic cambia un campo entre Gridfinity y libre. Los campos libres no llevan baseplate ni admiten insertos, por ejemplo para un hueco con piezas pequeñas sueltas.
+«Cambiar campo» (<kbd>F</kbd>): un clic cambia un campo entre Gridfinity y libre. Los campos libres no llevan baseplate. Solo admiten insertos planos, consulta [Insertos planos y espacio restante](#schublade_restmass), o se quedan vacíos para piezas pequeñas sueltas.
 
 <kbd>Esc</kbd> vuelve a «Seleccionar».
 
@@ -59,6 +59,18 @@ En el inspector de un inserto aparecen el tamaño, la altura, la rotación, la p
 - «Proponer voladizo…»
 - «Liberar sitio» (<kbd>Supr</kbd>): el inserto sigue en el cajón, pero sin colocar.
 - «Sacar del cajón»: libera el sitio y reduce la cantidad en uno.
+
+## Insertos planos y espacio restante {#schublade_restmass}
+
+Los insertos planos (tipo «plano» en el diseñador) solo van en campos libres, y los insertos Gridfinity solo en campos Gridfinity. Si arrastras un inserto sobre un campo del tipo equivocado, un marco rojo discontinuo sigue al ratón, y al soltar no se coloca ahí.
+
+En un campo libre, un inserto plano se coloca libremente en mm. Sus bordes se ajustan a ras de los bordes del campo y de los de otros insertos, sin holgura entre ellos; una línea discontinua muestra qué bordes quedan alineados. Sin ajuste cae en mm enteros; con <kbd>Alt</kbd> el ajuste se desactiva. <kbd>R</kbd> lo gira 90°. Si se solapa con otro o sobresale del campo, se pone rojo. Como la holgura de varios insertos uno junto a otro suma milímetros enseguida, el programa no añade ninguna. Si queda justo, haz los insertos algo más pequeños en el diseñador.
+
+En el inserto seleccionado aparecen líneas de cota en cuatro direcciones hasta el siguiente obstáculo: borde del campo, separador u otro inserto. En un campo Gridfinity se añade el número de unidades enteras libres, por ejemplo «253 mm · 6 U». Los espacios restantes de menos de 10 mm se omiten junto con su línea, porque solo son holgura al borde. El inspector muestra los cuatro valores en «Espacio restante».
+
+{{karte:schublade_restmass}}
+
+Un clic derecho en una línea de cota ofrece «Nuevo inserto para este espacio…». El espacio libre llega en la dirección de la línea hasta el obstáculo y, en transversal, hasta que algo estorba a izquierda y derecha o delante y detrás. En un campo libre se crea un inserto plano exactamente con esa medida; en un campo Gridfinity, uno con las unidades libres. La altura la toma del inserto seleccionado. El inserto nuevo se abre vacío en el diseñador, con el tamaño fijo. En el mismo menú, «Ocultar espacios restantes» oculta las líneas.
 
 ## Proponer voladizo {#schublade_ueberstand}
 

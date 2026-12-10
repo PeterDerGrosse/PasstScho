@@ -35,9 +35,20 @@ passt_nicht = "« {name} » ({breite} × {tiefe} mm) ne tient pas sur le pla
 vorschlag = " Proposition : dans le slicer, {vorschlag} ; aucun logement à cet endroit."
 kein_vorschlag = " Aucune ligne de grille sans logement ne permet de faire tenir les deux parties sur le plateau ; coupez manuellement dans le slicer."
 trotzdem = " Le fichier est écrit malgré tout."
+# flacher Einsatz (Block 146): kein Raster zum Teilen
+flach_kleiner = " Réduisez un insert plat ou coupez-le manuellement dans le slicer."
 # K1, K2 …: Nummern der Kacheln
 kachel_passt_nicht = "La tuile {kachel} ne tient pas sur le plateau {drucker}."
 kacheln_passen_nicht = "Les tuiles {kacheln} ne tiennent pas sur le plateau {drucker}."
+
+# Druckpause für eingedruckte Magnete (drucken.py, Block 146). {hoehe}: Schicht, vor der pausiert wird (mm),
+# {oberkante}: Oberkante des Hohlraums (mm)
+[pause]
+# erscheint im Slicer bzw. am Drucker
+meldung = "Insérer les aimants"
+hinweis = "Pause à {hoehe} mm : insérer les aimants (avant la première couche au-dessus des cavités, haut à {oberkante} mm). La hauteur vaut pour des couches de 0,2 mm."
+prusa = "Pause à {hoehe} mm : insérer les aimants (avant la première couche au-dessus des cavités, haut à {oberkante} mm). Elle figure dans le fichier ; PrusaSlicer la reprend à l'ouverture comme projet, après une importation placez-la à la main. La hauteur vaut pour des couches de 0,2 mm."
+bambu = "Dans Bambu Studio, placez une pause à la main avant la couche à {hoehe} mm : insérer les aimants (haut des cavités {oberkante} mm). La hauteur vaut pour des couches de 0,2 mm."
 
 # Schnelldruck (drucken.py)
 [schnelldruck]

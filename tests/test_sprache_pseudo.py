@@ -64,9 +64,12 @@ def test_rechenprozess_setzt_die_uebergebene_sprache(pseudosprache, monkeypatch)
     from werkzeugkontur import gui_vorschau3d as gv
     from werkzeugkontur import netzkern
     gesehen = []
-    monkeypatch.setattr(netzkern, "vorschau_netz_manifold", lambda e, b: gesehen.append(sprache.aktiv()) or "netz")
+    from types import SimpleNamespace
+    netz = SimpleNamespace(netz=None)                # `_im_prozess` merkt das Netz für den Querschnitt (Block 146)
+    monkeypatch.setattr(netzkern, "vorschau_netz_manifold", lambda e, b: gesehen.append(sprache.aktiv()) or netz)
+    monkeypatch.setattr(gv.qs, "netz_merken", lambda *_a: None)
     sprache.setzen("de")
-    assert gv._im_prozess("einsatz", {}, "en") == "netz" and gesehen == ["en"]
+    assert gv._im_prozess("einsatz", {}, "en") is netz and gesehen == ["en"]
 
 
 def test_brep_dienst_gibt_die_sprache_an_den_hintergrundprozess(pseudosprache, tmp_path):

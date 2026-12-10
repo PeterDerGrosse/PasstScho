@@ -450,8 +450,6 @@ info_ohne = "Gespiegelt an der Achse"
 info_geht_nicht = "Achse gesetzt, Spiegeln geht nicht: Achse neu setzen"
 liste = " · gespiegelt"   # Zusatz in der Werkzeugkarte wie „ · von Hand“
 warnung = "Werkzeug {nr}: Spiegeln an der Achse geht nicht, es gilt die Kontur ohne Spiegelung. Achse neu setzen."
-# {prozent} Anteil der Fläche, der beim Spiegeln wegfällt
-warnung_schleifen = "Werkzeug {nr}: Die Achse schneidet den Umriss mehrfach, beim Spiegeln fallen {prozent} % der Fläche weg."
 # Namen der Schritte im Verlauf
 verlauf_vorschlag = "Achse übernommen"
 verlauf_eigene = "Achse gesetzt"
@@ -495,5 +493,4 @@ schild = " · Ebene Linie"
 hinweis_nicht_gefunden = "{name}: Die Linienebene findet im Werkzeug nichts. Regler oder Pinsel der Linie anpassen."
 hinweis_zerfallen = "{name}: Die Linie zerfällt in mehrere Teile, es gilt nur das größte."
 hinweis_symmetrie = "{name}: Spiegeln der Linie geht nicht, es gilt die Linie ohne Spiegelung."
-hinweis_schleifen = "{name}: Die Achse schneidet die Linie mehrfach, beim Spiegeln fällt ein Teil weg."
 hinweis_verwaist = { one = "Eine Linienebene trifft kein Werkzeug mehr; ihre Linie wird nicht übernommen.", other = "{n} Linienebenen treffen kein Werkzeug mehr; ihre Linien werden nicht übernommen." }

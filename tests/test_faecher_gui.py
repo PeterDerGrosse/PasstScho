@@ -171,7 +171,7 @@ def test_standardbin_im_designer_ein_schritt(ansicht):
 
 def _freigaben(a):
     elemente = [a.knopf_mulde, a.knopf_text, a.knopf_code, a.knopf_linie, a.knopf_raster, *a.knoepfe_form.values(),
-                a.feld_fase, a.feld_taschentiefe, a.feld_offset, a.feld_steg, a.schalter_boden_sparen,
+                a.feld_fase, a.feld_taschentiefe, a.feld_offset, a.feld_steg,
                 *a.felder_ueberstand.values(),
                 *a.auswahl_unterseite.values(), a.knopf_hinzufuegen, a.knopf_anordnen, a.schalter_groesse, a.tabelle,
                 a.feld_oeffnung_fase, a.knopf_oeffnung_standard, a.aktion_mulde, a.aktion_kreis, a.aktion_rechteck,
@@ -200,7 +200,7 @@ def test_werkzeuge_und_formen_sind_gesperrt(ansicht):
     a = ansicht
     tipp = a.knopf_mulde.toolTip()
     _bin(a)
-    gesperrt = [a.knopf_mulde, a.knopf_linie, a.feld_fase, a.schalter_boden_sparen, a.knopf_hinzufuegen,
+    gesperrt = [a.knopf_mulde, a.knopf_linie, a.feld_fase, a.knopf_hinzufuegen,
                 a.knopf_anordnen, a.schalter_groesse]
     for w in gesperrt:
         assert not w.isEnabled() and w.toolTip() == FAECHER_GESPERRT, w.accessibleName() or w.text()

@@ -13,6 +13,14 @@ Drei Teile:
   `netz3d`, Einblendung mit QPainter.
 * `VorschauFeld`: Kopfzeile, Ansicht und Steuerung zusammen; so baut `gui_einsatz` die Vorschau ein.
 
+Querschnitt (Block 146, Spur C): Der Knopf „Querschnitt“ im Kopf schaltet eine Ebene quer zu x oder y ein. Eine
+schwebende Leiste über der Ansicht wählt Achse und Lage (Schieber rastet an Magnet- und Taschenmitten, Alt: frei;
+Zahlenfeld in mm ab dem linken bzw. vorderen Rand). Der Shader verwirft die Seite der Ebene, die der Kamera zugewandt
+ist; die Schnittfläche kommt als eigene Dreiecke (`querschnitt.schneiden`, im Rechenprozess) in der Akzentfarbe dazu.
+Dazu öffnet sich das 2D-Fenster (`gui_querschnitt.QuerschnittFenster`), es schließt mit dem Querschnitt. Gerechnet
+wird der Schnitt mit dem Netz, das der Rechenprozess gerade geliefert hat (`querschnitt.netz_merken`), deshalb wandert
+das Netz für einen Schnitt nicht noch einmal über die Prozessgrenze (`QuerschnittSteuerung`).
+
 Gerechnet wird in einem eigenen Prozess (`_vorschau_rechnen`), der Rechen-Thread wartet nur darauf.
 OpenCascade gibt während seiner Aufrufe die GIL nicht frei; im selben Prozess fror die Oberfläche bei großen
 Konturen deshalb ein, obwohl im Thread gerechnet wurde. build123d wird erst im Rechenprozess geladen.
@@ -28,7 +36,9 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import time
+import uuid
 import weakref
 import multiprocessing
 import threading
@@ -39,24 +49,30 @@ from typing import Callable
 
 import numpy as np
 import shiboken6
-from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QMatrix4x4, QPainter, QPen, QPolygonF, QVector3D
+from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QFont, QMatrix4x4, QPainter, QPen, QPolygonF, QVector3D, QVector4D
 from PySide6.QtOpenGL import QOpenGLBuffer, QOpenGLShader, QOpenGLShaderProgram, QOpenGLVertexArrayObject
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QApplication, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QPushButton, QSlider,
+                               QVBoxLayout, QWidget)
 
+from . import querschnitt as qs
 from . import sprache
 from .einsatzmodell import GRUPPEN_SCHLUESSEL, Einsatz
 from .netz3d import ROT, Kamera, Netz, beschriftung
 from .anzeigetexte import saetze
 from .sprache import tx
-from .stil import farbe
+from .stil import farbe, symbol
 
 ENTPRELLEN_MS = 100              # so lange nach der letzten Änderung wird gewartet, bevor gerechnet wird
 SCHNELL_S = 0.05                 # schnellere Rechnungen: die Vorschau folgt auch beim Ziehen
 BODEN_FLACH = "#9fd3c7"          # Farbe der flachsten Böden (S39) …
 BODEN_TIEF = "#2b5c9e"           # … und der tiefsten
 ZWEITFARBE = "#e8892b"           # Körper in der zweiten Farbe (S27, S27b)
+KAPPE = -3.0                     # Stufe der Dreiecke der Schnittfläche (Querschnitt, Block 146)
+RAST_PX = 8                      # so nah (Pixel am Schieber) rastet der Querschnitt an einem Ziel
+RAND_INNEN_MM = 0.01             # so weit innen endet die Lage an beiden Rändern (genau am Rand wäre der Schnitt
+                                 # am linken bzw. vorderen Rand voll, am rechten bzw. hinteren leer)
 
 # OpenGL-Konstanten (PySide6 bringt keine mit)
 GL_FLOAT = 0x1406
@@ -80,6 +96,9 @@ class VorschauErgebnis:
     latenz_s: float = 0.0            # letzte Änderung bis Ergebnis in der Oberfläche
     oben_mm: float | None = None     # Oberkante des Bins: Böden darunter werden nach Tiefe gefärbt (S39)
     rueckfall: str | None = None     # Netzkern gescheitert, dieser Stand kommt aus dem B-Rep (Grund)
+    schnitt_schluessel: str | None = None   # Netz im Rechenprozess gemerkt (Querschnitt, `querschnitt.netz_merken`)
+    # Grundtaschen mit Werkzeughöhe zum selben Netz (`querschnitt.werkzeug_taschen`), Linie im 2D-Fenster
+    werkzeug_taschen: list = field(default_factory=list)
 
 
 _prozess: ProcessPoolExecutor | None = None
@@ -93,30 +112,56 @@ def _im_prozess(einsatz: Einsatz, eintraege: dict, sprache_code: str | None = No
         sprache.setzen(sprache_code)
     from .netzkern import vorschau_netz_manifold
     try:
-        return vorschau_netz_manifold(einsatz, eintraege)
+        v = vorschau_netz_manifold(einsatz, eintraege)
     except Exception as fehler:                      # noqa: BLE001 – dann eben der langsame Weg
         from .einsatz import vorschau_netz
         v = vorschau_netz(einsatz, eintraege)
         v.rueckfall = str(fehler) or type(fehler).__name__
         v.warnungen.insert(0, tx("vorschau3d.rueckfall", fehler=v.rueckfall))
-        return v
+    # für den Querschnitt (Block 146): das Netz bleibt hier, die Oberfläche fragt mit dem Schlüssel
+    v.schnitt_schluessel = uuid.uuid4().hex
+    try:                                              # Werkzeughöhe im Schnitt: aus demselben Einsatz wie das Netz
+        v.werkzeug_taschen = qs.werkzeug_taschen(einsatz, eintraege, getattr(v.schale, "oberkante_mm", None))
+    except Exception:                                 # noqa: BLE001 – dann eben ohne Linie, das Netz zählt
+        v.werkzeug_taschen = []
+    qs.netz_merken(v.schnitt_schluessel, v.netz, v.werkzeug_taschen)   # Auflage der Werkzeuge beim ersten Schnitt
+    return v
 
 
-def _vorschau_rechnen(einsatz: Einsatz, eintraege: dict):
-    """Läuft im Rechen-Thread: gibt die Rechnung an den Rechenprozess und wartet (ohne die GIL zu halten).
-    Der Prozess bleibt bestehen, damit build123d nur einmal lädt und der Bin-Zwischenspeicher hält."""
+def _pool() -> ProcessPoolExecutor:
     global _prozess
     with _prozess_sperre:
         if _prozess is None:
             _prozess = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn"))
-        pool = _prozess
+        return _prozess
+
+
+def _im_pool(funktion, *argumente):
+    """Im Rechen-Thread: `funktion` im Rechenprozess ausführen und auf das Ergebnis warten."""
+    global _prozess
+    pool = _pool()
     try:
-        return pool.submit(_im_prozess, einsatz, eintraege, sprache.aktiv()).result()
+        return pool.submit(funktion, *argumente).result()
     except BrokenProcessPool:
         with _prozess_sperre:
             if _prozess is pool:
                 _prozess = None
         raise RuntimeError(tx("vorschau3d.prozess_abgestuerzt"))
+
+
+def _vorschau_rechnen(einsatz: Einsatz, eintraege: dict):
+    """Läuft im Rechen-Thread: gibt die Rechnung an den Rechenprozess und wartet (ohne die GIL zu halten).
+    Der Prozess bleibt bestehen, damit build123d nur einmal lädt und der Bin-Zwischenspeicher hält."""
+    return _im_pool(_im_prozess, einsatz, eintraege, sprache.aktiv())
+
+
+def _querschnitt_rechnen(schluessel: str | None, netz: Netz, achse: str, lage_mm: float) -> qs.Querschnitt:
+    """Läuft im Rechen-Thread: Querschnitt im Rechenprozess, zuerst mit dem dort gemerkten Netz; kennt der Prozess
+    den Schlüssel nicht (neu gestartet, inzwischen ein anderes Netz), geht das Netz mit."""
+    q = _im_pool(qs.schnitt_im_prozess, schluessel, None, achse, lage_mm) if schluessel else None
+    if q is None:
+        q = _im_pool(qs.schnitt_im_prozess, schluessel, netz, achse, lage_mm)
+    return q
 
 
 def rechenprozess_beenden() -> None:
@@ -312,7 +357,9 @@ class VorschauSteuerung(QObject):
             self.ergebnis = VorschauErgebnis(gen, daten.netz, beschriftung(daten.schale), list(daten.warnungen),
                                              dauer, time.perf_counter() - self._zeit_aenderung,
                                              getattr(daten.schale, "oberkante_mm", None),
-                                             getattr(daten, "rueckfall", None))
+                                             getattr(daten, "rueckfall", None),
+                                             getattr(daten, "schnitt_schluessel", None),
+                                             list(getattr(daten, "werkzeug_taschen", None) or []))
             self.netz_da.emit()
         if self.veraltet and not self._timer.isActive():
             self._starten()                           # Entprellzeit ist schon vorbei
@@ -328,6 +375,98 @@ def _im_thread(rechnen, bote: _Bote, ziel, gen: int, einsatz: Einsatz, eintraege
     bote.angekommen.emit((ziel, (gen, daten, fehler, time.perf_counter() - start)))
 
 
+def _schnitt_im_thread(rechnen, bote: _Bote, ziel, gen: int, argumente: tuple) -> None:
+    try:
+        daten, fehler = rechnen(*argumente), None
+    except Exception as e:                           # noqa: BLE001
+        daten, fehler = None, str(e) or type(e).__name__
+    bote.angekommen.emit((ziel, (gen, daten, fehler)))
+
+
+class QuerschnittSteuerung(QObject):
+    """Querschnitt im Hintergrund (Block 146): höchstens eine Rechnung zugleich; kommen währenddessen neue Lagen,
+    wird danach einmal mit der neuesten gerechnet, ältere Ergebnisse werden verworfen. `rechnen(schluessel, netz,
+    achse, lage_mm)` liefert einen `querschnitt.Querschnitt` (Standard: im Rechenprozess)."""
+
+    fertig = Signal()
+
+    def __init__(self, rechnen: Callable | None = None, parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self.rechnen = rechnen or _querschnitt_rechnen
+        self.ergebnis: qs.Querschnitt | None = None
+        self.netz: Netz | None = None
+        self.schluessel: str | None = None
+        self.wunsch: tuple[str, float] | None = None
+        self._generation = 0
+        self._laeuft: int | None = None
+        self._gestartet = 0
+        self._beendet = False
+        self._executor: ThreadPoolExecutor | None = None
+
+    @property
+    def rechnet(self) -> bool:
+        """Läuft eine Rechnung oder startet gleich eine? Ein Wunsch ohne Netz wartet nur, er rechnet nicht."""
+        if self._laeuft is not None:
+            return True
+        return (self.wunsch is not None and self.netz is not None and not self._beendet
+                and self._gestartet < self._generation)
+
+    def netz_setzen(self, netz: Netz | None, schluessel: str | None = None, anfordern: bool = True) -> None:
+        """Neues Netz der Vorschau: ein gewünschter Schnitt wird damit neu gerechnet (mit `anfordern=False` nicht,
+        dann fordert der Aufrufer selbst an)."""
+        self.netz, self.schluessel = netz, schluessel
+        if anfordern and self.wunsch is not None:
+            self.anfordern(*self.wunsch)
+
+    def anfordern(self, achse: str, lage_mm: float) -> None:
+        self.wunsch = (achse, float(lage_mm))
+        self._generation += 1
+        self._starten()
+
+    def aus(self) -> None:
+        """Kein Schnitt mehr: eine laufende Rechnung endet, ihr Ergebnis wird verworfen."""
+        self.wunsch = None
+        self.ergebnis = None
+        self._generation += 1
+
+    def beenden(self) -> None:
+        self.aus()
+        self._beendet = True
+        if self._executor is not None:
+            self._executor.shutdown(wait=False, cancel_futures=True)
+            self._executor = None
+
+    def warten(self, timeout_s: float = 60.0) -> bool:
+        ende = time.perf_counter() + timeout_s
+        while self.rechnet and time.perf_counter() < ende:
+            QApplication.processEvents()
+            time.sleep(0.005)
+        return not self.rechnet
+
+    def _starten(self) -> None:
+        if self._beendet or self.wunsch is None or self.netz is None or self._laeuft is not None:
+            return
+        if self._executor is None:
+            self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="querschnitt")
+        gen = self._generation
+        self._gestartet = self._laeuft = gen
+        argumente = (self.schluessel, self.netz, *self.wunsch)
+        self._executor.submit(_schnitt_im_thread, self.rechnen, _bote(), weakref.ref(self), gen, argumente)
+
+    def _angekommen(self, paket) -> None:
+        gen, daten, fehler = paket
+        self._laeuft = None
+        if self._beendet:
+            return
+        if gen == self._generation and self.wunsch is not None:
+            if fehler is not None:
+                daten = qs.Querschnitt(*self.wunsch, fehler=fehler)
+            self.ergebnis = daten
+            self.fertig.emit()
+        elif self.wunsch is not None:
+            self._starten()
+
+
 # Zeichnen
 
 _SHADER_ECKEN = """
@@ -338,9 +477,11 @@ _SHADER_ECKEN = """
 uniform mat4 mvp;
 {aus} vec3 n;
 {aus} float s;
+{aus} vec3 ort;
 void main() {{
     n = normale;
     s = stufe;
+    ort = lage;
     gl_Position = mvp * vec4(lage, 1.0);
 }}
 """
@@ -349,6 +490,9 @@ _SHADER_FLAECHEN = """
 {kopf}
 {ein} vec3 n;
 {ein} float s;
+{ein} vec3 ort;
+uniform vec4 ebene;
+uniform vec3 schnittfarbe;
 uniform vec3 licht1;
 uniform vec3 licht2;
 uniform vec3 grundfarbe;
@@ -358,6 +502,8 @@ uniform vec3 zweitfarbe;
 uniform vec3 fehlerfarbe;
 {ziel}
 void main() {{
+    // Querschnitt (Block 146): die Seite vor der Ebene fällt weg; aus: ebene = (0, 0, 0, 1)
+    if (dot(ebene.xyz, ort) > ebene.w) discard;
     vec3 nn = normalize(n);
     // beidseitig: die Windungsrichtung umgedrehter Flächen ist nicht verlässlich
     float hell = 0.28 + 0.62 * abs(dot(nn, licht1)) + 0.22 * abs(dot(nn, licht2));
@@ -368,6 +514,8 @@ void main() {{
     f = mix(f, zweitfarbe, step(s, -0.5));
     // fehlerhafte Taschen (Block 102): s = -2, rot wie in der Draufsicht
     f = mix(f, fehlerfarbe, step(s, -1.5));
+    // Schnittfläche des Querschnitts: s = -3
+    f = mix(f, schnittfarbe, step(s, -2.5));
     {farbe} = vec4(f * min(hell, 1.15), 1.0);
 }}
 """
@@ -422,6 +570,7 @@ class NetzAnsicht(QOpenGLWidget):
         self.meldung_fehler = False
         self.gl_fehler: str | None = None
         self._daten: np.ndarray | None = None
+        self._daten_netz: np.ndarray | None = None      # ohne Schnittfläche
         self._anzahl = 0
         self._hochladen = False
         self._programm: QOpenGLShaderProgram | None = None
@@ -433,6 +582,10 @@ class NetzAnsicht(QOpenGLWidget):
         self.markierungen: list[np.ndarray] = []     # hervorgehobene Kanten (N, 3) in mm, über dem Netz gezeichnet
         self.rote_bereiche: list[tuple] = []          # fehlerhafte Taschen (Block 102), siehe `rot_setzen`
         self._oben_mm: float | None = None
+        self.schnitt: tuple[str, float] | None = None   # Querschnitt (Block 146): Achse und Lage in mm, None: aus
+        self.querschnitt: qs.Querschnitt | None = None  # zuletzt gerechnete Schnittfläche
+        self._kappe: np.ndarray | None = None           # ihre Dreiecke wie `_daten` (Stufe KAPPE)
+        self.oben_frei = 0                              # Platz oben für die Leiste des Querschnitts (px)
 
     # Daten
 
@@ -457,6 +610,14 @@ class NetzAnsicht(QOpenGLWidget):
         if self.rote_bereiche:
             rot = self.netz.in_bereichen(self.rote_bereiche)
             daten[np.repeat(rot, 3), 6] = ROT
+        self._daten_netz = daten
+        self._daten_mit_kappe()
+
+    def _daten_mit_kappe(self) -> None:
+        """Netz und Schnittfläche zusammen; beim Ziehen des Schiebers ändert sich nur die Schnittfläche."""
+        daten = self._daten_netz
+        if self._kappe is not None and self.schnitt is not None:
+            daten = np.ascontiguousarray(np.vstack([daten, self._kappe]), dtype=np.float32)
         self._daten = daten
         self._anzahl = len(daten)
         self._hochladen = True
@@ -473,6 +634,66 @@ class NetzAnsicht(QOpenGLWidget):
         self._oben_mm = oben_mm
         self._daten_bauen()
         self.update()
+
+    # Querschnitt (Block 146)
+
+    def schnitt_setzen(self, achse: str | None, lage_mm: float = 0.0) -> None:
+        """Ebene quer zu `achse` bei `lage_mm` (Koordinaten des Bins); None schaltet den Schnitt aus. Die Schnittfläche
+        kommt mit `kappe_setzen`; bis dahin bleibt die alte stehen."""
+        vorher = self.schnitt
+        self.schnitt = None if achse is None else (achse, float(lage_mm))
+        if achse is None or (vorher is not None and vorher[0] != achse):
+            self.kappe_setzen(None)
+        self.update()
+
+    def kappe_setzen(self, q: qs.Querschnitt | None) -> None:
+        """Schnittfläche zeigen (gefüllt in der Akzentfarbe); None: keine."""
+        self.querschnitt = q
+        if q is None or q.leer or len(q.dreiecke) == 0:
+            kappe = None
+        else:
+            ecken = qs.punkte_3d(q.achse, q.lage_mm, q.punkte)[q.dreiecke.reshape(-1)]
+            kappe = np.zeros((len(ecken), 7), np.float32)
+            kappe[:, :3] = ecken
+            kappe[:, 3 + qs.achse_index(q.achse)] = 1.0
+            kappe[:, 6] = KAPPE
+        if kappe is None and self._kappe is None:
+            return
+        self._kappe = kappe
+        if self.netz is not None and self._daten_netz is not None:
+            self._daten_mit_kappe()
+        self.update()
+
+    def schnitt_ebene(self) -> tuple[np.ndarray, float] | None:
+        """Weggeschnittene Seite als (n, d): Punkte mit n · p > d fallen weg. Weg fällt die Seite, auf der die Kamera
+        steht, so liegt die Schnittfläche immer vorn."""
+        if self.schnitt is None:
+            return None
+        achse, lage = self.schnitt
+        i = qs.achse_index(achse)
+        seite = 1.0 if float(self.kamera.auge()[i]) >= lage else -1.0
+        n = np.zeros(3)
+        n[i] = seite
+        return n, seite * lage + qs.EBENE_TOLERANZ_MM
+
+    def schnitt_kante_mm(self) -> float:
+        """Linker bzw. vorderer Rand des Netzes längs der Schnittachse (Nullpunkt der angezeigten Lage)."""
+        if self.netz is None or self.schnitt is None:
+            return 0.0
+        return float(self.netz.rahmen()[0][qs.achse_index(self.schnitt[0])])
+
+    def _weggeschnitten(self) -> tuple[np.ndarray, np.ndarray] | None:
+        """Rahmen des weggeschnittenen Teils (kleinste, größte Ecke) oder None."""
+        ebene = self.schnitt_ebene()
+        if ebene is None or self.netz is None or self.netz.leer:
+            return None
+        lo, hi = (a.copy() for a in self.netz.rahmen())
+        i = qs.achse_index(self.schnitt[0])
+        if ebene[0][i] > 0:
+            lo[i] = max(lo[i], self.schnitt[1])
+        else:
+            hi[i] = min(hi[i], self.schnitt[1])
+        return (lo, hi) if hi[i] - lo[i] > 1e-6 else None
 
     def zustand_setzen(self, zustand: str, meldung: str = "", fehler: bool = False) -> None:
         self.zustand, self.meldung, self.meldung_fehler = zustand, meldung, fehler
@@ -551,7 +772,19 @@ class NetzAnsicht(QOpenGLWidget):
         if self.netz is None:
             return None
         anfang, richtung = self.kamera.strahl(x_px, y_px, self.width(), self.height())
-        punkt = self.netz.treffer(anfang, richtung)
+        ebene = self.schnitt_ebene()
+        punkt = self.netz.treffer(anfang, richtung, ebene)
+        if ebene is not None and self.querschnitt is not None and not self.querschnitt.leer:
+            # die Schnittfläche liegt vorn: ein Strahl, der sie trifft, endet dort (nicht an Flächen dahinter)
+            n, d = ebene
+            o, r = np.asarray(anfang, dtype=float), np.asarray(richtung, dtype=float)
+            if abs(float(r @ n)) > 1e-12:
+                t = (d - qs.EBENE_TOLERANZ_MM - float(o @ n)) / float(r @ n)
+                p = o + t * r
+                i = qs.u_index(self.schnitt[0])
+                if t > 0 and (punkt is None or t < float(np.linalg.norm(punkt - o)) / float(np.linalg.norm(r))):
+                    if qs.messen(self.querschnitt, float(p[i]), float(p[2])) is not None:
+                        punkt = p
         return None if punkt is None else (float(punkt[0]), float(punkt[1]), float(punkt[2]))
 
     def klicken(self, x_px: float, y_px: float, mehrfach: bool = False) -> bool:
@@ -661,6 +894,13 @@ class NetzAnsicht(QOpenGLWidget):
             p.setUniformValue("boden_tief", _rgb(QColor(BODEN_TIEF)))
             p.setUniformValue("zweitfarbe", _rgb(QColor(ZWEITFARBE)))
             p.setUniformValue("fehlerfarbe", _rgb(farbe("fehler")))
+            p.setUniformValue("schnittfarbe", _rgb(farbe("akzent")))
+            ebene = self.schnitt_ebene()
+            if ebene is None:
+                p.setUniformValue("ebene", QVector4D(0.0, 0.0, 0.0, 1.0))
+            else:
+                n, d = ebene
+                p.setUniformValue("ebene", QVector4D(float(n[0]), float(n[1]), float(n[2]), float(d)))
             self._vao.bind()
             f.glDrawArrays(GL_TRIANGLES, 0, self._anzahl)
             self._vao.release()
@@ -683,8 +923,9 @@ class NetzAnsicht(QOpenGLWidget):
                 x = (q[:, 0] + 1) / 2 * self.width()
                 y = (1 - q[:, 1]) / 2 * self.height()
                 p.drawPolygon(QPolygonF([QPointF(float(a), float(b)) for a, b in zip(x, y)]))
+        self.weggeschnitten_zeichnen(p, self.width(), self.height())
         rand = 12
-        r = QRectF(rand, rand, self.width() - 2 * rand, self.height() - 2 * rand)
+        r = QRectF(rand, rand + self.oben_frei, self.width() - 2 * rand, self.height() - 2 * rand - self.oben_frei)
         schrift = QFont(self.font())
         p.setFont(schrift)
         p.setPen(farbe("text"))
@@ -701,10 +942,72 @@ class NetzAnsicht(QOpenGLWidget):
         if self.gl_fehler:
             p.setPen(farbe("fehler"))
             p.drawText(r, Qt.AlignCenter | Qt.TextWordWrap, tx("vorschau3d.nicht_verfuegbar", fehler=self.gl_fehler))
-        unten = self.meldung or tx("vorschau3d.bedienung")
+        unten = self.meldung or self.bedienung()
         p.setPen(farbe("fehler" if self.meldung_fehler else "warnung") if self.meldung else farbe("text_gedaempft"))
         p.drawText(r, Qt.AlignLeft | Qt.AlignBottom | Qt.TextWordWrap, unten)
         p.end()
+
+    def weggeschnitten_zeichnen(self, p: QPainter, breite: float, hoehe: float) -> None:
+        """Weggeschnittener Teil als gestrichelter Rahmen (Entwurf Block 146), auch für `hilfe_bilder.netz_bild`."""
+        weg = self._weggeschnitten()
+        if weg is None:
+            return
+        p.setPen(QPen(farbe("text_gedaempft"), 1.0, Qt.DashLine))
+        for a, b in quader_kanten(*weg):
+            q = self.kamera.projizieren(np.array([a, b]))
+            if np.any(np.abs(q[:, 2]) > 1):
+                continue
+            x = (q[:, 0] + 1) / 2 * breite
+            y = (1 - q[:, 1]) / 2 * hoehe
+            p.drawLine(QPointF(float(x[0]), float(y[0])), QPointF(float(x[1]), float(y[1])))
+
+    def bedienung(self) -> str:
+        """Bedienhinweis unten; mit Querschnitt dessen Lage vorweg."""
+        if self.schnitt is None:
+            return tx("vorschau3d.bedienung")
+        achse, lage = self.schnitt
+        return tx("vorschau3d.querschnitt.bedienung", achse=achse.upper(),
+                  lage=sprache.zahl(lage - self.schnitt_kante_mm(), 1))
+
+
+def quader_kanten(lo, hi) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Die zwölf Kanten des achsparallelen Quaders."""
+    lo, hi = np.asarray(lo, dtype=float), np.asarray(hi, dtype=float)
+    ecken = [np.array([(lo, hi)[i >> 0 & 1][0], (lo, hi)[i >> 1 & 1][1], (lo, hi)[i >> 2 & 1][2]]) for i in range(8)]
+    return [(ecken[i], ecken[i | 1 << k]) for i in range(8) for k in range(3) if not i >> k & 1]
+
+
+class QuerschnittLeiste(QFrame):
+    """Schwebende Leiste über der Ansicht, nur bei eingeschaltetem Querschnitt: X | Y, Schieber für die Lage (Zehntel
+    mm, Koordinaten des Bins) und Zahlenfeld in mm ab dem linken bzw. vorderen Rand."""
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+        from .bausteine import Segmente
+        self.setObjectName("schwebeleiste")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setAttribute(Qt.WA_NoMousePropagation, True)
+        zeile = QHBoxLayout(self)
+        zeile.setContentsMargins(8, 4, 8, 4)
+        zeile.setSpacing(10)
+        self.achse = Segmente(["X", "Y"])
+        self.achse.setToolTip(tx("vorschau3d.querschnitt.achse_tipp"))
+        self.achse.setAccessibleName(tx("vorschau3d.querschnitt.achse_zugang"))
+        zeile.addWidget(self.achse)
+        self.schieber = QSlider(Qt.Horizontal)
+        self.schieber.setToolTip(tx("vorschau3d.querschnitt.lage_tipp"))
+        self.schieber.setAccessibleName(tx("vorschau3d.querschnitt.lage_zugang"))
+        zeile.addWidget(self.schieber, 1)
+        self.feld = QDoubleSpinBox()
+        self.feld.setDecimals(1)
+        self.feld.setSingleStep(0.5)
+        self.feld.setSuffix(" mm")
+        self.feld.setKeyboardTracking(False)
+        self.feld.setFixedWidth(96)
+        self.feld.setToolTip(tx("vorschau3d.querschnitt.feld_tipp"))
+        self.feld.setAccessibleName(tx("vorschau3d.querschnitt.feld_zugang"))
+        zeile.addWidget(self.feld)
+        self.hide()
 
 
 class VorschauFeld(QWidget):
@@ -714,7 +1017,8 @@ class VorschauFeld(QWidget):
     darüber, so bleibt sie stehen, wenn das Feld ausgeblendet wird (Einsatz, Block 116: Schalter „anzeigen“)."""
 
     def __init__(self, rechnen: Callable[[Einsatz, dict], object] | None = None,
-                 parent: QWidget | None = None, kopf_aussen: bool = False) -> None:
+                 parent: QWidget | None = None, kopf_aussen: bool = False,
+                 schnitt_rechnen: Callable | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("vorschau3d")
         spalte = QVBoxLayout(self)
@@ -729,6 +1033,13 @@ class VorschauFeld(QWidget):
         self.label_titel.setProperty("rolle", "ueberschrift")
         kopf.addWidget(self.label_titel)
         kopf.addStretch(1)
+        # Querschnitt (Block 146): Knopf vor „Ansicht zurücksetzen“, „Schnitt“ heißt schon ein Werkzeug
+        self.knopf_querschnitt = QPushButton(tx("vorschau3d.querschnitt.knopf"))
+        self.knopf_querschnitt.setCheckable(True)
+        self.knopf_querschnitt.setIcon(symbol("querschnitt", farbe_name="text_hell", farbe_an="auf_akzent", groesse=16))
+        self.knopf_querschnitt.setToolTip(tx("vorschau3d.querschnitt.knopf_tipp"))
+        self.knopf_querschnitt.setAccessibleName(tx("vorschau3d.querschnitt.knopf_zugang"))
+        kopf.addWidget(self.knopf_querschnitt)
         self.knopf_zuruecksetzen = QPushButton(tx("vorschau3d.zuruecksetzen"))
         self.knopf_zuruecksetzen.setToolTip(tx("vorschau3d.zuruecksetzen_tipp"))
         kopf.addWidget(self.knopf_zuruecksetzen)
@@ -740,21 +1051,234 @@ class VorschauFeld(QWidget):
         self.steuerung = VorschauSteuerung(rechnen, self.isVisible, self)
         self.steuerung.netz_da.connect(self._netz_da)
         self.steuerung.zustand_geaendert.connect(self._zustand_zeigen)
+        # Querschnitt
+        self.schnitt_steuerung = QuerschnittSteuerung(schnitt_rechnen, self)
+        self.schnitt_steuerung.fertig.connect(self._schnitt_da)
+        self.leiste = QuerschnittLeiste(self.ansicht)
+        self.fenster = None                              # gui_querschnitt.QuerschnittFenster, beim ersten Einschalten
+        self.rastpunkte: list[tuple[float, float]] = []   # Magnet- und Taschenmitten (x, y) im Bin
+        # liefert die Rastpunkte erst, wenn sie gebraucht werden (`rastpunkte_veraltet`), etwa aus dem Einsatz
+        self.rastpunkte_quelle: Callable[[], list] | None = None
+        self._rast_veraltet = False
+        self.steg_mm = 2.0                                # Grenze der Wandstärke im 2D-Fenster
+        self.fenster_start: Callable[[QSize], QPoint | None] | None = None   # Startplatz im Hauptfenster
+        self.modifikatoren: Callable[[], object] = QApplication.keyboardModifiers   # Alt: frei (in Tests ersetzbar)
+        self.achse = "x"
+        self.lage_mm = 0.0
+        self.knopf_querschnitt.toggled.connect(self.querschnitt_schalten)
+        self.leiste.achse.gewaehlt.connect(lambda i: self.achse_setzen(qs.ACHSEN[i]))
+        self.leiste.schieber.valueChanged.connect(self._schieber_bewegt)
+        self.leiste.feld.valueChanged.connect(self._feld_geaendert)
+        self.ansicht.installEventFilter(self)
         self._zustand_zeigen()
 
     def anstossen(self, einsatz: Einsatz, eintraege: dict) -> None:
         self.steuerung.anstossen(einsatz, eintraege)
 
     def beenden(self) -> None:
+        self.querschnitt_schalten(False)
+        self.schnitt_steuerung.beenden()
         self.steuerung.beenden()
 
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
         self.steuerung.nachholen()
 
+    def hideEvent(self, event) -> None:  # noqa: N802
+        """Ausgeblendet (Schalter „3D-Vorschau anzeigen“, anderer Bereich): der Querschnitt endet samt 2D-Fenster."""
+        super().hideEvent(event)
+        if not event.spontaneous():
+            self.querschnitt_schalten(False)
+
     def _netz_da(self) -> None:
         e = self.steuerung.ergebnis
         self.ansicht.netz_setzen(e.netz, e.beschriftung, e.oben_mm)
+        # aktiv fordert `_lage_setzen` den Schnitt an (mit der eingegrenzten Lage), nicht noch einmal netz_setzen
+        self.schnitt_steuerung.netz_setzen(e.netz, e.schnitt_schluessel, anfordern=not self.aktiv)
+        if self.aktiv:
+            self._schieber_bereich()
+            self._lage_setzen(self.lage_mm)
+
+    # Querschnitt (Block 146)
+
+    @property
+    def aktiv(self) -> bool:
+        return self.ansicht.schnitt is not None
+
+    def rastpunkte_setzen(self, punkte, steg_mm: float | None = None) -> None:
+        """Rastziele des Schiebers: Magnet- und Taschenmitten (x, y) in Koordinaten des Bins; dazu der Mindeststeg als
+        Grenze der Wandstärke im 2D-Fenster."""
+        self.rastpunkte = [(float(x), float(y)) for x, y in punkte]
+        self._rast_veraltet = False
+        if steg_mm is not None:
+            self.steg_mm = float(steg_mm)
+            if self.fenster is not None:
+                self.fenster.bild.steg_mm = self.steg_mm
+
+    def querschnitt_schalten(self, an: bool) -> None:
+        """Querschnitt ein (Ebene durch die Mitte oder das nächste Rastziel dort, Leiste und 2D-Fenster) oder aus."""
+        an = bool(an)
+        if self.knopf_querschnitt.isChecked() != an:
+            self.knopf_querschnitt.blockSignals(True)
+            self.knopf_querschnitt.setChecked(an)
+            self.knopf_querschnitt.blockSignals(False)
+        if an == self.aktiv:
+            return
+        if not an:
+            self.schnitt_steuerung.aus()
+            self.ansicht.schnitt_setzen(None)
+            self.ansicht.oben_frei = 0
+            self.leiste.hide()
+            if self.fenster is not None:
+                self.fenster.hide()
+            self._zustand_zeigen()
+            return
+        self.ansicht.schnitt_setzen(self.achse, self.lage_mm)
+        self._schieber_bereich(mitte=True)
+        self.leiste.show()
+        self._leiste_legen()
+        self._fenster_zeigen()
+        self._lage_setzen(self.lage_mm, neu_einpassen=True)
+
+    def achse_setzen(self, achse: str) -> None:
+        if achse not in qs.ACHSEN:
+            raise ValueError(achse)
+        self.leiste.achse.waehlen(qs.ACHSEN.index(achse))
+        if achse == self.achse:
+            return
+        self.achse = achse
+        if self.aktiv:
+            self.ansicht.schnitt_setzen(achse, self.lage_mm)
+            self._schieber_bereich(mitte=True)
+            self._lage_setzen(self.lage_mm, neu_einpassen=True)
+
+    def rastpunkte_veraltet(self, steg_mm: float | None = None) -> None:
+        """Rastpunkte neu aus `rastpunkte_quelle` holen, sobald sie gebraucht werden (Querschnitt an); der Mindeststeg
+        gilt gleich. So rechnet eine Änderung am Einsatz nichts dafür, solange der Querschnitt aus ist."""
+        self._rast_veraltet = True
+        if steg_mm is not None:
+            self.steg_mm = float(steg_mm)
+            if self.fenster is not None:
+                self.fenster.bild.steg_mm = self.steg_mm
+
+    def rastziele(self) -> list[float]:
+        if self._rast_veraltet and self.rastpunkte_quelle is not None:
+            self.rastpunkte_setzen(self.rastpunkte_quelle())
+        return qs.rastziele(self.rastpunkte, self.achse)
+
+    def _bereich(self) -> tuple[float, float]:
+        """Rahmen des Netzes längs der Achse; ohne Netz ±10 mm."""
+        netz = self.ansicht.netz
+        if netz is None or netz.leer:
+            return -10.0, 10.0
+        lo, hi = netz.rahmen()
+        i = qs.achse_index(self.achse)
+        return float(lo[i]), float(hi[i])
+
+    def _grenzen(self) -> tuple[float, float]:
+        """Erlaubte Lagen: der Rahmen, an beiden Rändern RAND_INNEN_MM nach innen (gleich an beiden Seiten)."""
+        lo, hi = self._bereich()
+        rand = min(RAND_INNEN_MM, (hi - lo) / 4)
+        return lo + rand, hi - rand
+
+    def _schieber_bereich(self, mitte: bool = False) -> None:
+        """Schieber auf den Rahmen des Netzes (Zehntel mm); mit `mitte` die Lage auf die Mitte oder ein Rastziel
+        nahe der Mitte, sonst die Lage nur eingrenzen."""
+        lo, hi = self._bereich()
+        s, f = self.leiste.schieber, self.leiste.feld
+        for w in (s, f):
+            w.blockSignals(True)
+        s.setRange(math.floor(lo * 10), math.ceil(hi * 10))
+        s.setPageStep(100)
+        f.setRange(0.0, hi - lo)
+        for w in (s, f):
+            w.blockSignals(False)
+        if mitte:
+            m = (lo + hi) / 2
+            self.lage_mm = qs.einrasten(m, self.rastziele(), (hi - lo) / 4)
+        g0, g1 = self._grenzen()
+        self.lage_mm = min(max(self.lage_mm, g0), g1)
+
+    def fang_mm(self) -> float:
+        """Fangweite des Schiebers in mm: RAST_PX auf seiner Breite."""
+        lo, hi = self._bereich()
+        return RAST_PX * (hi - lo) / max(self.leiste.schieber.width() - 16, 50)
+
+    def _schieber_bewegt(self, wert: int) -> None:
+        """Gerastet wird nur beim Ziehen mit der Maus: Pfeiltasten und Rad gehen in Zehntel-mm-Schritten weiter,
+        sonst spränge ein Schritt neben einem Ziel gleich wieder darauf zurück."""
+        lage = wert / 10
+        if self.leiste.schieber.isSliderDown() and not (self.modifikatoren() & Qt.AltModifier):
+            lage = qs.einrasten(lage, self.rastziele(), self.fang_mm())
+        self._lage_setzen(lage)
+
+    def _feld_geaendert(self, wert: float) -> None:
+        self._lage_setzen(self._bereich()[0] + float(wert))
+
+    def _lage_setzen(self, lage_mm: float, neu_einpassen: bool = False) -> None:
+        lo = self._bereich()[0]
+        g0, g1 = self._grenzen()
+        self.lage_mm = min(max(float(lage_mm), g0), g1)
+        s, f = self.leiste.schieber, self.leiste.feld
+        for w in (s, f):
+            w.blockSignals(True)
+        s.setValue(round(self.lage_mm * 10))
+        f.setValue(self.lage_mm - lo)
+        for w in (s, f):
+            w.blockSignals(False)
+        if not self.aktiv:
+            return
+        self.ansicht.schnitt_setzen(self.achse, self.lage_mm)
+        if self.fenster is not None:
+            self.fenster.titel_setzen(self.achse, self.lage_mm - lo)
+            if neu_einpassen:
+                self.fenster.bild._eingepasst = False
+        self.schnitt_steuerung.anfordern(self.achse, self.lage_mm)
+        self._zustand_zeigen()
+
+    def _schnitt_da(self) -> None:
+        q = self.schnitt_steuerung.ergebnis
+        if q is None or not self.aktiv:
+            return
+        self.ansicht.kappe_setzen(None if q.fehler else q)
+        if self.fenster is not None:
+            netz = self.ansicht.netz
+            lo = netz.rahmen()[0] if netz is not None else np.zeros(3)
+            self.fenster.bild.meldung = ""
+            e = self.steuerung.ergebnis
+            marken = qs.werkzeug_marken(q, e.werkzeug_taschen if e is not None else [])
+            self.fenster.bild.setzen(q, float(lo[qs.u_index(q.achse)]), float(lo[2]), marken=marken)
+
+    def _fenster_zeigen(self) -> None:
+        from .gui_querschnitt import QuerschnittFenster
+        eltern = self.window()
+        if self.fenster is None or self.fenster.parentWidget() is not eltern:
+            if self.fenster is not None:
+                self.fenster.deleteLater()
+            self.fenster = QuerschnittFenster(eltern)
+            self.fenster.geschlossen.connect(lambda: self.querschnitt_schalten(False))
+            self.fenster.bild.steg_mm = self.steg_mm
+        self.fenster.bild.meldung = tx("vorschau3d.querschnitt.rechnet")
+        self.fenster.bild._eingepasst = False
+        self.fenster.titel_setzen(self.achse, self.lage_mm - self._bereich()[0])
+        start = self.fenster_start(self.fenster.size()) if self.fenster_start is not None else None
+        if start is None:
+            # links neben der 3D-Vorschau, unten (dort liegt im Einsatz die Draufsicht)
+            unten_links = self.mapTo(eltern, QPoint(0, self.height()))
+            start = QPoint(unten_links.x() - self.fenster.width() - 24, unten_links.y() - self.fenster.height() - 24)
+        self.fenster.zeigen(start)
+
+    def _leiste_legen(self) -> None:
+        a = self.ansicht
+        hoehe = self.leiste.sizeHint().height()
+        self.leiste.setGeometry(12, 8, max(a.width() - 24, 120), hoehe)
+        a.oben_frei = hoehe + 4 if self.leiste.isVisible() else 0
+        a.update()
+
+    def eventFilter(self, objekt, event) -> bool:  # noqa: N802
+        if objekt is self.ansicht and event.type() == QEvent.Resize and self.leiste.isVisible():
+            self._leiste_legen()
+        return super().eventFilter(objekt, event)
 
     def _zustand_zeigen(self) -> None:
         s = self.steuerung

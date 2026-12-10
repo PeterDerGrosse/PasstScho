@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Dialog „Als Standard setzen“ im Einsatz (S93, Block 129).
 
-Je Einstellung eine Zeile mit Kästchen (`EINSATZ_VORGABE_ZEILEN`): Stapellippe, Löcher, Boden, Boden sparen,
-Taschentiefe, Offset, Fase, Mindeststeg, Schrift (Ausführung, Tiefe, Höhe und Farbe zusammen, weil sie voneinander
+Je Einstellung eine Zeile mit Kästchen (`EINSATZ_VORGABE_ZEILEN`): Stapellippe, Löcher, Boden,
+Taschentiefe, Offset, Fase, Mindeststeg, Rand flacher Einsätze (Block 146, nur bei flachen Einsätzen), Schrift (Ausführung, Tiefe, Höhe und Farbe zusammen, weil sie voneinander
 abhängen), Label separat (Block 131), Werkzeuglinie (Schalter, Breite, Abstand, Block 144) und Trennwände (Stärke und Radius, Block 140). Daneben der Wert des Einsatzes
 und darunter, wenn der Standard bisher anders war, „bisher …“. Anfangs sind alle Kästchen an. Ausnahme: Unterscheidet
 sich die Schrift nur durch die Anpassung an einen einfarbigen Standarddrucker vom gespeicherten Standard, ist die Zeile
@@ -26,7 +26,7 @@ from .gui_hilfekarte import HilfeKarte
 from .sprache import tx
 
 # Hilfe-Karte je Zeile; Löcher teilt sich auf Magnete, Schrauben und Lochmuster (eigene Teile der Wertspalte)
-_KARTEN = {"lippe": "lippe", "loecher": "magnete", "boden": "boden", "boden_sparen": "boden", "offset": "offset",
+_KARTEN = {"lippe": "lippe", "loecher": "magnete", "boden": "boden", "offset": "offset",
            "fase": "fase", "steg": "steg", "label_separat": "label_separat", "trennwand": "trennwand"}
 
 
@@ -50,6 +50,9 @@ def loecher_teile(loecher: dict | None) -> list[tuple[str, str]]:
     if loecher.get("magnete"):
         teile.append(("magnete", tx("einsatz.vorgaben.magnete", durchmesser=_zahl(loecher["magnet_durchmesser_mm"]),
                                     tiefe=_zahl(loecher["magnet_tiefe_mm"]))))
+        if loecher.get("magnet_art") == gm.MAGNET_EINGEDRUECKT:       # Block 146
+            teile.append(("magnete_eingedrueckt", tx("einsatz.magnete.vorgabe_eingedrueckt", boden=_zahl(
+                loecher.get("boden_unter_magnet_mm", gm.BODEN_UNTER_EINGEDRUECKT_MM)))))
     if loecher.get("schrauben"):
         teile.append(("schrauben", tx("einsatz.vorgaben.schrauben",
                                       durchmesser=_zahl(loecher["schraube_durchmesser_mm"]),
@@ -79,12 +82,12 @@ def zeile_text(zeile: str, w: dict) -> str:
         return ", ".join(t for _k, t in loecher_teile(w.get("loecher")))
     if zeile == "boden":
         return _mm(w["boden_mm"])
-    if zeile == "boden_sparen":
-        return _an_aus(w["boden_sparen"])
     if zeile == "tiefe":
         return tx("einsatz.eigenschaften.hoehe_1_mm") if w.get("tiefe_mm") is None else _mm(w["tiefe_mm"])
     if zeile in ("offset", "fase", "steg"):
         return _mm(w[f"{zeile}_mm"])
+    if zeile == "flach_rand":                        # Block 146: Rand der Automatik bei Bauart flach
+        return _mm(w.get("flach_rand_mm", gm.FLACH_RAND_MM))
     if zeile == "label_separat":
         return _an_aus(bool(w.get("label_separat")))
     if zeile == "werkzeuglinie":                     # Block 144
@@ -99,11 +102,12 @@ def zeile_text(zeile: str, w: dict) -> str:
 
 def zeile_name(zeile: str) -> str:
     return {"lippe": tx("einsatz.eigenschaften.stapellippe"), "loecher": tx("einsatz.eigenschaften.loecher"),
-            "boden": tx("einsatz.eigenschaften.boden"), "boden_sparen": tx("einsatz.eigenschaften.boden_sparen"),
+            "boden": tx("einsatz.eigenschaften.boden"),
             "tiefe": tx("einsatz.eigenschaften.taschentiefe"), "offset": tx("einsatz.eigenschaften.offset"),
             "fase": tx("einsatz.eigenschaften.fase"), "steg": tx("einsatz.eigenschaften.mindeststeg"),
             "schrift": tx("einsatz.vorgaben.schrift"), "label_separat": tx("einsatz.vorgaben.label_separat"),
-            "trennwand": tx("einsatz.trennwand.waende"), "werkzeuglinie": tx("einsatz.werkzeuglinie.titel")}[zeile]
+            "trennwand": tx("einsatz.trennwand.waende"), "werkzeuglinie": tx("einsatz.werkzeuglinie.titel"),
+            "flach_rand": tx("einsatz.flach.rand_vorgabe")}[zeile]
 
 
 class VorgabenDialog(QDialog):
@@ -138,6 +142,8 @@ class VorgabenDialog(QDialog):
         self._felder = dict(em.EINSATZ_VORGABE_ZEILEN)
         self.hilfekarte = HilfeKarte(self)
         for i, (zeile, felder) in enumerate(em.EINSATZ_VORGABE_ZEILEN):
+            if zeile == "flach_rand" and not einsatz.flach:     # nur bei flachen Einsätzen (Block 146)
+                continue
             frei = all(f in erlaubt for f in felder)
             quelle = werte if frei else stand
             k = QCheckBox(zeile_name(zeile))

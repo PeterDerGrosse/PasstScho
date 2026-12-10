@@ -1,6 +1,7 @@
 {
   "erfassung.knopf_export_kopf": "UI2 (Block 113): kein zweites Exportieren im Kopf; der Export bleibt über knopf_export (Exportieren …) in der Fußleiste der Erfassung",
   "erfassung.schalter_ki": "KI-Maske entfällt (Peter, 27.11.2026)",
+  "einsatz.schalter_boden_sparen": "Boden sparen (materialsparender Hohlboden, S31) entfällt (Peter, 10.12.2026), ohne Ersatz",
   "erfassung.schalter_dxf": "Block 114: Format-Chips entfallen, DXF wählt der Export-Dialog hinter knopf_export („Exportieren …“), Anfangswahl aus einst.dxf_exportieren",
   "erfassung.schalter_svg": "Block 114: Format-Chips entfallen, SVG wählt der Export-Dialog hinter knopf_export („Exportieren …“), Anfangswahl aus einst.svg_exportieren",
   "erfassung.teiler": "Block 114: Inspektor fest 380 px (UI1, UI5, bausteine.Inspektor), kein ziehbarer Teiler mehr; Bildfläche und Inspektor stehen direkt im Layout der Erfassung",

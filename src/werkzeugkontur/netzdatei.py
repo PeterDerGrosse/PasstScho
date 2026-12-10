@@ -285,6 +285,10 @@ def dreimf_zweifarbig(name: str, grund, farbe, pfad: str | Path, slicer: str | N
 #   so beide um eine halbe Bettbreite nach links, keines liegt mehr ganz auf einem Bett. `is_project_file` wird nur
 #   wahr, wenn `Metadata/Slic3r_PE.config` eine Konfiguration liefert, also mit eigenen Slicer-Profilen.
 # Ein vorgetäuschter Absender „BambuStudio-“ und eigene Profile sind ausgeschlossen (Peter, S102).
+# Druckpause für eingedruckte Magnete (Block 146, S30a): `Metadata/custom_gcode_per_layer.xml` (`<plate>`,
+# `<layer top_z type extruder color extra gcode>`, Pause Typ 1) liest `_load_model_from_file` nur ohne
+# `dont_load_config`, und das wird für jede Datei ohne `Application` „BambuStudio-…“ gesetzt (bbs_3mf.cpp, Tag
+# v02.09.02.62). Die Suite schreibt die Datei deshalb nicht; `drucken.pause_text` nennt die Höhe zum Setzen von Hand.
 BAMBU_EINSTELLUNGEN = "Metadata/model_settings.config"
 BAMBU_FILAMENTE = 2                  # höchste Filamentnummer eines Teils
 _KERN_NS = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"

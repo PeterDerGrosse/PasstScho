@@ -536,7 +536,7 @@ def test_klick_ohne_wirkung_setzt_keinen_zapfen_und_nennt_den_grund(ansicht, app
     a.einsatz.schrift = em.SCHRIFT_ZWEIFARBIG
     assert a.zapfen_setzen((-15.0, 0.0)) == 1                             # zweifarbig trägt
     from werkzeugkontur.sprache import tx
-    for grund in ("schrift", "loch", "sparboden", "boden"):
+    for grund in ("schrift", "loch", "boden", "scoop"):
         assert tx(f"einsatz.zapfen.kein_{grund}").startswith("Kein Zapfen gesetzt: ")
 
 

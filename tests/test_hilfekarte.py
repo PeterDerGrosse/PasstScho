@@ -23,14 +23,21 @@ DANACH = ["anordnen", "text", "code", "faecher", "lage", "drehung", "spiegeln", 
           "rast_raster", "rast_fluchten", "rast_mitte", "rast_abstaende", "spiel", "zapfen", "label_separat",
           "form_hoehe", "scoop",   # Block 136
           "trennwand", "wandradius",   # Block 140
-          "farben"]   # Block 140
+          "farben",   # Block 140
+          "querschnitt",   # Block 146
+          "einsatzbibliothek",   # Block 146
+          "magnete_eingedrueckt"]   # Block 146
 # Block 134 und 135: Karten in der Erfassung, nicht im Einsatz
 ERFASSUNG = ["eigener_massstab", "erfassung_zeiger", "erfassung_pinsel", "erfassung_messen", "erfassung_feinschliff",
              "erfassung_pinselgroesse", "erfassung_bezug", "erfassung_sollmass", "erfassung_kontrolle",
              "erfassung_empfindlichkeit", "erfassung_luecken", "erfassung_helligkeit", "erfassung_innen",
              "erfassung_uebertragen", "erfassung_umriss", "erfassung_toleranz", "erfassung_offset",
              "erfassung_darstellung",
-             "erfassung_symmetrie"]   # Block 142
+             "erfassung_symmetrie",   # Block 142
+             "erfassung_linienebene"]   # Block 146: gemalte Zeile, `anmelden_bereich` (test_linienebene_gui)
+BEREICHE = ["erfassung_linienebene"]
+# Block 146 Spur D: Karten im Schubladenplaner (Zeile „Restmaß“ im Inspektor)
+SCHUBLADE = ["schublade_restmass"]
 
 
 def _rechteck(laenge: float, breite: float) -> Kontur:
@@ -106,7 +113,7 @@ def test_ease_und_keyframes_wie_css():
 # Zuordnung
 
 def test_zuordnung_vollstaendig_und_zeichnet(app):
-    assert list(hk.KARTEN) == PFLICHT + DANACH + ERFASSUNG
+    assert list(hk.KARTEN) == PFLICHT + DANACH + ERFASSUNG + SCHUBLADE
     for schluessel, karte in hk.KARTEN.items():
         assert karte.titel and karte.satz.endswith((".", ")")), schluessel
         assert "Tascherand" not in karte.satz
@@ -135,14 +142,15 @@ def test_karte_hoehe_mit_umbruch(app):
 
 def test_einsatz_meldet_jede_karte_an(fenster):
     a = fenster.einsatz_ansicht
-    assert set(a.hilfekarte.zeilen) == set(hk.KARTEN) - set(ERFASSUNG)
+    assert set(a.hilfekarte.zeilen) == set(hk.KARTEN) - set(ERFASSUNG) - set(SCHUBLADE)
     assert a.hilfekarte.zeilen["kreis"][1] == "rechts" and a.hilfekarte.zeilen["offset"][1] == "links"
 
 
 def test_erfassung_meldet_eigenen_massstab_an(fenster):
     """Block 134 (F60): Karte `eigener_massstab` an der Zeile „Länge der Strecke“ im Schritt Maßstab."""
     widgets, seite = fenster.hilfekarte.zeilen["eigener_massstab"]
-    assert set(fenster.hilfekarte.zeilen) == set(ERFASSUNG) and seite == "links"
+    assert set(fenster.hilfekarte.zeilen) == set(ERFASSUNG) - set(BEREICHE) and seite == "links"
+    assert [b[0] for b in fenster.hilfekarte.bereiche] == BEREICHE
     assert fenster.hilfekarte.zeilen["erfassung_zeiger"][1] == "rechts"
     assert fenster.hilfekarte.zeilen["erfassung_pinselgroesse"][1] == "rechts"
     assert fenster.feld_strecke_mm in widgets and fenster.label_strecke_titel in widgets
@@ -666,7 +674,7 @@ def test_erfassung_jede_karte_erscheint(erfassung):
             assert _karte_nach_ruhe(f, w) == schluessel, (schluessel, type(w).__name__)
             erreicht.add(schluessel)
     assert uebersprungen == [f.knopf_uebertragen]
-    assert erreicht == set(ERFASSUNG) - {"erfassung_uebertragen"}
+    assert erreicht == set(ERFASSUNG) - {"erfassung_uebertragen"} - set(BEREICHE)
     f.modus_setzen(Modus.ZEIGER)
 
 

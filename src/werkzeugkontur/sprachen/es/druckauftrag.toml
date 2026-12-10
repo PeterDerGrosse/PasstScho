@@ -35,9 +35,20 @@ passt_nicht = "«{name}» ({breite} × {tiefe} mm) no cabe en la cama de impresi
 vorschlag = " Sugerencia: en el slicer, {vorschlag}; ahí no hay ningún hueco."
 kein_vorschlag = " No hay ninguna línea de cuadrícula sin hueco que permita que ambas partes quepan en la cama; divide a mano en el slicer."
 trotzdem = " El archivo se guarda de todos modos."
+# flacher Einsatz (Block 146): kein Raster zum Teilen
+flach_kleiner = " Reduce un inserto plano o divídelo a mano en el slicer."
 # K1, K2 …: Nummern der Kacheln
 kachel_passt_nicht = "La pieza {kachel} no cabe en la cama de impresión {drucker}."
 kacheln_passen_nicht = "Las piezas {kacheln} no caben en la cama de impresión {drucker}."
+
+# Druckpause für eingedruckte Magnete (drucken.py, Block 146). {hoehe}: Schicht, vor der pausiert wird (mm),
+# {oberkante}: Oberkante des Hohlraums (mm)
+[pause]
+# erscheint im Slicer bzw. am Drucker
+meldung = "Colocar imanes"
+hinweis = "Pausa a {hoehe} mm: coloca los imanes (antes de la primera capa sobre las cavidades, borde superior {oberkante} mm). La altura vale para capas de 0,2 mm."
+prusa = "Pausa a {hoehe} mm: coloca los imanes (antes de la primera capa sobre las cavidades, borde superior {oberkante} mm). Va en el archivo; PrusaSlicer la toma al abrirlo como proyecto; al importarlo, ponla a mano. La altura vale para capas de 0,2 mm."
+bambu = "En Bambu Studio, añade a mano una pausa antes de la capa a {hoehe} mm: coloca los imanes (borde superior de las cavidades {oberkante} mm). La altura vale para capas de 0,2 mm."
 
 # Schnelldruck (drucken.py)
 [schnelldruck]

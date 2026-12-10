@@ -15,7 +15,7 @@ En las herramientas, la búsqueda encuentra nombre, categoría, fabricante, refe
 «Filtro» despliega un panel cuyos ajustes se aplican al momento y se suman a la búsqueda. Con filtros activos, el botón se llama por ejemplo «Filtros (2)». «Restablecer» los quita todos; abajo aparece el resultado, por ejemplo «3 de 12 herramientas». Los límites desde–hasta se incluyen; «–» significa sin límite.
 
 - Herramientas: categoría, fabricante, tags, largo y ancho en mm, «Solo sin usar (en ningún inserto)», «Falta la altura» y «Sin «nicht mehr verwenden»».
-- Insertos: tamaño y altura en unidades, tags, «Solo sin usar (en ningún cajón)» y compartimentos.
+- Insertos: tipo (Todos, Gridfinity, Plano), tamaño y altura en unidades, tags, «Solo sin usar (en ningún cajón)» y compartimentos. Tamaño y altura solo valen para bins Gridfinity; con el tipo «Plano» están bloqueados.
 - Cajones: tags y armario.
 
 Cada lista conserva su filtro hasta cerrar el programa. Si saltas a una entrada que la búsqueda o el filtro ocultan, ambos se restablecen.
@@ -54,7 +54,7 @@ El tag «nicht mehr verwenden» está reservado. Una herramienta marcada así se
 
 ![Bibliotecas › Insertos](bild:bibliothek_einsaetze)
 
-La lista muestra cada inserto guardado con su miniatura, el tamaño en unidades y el número de herramientas. Los insertos con voladizo llevan la insignia «Voladizo».
+La lista muestra cada inserto guardado con su miniatura, el tipo («GF» o «Plano»), el tamaño y el número de herramientas. Los bins Gridfinity aparecen en unidades y los insertos planos en mm. Los insertos con voladizo llevan la insignia «Voladizo».
 
 En el inspector están «Nombre», «Nota» y «Tags» y, debajo, «Herramientas» (las herramientas que contiene) y «Está en» (los cajones). Un clic en una herramienta o en un cajón lo muestra en su propia pestaña. Un nombre nuevo no cambia el nombre del archivo.
 

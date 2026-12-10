@@ -61,7 +61,7 @@ def test_freie_felder_nehmen_keine_einsaetze_an():
     plan = sp.plan_fuer(_schublade())
     plan.feld_setzen("f1", art=sp.FREI)
     platz, grund = pz.einrasten(plan, 100, 100, pz.Groesse(1, 1))
-    assert platz is None and "Freie Felder" in grund
+    assert platz is None and "Gridfinity-Einsätze nur" in grund
     assert pz.einrasten(plan, 600, 100, pz.Groesse(1, 1))[0] is None
 
 

@@ -41,7 +41,7 @@ bild = "Vue de côté, deux bacs empilés"
 
 [boden]
 titel = "Fond"
-satz = "Épaisseur minimale sous le logement le plus profond, au-dessus de la base. En hauteur automatique, le bac est assez haut ; en hauteur fixe, la vérification signale les logements trop profonds. « alléger » évide le fond sous les surfaces sans logement et économise de la matière."
+satz = "Épaisseur minimale sous le logement le plus profond, au-dessus de la base. En hauteur automatique, le bac est assez haut ; en hauteur fixe, la vérification signale les logements trop profonds."
 bild = "Coupe du logement"
 
 [offset]
@@ -188,6 +188,28 @@ satz = "L'impression utilise deux filaments : 1 est le corps principal, 2 reçoi
 bild_1 = "1 corps principal"
 bild_2 = "2 deuxième couleur"
 
+[querschnitt]   # Block 146: Knopf „Querschnitt“ im Kopf der 3D-Vorschau
+titel = "Section"
+satz = "Ouvre l'aperçu 3D en section perpendiculaire à X ou Y. Une petite fenêtre montre la section à l'échelle avec la hauteur des outils et mesure paroi, fond et plafond sous la souris."
+bild = "Plan à travers les aimants · section pleine"
+bild_mass = "Fond 2,0 mm"
+
+[einsatzbibliothek]   # Block 146: Umschalter „Werkzeuge | Einsätze“ über der linken Liste im Einsatz
+titel = "Outils ou inserts"
+satz = "À gauche figurent les outils de la bibliothèque ou vos inserts enregistrés. Un double-clic sur un insert l'ouvre ; celui qui est ouvert a un fond bleu."
+bild_werkzeuge = "Outils"
+bild_einsaetze = "Inserts"
+bild = "Double-clic : ouvre l'insert"
+
+[magnete_eingedrueckt]   # Block 146: Zeilen „Einbau“ und „Boden darunter“ in der Gruppe „Fuß“ bzw. „Magnete“
+titel = "Aimants noyés"
+satz = "Les aimants sont entièrement dans le fond, une fine couche reste dessous (0,6 mm par défaut). L'imprimante s'arrête à la hauteur indiquée sous la ligne. Vous insérez les aimants, tous avec la même face vers le haut, et reprenez l'impression. Les vis ne sont alors pas possibles."
+bild = "Fond · aimant · plafond au-dessus"
+bild_pause = "Pause : insérer les aimants"
+bild_decke = "Plafond"
+bild_magnet = "Aimant"
+bild_boden = "Fond"
+
 [eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
 titel = "Échelle personnalisée"
 satz = "Tracez un segment sur une cote connue, p. ex. une règle, et saisissez sa longueur. Plus le segment est long, plus la mesure est précise."
@@ -289,3 +311,15 @@ bild_geometrie = "Géométrie"
 titel = "Miroir · Symétrie (S)"
 satz = "Pour les outils symétriques : adoptez l'axe ou tracez-le en deux clics. Vous modifiez une moitié, l'autre est mise en miroir."
 bild = "Glisser une moitié · le reflet suit"
+
+[erfassung_linienebene]   # Block 146: Zeile „+ Linienebene anlegen“ in der Werkzeugkarte (Expertenmodus)
+titel = "Créer un calque de ligne"
+satz = "Second contour pour le vrai bord de l'outil, intégré en ligne fine dans le fond coloré de l'insert. Il part de l'état du logement ; ensuite, ligne et logement ont des curseurs et des coups de pinceau séparés."
+bild = "Logement en enveloppe lisse · ligne au bord"
+bild_tasche = "Logement"
+bild_linie = "Ligne"
+
+[schublade_restmass]   # Block 146 Spur D: Zeile „Restmaß“ im Inspektor des Schubladenplaners
+titel = "Espace restant"
+satz = "Lignes de cote de l'insert sélectionné jusqu'au prochain obstacle. Un clic droit sur une ligne crée un insert vide aux dimensions exactes de cet espace. Le jeu n'est pas compris. Avec plusieurs inserts côte à côte, prévoyez un peu d'air."
+bild = "Clic droit sur une cote : insert sur mesure"

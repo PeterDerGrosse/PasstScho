@@ -22,3 +22,41 @@ mass = "{breite} × {tiefe} × {hoehe} · {aussen_breite} × {aussen_tiefe} mm �
 # mit Überstand: {text} wie mass, {seiten} z. B. „vorne 3,0 mm, links 2,0 mm“
 mit_ueberstand = "{text} · Voladizo {seiten}"
 seite = "{seite} {mm} mm"
+
+# Querschnitt in der 3D-Vorschau (Block 146): Knopf im Kopf, schwebende Leiste, 2D-Fenster. „Schnitt“ heißt schon ein
+# Werkzeug der Zeichenleiste, deshalb „Querschnitt“. {achse}: X oder Y, {lage} und {mm}: Zahl mit einer Nachkommastelle
+[querschnitt]
+knopf = "Sección"
+knopf_tipp = "Mostrar una sección del inserto, con ventana 2D para medir"
+knopf_zugang = "Activar o desactivar la sección"
+achse_tipp = "Plano de sección perpendicular a X o a Y"
+achse_zugang = "Eje de la sección"
+lage_tipp = "Posición de la sección; se ajusta a imanes y centros de huecos, Alt: libre"
+lage_zugang = "Posición de la sección"
+feld_tipp = "Posición de la sección en mm desde el borde izquierdo o delantero"
+feld_zugang = "Posición de la sección en mm"
+bedienung = "Sección {achse} {lage} mm · Izq.: girar · Rueda: zoom · Der.: desplazar"
+# 2D-Fenster
+fenster_zugang = "Sección como dibujo a escala"
+bild_zugang = "Sección con cuadrícula milimétrica"
+titel = "Sección {achse} = {lage} mm"
+massstab = "{px} px/mm"
+schliessen = "Cerrar la sección"
+griff_tipp = "Arrastra para mover la ventana"
+groesse_tipp = "Arrastra para cambiar el tamaño de la ventana"
+fuss_zoom = "Rueda: zoom"
+fuss_verschieben = "Arrastrar con der.: desplazar"
+fuss_raster = "Cuadrícula 1 mm"
+rechnet = "calculando…"
+leer = "Aquí el plano no corta material."
+fehler = "No se puede crear la sección: {fehler}"
+# Messung unter der Maus
+wand = "Pared {mm} mm"
+boden = "Fondo {mm} mm"
+unter_hohlraum = "Fondo bajo el imán {mm} mm"   # unter einem geschlossenen Hohlraum (eingedruckter Magnet)
+decke = "Techo {mm} mm"
+# Werkzeughöhe über der geschnittenen Tasche (Taschenboden plus Höhe im Katalog) und Abstand zur Oberkante
+werkzeug = "Herramienta {mm} mm"
+ueberstand = "Sobresale {mm} mm"   # Werkzeug ragt über die Oberkante
+senkmass = "Hundido {mm} mm"       # Werkzeug liegt tiefer als die Oberkante
+buendig = "enrasado"

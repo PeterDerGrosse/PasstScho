@@ -21,3 +21,41 @@ mass = "{breite} × {tiefe} × {hoehe} · {aussen_breite} × {aussen_tiefe} mm �
 # mit Überstand: {text} wie mass, {seiten} z. B. „vorne 3,0 mm, links 2,0 mm“
 mit_ueberstand = "{text} · Überstand {seiten}"
 seite = "{seite} {mm} mm"
+
+# Querschnitt in der 3D-Vorschau (Block 146): Knopf im Kopf, schwebende Leiste, 2D-Fenster. „Schnitt“ heißt schon ein
+# Werkzeug der Zeichenleiste, deshalb „Querschnitt“. {achse}: X oder Y, {lage} und {mm}: Zahl mit einer Nachkommastelle
+[querschnitt]
+knopf = "Querschnitt"
+knopf_tipp = "Querschnitt durch den Einsatz zeigen, mit 2D-Fenster zum Messen"
+knopf_zugang = "Querschnitt ein- oder ausschalten"
+achse_tipp = "Schnittebene quer zu X oder zu Y"
+achse_zugang = "Achse des Querschnitts"
+lage_tipp = "Lage des Schnitts; rastet an Magneten und Taschenmitten, Alt: frei"
+lage_zugang = "Lage des Querschnitts"
+feld_tipp = "Lage des Schnitts in mm ab dem linken bzw. vorderen Rand"
+feld_zugang = "Lage des Querschnitts in mm"
+bedienung = "Querschnitt {achse} {lage} mm · Links drehen · Rad zoomen · Rechts verschieben"
+# 2D-Fenster
+fenster_zugang = "Querschnitt als maßstäbliche Zeichnung"
+bild_zugang = "Querschnitt mit Millimeterraster"
+titel = "Querschnitt {achse} = {lage} mm"
+massstab = "{px} px/mm"
+schliessen = "Querschnitt schließen"
+griff_tipp = "Ziehen verschiebt das Fenster"
+groesse_tipp = "Ziehen ändert die Größe des Fensters"
+fuss_zoom = "Rad: Zoom"
+fuss_verschieben = "Rechts ziehen: verschieben"
+fuss_raster = "Raster 1 mm"
+rechnet = "rechnet …"
+leer = "Hier schneidet die Ebene kein Material."
+fehler = "Querschnitt nicht möglich: {fehler}"
+# Messung unter der Maus
+wand = "Wand {mm} mm"
+boden = "Boden {mm} mm"
+unter_hohlraum = "Boden unter Magnet {mm} mm"   # unter einem geschlossenen Hohlraum (eingedruckter Magnet)
+decke = "Decke {mm} mm"
+# Werkzeughöhe über der geschnittenen Tasche (Taschenboden plus Höhe im Katalog) und Abstand zur Oberkante
+werkzeug = "Werkzeug {mm} mm"
+ueberstand = "Überstand {mm} mm"   # Werkzeug ragt über die Oberkante
+senkmass = "Senkmaß {mm} mm"       # Werkzeug liegt tiefer als die Oberkante
+buendig = "bündig"

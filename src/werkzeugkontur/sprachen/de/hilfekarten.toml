@@ -39,7 +39,7 @@ bild = "Seitenansicht, zwei Bins gestapelt"
 
 [boden]
 titel = "Boden"
-satz = "Mindestdicke unter der tiefsten Tasche, über dem Fuß. Mit automatischer Höhe wird der Bin so hoch, dass sie reicht; bei fester Höhe meldet die Prüfung zu tiefe Taschen. „sparen“ macht den Boden unter Flächen ohne Tasche innen hohl und spart Material."
+satz = "Mindestdicke unter der tiefsten Tasche, über dem Fuß. Mit automatischer Höhe wird der Bin so hoch, dass sie reicht; bei fester Höhe meldet die Prüfung zu tiefe Taschen."
 bild = "Schnitt durch die Tasche"
 
 [offset]
@@ -188,6 +188,28 @@ satz = "Gedruckt wird mit zwei Filamenten: 1 ist der Grundkörper, in 2 kommt, w
 bild_1 = "1 Grundkörper"
 bild_2 = "2 zweite Farbe"
 
+[querschnitt]   # Block 146: Knopf „Querschnitt“ im Kopf der 3D-Vorschau
+titel = "Querschnitt"
+satz = "Schneidet die 3D-Vorschau quer zu X oder Y auf. Ein kleines Fenster zeigt den Schnitt maßstäblich mit der Höhe der Werkzeuge und misst Wand, Boden und Decke unter der Maus."
+bild = "Ebene durch die Magnete · Schnitt gefüllt"
+bild_mass = "Boden 2,0 mm"
+
+[einsatzbibliothek]   # Block 146: Umschalter „Werkzeuge | Einsätze“ über der linken Liste im Einsatz
+titel = "Werkzeuge oder Einsätze"
+satz = "Links stehen die Werkzeuge der Bibliothek oder deine gespeicherten Einsätze. Ein Doppelklick auf einen Einsatz öffnet ihn, der offene ist blau hinterlegt."
+bild_werkzeuge = "Werkzeuge"
+bild_einsaetze = "Einsätze"
+bild = "Doppelklick öffnet den Einsatz"
+
+[magnete_eingedrueckt]   # Block 146: Zeilen „Einbau“ und „Boden darunter“ in der Gruppe „Fuß“ bzw. „Magnete“
+titel = "Magnete eingedruckt"
+satz = "Die Magnete liegen ganz im Boden, darunter bleibt eine dünne Schicht (Standard 0,6 mm). Der Drucker hält an der Höhe an, die unter der Zeile steht. Du legst die Magnete ein, alle mit derselben Seite nach oben, und setzt den Druck fort. Schrauben gehen dann nicht."
+bild = "Boden · Magnet · Decke darüber"
+bild_pause = "Pause: Magnete einlegen"
+bild_decke = "Decke"
+bild_magnet = "Magnet"
+bild_boden = "Boden"
+
 [eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
 titel = "Eigener Maßstab"
 satz = "Zieh eine Linie über ein bekanntes Maß, z. B. ein Lineal, und gib die Länge ein. Je länger die Strecke, desto genauer."
@@ -289,3 +311,15 @@ bild_geometrie = "Geometrie"
 titel = "Spiegeln · Symmetrie (S)"
 satz = "Für symmetrische Werkzeuge: Achse übernehmen oder mit zwei Klicks ziehen. Du bearbeitest eine Hälfte, die andere wird gespiegelt."
 bild = "Hälfte ziehen · Spiegelbild folgt"
+
+[erfassung_linienebene]   # Block 146: Zeile „+ Linienebene anlegen“ in der Werkzeugkarte (Expertenmodus)
+titel = "Linienebene anlegen"
+satz = "Zweite Kontur für die echte Werkzeugkante, im Farbboden des Einsatzes als feine Linie mitgedruckt. Sie startet mit dem Stand der Tasche, danach haben Linie und Tasche getrennte Regler und Pinselstriche."
+bild = "Tasche als glatte Hülle · Linie an der Kante"
+bild_tasche = "Tasche"
+bild_linie = "Linie"
+
+[schublade_restmass]   # Block 146 Spur D: Zeile „Restmaß“ im Inspektor des Schubladenplaners
+titel = "Restmaß und Lücke"
+satz = "Maßlinien vom gewählten Einsatz bis zum nächsten Hindernis. Rechtsklick auf eine Linie legt einen leeren Einsatz genau im Maß der Lücke an. Spiel ist nicht eingerechnet. Bei mehreren Einsätzen nebeneinander auf etwas Luft achten."
+bild = "Rechtsklick auf ein Maß: Einsatz für die Lücke"

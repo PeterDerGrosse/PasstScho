@@ -38,7 +38,7 @@ bild = "Side view, two bins stacked"
 
 [boden]
 titel = "Floor"
-satz = "Minimum thickness below the deepest pocket, above the base. With automatic height the bin grows tall enough; with a fixed height the check reports pockets that are too deep. “hollow” hollows out the floor under areas without pockets and saves material."
+satz = "Minimum thickness below the deepest pocket, above the base. With automatic height the bin grows tall enough; with a fixed height the check reports pockets that are too deep."
 bild = "Section through the pocket"
 
 [offset]
@@ -185,6 +185,28 @@ satz = "Printing uses two filaments: 1 is the main body, 2 gets what you set her
 bild_1 = "1 main body"
 bild_2 = "2 second color"
 
+[querschnitt]   # Block 146: Knopf „Querschnitt“ im Kopf der 3D-Vorschau
+titel = "Cross-section"
+satz = "Cuts the 3D preview open across X or Y. A small window shows the section to scale with the height of the tools and measures wall, floor and ceiling under the mouse."
+bild = "Plane through the magnets · section filled"
+bild_mass = "Floor 2.0 mm"
+
+[einsatzbibliothek]   # Block 146: Umschalter „Werkzeuge | Einsätze“ über der linken Liste im Einsatz
+titel = "Tools or inserts"
+satz = "On the left are the library tools or your saved inserts. Double-clicking an insert opens it; the open one has a blue background."
+bild_werkzeuge = "Tools"
+bild_einsaetze = "Inserts"
+bild = "Double-click opens the insert"
+
+[magnete_eingedrueckt]   # Block 146: Zeilen „Einbau“ und „Boden darunter“ in der Gruppe „Fuß“ bzw. „Magnete“
+titel = "Embedded magnets"
+satz = "The magnets sit fully inside the floor, with a thin layer left below (default 0.6 mm). The printer pauses at the height shown below the row. You insert the magnets, all with the same side up, and resume the print. Screws are not possible then."
+bild = "Floor · magnet · ceiling above"
+bild_pause = "Pause: insert magnets"
+bild_decke = "Ceiling"
+bild_magnet = "Magnet"
+bild_boden = "Floor"
+
 [eigener_massstab]   # Block 134 (F60): Erfassung, Schritt Maßstab, Zeile „Länge der Strecke“
 titel = "Custom scale"
 satz = "Drag a line across a known dimension, e.g. a ruler, and enter its length. The longer the line, the more accurate."
@@ -286,3 +308,15 @@ bild_geometrie = "Geometry"
 titel = "Mirror · Symmetry (S)"
 satz = "For symmetric tools: accept the axis or draw it with two clicks. You edit one half, the other is mirrored."
 bild = "Drag one half · mirror image follows"
+
+[erfassung_linienebene]   # Block 146: Zeile „+ Linienebene anlegen“ in der Werkzeugkarte (Expertenmodus)
+titel = "Add line layer"
+satz = "A second outline for the real tool edge, integrated as a fine line in the colored floor of the insert. It starts from the state of the pocket; after that, line and pocket have separate sliders and brush strokes."
+bild = "Pocket as smooth hull · line along the edge"
+bild_tasche = "Pocket"
+bild_linie = "Line"
+
+[schublade_restmass]   # Block 146 Spur D: Zeile „Restmaß“ im Inspektor des Schubladenplaners
+titel = "Remaining space and gap"
+satz = "Dimension lines from the selected insert to the next obstacle. Right-clicking a line creates an empty insert exactly the size of the gap. Clearance is not included. With several inserts side by side, leave a little room."
+bild = "Right-click a dimension: insert for the gap"

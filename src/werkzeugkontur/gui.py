@@ -128,7 +128,6 @@ from .pipeline import (
     neu_skalieren,
     vorbereiten,
     LINIE_NICHT_GEFUNDEN,
-    LINIE_SCHLEIFEN,
     LINIE_SYMMETRIE,
     LINIE_ZERFALLEN,
     Linienebene,
@@ -426,10 +425,14 @@ class ErfassungsKarte(WerkzeugKarte):
         return oben
 
     def helpEvent(self, event, view, option, index) -> bool:  # noqa: N802
-        """Tooltip des Abzeichens „Linie“; sonst der der Karte."""
+        """Tooltip des Abzeichens „Linie“ und der Zeile „+ Linienebene anlegen“ (über ihr kommt sonst die Hilfe-Karte,
+        Block 146); sonst der der Karte."""
         r = self.abzeichen_linie(option, index)
         if r is not None and r.contains(QPointF(event.pos())):
             QToolTip.showText(event.globalPos(), tx("erfassung.ebene.abzeichen_tipp"), view)
+            return True
+        if self.zeile_bei(option.rect, index, event.pos()) == EBENE_ANLEGEN:
+            QToolTip.showText(event.globalPos(), tx("erfassung.ebene.anlegen_tipp"), view)
             return True
         return super().helpEvent(event, view, option, index)
 
@@ -482,6 +485,25 @@ class ErfassungsListe(Werkzeugliste):
             return None
         zeile = self.row(item)
         return zeile, self.karte.zeile_bei(self.visualItemRect(item), self.model().index(zeile, 0), pos)
+
+    def anlegen_rechteck(self, punkt: QPoint) -> QRect | None:
+        """Globales Rechteck der Zeile „+ Linienebene anlegen“ unter dem globalen `punkt`, nur ihr sichtbarer Teil;
+        None, wenn dort keine liegt (Hilfe-Karte, Block 146)."""
+        vp = self.viewport()
+        pos = vp.mapFromGlobal(punkt)
+        item = self.itemAt(pos)
+        if item is None:
+            return None
+        zeile = self.row(item)
+        index = self.model().index(zeile, 0)
+        for art, r in self.karte.zeilen(self.visualItemRect(item), index):
+            if art != EBENE_ANLEGEN or not r.contains(QPointF(pos)):
+                continue
+            sichtbar = r.toAlignedRect().intersected(vp.visibleRegion().boundingRect())
+            if sichtbar.isEmpty():
+                return None
+            return QRect(vp.mapToGlobal(sichtbar.topLeft()), sichtbar.size())
+        return None
 
     def feld_zeile_setzen(self, zeile: int) -> None:
         """Namensfeld in die Karte `zeile` legen (-1: ausblenden)."""
@@ -1955,8 +1977,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
     def __init__(self, einstellungsdatei: Path | None = None) -> None:
         super().__init__()
         gui_rad.installieren(QApplication.instance())     # Scrollrad ändert keine Werte (Block 91)
-        # Genau der Programmname: Qt hängt den Anzeigenamen sonst als „ - PasstScho“ an (Block 119)
-        self.setWindowTitle(programm.NAME)
+        # Name mit Version (Block 146), genau der Anzeigename aus main: sonst hängt Qt ihn als „ - …“ an (Block 119)
+        self.setWindowTitle(programm.titel())
         self._startgroesse_setzen()
         self.einstellungsdatei = einstellungsdatei
         self.einst, self.extra = einstellungen_laden(einstellungsdatei)
@@ -2122,6 +2144,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.schublade_ansicht.eintraege_quelle = self._bibliothekseintraege
         self.schublade_ansicht.einsatz_oeffnen.connect(self._einsatz_aus_planer)
         self.schublade_ansicht.ueberstand_uebernehmen.connect(self._ueberstand_aus_planer)
+        self.schublade_ansicht.luecke_einsatz.connect(self._luecke_aus_planer)        # Block 146
         self.bibliothek_dienst.geaendert.connect(self.schublade_ansicht.einsaetze_geaendert)
         # Fundorte frisch aus dem Ordner Schubladen, auch wenn der Reiter noch nie offen war (S12, S74). Die Zeilen
         # unter „Liegt in“ und „Verwendet in“ springen in die Reiter Schubladen und Einsätze (S49).
@@ -2147,6 +2170,10 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         self.einsatz_ansicht.rastung_geaendert.connect(self.rastung_speichern)
         self.einsatz_ansicht.vorschau_3d_setzen(self.optionen.vorschau_3d)          # Block 130, je Rechner
         self.einsatz_ansicht.vorschau_3d_geaendert.connect(self.vorschau_3d_speichern)
+        # linke Liste „Werkzeuge | Einsätze“ (Block 146): Stand je Rechner, Bilder aus der gemeinsamen Quelle
+        self.einsatz_ansicht.einsatz_leiste.bilder = self.einsatzbilder
+        self.einsatz_ansicht.leiste_setzen(self.optionen.einsatz_leiste)
+        self.einsatz_ansicht.leiste_geaendert.connect(self.einsatz_leiste_speichern)
         self.bibliotheken = BibliothekenAnsicht()
         self.bibliotheken.reiter_hinzufuegen(tx("erfassung.bibliotheken.werkzeuge"), self.bibliothek_ansicht,
                                              tx("erfassung.bibliotheken.werkzeuge_tipp"))
@@ -2445,7 +2472,8 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         kommt kein Tooltip (Block 126); gesperrt zeigt es den Grund (`_sperrgrund`). Ohne Karte bleiben Knöpfe, die
         ihr Tooltip ganz erklärt: Bild öffnen, Alles zurücksetzen, Zoom, Korrekturen anzeigen, Erkennen (F5), die
         Knöpfe in den schwebenden Hinweisen, die Werkzeugliste (Tooltips beschreiben dort das Objekt) und die
-        Fußleiste (Übernehmen, Neuer Einsatz und Exportieren öffnen je einen Dialog)."""
+        Fußleiste (Übernehmen, Neuer Einsatz und Exportieren öffnen je einen Dialog). Ausnahme in der Werkzeugliste:
+        die Zeile „+ Linienebene anlegen“ (Block 146)."""
         h = self.hilfekarte = HilfeKarte(self.inspektor_erfassung)
         for modus, schluessel in ((Modus.ZEIGER, "erfassung_zeiger"), (Modus.PINSEL, "erfassung_pinsel"),
                                   (Modus.MESSEN, "erfassung_messen"), (Modus.FEINSCHLIFF, "erfassung_feinschliff"),
@@ -2466,6 +2494,9 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         h.anmelden("erfassung_toleranz", self.feld_toleranz)
         h.anmelden("erfassung_offset", self.feld_offset)
         h.anmelden("erfassung_darstellung", self.segmente_darstellung)
+        # gemalte Zeile „+ Linienebene anlegen“ in der Werkzeugkarte (Block 146), die übrige Karte behält ihre Tooltips
+        liste = self.liste_werkzeuge
+        h.anmelden_bereich("erfassung_linienebene", liste.viewport(), liste.anlegen_rechteck)
 
     @staticmethod
     def _sperrgrund(widget: QWidget, frei: bool, tipp: str, grund: str) -> None:
@@ -3892,6 +3923,18 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
             return False
         return self.einsatz_oeffnen(pfad)
 
+    def _luecke_aus_planer(self, werte: dict) -> bool:
+        """„Neuer Einsatz für diese Lücke …“ im Planer (Block 146): erst die Rückfrage für die Schublade, dann ein
+        leerer Einsatz im Maß der Lücke im Designer (mit dessen Rückfrage bei ungespeicherten Änderungen)."""
+        if not self.schublade_ansicht.verlassen_ok():
+            return False
+        a = self.einsatz_ansicht
+        if a.bib is None or a.ablage != self.ablage:
+            a.laden(self.ablage, einlesen=False)
+        if not a.neu(einsatz=em.einsatz_fuer_luecke(werte)):
+            return False
+        return self.bereich_setzen(BEREICH_EINSATZ)
+
     def _ueberstand_aus_planer(self, pfad: str, werte: dict) -> bool:
         """„Überstand vorschlagen …“ im Planer (S28a): Einsatz im Designer öffnen (mit den Rückfragen wie beim
         Öffnen) und den Vorschlag dort als einen Schritt setzen. Gespeichert wird im Designer; Strg+Z nimmt den
@@ -4140,6 +4183,13 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         """Schalter „3D-Vorschau“ in der Leiste des Einsatzes (Block 130): gilt je Rechner, gleich gespeichert."""
         if self.optionen.vorschau_3d != bool(an):
             self.optionen = replace(self.optionen, vorschau_3d=bool(an))
+            optionen_schreiben(self.optionen, self.extra)
+            einstellungen_speichern(self.einst, self.extra, self.einstellungsdatei)
+
+    def einsatz_leiste_speichern(self, ansicht: str) -> None:
+        """Umschalter „Werkzeuge | Einsätze“ links im Einsatz (Block 146): gilt je Rechner, gleich gespeichert."""
+        if self.optionen.einsatz_leiste != ansicht:
+            self.optionen = replace(self.optionen, einsatz_leiste=ansicht)
             optionen_schreiben(self.optionen, self.extra)
             einstellungen_speichern(self.einst, self.extra, self.einstellungsdatei)
 
@@ -5343,8 +5393,7 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
         texte = []
         schluessel = {LINIE_NICHT_GEFUNDEN: "erfassung.ebene.hinweis_nicht_gefunden",
                       LINIE_ZERFALLEN: "erfassung.ebene.hinweis_zerfallen",
-                      LINIE_SYMMETRIE: "erfassung.ebene.hinweis_symmetrie",
-                      LINIE_SCHLEIFEN: "erfassung.ebene.hinweis_schleifen"}
+                      LINIE_SYMMETRIE: "erfassung.ebene.hinweis_symmetrie"}
         for i, w in enumerate(self.ergebnis.werkzeuge):
             if w.linienebene is None:
                 continue
@@ -6581,13 +6630,13 @@ class Hauptfenster(SymmetrieErfassung, QMainWindow):
 def main() -> int:
     from . import protokoll
     protokoll.einrichten()
-    protokoll.log.info("%s %s", programm.NAME, __version__)   # die Version steht nicht mehr im Titel
+    protokoll.log.info("%s %s", programm.NAME, __version__)
     programm.taskleiste_kennung()
     from . import netzdatei
     netzdatei.dateigrenze_anheben()                      # 512 offene Dateiströme reichen in langen Sitzungen nicht sicher
     QApplication.setApplicationName(programm.NAME)       # vor jedem Pfadzugriff über QStandardPaths
     app = QApplication(sys.argv)
-    app.setApplicationDisplayName(programm.NAME)          # Dialoge zeigen „… - PasstScho“ im Titel
+    app.setApplicationDisplayName(programm.titel())       # Dialoge zeigen „… - PasstScho 0.8.0“ im Titel
     app.setWindowIcon(QIcon(str(programm.SYMBOL)))
     programm.einstellungen_uebernehmen()                  # erster Start unter dem neuen Namen (Block 119)
     stil_anwenden(app)                       # Inter und kleines Stylesheet vor dem Fensteraufbau (Block 113)

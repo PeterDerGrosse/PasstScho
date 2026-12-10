@@ -11,7 +11,7 @@ import math
 from dataclasses import dataclass, field
 from enum import Enum
 
-from .sprache import tx
+from .sprache import tx, zahl
 
 # Raster
 RASTER_MM = 42.0                 # Rastermaß einer Einheit
@@ -60,6 +60,35 @@ UEBERSTAND_FUSS_MIN_MM = 1.0     # schmaler (oben gemessen) bleibt der geschnitt
 # Löcher im Fuß und in der Grundplatte nur mit so viel Wand zum Rand (S30, S43, Block 69)
 LOCH_WAND_MM = 1.0
 
+# Bauart (S28c, Block 146): Gridfinity mit Fuß und Raster oder flacher Einsatz mit freiem Maß in mm, glatter Unterseite
+# ohne Fuß, ohne Stapellippe und ohne Überstand (für Schubladen ohne Grundplatte)
+BAUART_GRIDFINITY = "gridfinity"
+BAUART_FLACH = "flach"
+BAUARTEN = (BAUART_GRIDFINITY, BAUART_FLACH)
+FLACH_FASE_MM = 0.4              # Fase an der Unterkante des flachen Einsatzes gegen den Elefantenfuß
+FLACH_MIN_MM = 10.0              # kleinstes Außenmaß und kleinste Höhe eines flachen Einsatzes
+FLACH_MAX_MM = 1000.0
+FLACH_RAND_MM = 6.0              # Automatik „Kontur + Rand“: so viel Rand um den Inhalt (Standard, einstellbar)
+FLACH_RAND_MAX_MM = 50.0
+
+# Magnete (S30a, Block 146): offen von unten eingeklebt oder eingedruckt (geschlossener Hohlraum, Druckpause)
+MAGNET_OFFEN = "offen"
+MAGNET_EINGEDRUECKT = "eingedrueckt"
+MAGNET_ARTEN = (MAGNET_OFFEN, MAGNET_EINGEDRUECKT)
+BODEN_UNTER_EINGEDRUECKT_MM = 0.6   # Material unter dem eingedruckten Magneten (Standard)
+DECKE_MIN_MM = 0.6               # über dem Hohlraum mindestens so viel Material
+SCHICHT_MM = 0.2                 # angenommene Schichthöhe (wie `drucken.SCHICHT_MM`)
+
+
+def auf_schicht(z_mm: float, schicht_mm: float = SCHICHT_MM) -> float:
+    """Auf das Schichtraster aufgerundet (bis 1e-6 darüber gilt als darauf)."""
+    return round(math.ceil(z_mm / schicht_mm - 1e-6) * schicht_mm, 4)
+
+
+def boden_unten_mm(bauart: str) -> float:
+    """Höhe, auf der der Boden unter den Taschen beginnt: über dem Fußprofil (Gridfinity) oder auf dem Bett (flach)."""
+    return 0.0 if bauart == BAUART_FLACH else FUSS_HOEHE_MM
+
 
 class Lochmuster(Enum):
     ALLE = "alle"                # vier Löcher je Einheit
@@ -77,11 +106,73 @@ class Loecher:
     schraube_durchmesser_mm: float = SCHRAUBE_DURCHMESSER_MM
     schraube_tiefe_mm: float = SCHRAUBE_TIEFE_MM
     muster: Lochmuster = Lochmuster.ALLE
+    # Block 146 (S30a): Magnete offen oder eingedruckt; eingedruckt schließt Schrauben aus (`schrauben_wirksam`)
+    magnet_art: str = MAGNET_OFFEN
+    boden_unter_magnet_mm: float = BODEN_UNTER_EINGEDRUECKT_MM
+
+    @property
+    def eingedrueckt(self) -> bool:
+        """Magnete im geschlossenen Hohlraum (eingedruckt, Druckpause)?"""
+        return self.magnete and self.magnet_art == MAGNET_EINGEDRUECKT
+
+    @property
+    def schrauben_wirksam(self) -> bool:
+        """Schraublöcher werden gebaut: nicht bei eingedruckten Magneten (der Hohlraum ist geschlossen)."""
+        return self.schrauben and not self.eingedrueckt
+
+    def hohlraum_mm(self) -> tuple[float, float]:
+        """Unter- und Oberkante (z) des Hohlraums eines eingedruckten Magneten, beide auf dem Schichtraster: unten
+        `boden_unter_magnet_mm` aufgerundet, darüber so hoch wie `magnet_tiefe_mm` (die enthält das Spiel schon,
+        2,4 mm für einen 2 mm hohen Magneten), aufgerundet. Standard: 0,6 bis 3,0 mm."""
+        unten = auf_schicht(self.boden_unter_magnet_mm)
+        return unten, auf_schicht(unten + self.magnet_tiefe_mm)
+
+    def magnet_oberkante_mm(self) -> float:
+        """Oberkante (z) des Magnetlochs: offen seine Tiefe, eingedruckt die Oberkante des Hohlraums."""
+        return self.hohlraum_mm()[1] if self.eingedrueckt else self.magnet_tiefe_mm
+
+    def loch_oberkante_mm(self) -> float:
+        """Oberkante (z) des höchsten gebauten Lochs: Magnet offen seine Tiefe, eingedruckt die Oberkante des
+        Hohlraums, Schrauben ihre Tiefe; 0 ohne Löcher."""
+        hoehen = []
+        if self.magnete:
+            hoehen.append(self.magnet_oberkante_mm())
+        if self.schrauben_wirksam:
+            hoehen.append(self.schraube_tiefe_mm)
+        return max(hoehen, default=0.0)
+
+
+def pause_hoehe_mm(loecher: Loecher | None) -> float | None:
+    """Höhe der Druckpause für eingedruckte Magnete (S30a): die Oberkante des Hohlraums auf dem Schichtraster. Die
+    Pause kommt nach der Schicht, die dort endet, also vor der ersten Deckschicht (`drucken.pause_print_z`). None ohne
+    eingedruckte Magnete."""
+    if loecher is None or not loecher.eingedrueckt:
+        return None
+    return loecher.hohlraum_mm()[1]
+
+
+def flach_lochpositionen(breite_mm: float, tiefe_mm: float, mitte: tuple[float, float] = (0.0, 0.0),
+                         abstand_mm: float = LOCH_ABSTAND_RAND_MM,
+                         durchmesser_mm: float = MAGNET_DURCHMESSER_MM) -> list[tuple[float, float]]:
+    """Löcher eines flachen Einsatzes (S30a): nur in den vier Ecken, je eines `abstand_mm` von beiden Rändern, auch auf
+    langen Seiten keine weiteren (Peter, 10.12.2026). Ist der Einsatz so schmal, dass zwei Ecklöcher
+    (`durchmesser_mm`) keine LOCH_WAND_MM zwischen sich hätten, bleibt in dieser Richtung die Mitte."""
+    hx, hy = breite_mm / 2 - abstand_mm, tiefe_mm / 2 - abstand_mm
+
+    def stellen(halb: float) -> list[float]:
+        if 2 * halb < durchmesser_mm + LOCH_WAND_MM - 1e-6:
+            return [0.0]
+        return [-halb, halb]
+
+    mx, my = mitte
+    return sorted({(round(mx + x, 6), round(my + y, 6)) for x in stellen(hx) for y in stellen(hy)})
 
 
 @dataclass
 class Schale:
-    """Parameter eines Bins (S28 bis S30)."""
+    """Parameter eines Bins (S28 bis S30). Bauart flach (S28c, Block 146): Außenmaß `flach_aussen_mm` und Höhe
+    `flach_hoehe_mm` frei in mm, ohne Fuß, Lippe und Überstand (beide werden im Konstruktor abgeschaltet); `breite`,
+    `tiefe` und `hoehe` bleiben dann bei ihren Werten und zählen nicht."""
 
     breite: int = 1              # Einheiten in x
     tiefe: int = 1               # Einheiten in y
@@ -92,15 +183,37 @@ class Schale:
     unterseite: tuple[str, str, str, str] = (FUSS, FUSS, FUSS, FUSS)       # je Seite FUSS oder FLACH (Block 69)
     # erhabene Schrift über der Oberkante (Block 70): zählt zur Gesamthöhe, ändert den Körper des Bins nicht
     erhebung_mm: float = field(default=0.0, compare=False)
+    bauart: str = BAUART_GRIDFINITY
+    flach_aussen_mm: tuple[float, float] = (0.0, 0.0)
+    flach_hoehe_mm: float = 0.0
 
     def __post_init__(self) -> None:
         if self.breite < 1 or self.tiefe < 1 or self.hoehe < 1:
             raise ValueError(tx("schublade.gridmass.mindestens_eine_einheit"))
+        if self.flach:
+            if min(self.flach_aussen_mm) <= 0 or self.flach_hoehe_mm <= 0:
+                raise ValueError(tx("schublade.gridmass.flach_mass"))
+            self.lippe = False
+            self.ueberstand = (0.0, 0.0, 0.0, 0.0)
+            self.flach_aussen_mm = (float(self.flach_aussen_mm[0]), float(self.flach_aussen_mm[1]))
+            self.flach_hoehe_mm = float(self.flach_hoehe_mm)
+            return
         if self.hoehe * HOEHENEINHEIT_MM <= FUSS_HOEHE_MM:
             raise ValueError(tx("schublade.gridmass.hoeher_als_fuss"))
 
     @property
+    def flach(self) -> bool:
+        return self.bauart == BAUART_FLACH
+
+    @property
+    def boden_unten_mm(self) -> float:
+        """Höhe, auf der der Boden unter den Taschen beginnt (`boden_unten_mm`)."""
+        return boden_unten_mm(self.bauart)
+
+    @property
     def aussen_mm(self) -> tuple[float, float]:
+        if self.flach:
+            return self.flach_aussen_mm
         return self.breite * RASTER_MM - SPIEL_MM, self.tiefe * RASTER_MM - SPIEL_MM
 
     @property
@@ -115,6 +228,8 @@ class Schale:
     @property
     def oberkante_mm(self) -> float:
         """Höhe der Wandoberkante (ohne Lippe)."""
+        if self.flach:
+            return self.flach_hoehe_mm
         return self.hoehe * HOEHENEINHEIT_MM
 
     @property
@@ -122,14 +237,34 @@ class Schale:
         """Höchster Punkt: Oberkante plus Lippe oder erhabene Schrift, was höher ist (S27, S28)."""
         return self.oberkante_mm + max(LIPPE_HOEHE_MM if self.lippe else 0.0, self.erhebung_mm)
 
+    def groesse_name(self, trenner: str = "x") -> str:
+        """Größe für Datei- und Titelnamen: Gridfinity „2x1x3“ (Einheiten), flach „84x42x13mm“ (mm, Block 146); mit
+        `trenner` " × " (Anzeige) „84 × 42 × 13 mm“, dann mit dem Dezimalzeichen der Sprache („83,5 × 42 × 13 mm“).
+        Dateinamen behalten den Punkt („83.5x42x13mm“)."""
+        if self.flach:
+            b, t = self.aussen_mm
+            anzeige = trenner.strip() != trenner
+            werte = ((zahl(round(v, 1), 1, kuerzen=True) if anzeige else f"{round(v, 1):g}")
+                     for v in (b, t, self.oberkante_mm))
+            return trenner.join(werte) + (" mm" if anzeige else "mm")
+        return trenner.join(str(v) for v in (self.breite, self.tiefe, self.hoehe))
+
     def zellmitten(self) -> list[tuple[float, float]]:
-        """Mitten der Einheiten, Bin mittig um den Ursprung."""
+        """Mitten der Einheiten, Bin mittig um den Ursprung; flach keine (ohne Fuß)."""
+        if self.flach:
+            return []
         x0 = -(self.breite - 1) * RASTER_MM / 2
         y0 = -(self.tiefe - 1) * RASTER_MM / 2
         return [(x0 + i * RASTER_MM, y0 + j * RASTER_MM) for i in range(self.breite) for j in range(self.tiefe)]
 
     def lochpositionen(self) -> list[tuple[float, float]]:
-        """Löcher unter den ganzen Einheiten (ohne den geschnittenen Fuß im Überstand)."""
+        """Löcher unter den ganzen Einheiten (ohne den geschnittenen Fuß im Überstand); flach nur an den Ecken
+        (`flach_lochpositionen`, das Lochmuster zählt dort nicht)."""
+        if self.flach:
+            l = self.loecher
+            d = 0.0 if l is None else max(l.magnet_durchmesser_mm if l.magnete else 0.0,
+                                          l.schraube_durchmesser_mm if l.schrauben_wirksam else 0.0)
+            return flach_lochpositionen(*self.flach_aussen_mm, durchmesser_mm=d or MAGNET_DURCHMESSER_MM)
         d = RASTER_MM / 2 - LOCH_ABSTAND_RAND_MM
         alle = [(x + sx * d, y + sy * d) for x, y in self.zellmitten() for sx in (-1, 1) for sy in (-1, 1)]
         if self.loecher is None or self.loecher.muster is Lochmuster.ALLE:
@@ -168,7 +303,7 @@ class Schale:
         if l is None or not (l.magnete or l.schrauben) or l.muster is Lochmuster.ECKEN:
             return []
         r = max(l.magnet_durchmesser_mm / 2 if l.magnete else 0.0,
-                l.schraube_durchmesser_mm / 2 if l.schrauben else 0.0)
+                l.schraube_durchmesser_mm / 2 if l.schrauben_wirksam else 0.0)
         grenze = self.fuss_rahmen()
         d = RASTER_MM / 2 - LOCH_ABSTAND_RAND_MM
         return [(x + sx * d, y + sy * d) for x, y in self.ueberstand_zellen() for sx in (-1, 1) for sy in (-1, 1)

@@ -10,7 +10,8 @@ Arten und Kriterien:
   (in keinem Einsatz), Höhe fehlt, ohne „nicht mehr verwenden“
 - Einsatz: Größe in Einheiten von–bis (Breite und Tiefe müssen beide im Bereich liegen, die Lage des Bins spielt
   so keine Rolle), Höhe in Einheiten von–bis (automatische Höhe aus den Taschen), Tags, nur unbenutzte (in keiner
-  Schublade), mit Fächern ja/nein
+  Schublade), mit Fächern ja/nein, Bauart Gridfinity oder flach (Block 146). Größe und Höhe in Einheiten gelten nur
+  für Gridfinity-Bins, flache Einsätze kommen da immer durch
 - Schublade: Tags, Schrank (Ort und Nummer, weil „Schrank 1“ an mehreren Orten stehen kann)
 
 Grenzen: von und bis gelten einschließlich, gemessen am Wert, wie die Liste ihn zeigt (mm auf eine Stelle gerundet).
@@ -32,6 +33,10 @@ from .bezuege import werkzeuge_im_einsatz
 
 WERKZEUG, EINSATZ, SCHUBLADE = "werkzeug", "einsatz", "schublade"
 
+# Bauart eines Einsatzes (Block 146), wie `gridmass.BAUARTEN` aus Spur A; hier als Text, damit der Filter auch ohne
+# das Modellfeld läuft
+BAUART_GRIDFINITY, BAUART_FLACH = "gridfinity", "flach"
+
 Bereich = tuple[float | None, float | None]
 OFFEN: Bereich = (None, None)
 
@@ -39,7 +44,7 @@ OFFEN: Bereich = (None, None)
 KRITERIEN = {
     WERKZEUG: ("kategorie", "hersteller", "tags", "laenge", "breite", "nur_unbenutzt", "hoehe_fehlt",
                "ohne_nicht_verwenden"),
-    EINSATZ: ("groesse", "hoehe", "tags", "nur_unbenutzt", "faecher"),
+    EINSATZ: ("bauart", "groesse", "hoehe", "tags", "nur_unbenutzt", "faecher"),
     SCHUBLADE: ("tags", "schrank"),
 }
 
@@ -59,12 +64,13 @@ class Filterzustand:
     groesse: Bereich = OFFEN                    # Einheiten, gilt für Breite und Tiefe des Bins
     hoehe: Bereich = OFFEN                      # Einheiten
     faecher: bool | None = None                 # None: egal
+    bauart: str | None = None                   # Block 146: BAUART_GRIDFINITY, BAUART_FLACH oder None (alle)
     schrank: tuple[str, int] | None = None      # (Ort-Schlüssel, Nummer), siehe `schrank_schluessel`
 
     def kriterien(self) -> list[str]:
         """Namen der aktiven Kriterien dieser Art."""
         return [k for k in KRITERIEN.get(self.art, ())
-                if (getattr(self, k) is not None if k == "faecher" else _aktiv(getattr(self, k)))]
+                if (getattr(self, k) is not None if k in ("faecher", "bauart") else _aktiv(getattr(self, k)))]
 
     def anzahl_aktiv(self) -> int:
         return len(self.kriterien())
@@ -233,24 +239,37 @@ def werkzeug_passt(e, zustand: Filterzustand, bezuege: Bezuege | None = None, je
     return True
 
 
+def bauart(daten) -> str:
+    """Bauart eines Einsatzes aus dem Rohinhalt der JSON (Block 146): Fehlt der Schlüssel (ältere Dateien) oder hat
+    der Bin Fächer, ist er Gridfinity, wie `einsatzmodell.Einsatz.flach`."""
+    from .faecher import SCHLUESSEL as FAECHER
+    if not isinstance(daten, dict):
+        return BAUART_GRIDFINITY
+    return BAUART_FLACH if daten.get("bauart") == BAUART_FLACH and daten.get(FAECHER) is None else BAUART_GRIDFINITY
+
+
 def einsatz_passt(datei, zustand: Filterzustand, bezuege: Bezuege | None = None) -> bool:
     """`datei` ist eine `ablage.Datei` aus dem Ordner Einsätze (Rohinhalt, ohne geladenes Modell)."""
     from .faecher import SCHLUESSEL as FAECHER
     from .suche import datei_tags
     z = zustand
     daten = datei.daten if isinstance(datei.daten, dict) else {}
+    art = bauart(daten)
+    if z.bauart is not None and art != z.bauart:
+        return False
     if z.tags and not traegt_einen(datei_tags(datei), z.tags):
         return False
     if z.faecher is not None and (daten.get(FAECHER) is not None) != z.faecher:
         return False
-    if z.groesse != OFFEN:
+    gridfinity = art == BAUART_GRIDFINITY       # Größe und Höhe in Einheiten gelten nur für Gridfinity-Bins
+    if gridfinity and z.groesse != OFFEN:
         try:
             b, t = int(daten.get("breite", 1)), int(daten.get("tiefe", 1))
         except (TypeError, ValueError):
             return False
         if not (im_bereich(b, z.groesse, 0) and im_bereich(t, z.groesse, 0)):
             return False
-    if z.hoehe != OFFEN:
+    if gridfinity and z.hoehe != OFFEN:
         h = bezuege.einsatz_hoehe(datei) if bezuege is not None else daten.get("hoehe")
         if not im_bereich(h, z.hoehe, 0):
             return False

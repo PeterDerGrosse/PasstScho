@@ -294,6 +294,27 @@ def test_pipeline_nachzug_in_beiden_stufen_und_pinsel(monkeypatch):
     assert np.array_equal(w.aussen_fein_px[fest], p[fest].astype(np.float32))
 
 
+@pytest.mark.parametrize("verschiebung", [(5000, 5000), (-5000, -5000), (5000, -5000)])
+def test_nachzug_gesperrt_quadrat_ausserhalb_des_ausschnitts(verschiebung):
+    """Linienebene: im Ausschnitt um das Werkzeug kann das Quadrat samt Sperrzone ganz draußen liegen (Absturz in
+    cv2.dilate mit leerem Ausschnitt). Dann sperrt es nichts, nur der Randstreifen bleibt."""
+    from dataclasses import replace
+
+    from werkzeugkontur import pipeline
+    from werkzeugkontur.erkennung import Quadrat
+
+    form = (400, 600)
+    ecken = np.array([[100, 100], [200, 100], [200, 200], [100, 200]], np.int32) + np.array(verschiebung)
+    quadrat = Quadrat(ecken.reshape(-1, 1, 2), ecken.astype(np.float32), np.full(4, 100.0), (150.0, 150.0))
+    korrektur = pipeline._KorrekturTeil(np.zeros(form, np.uint8), np.zeros(form, np.uint8))
+    gesperrt = pipeline.nachzug_gesperrt(korrektur, quadrat, form)
+    ohne = pipeline.nachzug_gesperrt(korrektur, None, form)
+    assert np.array_equal(gesperrt, ohne)
+    # Gegenprobe: im Ausschnitt sperrt das Quadrat weiter
+    drin = replace(quadrat, kontur=quadrat.kontur - np.array(verschiebung, np.int32))
+    assert (pipeline.nachzug_gesperrt(korrektur, drin, form) > ohne).any()
+
+
 def test_nachzug_luecke_ohne_kante_wird_nicht_aufgefuellt():
     """Fehlt die Kante nur auf einem kurzen Stück, bleiben genau diese Punkte stehen; der Median
     füllt die Lücke nicht aus den Nachbarn."""

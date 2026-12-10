@@ -63,7 +63,8 @@ class EinsatzZeile:
     name: str
     anzahl: int
     platziert: int
-    groesse: tuple[int, int, int] | None = None
+    groesse: tuple[int, int, int] | None = None            # flach (Block 146): Maß und Höhe in mm
+    groesse_anzeige: str = ""                             # flach: „84 × 42 × 13 mm“ statt der Einheiten
     ueberstand: str = ""
     zweifarbig: bool = False
     magnete_je: int = 0
@@ -82,7 +83,9 @@ class EinsatzZeile:
 
     @property
     def groesse_text(self) -> str:
-        return "–" if self.groesse is None else " × ".join(str(g) for g in self.groesse)
+        if self.groesse is None:
+            return "–"
+        return self.groesse_anzeige or " × ".join(str(g) for g in self.groesse)
 
     @property
     def magnete(self) -> int:
@@ -192,10 +195,12 @@ def magnet_text(durchmesser: float, tiefe: float) -> str:
     return tx("stueckliste.befestigung.magnete", d=ka.hundertstel(durchmesser), t=ka.hundertstel(tiefe))
 
 
-def einsatz_stamm(name: str, groesse: tuple[int, int, int], ueberstand: bool) -> str:
-    """Dateistamm wie `gui_einsatz.export_name`: „Ratsche 2x1x5_Ueberstand“."""
-    b, t, h = groesse
-    return f"{ab.dateiname(name)} {b}x{t}x{h}" + (UEBERSTAND_ZUSATZ if ueberstand else "")
+def einsatz_stamm(name: str, groesse: tuple[int, int, int] | str, ueberstand: bool) -> str:
+    """Dateistamm wie `gui_einsatz.export_name`: „Ratsche 2x1x5_Ueberstand“; `groesse` als Text so übernommen
+    (flach „84x42x13mm“, `Schale.groesse_name`)."""
+    if not isinstance(groesse, str):
+        groesse = "x".join(str(v) for v in groesse)
+    return f"{ab.dateiname(name)} {groesse}" + (UEBERSTAND_ZUSATZ if ueberstand else "")
 
 
 # Stückliste rechnen
@@ -214,14 +219,16 @@ def _einsatz_info(kennung: str, datei: ab.Datei | None, eintraege: dict) -> dict
     l = e.loecher
     n = len(s.alle_lochpositionen())             # samt Löchern im geschnittenen Fuß des Überstands
     magnete = n if l is not None and l.magnete else 0
-    schrauben = n if l is not None and l.schrauben else 0
-    return {"name": e.name or datei.name, "groesse": (s.breite, s.tiefe, s.hoehe),
+    schrauben = n if l is not None and l.schrauben_wirksam else 0
+    groesse = (*s.aussen_mm, s.oberkante_mm) if s.flach else (s.breite, s.tiefe, s.hoehe)
+    return {"name": e.name or datei.name, "groesse": groesse,
+            "groesse_anzeige": s.groesse_name(" × ") if s.flach else "",
             "ueberstand": em.ueberstand_text(e.ueberstand), "zweifarbig": e.zweifarbig,
             "magnete_je": magnete, "schrauben_je": schrauben,
             "magnet_mass": (l.magnet_durchmesser_mm, l.magnet_tiefe_mm) if magnete else None,
             "schraube_mass": (l.schraube_durchmesser_mm, l.schraube_tiefe_mm) if schrauben else None,
             "fehlende_werkzeuge": tuple(b.text for b in befunde if b.art == "fehlt"),
-            "stamm": einsatz_stamm(e.name or datei.name, (s.breite, s.tiefe, s.hoehe), e.mit_ueberstand),
+            "stamm": einsatz_stamm(e.name or datei.name, s.groesse_name(), e.mit_ueberstand),
             # Gesamthöhe nur, wenn die erhabene Schrift sie über Oberkante und Lippe hebt (Block 70)
             "schrift_hoehe_mm": s.gesamthoehe_mm if s.erhebung_mm > 0 and not s.lippe else None,
             "daten": datei.daten}
@@ -462,12 +469,12 @@ def druckauftrag_schreiben(stl: Stueckliste, ordner: Path, eintraege: dict, bett
     None: wie bisher nur mit `bett`, zweifarbig."""
     if endung not in FORMATE:
         raise ValueError(f"unbekanntes Format {endung!r}")
+    from . import drucken
     from . import gridfinity as g              # build123d erst hier laden
     from . import netzdatei as nd
     from .einsatzmodell import einsatz_aus_daten
     from .netzkern import einsatz_netz
     if drucker is not None:
-        from . import drucken
         bett = drucker.bett
     ordner = Path(ordner)
     ordner.mkdir(parents=True, exist_ok=True)
@@ -543,6 +550,8 @@ def druckauftrag_schreiben(stl: Stueckliste, ordner: Path, eintraege: dict, bett
                 d = drucken.einsatz_3mf_schreiben(einsatz, eintraege, drucker, objekt, ziel)
                 if d.turm_hinweis:
                     erg.fehler.append(f"{e.name}: {d.turm_hinweis}")    # Datei entsteht trotzdem (S94)
+                if d.objekt.pause_mm is not None:          # eingedruckte Magnete (Block 146): Pausenhöhe nennen
+                    erg.fehler.append(f"{e.name}: {drucken.pause_text(drucker, d.objekt.pause_mm)}")
                 volumen += sum(t[1].volume for t in d.objekt.teile) * e.anzahl
                 gebaut = None
                 try:                                    # Einlagen und Labels daneben (S102); Fehler behalten den Bin
@@ -556,9 +565,11 @@ def druckauftrag_schreiben(stl: Stueckliste, ordner: Path, eintraege: dict, bett
             else:
                 if drucker is not None:
                     einsatz, _hinweise = drucken.fuer_drucker(einsatz, drucker)
-                # STL und 3MF aus dem Netzkern (Block 84), mit sparendem Boden
+                # STL und 3MF aus dem Netzkern (Block 84)
                 gebaut = einsatz_netz(einsatz, eintraege, farben=None if endung == "3mf" else False)
             k = gebaut
+            # eingedruckte Magnete (Block 146): Pause M601 in die 3MF (Format von PrusaSlicer), Höhe als Hinweis
+            pause = None if k is None else drucken.pause_print_z(k.schale.loecher, k.teil.bounding_box().min.Z)
             if k is None:
                 pass                            # schon geschrieben
             elif endung == "stl":
@@ -570,6 +581,10 @@ def druckauftrag_schreiben(stl: Stueckliste, ordner: Path, eintraege: dict, bett
             else:
                 nd.dreimf_einfach(objekt, k.teil, ziel)
                 volumen += k.teil.volume * e.anzahl
+            if pause is not None:
+                if endung == "3mf":
+                    drucken.farbwechsel_einfuegen(ziel, None, [(pause, drucken.pause_meldung())])
+                erg.fehler.append(f"{e.name}: {drucken.pause_text(None, pause)}")
         except Exception as ausnahme:          # noqa: BLE001 – Geometriekern und Dateisystem melden vieles
             erg.fehler.append(f"{name}: {ausnahme}")
         else:

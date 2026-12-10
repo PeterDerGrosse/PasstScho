@@ -593,6 +593,7 @@ def test_reststueck_an_der_zonengrenze_bleibt():
     bib = {"sd": Eintrag("K", _poly(rechteck), hoehe_mm=8.0, kennung="sd",
                          linie=Linie(_poly(rechteck), False, 0.0))}
     e = _einsatz()
+    e.offset_mm = 1.0                    # Lage der Linie für 1 mm Offset gemessen (Standard bis 10.12.2026)
     e.werkzeuge[0].linien.append(em.Schnittlinie([(-3.0, 5.5), (8.5, 14.0)]))
     e.werkzeuge[0].zonen.append(em.Zone(0.0, 11.5, tiefe_mm=2.0))
     liste, _ = em.taschen(e, bib)

@@ -35,9 +35,13 @@ BEKANNT = {
     # Reiter „Einsatz“, Überstand links und rechts: „izquierda 0,0 mm“ 164 statt 173 px, „derecha 0,0 mm“ 164 statt
     # 166 px. Präfix aus einsatz.eigenschaften.ueberstand_praefix mit befunde.seite.links/rechts; kürzere Wörter
     # (oder ein Präfix ohne Seitenname) im nächsten Übersetzungslauf. Seit Block 140 (Gruppe „Farben“ an Platz 2)
-    # ist die Gruppe Überstand gruppe4
-    "es": {"Einsatz › Einsatz: inspektorinhalt/QWidget0/QWidget0/gruppe4/QWidget0/QDoubleSpinBox2 zu schmal",
-           "Einsatz › Einsatz: inspektorinhalt/QWidget0/QWidget0/gruppe4/QWidget0/QDoubleSpinBox3 zu schmal"},
+    # war die Gruppe Überstand gruppe4, seit Block 146 (Gruppe „Bauart“ oben) gruppe5
+    "es": {"Einsatz › Einsatz: inspektorinhalt/QWidget0/QWidget0/gruppe5/QWidget0/QDoubleSpinBox2 zu schmal",
+           "Einsatz › Einsatz: inspektorinhalt/QWidget0/QWidget0/gruppe5/QWidget0/QDoubleSpinBox3 zu schmal",
+           # Optionen › Einsatz: Block 146 „Bauart“ und „Magnete“ in zwei Zeilen (in einer Zeile scrollte die Seite
+           # bei 700 px waagrecht); auf Spanisch reicht die Höhe dann um eine Zeile nicht. Nach dem Übersetzungs-Delta
+           # prüfen, ob kürzere Texte (Standard-Hinweis, Knopf) es lösen
+           "Optionen › einsatz: Bildlauf senkrecht"},
 }
 
 

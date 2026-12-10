@@ -44,7 +44,7 @@ Para comprobarlo: «Medir» (<kbd>M</kbd>) y medir un tramo conocido de la image
 
 ## Hueco demasiado estrecho o demasiado holgado {#problem_tasche}
 
-Si la escala es correcta, el motivo es el offset. Por defecto es 1 mm por lado. Si la herramienta se atasca, sube el «Offset» del inserto en «Huecos»; para una sola herramienta, en la pestaña «Selección». Si baila, redúcelo.
+Si la escala es correcta, el motivo es el offset. Por defecto es 0,5 mm por lado. Si la herramienta se atasca, sube el «Offset» del inserto en «Huecos»; para una sola herramienta, en la pestaña «Selección». Si baila, redúcelo.
 
 Antes de imprimir merece la pena el [PDF 1:1](15_export_drucken.md#export_pdf): imprimirlo, medir las reglas y colocar la herramienta encima.
 

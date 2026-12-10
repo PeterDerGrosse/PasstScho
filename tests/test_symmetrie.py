@@ -130,11 +130,9 @@ def test_mehr_als_zwei_schnitte_nimmt_den_groessten_umriss():
     k = _kontur([(-5.0, 0.0), (10.0, 0.0), (10.0, 3.0), (-2.0, 3.0), (-2.0, 6.0), (10.0, 6.0), (10.0, 10.0),
                  (-5.0, 10.0)])
     a0, a1 = (0.0, -1.0), (0.0, 1.0)
-    bericht: dict = {}
-    neu = sy.kontur_spiegeln(k, a0, a1, -1, bericht=bericht)
+    neu = sy.kontur_spiegeln(k, a0, a1, -1)
     assert neu is not None and kontur_gueltig(neu) and sy.ist_symmetrisch(neu, a0, a1)
-    # verworfen: Schleife 0–3 mm (2 × 10 × 3 = 60 mm²) gegen 6–10 mm (2 × 10 × 4 = 80 mm²)
-    assert bericht["verworfen"] == pytest.approx(60 / 140, rel=1e-2)
+    # es gilt die Schleife 6–10 mm (2 × 10 × 4 = 80 mm²), nicht die 0–3 mm (60 mm²)
     p = neu.punkte
     assert p[:, 0].max() == pytest.approx(10.0) and p[:, 0].min() == pytest.approx(-10.0)
     assert p[:, 1].min() == pytest.approx(6.0) and p[:, 1].max() == pytest.approx(10.0)
@@ -893,9 +891,9 @@ def test_rohkontur_scheitert_dann_ganz_ohne_spiegelung(zange, monkeypatch):
     echt = pipeline.symmetrisch_machen
     aufrufe = []
 
-    def zweiter_scheitert(kontur, sym, hoehe, bericht=None):
+    def zweiter_scheitert(kontur, sym, hoehe):
         aufrufe.append(1)
-        return None if len(aufrufe) == 2 else echt(kontur, sym, hoehe, bericht)
+        return None if len(aufrufe) == 2 else echt(kontur, sym, hoehe)
 
     monkeypatch.setattr(pipeline, "symmetrisch_machen", zweiter_scheitert)
     erg = pipeline.analysieren(v, e, stufe=pipeline.Stufe.GROB)

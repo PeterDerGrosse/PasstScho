@@ -19,6 +19,8 @@ nicht_verwenden = "Nicht mehr verwenden"
 [einsatz]
 # {masse}: Bin-Größe in Einheiten „3 × 2 × 6“ (Breite × Tiefe × Höhe), {werkzeuge}: „5 Werkzeuge“
 groesse = "{masse} Einheiten · {werkzeuge}"
+# flacher Einsatz (Block 146): {masse} schon mit Einheit, „186 × 92 × 15,6 mm“
+groesse_flach = "Flach · {masse} · {werkzeuge}"
 # {datei}: Dateiname der JSON im Ordner Einsätze
 datei = "Datei: {datei}"
 

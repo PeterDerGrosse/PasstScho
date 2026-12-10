@@ -35,9 +35,20 @@ passt_nicht = "“{name}”（{breite} × {tiefe} mm）超出打印平台 {druck
 vorschlag = "建议：在切片软件中{vorschlag}，该处没有凹槽。"
 kein_vorschlag = "没有不经过凹槽、且分割后两部分都能放上打印平台的网格线，请在切片软件中手动分割。"
 trotzdem = "文件仍会写出。"
+# flacher Einsatz (Block 146): kein Raster zum Teilen
+flach_kleiner = "请缩小平板内衬，或在切片软件中手动分割。"
 # K1, K2 …: Nummern der Kacheln
 kachel_passt_nicht = "分块 {kachel} 超出打印平台 {drucker}。"
 kacheln_passen_nicht = "分块 {kacheln} 超出打印平台 {drucker}。"
+
+# Druckpause für eingedruckte Magnete (drucken.py, Block 146). {hoehe}: Schicht, vor der pausiert wird (mm),
+# {oberkante}: Oberkante des Hohlraums (mm)
+[pause]
+# erscheint im Slicer bzw. am Drucker
+meldung = "放入磁铁"
+hinweis = "在 {hoehe} mm 处暂停：放入磁铁（空腔上方第一层之前，顶面 {oberkante} mm）。该高度适用于 0.2 mm 层高。"
+prusa = "在 {hoehe} mm 处暂停：放入磁铁（空腔上方第一层之前，顶面 {oberkante} mm）。暂停已写入文件；PrusaSlicer 以项目方式打开时会采用，导入时需手动设置。该高度适用于 0.2 mm 层高。"
+bambu = "在 Bambu Studio 中，于 {hoehe} mm 处的层之前手动添加暂停：放入磁铁（空腔顶面 {oberkante} mm）。该高度适用于 0.2 mm 层高。"
 
 # Schnelldruck (drucken.py)
 [schnelldruck]

@@ -139,6 +139,13 @@ zuruecksetzen = "Restablecer plantilla…"
 zuruecksetzen_tipp = "Restablecer la plantilla integrada para insertos nuevos"
 zuruecksetzen_titel = "Restablecer plantilla"
 zuruecksetzen_frage = "¿Restablecer la plantilla integrada para insertos nuevos? Se aplica tras «Aplicar»."
+# Block 146: Bauart und Einbau der Magnete neuer Einsätze (Auswahl in der Karte „Standard für neue Einsätze“)
+bauart = "Tipo"
+bauart_zugang = "Tipo de los insertos nuevos"
+bauart_tipp = "Los insertos nuevos empiezan como bin Gridfinity o planos con medida en mm"
+magnete = "Imanes"
+magnete_zugang = "Montaje de los imanes en los insertos nuevos"
+magnete_tipp = "Abiertos por abajo o embebidos; los imanes se activan en el inserto (modo experto)"
 
 [allgemein]
 titel = "General"

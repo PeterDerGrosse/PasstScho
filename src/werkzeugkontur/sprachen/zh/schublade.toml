@@ -59,7 +59,7 @@ titel = "内衬"
 suchen = "搜索"
 suchen_zugang = "在内衬中搜索"
 zugang = "内衬"
-platzieren_hinweis = "拖入俯视图，吸附到整格；按 R 或右键旋转，按 Delete 腾出位置"
+platzieren_hinweis = "拖入俯视图：Gridfinity 放入网格，平板放入空闲区块。按 R 旋转，按 Delete 腾出位置"
 # Eintrag mit Zählung: „Ratschen  ·  1 von 2 platziert“
 eintrag = "{name}  ·  {zaehlung}"
 
@@ -70,6 +70,9 @@ einheiten = "{nx} × {ny} 单元"
 einheiten_frei = "{nx} × {ny} 单元 · {frei} 单元空闲"
 # Nummer einer Kachel der Grundplatte
 kachel = "块{nummer}"
+# Restmaß am gewählten Einsatz (Block 146): Etikett auf der Maßlinie, im Gridfinity-Feld mit freien Einheiten
+restmass = "{mm} mm"
+restmass_einheiten = "{mm} mm · {n} 单元"
 
 [zugang]
 draufsicht = "抽屉俯视图"
@@ -214,6 +217,14 @@ unbekannt = "未知"
 hoehe_nutzbar = "{hoehe}，可用 {mm} mm"
 drehung_getauscht = "{drehung}°（宽度与深度互换）"
 lage_wert = "区块 {feld}，左起第 {i} 格，前起第 {j} 格，{nb} × {nt} 单元"
+# flacher Einsatz im freien Feld (Block 146): Lage der vorderen linken Ecke ab der Feldkante
+lage_frei = "区块 {feld}，距左 {x} mm，距前 {y} mm"
+groesse_flach = "{aussen}，平板"
+restmass = "剩余空间"
+# je Seite „links 12 mm“, im Gridfinity-Feld „rechts 253 mm (6 E)“
+restmass_seite = "{seite} {mm} mm"
+restmass_seite_einheiten = "{seite} {mm} mm（{n} 单元）"
+restmass_tipp = "到下一个障碍物的剩余空间；在平面图中右键单击尺寸线"
 ueberstand_wert = "{ueberstand}（在内衬各侧）"
 ueberstand_keiner = "无"
 befund_rot = "红色标记：{befunde}。"
@@ -240,6 +251,13 @@ wand_lage = "隔板位置…"
 feld_art = "区块：{art}"
 buendig_hier = "与此边对齐"
 grundplatten = "导出底板…"
+# Rechtsklick auf eine Maßlinie des Restmaßes (Block 146)
+luecke = "为此空位新建内衬…"
+luecke_flach = "平板，{breite} × {tiefe} mm"
+luecke_gridfinity = "Gridfinity，{breite} × {tiefe} 单元"
+luecke_passt_nicht = "此处放不下内衬"
+restmasse_aus = "隐藏剩余空间"
+restmasse_ein = "显示剩余空间"
 
 [menue.raster.x]
 anfang = "网格靠左对齐"
@@ -275,6 +293,8 @@ rot = { other = "{n} 个内衬标为红色" }
 spiel = "与侧壁间隙每侧 {mm} mm"
 # Einsatz beim Ziehen; danach folgt die Drehung („90°“)
 geist = "{name}：区块 {feld}，格 {i}, {j}"
+# flacher Einsatz im freien Feld (Block 146), Lage der vorderen linken Ecke
+geist_frei = "{name}：区块 {feld}，距左 {x} mm，距前 {y} mm"
 
 # Namen der Schritte für Rückgängig und Wiederholen („Rückgängig: Wand einziehen.“)
 [schritt]
@@ -333,6 +353,10 @@ nichts_druckbar = "这里没有可打印的内容。"
 drucken_nur_hauptfenster = "只能在主窗口中打印。"
 platz = "“{name}”位于区块 {feld}，格 {i}, {j}，{drehung}°。按 Ctrl+Z 撤销。"
 platz_befund = "“{name}”位于区块 {feld}，格 {i}, {j}，{drehung}°：{befund}。按 Ctrl+Z 撤销。"
+platz_frei = "“{name}”位于区块 {feld}，距左 {x} mm，距前 {y} mm，{drehung}°。按 Ctrl+Z 撤销。"
+platz_frei_befund = "“{name}”位于区块 {feld}，距左 {x} mm，距前 {y} mm，{drehung}°：{befund}。按 Ctrl+Z 撤销。"
+# neuer Einsatz für eine Lücke (Block 146)
+luecke_passt_nicht = "此空位放不下内衬。"
 
 # Rückfrage bei ungespeicherten Änderungen
 [rueckfrage]
@@ -444,3 +468,5 @@ teil_leer = "部件“{teil}”为空"
 [gridmass]
 mindestens_eine_einheit = "宽度、深度和高度至少为 1 个单元"
 hoeher_als_fuss = "收纳盒必须高于底座"
+# flacher Einsatz (Block 146): Außenmaß und Höhe in mm
+flach_mass = "平板内衬的外形尺寸和高度必须大于 0 mm"

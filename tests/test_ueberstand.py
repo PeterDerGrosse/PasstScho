@@ -521,7 +521,7 @@ def test_koerper_tasche_im_ueberstand_volle_tiefe(g):
     assert k.teil.is_valid and len(k.teil.solids()) == 1 and k.warnungen == []
     assert not hasattr(k, "pfeile") and "pfeile" not in EinsatzKoerper.__dataclass_fields__
     oben = k.schale.oberkante_mm
-    tiefe = KLOTZ.hoehe_mm + 1.0
+    tiefe = KLOTZ.hoehe_mm                                          # Standardtiefe = Werkzeughöhe (10.12.2026)
     assert k.schale.hoehe == gm.hoehe_fuer(tiefe, e.boden_mm)            # keine Höhe für eine Fase
     boden = oben - tiefe
     # Boden im Überstand (Außenkante bei 20,75) auf derselben Höhe wie mitten im Bin (x = 0)

@@ -446,8 +446,6 @@ info_ohne = "Mirrored at the axis"
 info_geht_nicht = "Axis set, mirroring not possible: set the axis again"
 liste = " · mirrored"   # Zusatz in der Werkzeugkarte wie „ · von Hand“
 warnung = "Tool {nr}: mirroring at the axis is not possible, the outline without mirroring applies. Set the axis again."
-# {prozent} Anteil der Fläche, der beim Spiegeln wegfällt
-warnung_schleifen = "Tool {nr}: the axis cuts the outline several times, mirroring drops {prozent} % of the area."
 # Namen der Schritte im Verlauf
 verlauf_vorschlag = "Axis accepted"
 verlauf_eigene = "Axis set"
@@ -491,5 +489,4 @@ schild = " · layer Line"
 hinweis_nicht_gefunden = "{name}: The line layer finds nothing in the tool. Adjust the line's sliders or brush."
 hinweis_zerfallen = "{name}: The line falls apart into several parts; only the largest applies."
 hinweis_symmetrie = "{name}: The line cannot be mirrored; the line without mirroring applies."
-hinweis_schleifen = "{name}: The axis crosses the line several times; mirroring drops a part."
 hinweis_verwaist = { one = "A line layer no longer hits any tool; its line is not taken over.", other = "{n} line layers no longer hit any tool; their lines are not taken over." }

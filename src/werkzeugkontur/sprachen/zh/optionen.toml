@@ -140,6 +140,13 @@ zuruecksetzen = "重置默认值…"
 zuruecksetzen_tipp = "恢复新内衬的内置默认值"
 zuruecksetzen_titel = "重置默认值"
 zuruecksetzen_frage = "恢复新内衬的内置默认值？点击“应用”后生效。"
+# Block 146: Bauart und Einbau der Magnete neuer Einsätze (Auswahl in der Karte „Standard für neue Einsätze“)
+bauart = "类型"
+bauart_zugang = "新内衬的类型"
+bauart_tipp = "新内衬以 Gridfinity 收纳盒或以 mm 计尺寸的平板式开始"
+magnete = "磁铁"
+magnete_zugang = "新内衬中磁铁的安装方式"
+magnete_tipp = "底部开口或内嵌；磁铁在内衬中开启（专家模式）"
 
 [allgemein]
 titel = "常规"

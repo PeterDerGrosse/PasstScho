@@ -32,7 +32,7 @@ La barre flottante au-dessus du plan a trois modes :
 
 « Cloison » (<kbd>W</kbd>) : dans l'inspecteur, choisir « Verticale » (de l'avant vers l'arrière) ou « Horizontale » (de gauche à droite) et cliquer dans la zone. La cloison traverse toute la zone, puis « Sélection » est de nouveau actif.
 
-« Basculer la zone » (<kbd>F</kbd>) : un clic bascule une zone entre Gridfinity et libre. Les zones libres n'ont pas de plaque de base et n'acceptent pas d'inserts, par exemple pour un compartiment de petites pièces en vrac.
+« Basculer la zone » (<kbd>F</kbd>) : un clic bascule une zone entre Gridfinity et libre. Les zones libres n'ont pas de plaque de base. Elles n'acceptent que des inserts plats, voir [Inserts plats et espace restant](#schublade_restmass), ou restent vides pour des petites pièces en vrac.
 
 <kbd>Échap</kbd> ramène à « Sélection ».
 
@@ -59,6 +59,18 @@ L'inspecteur d'un insert contient taille, hauteur, rotation, position et débord
 - « Proposer un débord… »
 - « Libérer l'emplacement » (<kbd>Suppr</kbd>) : l'insert reste dans le tiroir, mais n'est plus placé.
 - « Retirer du tiroir » : libère l'emplacement et réduit le nombre d'un.
+
+## Inserts plats et espace restant {#schublade_restmass}
+
+Les inserts plats (type « plat » dans l'éditeur) vont seulement dans les zones libres, les inserts Gridfinity seulement dans les zones Gridfinity. Si vous faites glisser un insert sur une zone du mauvais type, un cadre en tirets rouges suit la souris, et le relâcher ne le dépose pas.
+
+Dans une zone libre, un insert plat se place librement en mm. Ses bords s'aimantent à fleur sur les bords de la zone et sur ceux des autres inserts, sans jeu entre eux ; une ligne en tirets montre quels bords sont alignés. Sans aimantation, il tombe sur des mm entiers ; avec <kbd>Alt</kbd>, l'aimantation est désactivée. <kbd>R</kbd> le tourne de 90°. S'il chevauche un autre insert ou dépasse de la zone, il devient rouge. Comme le jeu s'additionne vite en millimètres avec plusieurs inserts côte à côte, le programme n'en impose pas. Si c'est trop serré, réduisez un peu les inserts dans l'éditeur.
+
+L'insert sélectionné affiche des lignes de cote dans quatre directions jusqu'au prochain obstacle : bord de zone, cloison ou autre insert. Dans une zone Gridfinity, le nombre d'unités entières libres suit, par exemple « 253 mm · 6 U ». Les espaces restants de moins de 10 mm sont omis avec leur ligne, ce n'est que du jeu au bord. L'inspecteur indique les quatre valeurs sous « Espace restant ».
+
+{{karte:schublade_restmass}}
+
+Un clic droit sur une ligne de cote propose « Nouvel insert pour cet espace… ». L'espace s'étend dans la direction de la ligne jusqu'à l'obstacle et, perpendiculairement, jusqu'à ce que quelque chose gêne à gauche et à droite ou devant et derrière. Dans une zone libre, cela crée un insert plat exactement à ces dimensions, dans une zone Gridfinity un insert avec les unités libres. Il reprend la hauteur de l'insert sélectionné. Le nouvel insert s'ouvre vide dans l'éditeur, la taille y est fixe. Dans le même menu, « Masquer les espaces restants » masque les lignes.
 
 ## Proposer un débord {#schublade_ueberstand}
 

@@ -44,7 +44,7 @@ To check: use “Measure” (<kbd>M</kbd>) and measure a known distance in the i
 
 ## Pocket too tight or too loose {#problem_tasche}
 
-If the scale is correct, it is the offset. The default is 1 mm per side. If the tool jams, increase the “Offset” in Insert under “Pockets”, for a single tool in the “Select” tab. If it wobbles, reduce it.
+If the scale is correct, it is the offset. The default is 0.5 mm per side. If the tool jams, increase the “Offset” in Insert under “Pockets”, for a single tool in the “Select” tab. If it wobbles, reduce it.
 
 Before printing, the [PDF 1:1](15_export_drucken.md#export_pdf) is worth it: print it, measure the rulers, lay the tool on top.
 

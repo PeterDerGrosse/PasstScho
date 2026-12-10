@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Block 84: Netzkern gegen B-Rep für die übrigen Testfälle (Überstand, Sockel, erhabene Schrift, Formen frei und am
-Werkzeug, sparender Boden, Zange aus `tests/daten`): Volumen auf 0,5 %, Netz dicht, Hausdorff P99,9 unter 0,05 mm.
+Werkzeug, Bin ohne Zwischenspeicher, Zange aus `tests/daten`): Volumen auf 0,5 %, Netz dicht, Hausdorff P99,9 unter 0,05 mm.
 
 Die B-Rep-Seite ist der einfarbige Körper für STL und STEP (`einsatz_koerper(..., farben=False)`), die Netzseite
-derselbe aus `netzkern_koerper(..., farben=False)`. Geprüft wird P99,9 über alle Stichproben, auch in der Fase. Der Bin kommt aus dem Zwischenspeicher, außer beim sparenden Boden
-(den baut das B-Rep nur ohne gemerkten Bin). Hausdorff mit 20 000 Stichproben je Richtung, B-Rep mit 0,02 mm
+derselbe aus `netzkern_koerper(..., farben=False)`. Geprüft wird P99,9 über alle Stichproben, auch in der Fase. Der Bin kommt aus dem Zwischenspeicher, außer im Fall
+`bin_ungemerkt` (frisch gebauter Bin wie beim Export für STEP). Hausdorff mit 20 000 Stichproben je Richtung, B-Rep mit 0,02 mm
 tesselliert. Zusammen etwa 40 s.
 """
 
@@ -102,9 +102,10 @@ def zonen_und_code():
     return e, bib
 
 
-def sparender_boden():
+def bin_ungemerkt():
+    """Bin ohne Zwischenspeicher gebaut (`bin_gemerkt=False`), mit Fase."""
     bib = _bib()
-    e = em.Einsatz(breite=3, tiefe=2, hoehe=5, groesse_automatisch=False, boden_sparen=True, fase_mm=0.6,
+    e = em.Einsatz(breite=3, tiefe=2, hoehe=5, groesse_automatisch=False, fase_mm=0.6,
                    werkzeuge=[em.Platzierung("klotz", -20.0, 15.0)])
     return e, bib
 
@@ -135,25 +136,22 @@ def faecher_wand_radius():
 
 
 FAELLE = [ueberstand, sockel, formen_am_werkzeug, erhabene_schrift, vertiefte_schrift_gedreht, zonen_und_code,
-          sparender_boden, zange, faecher, faecher_wand_radius]
+          bin_ungemerkt, zange, faecher, faecher_wand_radius]
 
 
 @pytest.mark.parametrize("bauer", FAELLE, ids=[f.__name__ for f in FAELLE])
 def test_netzkern_wie_brep(bauer):
     einsatz, bib = bauer()
-    sparen = einsatz.boden_sparen
-    k = nk.netzkern_koerper(einsatz, bib, farben=False, sparen=sparen)
+    gemerkt = bauer is not bin_ungemerkt
+    k = nk.netzkern_koerper(einsatz, bib, farben=False)
     assert not any("ließ sich nicht" in w for w in k.warnungen), k.warnungen
     assert k.teil.status() == m3.Error.NoError and len(k.teil.decompose()) == 1
     with g.GEOMETRIE_SPERRE:
-        ref = ez.einsatz_koerper(einsatz, bib, UNBEGRENZT, bin_gemerkt=not sparen, farben=False)
+        ref = ez.einsatz_koerper(einsatz, bib, UNBEGRENZT, bin_gemerkt=gemerkt, farben=False)
         assert not any("ließ sich nicht" in w for w in ref.warnungen), ref.warnungen
         v_brep = float(ref.teil.volume)
         brep = nv.brep_manifold(ref.teil, 0.02)
     assert abs(k.teil.volume() - v_brep) / v_brep < 0.005
-    if sparen:
-        voll = nk.netzkern_koerper(einsatz, bib, farben=False, sparen=False).teil.volume()
-        assert voll - k.teil.volume() > 1000                                   # die Hohlräume sind da
     h = nv.hausdorff(k.teil, brep, k.schale.oberkante_mm, em.fase_groesste(einsatz), anzahl=20000, kante_mm=1.0)
     for richtung, werte in h.items():
         assert werte["p999"] < 0.05, (richtung, werte)

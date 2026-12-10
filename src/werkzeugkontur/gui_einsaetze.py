@@ -54,7 +54,7 @@ from .gui_vorschaukarte import EinsatzBilder, VorschauKarte, einsatz_vorschau
 from .bezuege import werkzeuge_im_einsatz
 from . import gui_kontextmenue as km
 from .gui_reiterleiste import Reiterleiste, aktion
-from .sprache import tx
+from .sprache import tx, zahl
 from .stil import HOEHE_AKTIONSLEISTE, farbe, symbol
 from .verlauf import Schritt, Verlauf
 
@@ -80,8 +80,58 @@ def formate_kopie() -> tuple:
                                     tx("einsaetze.kopie.format_hinweis")),)
 
 
-def masse_text(einsatz: em.Einsatz, eintraege) -> str:
-    """Bin-Größe in Einheiten „B × T × H“. Steht die Höhe auf automatisch, die aus den Taschen."""
+def ist_flach(einsatz: em.Einsatz, daten: dict | None = None) -> bool:
+    """Bauart flach (Block 146)? Aus dem Rohinhalt der JSON, sonst aus dem Modell. Das Feld `bauart` bringt Spur A;
+    ohne es ist jeder Einsatz Gridfinity. Ein Bin mit Fächern ist immer Gridfinity (wie `Einsatz.flach`)."""
+    if daten is not None:
+        return fl.bauart(daten) == fl.BAUART_FLACH
+    flach = getattr(einsatz, "flach", None)
+    if isinstance(flach, bool):
+        return flach
+    return getattr(einsatz, "bauart", fl.BAUART_GRIDFINITY) == fl.BAUART_FLACH and einsatz.faecher is None
+
+
+def bauart_kennzeichen(flach: bool) -> str:
+    """Kurzes Abzeichen der Bauart in Listen: „Flach“ oder „GF“."""
+    return tx("einsaetze.bauart.flach") if flach else tx("einsaetze.bauart.gridfinity")
+
+
+def _mm(wert) -> float | None:
+    try:
+        w = float(wert)
+    except (TypeError, ValueError):
+        return None
+    return w if w == w and w > 0 else None
+
+
+def flach_masse_mm(einsatz: em.Einsatz, eintraege, daten: dict | None = None) -> tuple:
+    """Breite, Tiefe und Höhe eines flachen Einsatzes in mm (Höhe None, wenn sie sich nicht bestimmen lässt). Mit
+    dem Modell aus Spur A (`Einsatz.flach`) aus `aussen_mm` und `oberkante_mm`, sonst aus dem Rohinhalt
+    (`flach_mass_mm`, `flach_hoehe_mm`)."""
+    daten = daten if isinstance(daten, dict) else {}
+    if getattr(einsatz, "flach", False) is True:
+        b, t = einsatz.aussen_mm
+        oberkante = getattr(em, "oberkante_mm", None)
+        try:
+            h = oberkante(einsatz, em.taschen(einsatz, eintraege)[0]) if oberkante is not None else None
+        except (ValueError, KeyError, TypeError, AttributeError):
+            h = None
+        return float(b), float(t), _mm(h)
+    roh = daten.get("flach_mass_mm")
+    try:
+        b, t = (float(v) for v in roh)
+    except (TypeError, ValueError):
+        b, t = einsatz.aussen_mm
+    return b, t, _mm(daten.get("flach_hoehe_mm"))
+
+
+def masse_text(einsatz: em.Einsatz, eintraege, daten: dict | None = None) -> str:
+    """Bin-Größe in Einheiten „B × T × H“. Steht die Höhe auf automatisch, die aus den Taschen. Flache Einsätze
+    (Block 146) in mm: „186 × 92 × 15,6 mm“."""
+    if ist_flach(einsatz, daten):
+        b, t, h = flach_masse_mm(einsatz, eintraege, daten)
+        teile = [zahl(b, 1, kuerzen=True), zahl(t, 1, kuerzen=True), "–" if h is None else zahl(h, 1, kuerzen=True)]
+        return tx("einsaetze.bauart.masse_mm", masse=" × ".join(teile))
     hoehe = einsatz.hoehe
     if hoehe is None:
         hoehe = em.hoehe_fuer_taschen(einsatz, em.taschen(einsatz, eintraege)[0])
@@ -484,7 +534,10 @@ class EinsaetzeAnsicht(QWidget):
 
     def zeilentext(self, datei: ab.Datei) -> str:
         e = self._einsatz(datei)
-        zeile = f"{datei.name}\n{masse_text(e, self.eintraege_quelle())}  ·  {anzahl_text(len(e.werkzeuge))}"
+        flach = ist_flach(e, datei.daten)
+        # wie im Entwurf: Maße, dann Abzeichen der Bauart (Block 146) und Werkzeuge
+        zeile = (f"{datei.name}\n{masse_text(e, self.eintraege_quelle(), datei.daten)}  ·  {bauart_kennzeichen(flach)}"
+                 f"  ·  {anzahl_text(len(e.werkzeuge))}")
         if e.mit_ueberstand:                       # Abzeichen in der Liste (S28b), das Maß steht im Tooltip
             zeile += "  ·  " + tx("einsaetze.ueberstand.abzeichen")
         if e.tags:
@@ -645,7 +698,9 @@ class EinsaetzeAnsicht(QWidget):
             else:
                 ziel = QSize(self.inspektor.nutzbare_breite() - 32 - 12, DETAILBILD_HOEHE - 12)
                 self.bildfeld.setPixmap(pix.scaled(ziel, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-            self.label_masse.setText(tx("einsaetze.detail.masse", masse=masse_text(e, self.eintraege_quelle()),
+            schluessel = "masse_flach" if ist_flach(e, datei.daten) else "masse"      # flach in mm (Block 146)
+            self.label_masse.setText(tx(f"einsaetze.detail.{schluessel}",
+                                        masse=masse_text(e, self.eintraege_quelle(), datei.daten),
                                         werkzeuge=anzahl_text(len(e.werkzeuge))))      # der Dateiname steht im Kopf
             abzeichen = ueberstand_abzeichen(e)
             self.label_ueberstand.setText(abzeichen)

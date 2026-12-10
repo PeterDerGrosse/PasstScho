@@ -44,7 +44,7 @@ Zur Kontrolle: „Messen“ (<kbd>M</kbd>) und eine bekannte Strecke im Bild nac
 
 ## Tasche zu eng oder zu weit {#problem_tasche}
 
-Ist der Maßstab richtig, liegt es am Offset. Standard ist 1 mm je Seite. Klemmt das Werkzeug, erhöhe den „Offset“ im Einsatz unter „Taschen“, für ein einzelnes Werkzeug im Reiter „Auswahl“. Wackelt es, verringere ihn.
+Ist der Maßstab richtig, liegt es am Offset. Standard ist 0,5 mm je Seite. Klemmt das Werkzeug, erhöhe den „Offset“ im Einsatz unter „Taschen“, für ein einzelnes Werkzeug im Reiter „Auswahl“. Wackelt es, verringere ihn.
 
 Vor dem Druck lohnt das [PDF 1:1](15_export_drucken.md#export_pdf): ausdrucken, Lineale nachmessen, Werkzeug auflegen.
 

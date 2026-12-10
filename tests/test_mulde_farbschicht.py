@@ -28,12 +28,13 @@ def _rechteck(laenge: float, breite: float) -> Kontur:
     return Kontur([Segment(p[i], p[(i + 1) % 4]) for i in range(4)])
 
 
-BIB = {"klotz": Eintrag("Klotz", _rechteck(40.0, 30.0), hoehe_mm=6.0, kennung="klotz")}
+# Tasche 7 mm tief und Offset 1 mm wie vor dem 10.12.2026 (Höhen und Raster unten hängen daran)
+BIB = {"klotz": Eintrag("Klotz", _rechteck(40.0, 30.0), hoehe_mm=7.0, kennung="klotz")}
 
 
 def _mit_tasche(farbig: bool = True) -> tuple[em.Einsatz, float]:
     """Bin 2 × 2 mit einer Tasche 40 × 30 um die Mitte (Bin x −20 … 20); liefert Einsatz und Taschentiefe."""
-    e = em.Einsatz(breite=2, tiefe=2, groesse_automatisch=False, fase_mm=0.0)
+    e = em.Einsatz(breite=2, tiefe=2, groesse_automatisch=False, fase_mm=0.0, offset_mm=1.0)
     e.boden_farbig = farbig
     e.werkzeuge.append(em.Platzierung("klotz", 0.0, 0.0))
     return e, em.taschen(e, BIB)[0][0].tiefe_mm
@@ -303,8 +304,8 @@ def test_begrenzt_durch_die_hoehe_bleibt_rot_mit_gewuenscht():
 
 
 def test_tasche_fuellt_den_platz_farbschicht_ist_der_grund():
-    bib = {"klotz": Eintrag("Klotz", _rechteck(40.0, 30.0), hoehe_mm=6.25, kennung="klotz")}
-    e = em.Einsatz(breite=2, tiefe=2, groesse_automatisch=False, fase_mm=0.0)
+    bib = {"klotz": Eintrag("Klotz", _rechteck(40.0, 30.0), hoehe_mm=7.25, kennung="klotz")}   # Tasche 7,25 mm
+    e = em.Einsatz(breite=2, tiefe=2, groesse_automatisch=False, fase_mm=0.0, offset_mm=1.0)
     e.boden_farbig = True
     e.werkzeuge.append(em.Platzierung("klotz", 0.0, 0.0))
     liste, _ = em.taschen(e, bib)

@@ -23,9 +23,10 @@ def _rechteck(b: float, h: float) -> Kontur:
 EIGENE = {"lippe": False, "loecher": {"magnete": True, "schrauben": True, "magnet_durchmesser_mm": 6.5,
                                       "magnet_tiefe_mm": 2.2, "schraube_durchmesser_mm": 3.0,
                                       "schraube_tiefe_mm": 6.0, "muster": "ecken"},
-          "boden_mm": 3.0, "boden_sparen": True, "tiefe_mm": 12.0, "offset_mm": 1.5, "fase_mm": 1.0, "steg_mm": 3.0,
+          "boden_mm": 3.0, "tiefe_mm": 12.0, "offset_mm": 1.5, "fase_mm": 1.0, "steg_mm": 3.0,
           "schrift": "erhaben", "schrift_tiefe_mm": 0.4, "schrift_hoehe_mm": 1.0, "schrift_farbig": True,
-          "label_separat": True, "werkzeuglinie": False, "linie_breite_mm": 0.8, "linie_abstand_mm": 2.0}   # Block 144
+          "label_separat": True, "werkzeuglinie": False, "linie_breite_mm": 0.8, "linie_abstand_mm": 2.0,   # Block 144
+          "flach_rand_mm": 8.0}                                                                     # Block 146
 
 
 # Modell
@@ -57,8 +58,8 @@ def test_vorgaben_aus_einem_einsatz_und_anwenden():
     assert d == EIGENE and set(d) == set(em.EINSATZ_VORGABE_FELDER)
     json.dumps(d)                                               # landet in einstellungen.json
     neu = em.einsatz_neu()
-    assert (neu.lippe, neu.boden_mm, neu.boden_sparen, neu.tiefe_mm, neu.offset_mm, neu.fase_mm, neu.steg_mm) == (
-        False, 3.0, True, 12.0, 1.5, 1.0, 3.0)
+    assert (neu.lippe, neu.boden_mm, neu.tiefe_mm, neu.offset_mm, neu.fase_mm, neu.steg_mm) == (
+        False, 3.0, 12.0, 1.5, 1.0, 3.0)
     assert neu.loecher == gm.Loecher(True, True, 6.5, 2.2, 3.0, 6.0, gm.Lochmuster.ECKEN)
     assert neu.unterseite_tupel == em.Einsatz().unterseite_tupel           # gehört zum Überstand, keine Vorgabe
     assert (neu.schrift, neu.schrift_tiefe_mm, neu.schrift_hoehe_mm, neu.schrift_farbig) == ("erhaben", 0.4, 1.0, True)
@@ -87,7 +88,6 @@ def test_bin_mit_faechern_gibt_nur_lippe_loecher_und_boden_weiter():
     bin_.breite, bin_.tiefe, bin_.hoehe = 2, 1, 6
     em.faecher_gleich(bin_, 2, 1)
     bin_.lippe, bin_.boden_mm = True, 4.0
-    bin_.boden_sparen = False                                    # setzt der Bin mit Fächern selbst zurück
     d = em.einsatz_vorgaben_aus(bin_, em.einsatz_vorgaben())
     # dazu Stärke und Radius der Trennwände (Block 140), hier der Standard
     assert d == {**EIGENE, "lippe": True, "boden_mm": 4.0, "trennwand_mm": 1.2, "trennwand_radius_mm": 0.0}
@@ -145,6 +145,28 @@ def test_optionen_speichern_laden_und_zuruecksetzen(tmp_path):
     assert op.laden({"einsatz_vorgaben": "kaputt"}, tmp_path)[0].einsatz_vorgaben == {}
     assert op.laden({"einsatz_vorgaben": {"fase_mm": "x", "lippe": False}}, tmp_path)[0].einsatz_vorgaben == {
         "lippe": False}
+
+
+# Boden sparen entfällt (Peter, 10.12.2026)
+
+def test_alte_json_mit_boden_sparen_laedt_und_schreibt_ihn_nicht():
+    alt = {**em.Einsatz(name="alt", boden_mm=3.0).nach_json(), "boden_sparen": True}
+    e = em.Einsatz.aus_json(json.loads(json.dumps(alt)))
+    assert e.name == "alt" and e.boden_mm == 3.0 and not hasattr(e, "boden_sparen")
+    assert "boden_sparen" not in e.nach_json()
+    assert "boden_sparen" not in em.Einsatz.aus_json(e.nach_json()).nach_json()
+
+
+def test_alte_vorgaben_mit_boden_sparen_laden_und_fallen_weg(tmp_path):
+    assert em.einsatz_vorgaben_pruefen({"boden_sparen": True, "lippe": False}) == {"lippe": False}
+    o, _ = op.laden({"einsatz_vorgaben": {"boden_sparen": True, "boden_mm": 3.0}}, tmp_path)
+    assert o.einsatz_vorgaben == {"boden_mm": 3.0}
+    extra = {}
+    op.schreiben(o, extra)
+    assert "boden_sparen" not in json.dumps(extra)
+    em.einsatz_vorgaben_setzen({"boden_sparen": True, "boden_mm": 3.0})
+    assert em.einsatz_vorgaben() == {"boden_mm": 3.0} and em.einsatz_neu().boden_mm == 3.0
+    assert not any(z == "boden_sparen" for z, _f in em.EINSATZ_VORGABE_ZEILEN)
 
 
 # Oberfläche
@@ -255,7 +277,8 @@ def test_dialog_zeigt_werte_und_bisher(app):
                    loecher=gm.Loecher(True, True, 6.0, 2.4, 3.0, 6.0, gm.Lochmuster.ECKEN), tiefe_mm=None)
     d = VorgabenDialog(None, e)
     try:
-        assert [z for z, _f in em.EINSATZ_VORGABE_ZEILEN] == list(d.kaestchen)
+        # Rand flacher Einsätze (Block 146) nur bei einem flachen Einsatz
+        assert [z for z, _f in em.EINSATZ_VORGABE_ZEILEN if z != "flach_rand"] == list(d.kaestchen)
         # anfangs alle an; die Trennwände (Block 140) gibt nur ein Bin mit Fächern weiter
         assert all(k.isChecked() and k.isEnabled() for z, k in d.kaestchen.items() if z != "trennwand")
         assert not d.kaestchen["trennwand"].isEnabled()
@@ -265,10 +288,10 @@ def test_dialog_zeigt_werte_und_bisher(app):
         assert d.bisher_labels["boden"].text() == ""                               # gleich: kein „bisher“
         assert [lab.text() for lab in d.wert_labels["loecher"]] == [
             "Magnete Ø 6,0 × 2,4 mm", "Schrauben Ø 3,0 × 6,0 mm", "nur Ecken des Bins"]
-        assert d.wert_labels["tiefe"][0].text() == "Höhe + 1 mm"
+        assert d.wert_labels["tiefe"][0].text() == "Werkzeughöhe"
         assert d.wert_labels["schrift"][0].text() == "erhaben, 1,0 mm hoch, in zweiter Farbe"
         assert d.wert_labels["lippe"][0].text() == "an"
-        assert set(d.felder()) == set(em.EINSATZ_VORGABE_FELDER)
+        assert set(d.felder()) == set(em.EINSATZ_VORGABE_FELDER) - {"flach_rand_mm"}
         d.knopf_keine.click()
         assert d.felder() == () and not d.knopf_uebernehmen.isEnabled()
         d.knopf_alle.click()
@@ -312,7 +335,7 @@ def test_dialog_abbrechen_aendert_nichts(app, monkeypatch):
         assert em.einsatz_vorgaben() == {"fase_mm": 1.0} and gesetzt == []
         _dialog_steuern(monkeypatch, lambda d: True)
         assert a.einsatz_als_standard()
-        assert em.einsatz_vorgaben()["fase_mm"] == 2.5 and set(gesetzt[0]) == set(em.EINSATZ_VORGABE_FELDER)
+        assert em.einsatz_vorgaben()["fase_mm"] == 2.5 and set(gesetzt[0]) == set(em.EINSATZ_VORGABE_FELDER) - {"flach_rand_mm"}
     finally:
         a.deleteLater()
 
@@ -450,7 +473,7 @@ def test_dialog_umbruch_oben_nimmt_den_zeilen_keine_hoehe(app):
     eltern = QWidget()
     eltern.setStyleSheet(stil.stylesheet())
     e = em.Einsatz(lippe=False, loecher=gm.Loecher(True, True, 10.5, 2.4, 3.5, 6.5, gm.Lochmuster.ECKEN),
-                   boden_mm=12.5, boden_sparen=True, tiefe_mm=25.5, offset_mm=1.5, fase_mm=2.5, steg_mm=8.5,
+                   boden_mm=12.5, tiefe_mm=25.5, offset_mm=1.5, fase_mm=2.5, steg_mm=8.5,
                    schrift=em.SCHRIFT_ERHABEN, schrift_hoehe_mm=1.5, schrift_farbig=True)
     d = VorgabenDialog(eltern, e)
     try:

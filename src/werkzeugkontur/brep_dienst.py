@@ -5,7 +5,7 @@ Seit Block 84 zeigt die Vorschau das Netzmodell (`netzkern`), STL und 3MF kommen
 braucht die exakten Flächen von build123d. Die rechnet ein eigener Prozess unbemerkt nach jeder Änderung:
 
 - Ein Prozess (`spawn`) mit niedriger Priorität (Windows: BELOW_NORMAL über psutil, sonst `SetPriorityClass`) baut
-  `einsatz.einsatz_koerper(..., farben=False)`, also den einfarbigen Körper mit sparendem Boden, wie ihn STEP
+  `einsatz.einsatz_koerper(..., farben=False)`, also den einfarbigen Körper, wie ihn STEP
   bisher bekam. Dazu baut er denselben Körper mit dem Netzkern und vergleicht die Volumen (stille Kontrolle). Das
   Ergebnis ist eine STEP-Datei im Zwischenordner des Dienstes, der Stand-Schlüssel steht im Kopf der Datei.
 - Es gilt immer der neueste Stand: Der Generationsstand liegt in einem geteilten `multiprocessing.Value`. Zu Beginn
@@ -47,7 +47,7 @@ from . import sprache
 from .sprache import tx
 
 AKTIV = True
-KERN_STAND = "136.3"              # ändern, wenn sich der Bau des Körpers ändert: gespeicherte STEP passen dann nicht
+KERN_STAND = "146.1"              # ändern, wenn sich der Bau des Körpers ändert: gespeicherte STEP passen dann nicht
 FRIST_S = 60.0                   # so lange darf eine überholte Rechnung in einem OCC-Aufruf hängen
 ABWEICHUNG_GRENZE = 0.005        # größere Volumenabweichung zwischen B-Rep und Netz sperrt STEP
 ERGEBNISSE_GRENZE = 16
@@ -191,7 +191,7 @@ def koerper_rechnen(einsatz, eintraege, schluessel: str, ordner: Path) -> Ergebn
     roh.unlink(missing_ok=True)
     v_brep = float(k.teil.volume)
     try:
-        v_netz = float(netzkern_koerper(einsatz, eintraege, farben=False, sparen=True).teil.volume())
+        v_netz = float(netzkern_koerper(einsatz, eintraege, farben=False).teil.volume())
     except Exception:                                    # noqa: BLE001 – ohne Netz kein Vergleich
         v_netz = None
     return Ergebnis(schluessel, ziel, v_brep, v_netz, None, list(k.warnungen), time.perf_counter() - start)

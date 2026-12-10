@@ -59,7 +59,7 @@ titel = "INSERTS"
 suchen = "Rechercher"
 suchen_zugang = "Recherche dans les inserts"
 zugang = "Inserts"
-platzieren_hinweis = "Glisser dans la vue de dessus, s'aimante sur des cellules entières ; R ou clic droit tourne, Suppr libère"
+platzieren_hinweis = "Glisser dans la vue de dessus : Gridfinity sur la grille, plat dans une zone libre. R tourne, Suppr libère"
 # Eintrag mit Zählung: „Ratschen  ·  1 von 2 platziert“
 eintrag = "{name}  ·  {zaehlung}"
 
@@ -70,6 +70,9 @@ einheiten = "{nx} × {ny} U"
 einheiten_frei = "{nx} × {ny} U · {frei} U libres"
 # Nummer einer Kachel der Grundplatte
 kachel = "K{nummer}"
+# Restmaß am gewählten Einsatz (Block 146): Etikett auf der Maßlinie, im Gridfinity-Feld mit freien Einheiten
+restmass = "{mm} mm"
+restmass_einheiten = "{mm} mm · {n} U"
 
 [zugang]
 draufsicht = "Vue de dessus du tiroir"
@@ -214,6 +217,14 @@ unbekannt = "inconnue"
 hoehe_nutzbar = "{hoehe}, utile {mm} mm"
 drehung_getauscht = "{drehung}° (largeur et profondeur inversées)"
 lage_wert = "Zone {feld}, cellule {i} depuis la gauche, {j} depuis l'avant, {nb} × {nt} U"
+# flacher Einsatz im freien Feld (Block 146): Lage der vorderen linken Ecke ab der Feldkante
+lage_frei = "Zone {feld}, {x} mm depuis la gauche, {y} mm depuis l'avant"
+groesse_flach = "{aussen}, plat"
+restmass = "Espace restant"
+# je Seite „links 12 mm“, im Gridfinity-Feld „rechts 253 mm (6 E)“
+restmass_seite = "{seite} {mm} mm"
+restmass_seite_einheiten = "{seite} {mm} mm ({n} U)"
+restmass_tipp = "Espace libre jusqu'au prochain obstacle ; clic droit sur une ligne de cote du plan"
 ueberstand_wert = "{ueberstand} (sur les côtés de l'insert)"
 ueberstand_keiner = "aucun"
 befund_rot = "En rouge : {befunde}."
@@ -240,6 +251,13 @@ wand_lage = "Position de la cloison…"
 feld_art = "Zone {art}"
 buendig_hier = "Aligner sur ce bord"
 grundplatten = "Exporter les plaques de base…"
+# Rechtsklick auf eine Maßlinie des Restmaßes (Block 146)
+luecke = "Nouvel insert pour cet espace…"
+luecke_flach = "plat, {breite} × {tiefe} mm"
+luecke_gridfinity = "Gridfinity, {breite} × {tiefe} U"
+luecke_passt_nicht = "aucun insert ne tient ici"
+restmasse_aus = "Masquer les espaces restants"
+restmasse_ein = "Afficher les espaces restants"
 
 [menue.raster.x]
 anfang = "Grille alignée à gauche"
@@ -275,6 +293,8 @@ rot = { one = "{n} insert en rouge", other = "{n} inserts en rouge" }
 spiel = "Jeu aux parois {mm} mm par côté"
 # Einsatz beim Ziehen; danach folgt die Drehung („90°“)
 geist = "{name} : zone {feld}, cellule {i}, {j}"
+# flacher Einsatz im freien Feld (Block 146), Lage der vorderen linken Ecke
+geist_frei = "{name} : zone {feld}, {x} mm depuis la gauche, {y} mm depuis l'avant"
 
 # Namen der Schritte für Rückgängig und Wiederholen („Rückgängig: Wand einziehen.“)
 [schritt]
@@ -333,6 +353,10 @@ nichts_druckbar = "Rien d'imprimable ici."
 drucken_nur_hauptfenster = "L'impression n'est possible que dans la fenêtre principale."
 platz = "« {name} » en zone {feld}, cellule {i}, {j}, {drehung}°. Annuler avec Ctrl+Z."
 platz_befund = "« {name} » en zone {feld}, cellule {i}, {j}, {drehung}° : {befund}. Annuler avec Ctrl+Z."
+platz_frei = "« {name} » en zone {feld}, {x} mm depuis la gauche, {y} mm depuis l'avant, {drehung}°. Annuler avec Ctrl+Z."
+platz_frei_befund = "« {name} » en zone {feld}, {x} mm depuis la gauche, {y} mm depuis l'avant, {drehung}° : {befund}. Annuler avec Ctrl+Z."
+# neuer Einsatz für eine Lücke (Block 146)
+luecke_passt_nicht = "Aucun insert ne tient dans cet espace."
 
 # Rückfrage bei ungespeicherten Änderungen
 [rueckfrage]
@@ -444,3 +468,5 @@ teil_leer = "La partie « {teil} » est vide"
 [gridmass]
 mindestens_eine_einheit = "La largeur, la profondeur et la hauteur doivent valoir au moins 1 unité"
 hoeher_als_fuss = "Le bac doit être plus haut que la base"
+# flacher Einsatz (Block 146): Außenmaß und Höhe in mm
+flach_mass = "L'encombrement et la hauteur d'un insert plat doivent dépasser 0 mm"

@@ -49,6 +49,8 @@ from . import ablage as ab
 from . import bibliothek as bib
 from . import bibliothek_export as be
 from . import drucker as dr
+from . import einsatzmodell as em
+from . import gridmass as gm
 from . import sicherung as si
 from .einsatzmodell import (BODEN_AUS, EINLAGE_SPIEL_MAX_MM, EINLAGE_SPIEL_MIN_MM, FARBSCHICHT_MAX_MM,
                             FARBSCHICHT_MIN_MM, MINDESTMODUL_MAX_MM, MINDESTMODUL_MIN_MM)
@@ -336,7 +338,7 @@ class OptionenDialog(QDialog):
         zeile = QHBoxLayout(fuss)
         zeile.setContentsMargins(16, 12, 16, 12)
         zeile.setSpacing(8)
-        self.label_version = QLabel(tx("optionen.version", name=programm.NAME, version=__version__))   # nicht im Titel (Block 119)
+        self.label_version = QLabel(tx("optionen.version", name=programm.NAME, version=__version__))
         self.label_version.setProperty("rolle", "gedaempft")
         zeile.addWidget(self.label_version)
         zeile.addStretch(1)
@@ -1108,6 +1110,24 @@ class OptionenDialog(QDialog):
         # Vorgaben für neue Einsätze (S93, Block 127): gesetzt im Einsatz, hier nur zurücksetzen
         karte_vorgaben, spalte = _karte(tx("optionen.einsatz.vorgaben"))
         spalte.addWidget(_gedaempft(tx("optionen.einsatz.vorgaben_erklaerung")))
+        # Bauart und Einbau der Magnete neuer Einsätze (Block 146): immer eine Wahl, Standard Gridfinity, offen
+        self.auswahl_bauart = QComboBox()
+        self.auswahl_bauart.setAccessibleName(tx("optionen.einsatz.bauart_zugang"))
+        self.auswahl_bauart.setToolTip(tx("optionen.einsatz.bauart_tipp"))
+        self.auswahl_bauart.addItem(tx("einsatz.flach.gridfinity"), gm.BAUART_GRIDFINITY)
+        self.auswahl_bauart.addItem(tx("einsatz.flach.flach"), gm.BAUART_FLACH)
+        self.auswahl_bauart.activated.connect(
+            lambda _i: self.bauart_vorgabe_setzen(bauart=str(self.auswahl_bauart.currentData())))
+        self.auswahl_magnet_art = QComboBox()
+        self.auswahl_magnet_art.setAccessibleName(tx("optionen.einsatz.magnete_zugang"))
+        self.auswahl_magnet_art.setToolTip(tx("optionen.einsatz.magnete_tipp"))
+        self.auswahl_magnet_art.addItem(tx("einsatz.magnete.offen"), gm.MAGNET_OFFEN)
+        self.auswahl_magnet_art.addItem(tx("einsatz.magnete.eingedrueckt"), gm.MAGNET_EINGEDRUECKT)
+        self.auswahl_magnet_art.activated.connect(
+            lambda _i: self.bauart_vorgabe_setzen(magnet_art=str(self.auswahl_magnet_art.currentData())))
+        spalte.addWidget(self._feldzeile(tx("optionen.einsatz.bauart"), _zeile(self.auswahl_bauart, None)))
+        spalte.addWidget(self._feldzeile(tx("optionen.einsatz.magnete"), _zeile(self.auswahl_magnet_art, None)))
+        self._bauart_vorgabe_anzeigen()
         self.label_vorgaben = QLabel()
         self.label_vorgaben.setProperty("rolle", "gedaempft")
         spalte.addWidget(self.label_vorgaben)
@@ -1117,6 +1137,28 @@ class OptionenDialog(QDialog):
         spalte.addLayout(_zeile(self.knopf_vorgaben_zuruecksetzen, None))
         self._vorgaben_stand()
         return tx("optionen.einsatz.titel"), [karte_, karte_vorgaben]
+
+    def bauart_vorgabe_setzen(self, bauart: str | None = None, magnet_art: str | None = None) -> None:
+        """Bauart oder Einbau der Magnete für neue Einsätze (Block 146, `Optionen.mit_bauart_vorgabe`); gilt wie alles
+        im Dialog erst mit „Übernehmen“. Die übrigen Vorgaben bleiben. Erneutes Wählen des gezeigten Werts ändert
+        nichts; der eingebaute Wert ist keine eigene Vorgabe."""
+        stand = em.einsatz_vorgaben_stand(self.optionen.einsatz_vorgaben)
+        if bauart == stand.get("bauart", gm.BAUART_GRIDFINITY):
+            bauart = None
+        if magnet_art == (stand.get("loecher") or {}).get("magnet_art", gm.MAGNET_OFFEN):
+            magnet_art = None
+        if bauart is None and magnet_art is None:
+            return
+        self.optionen = self.optionen.mit_bauart_vorgabe(bauart, magnet_art)
+        self._bauart_vorgabe_anzeigen()
+        self._vorgaben_stand()
+
+    def _bauart_vorgabe_anzeigen(self) -> None:
+        stand = em.einsatz_vorgaben_stand(self.optionen.einsatz_vorgaben)
+        loecher = stand.get("loecher") or {}
+        for auswahl, wert in ((self.auswahl_bauart, stand.get("bauart", gm.BAUART_GRIDFINITY)),
+                              (self.auswahl_magnet_art, loecher.get("magnet_art", gm.MAGNET_OFFEN))):
+            auswahl.setCurrentIndex(max(0, auswahl.findData(wert)))
 
     def _vorgaben_stand(self) -> None:
         eigene = bool(self.optionen.einsatz_vorgaben)
@@ -1130,6 +1172,7 @@ class OptionenDialog(QDialog):
         if not self.optionen.einsatz_vorgaben or not self.rueckfrage(tx("optionen.einsatz.zuruecksetzen_titel"), tx("optionen.einsatz.zuruecksetzen_frage")):
             return False
         self.optionen = self.optionen.ohne_einsatz_vorgaben()
+        self._bauart_vorgabe_anzeigen()
         self._vorgaben_stand()
         return True
 

@@ -15,8 +15,15 @@ from werkzeugkontur.bibliothek import Eintrag
 from werkzeugkontur.einsatzmodell import Einsatz, Platzierung
 from werkzeugkontur.geometrie import Kontur, Segment
 
-from test_einsatz_gui import _feste_groesse, _maus, _mm, _p, _ziehen  # noqa: F401
+from test_einsatz_gui import _feste_groesse as _feste_groesse_gui, _maus, _mm, _p, _ziehen  # noqa: F401
 from test_einsatz_gui import ansicht, app, fenster, ordner  # noqa: F401
+
+
+def _feste_groesse(a, breite=4, tiefe=3):
+    """Wie in test_einsatz_gui, dazu Offset fest 1 mm: Fangpunkte und Koordinaten hier rechnen mit dem Offset vor dem
+    10.12.2026 (Standard seitdem 0,5 mm)."""
+    _feste_groesse_gui(a, breite, tiefe)
+    a.eigenschaft_setzen("offset_mm", 1.0)
 
 
 def _rechteck(laenge: float, breite: float) -> Kontur:
@@ -29,14 +36,14 @@ def _rund(r: float) -> Kontur:
 
 
 def _bib() -> dict:
-    """Stab 100 × 20 und Scheibe Ø 20, je Höhe 10: Taschen mit 1 mm Offset."""
+    """Stab 100 × 20 und Scheibe Ø 20, je Höhe 10: Taschen mit 1 mm Offset (fest, `_taschen`)."""
     return {"stab": Eintrag("Stab", _rechteck(100, 20), hoehe_mm=10.0, kennung="stab"),
             "rund": Eintrag("Rund", _rund(10.0), hoehe_mm=10.0, kennung="rund"),
             "klotz": Eintrag("Klotz", _rechteck(40, 20), hoehe_mm=5.0, kennung="klotz")}
 
 
 def _taschen(*platzierungen) -> tuple[Einsatz, list[em.Tasche]]:
-    e = Einsatz(breite=4, tiefe=3, groesse_automatisch=False, werkzeuge=list(platzierungen))
+    e = Einsatz(breite=4, tiefe=3, groesse_automatisch=False, offset_mm=1.0, werkzeuge=list(platzierungen))
     return e, em.taschen(e, _bib())[0]
 
 

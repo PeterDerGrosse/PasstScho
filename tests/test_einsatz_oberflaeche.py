@@ -217,7 +217,7 @@ def test_funktionskarte_erreichbar(ansicht, app):
     fenster = a.window()
     einsatz = [a.feld_name, a.feld_breite, a.feld_tiefe, a.schalter_groesse, a.knopf_anordnen, a.feld_hoehe,
                a.schalter_lippe, a.schalter_magnete, a.feld_magnet_d, a.feld_magnet_t, a.schalter_schrauben,
-               a.feld_schraube_d, a.feld_schraube_t, a.auswahl_muster, a.feld_boden, a.schalter_boden_sparen,
+               a.feld_schraube_d, a.feld_schraube_t, a.auswahl_muster, a.feld_boden,
                a.feld_taschentiefe, a.feld_offset, a.feld_fase, a.feld_steg, a.auswahl_farbboden,
                a.feld_farbschicht, a.feld_spiel, a.knopf_zapfen_auto, *a.felder_ueberstand.values(),
                *a.auswahl_unterseite.values(),
